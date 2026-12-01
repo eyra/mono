@@ -29,6 +29,14 @@ defmodule Next.Systems.Probe.AssignmentTemplateTest do
       assert Assignment.Template.title(Assignment.Private.get_template(item.assignment)) ==
                "Cognitive screening"
     end
+
+    test "a new Probe assignment starts in Dutch", %{user: user, root: root} do
+      {:ok, %{project_item: %{id: id}}} =
+        Project.Assembly.create_item(:probe, "Cognitive screening", root, user)
+
+      assert %{assignment: %Assignment.Model{info: %Assignment.InfoModel{language: :nl}}} =
+               Project.Public.get_item!(id, Project.ItemModel.preload_graph(:down))
+    end
   end
 
   describe "workflow library" do
