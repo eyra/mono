@@ -28,18 +28,18 @@ defmodule Systems.Advert.Public do
 
   def get!(id, preload \\ []) do
     from(c in Advert.Model,
-      where: c.id == ^id,
-      preload: ^preload
+      where: c.id == ^id
     )
     |> Repo.one!()
+    |> Repo.preload(preload)
   end
 
   def all(ids, preload \\ []) do
     from(c in Advert.Model,
-      where: c.id in ^ids,
-      preload: ^preload
+      where: c.id in ^ids
     )
     |> Repo.all()
+    |> Repo.preload(preload)
   end
 
   def get_by_submission(submission, preload \\ [])
@@ -50,10 +50,10 @@ defmodule Systems.Advert.Public do
 
   def get_by_submission(submission_id, preload) do
     from(c in Advert.Model,
-      where: c.submission_id == ^submission_id,
-      preload: ^preload
+      where: c.submission_id == ^submission_id
     )
     |> Repo.one()
+    |> Repo.preload(preload)
   end
 
   def get_by_promotion(promotion, preload \\ [])
@@ -64,10 +64,10 @@ defmodule Systems.Advert.Public do
 
   def get_by_promotion(promotion_id, preload) do
     from(c in Advert.Model,
-      where: c.promotion_id == ^promotion_id,
-      preload: ^preload
+      where: c.promotion_id == ^promotion_id
     )
     |> Repo.one()
+    |> Repo.preload(preload)
   end
 
   def get_by_assignment(assignment, preload \\ [])
@@ -78,10 +78,10 @@ defmodule Systems.Advert.Public do
 
   def get_by_assignment(assignment_id, preload) do
     from(c in Advert.Model,
-      where: c.assignment_id == ^assignment_id,
-      preload: ^preload
+      where: c.assignment_id == ^assignment_id
     )
     |> Repo.one()
+    |> Repo.preload(preload)
   end
 
   def list(opts \\ []) do
@@ -97,10 +97,10 @@ defmodule Systems.Advert.Public do
 
   def list_by_assignments(assignment_ids, preload) when is_list(assignment_ids) do
     from(c in Advert.Model,
-      where: c.assignment_id in ^assignment_ids,
-      preload: ^preload
+      where: c.assignment_id in ^assignment_ids
     )
     |> Repo.all()
+    |> Repo.preload(preload)
   end
 
   def list_by_pools_and_submission_status(pools, submission_status, opts \\ [])
@@ -116,11 +116,11 @@ defmodule Systems.Advert.Public do
       where: c.id not in ^exclude,
       where: ps.pool_id in ^pool_ids,
       where: ps.status in ^submission_status,
-      preload: ^preload,
       order_by: [desc: ps.updated_at],
       select: c
     )
     |> Repo.all()
+    |> Repo.preload(preload)
   end
 
   def list_by_fund(%Fund.Model{id: fund_id}, preload \\ []) do
@@ -128,11 +128,11 @@ defmodule Systems.Advert.Public do
       inner_join: a in Assignment.Model,
       on: c.assignment_id == a.id,
       where: a.fund_id == ^fund_id,
-      preload: ^preload,
       order_by: [desc: c.updated_at],
       select: c
     )
     |> Repo.all()
+    |> Repo.preload(preload)
   end
 
   @doc """
@@ -148,11 +148,11 @@ defmodule Systems.Advert.Public do
       where: c.id not in ^exclude,
       where: ps.pool_id == ^pool.id,
       where: ps.status != :idle or not is_nil(ps.submitted_at),
-      preload: ^preload,
       order_by: [desc: ps.updated_at],
       select: c
     )
     |> Repo.all()
+    |> Repo.preload(preload)
   end
 
   @doc """
@@ -180,10 +180,10 @@ defmodule Systems.Advert.Public do
     from(a in Advert.Model,
       inner_join: ps in Pool.SubmissionModel,
       on: ps.id == a.submission_id,
-      where: a.status == ^status and ps.pool_id == ^pool_id,
-      preload: ^preload
+      where: a.status == ^status and ps.pool_id == ^pool_id
     )
     |> Repo.all()
+    |> Repo.preload(preload)
   end
 
   def list_excluded_user_ids(advert_ids) when is_list(advert_ids) do
@@ -534,10 +534,10 @@ defmodule Systems.Advert.Public do
     preload = Advert.Model.preload_graph(:down)
 
     from(c in Advert.Model,
-      where: c.submission_id in ^submission_ids,
-      preload: ^preload
+      where: c.submission_id in ^submission_ids
     )
     |> Repo.all()
+    |> Repo.preload(preload)
     |> Enum.each(&mark_expired_debug(&1, force))
   end
 

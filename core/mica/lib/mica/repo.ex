@@ -12,6 +12,32 @@ defmodule Mica.Repo do
 
   @after_commit_key :mica_repo_after_commit
 
+  defoverridable preload: 2, preload: 3
+
+  @doc """
+  `Ecto.Repo.preload/3`, plus the tools of tool refs: a `tool:` entry under a
+  `Systems.Workflow.ToolRefModel` in the graph (`ToolRefModel.preload_graph/1`)
+  is loaded through the registry, `Mica.Tools.preload/2`, after Ecto's preload.
+  Only this function knows that entry, so a tool is preloaded here and not in a
+  query's `preload:`, where Ecto rejects it.
+  """
+  def preload(structs, preloads, opts \\ []) do
+    case schema_of(structs) do
+      nil ->
+        super(structs, preloads, opts)
+
+      schema ->
+        case Mica.Tools.split_preloads(schema, preloads) do
+          {preloads, nil} -> super(structs, preloads, opts)
+          {preloads, depth} -> structs |> super(preloads, opts) |> Mica.Tools.preload(depth)
+        end
+    end
+  end
+
+  defp schema_of(%schema{}), do: schema
+  defp schema_of([%schema{} | _]), do: schema
+  defp schema_of(_), do: nil
+
   def multi_update(multi, name, changeset) do
     multi
     |> multi_update_guard(name, changeset.data)
