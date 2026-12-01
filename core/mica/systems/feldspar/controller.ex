@@ -513,6 +513,8 @@ defmodule Systems.Feldspar.Controller do
     |> Map.put(:assignment_id, assignment_id)
   end
 
+  defp workflow_item(nil, _task), do: nil
+
   defp workflow_item(%{items: items}, task) do
     case parse_id(task) do
       {:ok, item_id} -> Enum.find(items, &(&1.id == item_id))

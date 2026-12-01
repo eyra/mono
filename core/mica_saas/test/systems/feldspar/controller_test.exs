@@ -554,6 +554,22 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
       assert metadata == %{assignment_id: assignment.id}
     end
 
+    test "tags a donation to an assignment without a workflow with its id only", %{
+      conn: conn,
+      user: user
+    } do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+      assignment = without_workflow(assignment)
+      attach_telemetry([[:feldspar, :donate, :stop]])
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: "1", group: "g-free"})
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
+      assert_received {:telemetry, [:feldspar, :donate, :stop], metadata}
+      assert metadata == %{assignment_id: assignment.id}
+    end
+
     test "tags a donation refused for its assignment with none of the client's values", %{
       conn: conn
     } do
@@ -1128,6 +1144,27 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
              }
     end
 
+    test "tags a log about an assignment without a workflow with its id only", %{
+      conn: conn,
+      user: user
+    } do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+      assignment = without_workflow(assignment)
+      attach_telemetry([[:feldspar, :log, :stop]])
+
+      conn =
+        post(conn, "/api/feldspar/log", %{
+          "level" => "info",
+          "message" => "message",
+          "context" => %{"assignment_id" => assignment.id, "task" => "1"}
+        })
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
+      assert_received {:telemetry, [:feldspar, :log, :stop], metadata}
+      assert metadata == %{assignment_id: assignment.id, level: "info"}
+    end
+
     test "leaves out an assignment the user isn't in", %{conn: conn} do
       assignment = create_assignment_with_storage()
       item = create_workflow_item(assignment, "TikTok")
@@ -1291,6 +1328,12 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
       description: "Donate your data",
       position: 0
     })
+  end
+
+  defp without_workflow(assignment) do
+    assignment
+    |> Ecto.Changeset.change(workflow_id: nil)
+    |> Mica.Repo.update!()
   end
 
   defp attach_telemetry(events) do
