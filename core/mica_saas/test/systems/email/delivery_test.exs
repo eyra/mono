@@ -3,6 +3,8 @@ defmodule MicaSaas.Systems.Email.DeliveryTest do
   use Oban.Testing, repo: Mica.Repo
   use Bamboo.Test
 
+  import ExUnit.CaptureLog
+
   alias Systems.Email
 
   @args %{
@@ -37,6 +39,39 @@ defmodule MicaSaas.Systems.Email.DeliveryTest do
 
     assert html =~ "<div>Rich <strong>text</strong></div>"
     assert text =~ "Plain message"
+  end
+
+  describe "a failed delivery" do
+    # Bamboo refuses a mail without recipients the way an adapter refuses one
+    # it can't send: with `{:error, exception}`.
+    @failing_args Map.put(@args, "to", [nil])
+
+    test "fails the job and logs the error" do
+      log =
+        capture_log(fn ->
+          assert {:error, %Bamboo.NilRecipientsError{}} =
+                   perform_job(Email.Delivery, @failing_args)
+        end)
+
+      assert log =~ "Email delivery error: "
+      assert log =~ "recipients"
+      assert_no_emails_delivered()
+    end
+
+    test "is retried and discarded after the last try" do
+      assert {:ok, %{id: id}} = @failing_args |> Email.Delivery.new() |> Oban.insert()
+
+      capture_log(fn ->
+        assert %{success: 0, failure: 4, discard: 1} =
+                 Oban.drain_queue(
+                   queue: :email_delivery,
+                   with_scheduled: true,
+                   with_recursion: true
+                 )
+      end)
+
+      assert %Oban.Job{state: "discarded", attempt: 5} = Mica.Repo.get!(Oban.Job, id)
+    end
   end
 
   test "a queued email model reaches the delivery with all its fields" do
