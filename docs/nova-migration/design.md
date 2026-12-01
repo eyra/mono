@@ -338,13 +338,15 @@ config :core, saas: Next.SaaS              # `config :mica, saas: Next.SaaS` aft
 Approved 2026-11-17 (d-0026); details in plan step [code-registry](./plan.md#code-registry--open-tool-and-item-registry-data-migration).
 
 - **`Mica.Tool` behaviour,** one module per tool type:
-  - `type/0`, `schema/0`, `prepare/2`, `view/0`
+  - `type/0` (an atom, such as `:feldspar`, stored as its name), `schema/0`, `prepare/2`, `view/0`
   - optional `view_attrs/2`, `export/2`, `external_path/2`, `groups/0`
   - Per-struct behaviour stays in the `Frameworks.Concept.ToolModel` protocol.
   - **`Mica.ProjectItem`** is the item counterpart (`type/0`, `schema/0`, `card/1`).
 - **Registration.** Systems register them through `tools/0`, `project_items/0` and `directors/0` on `Mica.System`, collected and checked at boot.
+  - **Retired types** (decided 2026-12-01, d-0199): a system, or the SaaS for a system it stops composing, lists the types it no longer registers (`retired_tools/0`, `retired_project_items/0`). A type is never reused: the boot fails on a type that is also retired, or is `none`.
 - **Polymorphic references.** `tool_refs` gets `tool_type`/`tool_id` and `project_items` gets `item_type`/`item_id`, with a unique index on each pair. They replace one nullable foreign key per type.
-- **Integrity** (decided 2026-11-17, d-0027 and d-0030). The application checks type and id. Today's existing deletes go through one guarded registry path, with no new deletes or cascades. A daily integrity check reports dangling rows and never removes them. There are no reverse foreign keys. Nothing assumes hard deletes, so a future archive feature keeps type/id references valid. This is the price of an open registry, accepted in D8.
+  - The type column is a string; in Elixir the type is an atom (decided 2026-12-01). `Mica.Tool.Type` and `Mica.ProjectItem.Type` convert at runtime against the composition, never with `String.to_atom`. `none`, a retired type and an unknown name load as strings, with no target.
+- **Integrity** (decided 2026-11-17, d-0027 and d-0030). The application checks type and id. Today's existing deletes go through one guarded registry path, with no new deletes or cascades. A daily integrity check reports dangling rows and never removes them; rows of `none` and of a retired type are expected. There are no reverse foreign keys. Nothing assumes hard deletes, so a future archive feature keeps type/id references valid. This is the price of an open registry, accepted in D8.
 - **Migration path.** Three releases: add the columns, backfill, and keep them equal to the old ones with a temporary trigger; switch the code; drop the old columns one milestone later (deferred drop).
 - **Directors** become names checked against the registry (`Mica.Director`), instead of a compile-time `Ecto.Enum`.
 

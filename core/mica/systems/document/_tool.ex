@@ -3,7 +3,7 @@ defmodule Systems.Document.Tool do
   use Mica.Tool
 
   @impl true
-  def type, do: "document"
+  def type, do: :document
 
   @impl true
   def schema, do: Systems.Document.ToolModel
