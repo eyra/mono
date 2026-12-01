@@ -447,7 +447,10 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
       assert delivered_participant() == public_id
     end
 
-    test "reports the participant's own id in telemetry", %{conn: conn, user: user} do
+    test "leaves the participant out of telemetry and logs their own id", %{
+      conn: conn,
+      user: user
+    } do
       assignment = create_assignment_with_storage()
       Assignment.Public.add_participant!(assignment, user)
       {:ok, public_id} = Assignment.Public.participant_id(assignment, user)
@@ -456,9 +459,25 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
       conn = post_donation(conn, %{assignment_id: assignment.id, participant: "someone_else"})
 
       assert json_response(conn, 200) == %{"status" => "ok"}
-      assert_received {:telemetry, [:feldspar, :donate, :start], %{participant: nil}}
-      assert_received {:telemetry, [:feldspar, :donate, :stop], %{participant: participant}}
-      assert to_string(participant) == to_string(public_id)
+      assert_received {:telemetry, [:feldspar, :donate, :start], start_metadata}
+      assert_received {:telemetry, [:feldspar, :donate, :stop], stop_metadata}
+      refute Map.has_key?(start_metadata, :participant)
+      refute Map.has_key?(stop_metadata, :participant)
+      assert Logger.metadata()[:feldspar_participant] == to_string(public_id)
+    end
+
+    test "leaves the participant out of a refused donation's telemetry", %{conn: conn} do
+      assignment = create_assignment_with_storage()
+      attach_telemetry([[:feldspar, :donate, :exception]])
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, participant: "p1"})
+
+      assert json_response(conn, 403)
+
+      assert_received {:telemetry, [:feldspar, :donate, :exception],
+                       %{reason: :not_participant} = metadata}
+
+      refute Map.has_key?(metadata, :participant)
     end
 
     test "delivers the key, task and group as sent", %{conn: conn, user: user} do
@@ -613,6 +632,29 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
         })
 
       assert json_response(conn, 422) == %{"error" => "Failed to read upload"}
+    end
+  end
+
+  describe "donate/2 - storage failure" do
+    setup :login_as_member
+
+    setup do
+      original_config = Application.get_env(:mica, :feldspar_data_donation)
+      on_exit(fn -> Application.put_env(:mica, :feldspar_data_donation, original_config) end)
+      :ok
+    end
+
+    test "reports the failure as storage_failed, not the file error", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+      read_only_folder = create_read_only_folder()
+      Application.put_env(:mica, :feldspar_data_donation, path: read_only_folder)
+      attach_telemetry([[:feldspar, :donate, :exception]])
+
+      conn = post_donation(conn, %{assignment_id: assignment.id})
+
+      assert json_response(conn, 422) == %{"error" => "Storage failed"}
+      assert_received {:telemetry, [:feldspar, :donate, :exception], %{reason: :storage_failed}}
     end
   end
 
@@ -873,6 +915,21 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
       assert Logger.metadata()[:feldspar_task] == ~s(%{"nested" => true})
     end
 
+    test "leaves the participant out of telemetry and keeps it in the log", %{conn: conn} do
+      attach_telemetry([[:feldspar, :log, :stop]])
+
+      post(conn, "/api/feldspar/log", %{
+        "level" => "info",
+        "message" => "message with a participant",
+        "context" => %{"assignment_id" => 123, "participant" => "p1"}
+      })
+
+      assert_received {:telemetry, [:feldspar, :log, :stop], metadata}
+      refute Map.has_key?(metadata, :participant)
+      assert metadata.assignment_id == "123"
+      assert Logger.metadata()[:feldspar_participant] == "p1"
+    end
+
     test "keeps the AppSignal telemetry handler attached for a nested context value", %{
       conn: conn
     } do
@@ -1017,6 +1074,14 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
     path = Path.join(System.tmp_dir!(), "test_upload_#{:erlang.unique_integer()}.json")
     File.write!(path, content)
     on_exit(fn -> File.rm(path) end)
+    path
+  end
+
+  defp create_read_only_folder do
+    path = Path.join(System.tmp_dir!(), "test_read_only_#{System.unique_integer([:positive])}")
+    File.mkdir_p!(path)
+    File.chmod!(path, 0o555)
+    on_exit(fn -> File.rm_rf(path) end)
     path
   end
 
