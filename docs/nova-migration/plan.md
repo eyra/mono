@@ -94,7 +94,7 @@ flowchart LR
 ```
 
 - **Done:** code-guardrails, code-cleanup, code-layout, ops-mica-dev, code-systems (merged; its production checks ship with M34), code-rename (mono#1989, merged 2026-11-03), code-compose (10 PRs, the last mono#2082, merged 2026-11-17; ships in M37).
-- **In progress:** build-image (M0 and M1 done; M2–M4 and the rehearsal R open); code-registry (design approved 2026-11-17, d-0026; release 1 in M38 at the earliest).
+- **In progress:** build-image (M0 and M1 done; M2–M4 and the rehearsal R open); code-registry (design approved 2026-11-17, d-0026; release 1 merged 2026-12-01, mono#2090, shipping in M39; release 2 from M40).
 - **Next:** code-registry and code-instance, on the critical path to code-split through data-tables.
 - **Can start now:** code-brand and the items of code-instance (Graphite and Zircon after code-registry's release 2), in parallel with code-registry; feldspar-protocol. repo-assess had its first run on 2026-11-17 (decisions d-0021 to d-0025).
 - **Recommended, not blocking:** ops-prod-image (D1, then P after the rehearsal R) before code-split, not in the release window of code-split or ops-cutover.
@@ -601,7 +601,7 @@ code-systems and code-brand fix the contract, and code-registry, code-instance a
 - **Dependencies.** code-systems.
 - **Parallel with.** code-brand, the parts of code-instance that don't touch tools, track Feldspar.
 - **Eyra prod impact.** **A data migration on live tables**, in three releases. Old and new columns are kept equal on every write by a temporary database trigger, from release 1 to release 3 (approved with the plan, d-0026): whichever side a writer sets, the trigger fills the other. So old and new code can run side by side during a deploy, and every PR of release 2 can be reverted on its own.
-  1. **Release 1, M38 at the earliest (cut Mon 30 Nov):**
+  1. **Release 1, M39** (mono#2090, merged 2026-12-01; deploys Wed 9 Dec):
      - add the four columns;
      - add the sync trigger;
      - backfill. The backfill refuses to run if a row sets 2+ per-type columns. A row that sets none gets the reserved type `none` and no id: production has 6 such tool refs, left from the `data_donation_tool_id` column that a 2023 migration removed. Nothing is deleted (d-0030), and the application never writes `none`;
@@ -609,8 +609,8 @@ code-systems and code-brand fix the contract, and code-registry, code-instance a
      - build the unique indexes concurrently.
 
      No code reads the new columns yet.
-  2. **Release 2, M39 and M40:** reads and writes switch to the registry, PR by PR. The last PR removes the per-type associations from `ToolRefModel` and `ItemModel` and sets `tool_type` and `item_type` `NOT NULL`; the ids stay nullable for `none`, guarded by the checks. The per-type columns get deprecation comments and rows in [`core/docs/schema-deprecations.md`](../../core/docs/schema-deprecations.md).
-  3. **Release 3, M42 or later** (M41 and M42 fall in the Christmas weeks), at least one full milestone after release 2 without issues (decided 2026-11-17, d-0031): drop the trigger, the per-type columns with their foreign keys, and the old checks.
+  2. **Release 2, from M40,** after release 1 is verified on production (the verification SQL after M39's deploy): reads and writes switch to the registry, PR by PR. The last PR removes the per-type associations from `ToolRefModel` and `ItemModel` and sets `tool_type` and `item_type` `NOT NULL`; the ids stay nullable for `none`, guarded by the checks. The per-type columns get deprecation comments and rows in [`core/docs/schema-deprecations.md`](../../core/docs/schema-deprecations.md).
+  3. **Release 3, M43 or later** if release 2 ends in M41 (M41 and M42 fall in the Christmas weeks), at least one full milestone after release 2 without issues (decided 2026-11-17, d-0031): drop the trigger, the per-type columns with their foreign keys, and the old checks.
 
   - **Size and shape: production, counted read-only on 2026-11-17** (Next a-0056; migration level 20261104084719, Postgres 15.17):
     - **`tool_refs`:** 1,751 rows (424 kB). 1,745 set exactly one tool column, and 6 set none (the type `none`). No row sets two. 7 have `special` NULL: the 6 empty ones and 1 Feldspar ref. 468 belong to no workflow item, left over from deleted workflow items; they are reported, never removed.
@@ -634,7 +634,8 @@ code-systems and code-brand fix the contract, and code-registry, code-instance a
       - PR-1, the registry contract, behaviours and declarations, with no reads changed; it also removes the unused `Alliance.Public.delete_tool/1`;
       - PR-2, the release-1 migrations, the integrity check and the verification SQL.
     - **Release 2:**
-      - PR-3, tool reads;
+      - PR-3, registry types as atoms and retired types;
+      - PR-3b, tool reads: the loaders that preload tools in a query move to `Repo.preload` (decided 2026-12-01, after the spike);
       - PR-4, item reads and the storage item;
       - PR-5, writes;
       - PR-6, the hard-wired cases, `Workflow.Platforms` and export;
