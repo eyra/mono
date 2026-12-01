@@ -215,7 +215,13 @@ defmodule Systems.Feldspar.Controller do
         |> json(%{error: "Scheduling failed"})
 
       {:error, reason} ->
-        emit_telemetry_exception([:feldspar, :donate], start_time, reason, telemetry_metadata)
+        emit_telemetry_exception(
+          [:feldspar, :donate],
+          start_time,
+          :storage_failed,
+          telemetry_metadata
+        )
+
         log_message("Server", "error", "Storage failed: #{inspect(reason)}", context)
 
         conn
@@ -480,10 +486,10 @@ defmodule Systems.Feldspar.Controller do
   # Telemetry helpers
   # ============================================================================
 
+  # Each tag value is a separate series in AppSignal, so no tag names a participant
   defp telemetry_metadata(context) do
     %{
       assignment_id: telemetry_value(context["assignment_id"]),
-      participant: telemetry_value(context["participant"]),
       group: telemetry_value(context["group"]),
       task: telemetry_value(context["task"])
     }
