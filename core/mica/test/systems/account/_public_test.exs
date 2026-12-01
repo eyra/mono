@@ -8,6 +8,23 @@ defmodule Systems.Account.PublicTest do
   alias Systems.Account.User
   alias Systems.Account.UserTokenModel
 
+  describe "add_profile/2" do
+    test "gives profiles once each, which the user keeps" do
+      user = Factories.insert!(:member)
+      other = Factories.insert!(:member)
+
+      assert :ok = Account.Public.add_profile(user, "panel_a")
+      assert :ok = Account.Public.add_profile(user, "panel_a")
+      assert :ok = Account.Public.add_profile(user, "panel_b")
+
+      reloaded = Account.Public.get_user!(user.id)
+      assert reloaded.profiles == ["panel_a", "panel_b"]
+      assert Account.Public.has_profile?(reloaded, "panel_a")
+      refute Account.Public.has_profile?(reloaded, "panel_c")
+      assert Account.Public.get_user!(other.id).profiles == []
+    end
+  end
+
   describe "get_user_by_email/1" do
     test "does not return the user if the email does not exist" do
       refute Account.Public.get_user_by_email("unknown@example.com")

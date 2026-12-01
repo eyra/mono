@@ -24,6 +24,8 @@ defmodule Systems.Account.User do
     field(:creator, :boolean)
     field(:merchant_uid, :string)
     field(:phone, :string)
+    # Profile names the SaaS adds and reads (`Account.Public.add_profile/2`).
+    field(:profiles, {:array, :string}, default: [])
 
     has_one(:profile, Systems.Account.UserProfileModel)
     has_one(:features, Systems.Account.FeaturesModel)
@@ -43,6 +45,7 @@ defmodule Systems.Account.User do
           creator: boolean() | nil,
           merchant_uid: String.t() | nil,
           phone: String.t() | nil,
+          profiles: list(String.t()),
           profile: Systems.Account.UserProfileModel.t() | Ecto.Association.NotLoaded.t() | nil,
           features: Systems.Account.FeaturesModel.t() | Ecto.Association.NotLoaded.t() | nil,
           inserted_at: NaiveDateTime.t(),
