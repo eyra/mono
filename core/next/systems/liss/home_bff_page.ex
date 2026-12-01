@@ -51,7 +51,8 @@ defmodule Next.Systems.Liss.HomeBFFPage do
     ] ++ contribute([])
   end
 
-  defp hero, do: %Blocks.Image{id: "hero", image_url: "/images/liss/hero.png", placement: :hero}
+  defp hero,
+    do: %Blocks.Image{id: "hero", image_url: "/images/liss/next_hero.png", placement: :hero}
 
   defp welcome do
     %Blocks.Section{

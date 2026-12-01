@@ -53,7 +53,7 @@ defmodule Next.Systems.Liss.BFFPagesTest do
 
       assert [
                {"hero", "image",
-                %{"image_url" => "/images/liss/hero.png", "placement" => "hero"}},
+                %{"image_url" => "/images/liss/next_hero.png", "placement" => "hero"}},
                {"panel/liss", "section",
                 %{
                   "title" => "LISS panel",
@@ -190,7 +190,7 @@ defmodule Next.Systems.Liss.BFFPagesTest do
                {"welcome", "section", _},
                {"contribute", "section",
                 %{"body" => "There are no studies ready for you at the moment."}},
-               {"contribute-empty", "image", %{"image_url" => "/images/liss/empty.png"}}
+               {"contribute-empty", "image", %{"image_url" => "/images/liss/no_studies.png"}}
              ] = blocks(page(conn, "/bff/page/home"))
     end
 

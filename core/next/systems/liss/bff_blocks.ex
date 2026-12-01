@@ -2,7 +2,8 @@ defmodule Next.Systems.Liss.BFFBlocks do
   @moduledoc """
   The blocks the LISS Home and panel page share.
 
-  The images are placeholders cropped from the Figma designs, until their exports exist.
+  The hero and the empty-state illustration are the Figma exports (@2x); the logo and
+  icons are placeholders cropped from the designs until their exports exist.
   """
   use Gettext, backend: MicaWeb.Gettext
 
@@ -31,7 +32,7 @@ defmodule Next.Systems.Liss.BFFBlocks do
     do: %Blocks.Section{id: "finished/assignment/#{id}", title: title(assignment), style: :muted}
 
   def empty_image(id),
-    do: %Blocks.Image{id: id, image_url: "/images/liss/empty.png"}
+    do: %Blocks.Image{id: id, image_url: "/images/liss/no_studies.png"}
 
   defp title(%Assignment.Model{info: %{title: "" <> title}}), do: title
   defp title(_assignment), do: dgettext("eyra-liss", "questionnaire.untitled")
