@@ -46,16 +46,25 @@ defmodule MicaSaas.Systems.Email.DeliveryTest do
     # it can't send: with `{:error, exception}`.
     @failing_args Map.put(@args, "to", [nil])
 
-    test "fails the job and logs the error" do
+    test "fails the job and logs the error without the email" do
       log =
         capture_log(fn ->
-          assert {:error, %Bamboo.NilRecipientsError{}} =
+          assert {:error, "Bamboo.NilRecipientsError"} =
                    perform_job(Email.Delivery, @failing_args)
         end)
 
-      assert log =~ "Email delivery error: "
-      assert log =~ "recipients"
+      assert log =~ "Email delivery error: Bamboo.NilRecipientsError"
+      refute log =~ "Plain message"
       assert_no_emails_delivered()
+    end
+
+    test "waits 1, 4, 10 and 15 minutes between the tries" do
+      assert [60, 240, 600, 900] =
+               Enum.map(1..4, &Email.Delivery.backoff(%Oban.Job{attempt: &1, max_attempts: 5}))
+    end
+
+    test "waits 15 minutes after a later try of a job queued with more attempts" do
+      assert 900 = Email.Delivery.backoff(%Oban.Job{attempt: 7, max_attempts: 20})
     end
 
     test "is retried and discarded after the last try" do
