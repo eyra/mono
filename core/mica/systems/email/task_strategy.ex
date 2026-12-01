@@ -8,7 +8,8 @@ defmodule Systems.Email.TaskStrategy do
   can be alerted on. The reason is the transport error, such as `:timeout`, or
   else the error's module, never its message: the message of a
   `Bamboo.ApiError` holds every parameter sent to the provider, the recipient
-  and the body included. Other emails fail as with Bamboo's strategy.
+  and the body included. A delivery that exits gives its reason only when it is
+  an atom, else `exit`. Other emails fail as with Bamboo's strategy.
   """
   @behaviour Bamboo.DeliverLaterStrategy
 
@@ -23,11 +24,13 @@ defmodule Systems.Email.TaskStrategy do
 
   defp deliver(adapter, %{private: %{sign_in_mail: kind}} = email, config) do
     case adapter.deliver(email, config) do
-      {:error, error} -> log_error(kind, error)
+      {:error, error} -> log_error(kind, reason(error))
       _ -> :ok
     end
   rescue
-    error -> log_error(kind, error)
+    error -> log_error(kind, reason(error))
+  catch
+    :exit, exit_reason -> log_error(kind, exit_reason(exit_reason))
   end
 
   defp deliver(adapter, email, config) do
@@ -37,8 +40,8 @@ defmodule Systems.Email.TaskStrategy do
     end
   end
 
-  defp log_error(kind, error) do
-    Logger.error("Sign-in email delivery error: kind=#{kind} reason=#{reason(error)}")
+  defp log_error(kind, reason) do
+    Logger.error("Sign-in email delivery error: kind=#{kind} reason=#{reason}")
   end
 
   # A transport error comes as the inspected atom, such as ":timeout".
@@ -48,4 +51,8 @@ defmodule Systems.Email.TaskStrategy do
 
   defp reason(%module{}), do: inspect(module)
   defp reason(_error), do: "unknown"
+
+  # Any other exit reason can quote the request, recipient and body included.
+  defp exit_reason(exit_reason) when is_atom(exit_reason), do: inspect(exit_reason)
+  defp exit_reason(_exit_reason), do: "exit"
 end

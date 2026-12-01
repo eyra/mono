@@ -71,6 +71,60 @@ defmodule MicaSaas.Systems.Account.UserNotifierMailgunTest do
     refute log =~ "SECRETRESETTOKEN"
   end
 
+  test "an account confirmation Mailgun refuses writes its line without address or link",
+       %{bypass: bypass} do
+    mailgun_responds(bypass, 400, ~s({"message": "'to' parameter is not a valid address"}))
+    user = Factories.build(:member, %{email: @address})
+    url = "https://example.org/user/activate/SECRETCONFIRMTOKEN"
+
+    log =
+      capture_log(fn ->
+        {:ok, _} = UserNotifier.deliver_confirmation_instructions(user, url)
+        await_deliveries()
+      end)
+
+    assert log =~
+             "[error] Sign-in email delivery error: kind=account_confirmation_instructions reason=Bamboo.ApiError"
+
+    refute log =~ @address
+    refute log =~ "SECRETCONFIRMTOKEN"
+  end
+
+  test "an already-activated notice Mailgun refuses writes its line without address or link",
+       %{bypass: bypass} do
+    mailgun_responds(bypass, 400, ~s({"message": "'to' parameter is not a valid address"}))
+    user = Factories.build(:member, %{email: @address})
+    url = "https://example.org/user/signin/SECRETSIGNINLINK"
+
+    log =
+      capture_log(fn ->
+        {:ok, _} = UserNotifier.deliver_already_activated_notification(user, url)
+        await_deliveries()
+      end)
+
+    assert log =~
+             "[error] Sign-in email delivery error: kind=already_activated_notification reason=Bamboo.ApiError"
+
+    refute log =~ @address
+    refute log =~ "SECRETSIGNINLINK"
+  end
+
+  test "a welcome email Mailgun refuses writes its line without address", %{bypass: bypass} do
+    mailgun_responds(bypass, 400, ~s({"message": "'to' parameter is not a valid address"}))
+    user = Factories.build(:member, %{email: @address})
+
+    log =
+      capture_log(fn ->
+        {:ok, _} = UserNotifier.deliver_account_created(user)
+        await_deliveries()
+      end)
+
+    assert log =~
+             "[error] Sign-in email delivery error: kind=account_created reason=Bamboo.ApiError"
+
+    refute log =~ @address
+  end
+
   test "a sign-in code Mailgun can't be reached for writes the transport error",
        %{bypass: bypass} do
     Bypass.down(bypass)
