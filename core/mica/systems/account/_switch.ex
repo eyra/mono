@@ -3,7 +3,6 @@ defmodule Systems.Account.Switch do
   import Ecto.Changeset
 
   alias Systems.{
-    Email,
     NextAction,
     Org
   }
@@ -51,8 +50,7 @@ defmodule Systems.Account.Switch do
 
   @impl true
   def intercept({:user, :created}, %{user: user}) do
-    Email.Factory.account_created(user)
-    |> Email.Public.deliver_later()
+    Account.UserNotifier.deliver_account_created(user)
 
     # Sync NextActions for org owners whose domains match this new user
     Org.Public.sync_next_actions_for_new_user(user)

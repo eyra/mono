@@ -19,6 +19,9 @@ defmodule Next.Systems.Probe.AssignmentTemplate do
   def enabled?, do: feature_enabled?(:probe)
 
   @impl true
+  def default_language, do: :nl
+
+  @impl true
   def tool_description(:cognitive_tool), do: dgettext("eyra-probe", "tool.description")
   def tool_description(_special), do: nil
 
