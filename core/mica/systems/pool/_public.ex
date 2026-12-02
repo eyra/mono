@@ -238,19 +238,28 @@ defmodule Systems.Pool.Public do
 
   defp insert_researcher(%Pool.Model{id: pool_id} = pool, user, invited_by) do
     Multi.new()
-    |> Multi.insert(:role, auth_module().build_role_assignment(user, pool, :beneficiary))
+    |> Multi.run(:role, fn _, _ -> insert_researcher_role(pool, user) end)
     |> Multi.update_all(:stale_researcher, current_researcher_query(pool, user),
       set: [removed_at: DateTime.utc_now() |> DateTime.truncate(:second)]
     )
     |> Multi.insert(:researcher, Pool.ResearcherModel.invite_changeset(pool, user, invited_by))
-    |> Multi.run(:next_action, fn _, _ ->
-      {:ok,
-       NextAction.Public.create_next_action(user, Pool.NextActions.CreateStudies,
-         key: "#{pool_id}",
-         params: %{pool_id: pool_id, pool_name: Pool.Model.title(pool)}
-       )}
+    |> commit_researchers_update(pool, user, fn ->
+      NextAction.Public.create_next_action(user, Pool.NextActions.CreateStudies,
+        key: "#{pool_id}",
+        params: %{pool_id: pool_id, pool_name: Pool.Model.title(pool)}
+      )
     end)
-    |> commit_researchers_update(pool, user)
+  end
+
+  # An add of the same researcher that committed first leaves nothing to insert:
+  # the researcher is on the list, so this add changes nothing.
+  defp insert_researcher_role(pool, user) do
+    auth_module().build_role_assignment(user, pool, :beneficiary)
+    |> Repo.insert(on_conflict: :nothing)
+    |> case do
+      {:ok, %{id: nil}} -> {:error, :already_added}
+      result -> result
+    end
   end
 
   @doc """
@@ -289,23 +298,30 @@ defmodule Systems.Pool.Public do
         removed_by_id: removed_by_id
       ]
     )
-    |> Multi.run(:next_action, fn _, _ ->
-      {:ok,
-       NextAction.Public.clear_next_action(user, Pool.NextActions.CreateStudies,
-         key: "#{pool_id}"
-       )}
+    |> commit_researchers_update(pool, user, fn ->
+      NextAction.Public.clear_next_action(user, Pool.NextActions.CreateStudies, key: "#{pool_id}")
     end)
-    |> commit_researchers_update(pool, user)
   end
 
-  defp commit_researchers_update(multi, pool, user) do
-    case Repo.commit(multi) do
-      {:ok, _} ->
-        Signal.Public.dispatch!({:pool, :researchers_updated}, %{pool: pool, user: user})
-        :ok
+  # The To-do change and the signals it and the list change send reach open pages
+  # (menu badge, To-do page, the pool's pages), so they run only once the list
+  # change has committed (`Repo.after_commit/1`).
+  defp commit_researchers_update(multi, pool, user, update_next_action) do
+    multi
+    |> Multi.run(:after_commit, fn _, _ ->
+      Repo.after_commit(update_next_action)
 
-      {:error, _, reason, _} ->
-        {:error, reason}
+      Repo.after_commit(fn ->
+        Signal.Public.dispatch!({:pool, :researchers_updated}, %{pool: pool, user: user})
+      end)
+
+      {:ok, nil}
+    end)
+    |> Repo.commit()
+    |> case do
+      {:ok, _} -> :ok
+      {:error, :role, :already_added, _} -> :ok
+      {:error, _, reason, _} -> {:error, reason}
     end
   end
 

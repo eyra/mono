@@ -98,6 +98,55 @@ defmodule Systems.Pool.ResearchersTest do
       refute_signal_dispatched({:pool, :researchers_updated})
     end
 
+    test "sends the To-do's and the list's signals only once the add commits", %{
+      pool: pool,
+      owner: owner,
+      researcher: researcher
+    } do
+      isolate_signals()
+
+      {:error, :rolled_back, _, _} =
+        Ecto.Multi.new()
+        |> Ecto.Multi.run(:add, fn _, _ ->
+          {:ok, Pool.Public.add_researcher(pool, researcher, owner)}
+        end)
+        |> Ecto.Multi.run(:rolled_back, fn _, _ -> {:error, :rolled_back} end)
+        |> Repo.commit()
+
+      refute Pool.Public.researcher?(pool, researcher)
+      assert [] = next_actions(researcher)
+      refute_signal_dispatched({:next_action, :created})
+      refute_signal_dispatched({:pool, :researchers_updated})
+    end
+
+    test "sends the To-do's signal on add", %{pool: pool, owner: owner, researcher: researcher} do
+      isolate_signals()
+
+      :ok = Pool.Public.add_researcher(pool, researcher, owner)
+
+      assert_signal_dispatched({:next_action, :created})
+    end
+
+    test "two adds of the same researcher at the same moment both return :ok", %{
+      pool: pool,
+      owner: owner,
+      researcher: researcher
+    } do
+      Ecto.Adapters.SQL.Sandbox.mode(Mica.Repo, {:shared, self()})
+
+      results =
+        [
+          Task.async(fn -> Pool.Public.add_researcher(pool, researcher, owner) end),
+          Task.async(fn -> Pool.Public.add_researcher(pool, researcher, owner) end)
+        ]
+        |> Task.await_many()
+
+      assert [:ok, :ok] = results
+      assert [_] = Pool.Public.list_researchers(pool)
+      assert [_] = Repo.all(from(r in Pool.ResearcherModel, where: r.pool_id == ^pool.id))
+      assert [%NextAction.Model{count: 1}] = next_actions(researcher)
+    end
+
     test "refuses a participant account", %{pool: pool, owner: owner} do
       participant = Factories.insert!(:member)
       isolate_signals()
@@ -172,6 +221,39 @@ defmodule Systems.Pool.ResearchersTest do
 
       assert %{removed_at: %DateTime{}, removed_by_id: ^owner_id} =
                Repo.get!(Pool.ResearcherModel, record_id)
+    end
+
+    test "sends the To-do's and the list's signals only once the removal commits", %{
+      pool: pool,
+      owner: owner,
+      researcher: researcher
+    } do
+      isolate_signals()
+
+      {:error, :rolled_back, _, _} =
+        Ecto.Multi.new()
+        |> Ecto.Multi.run(:remove, fn _, _ ->
+          {:ok, Pool.Public.remove_researcher(pool, researcher, owner)}
+        end)
+        |> Ecto.Multi.run(:rolled_back, fn _, _ -> {:error, :rolled_back} end)
+        |> Repo.commit()
+
+      assert Pool.Public.researcher?(pool, researcher)
+      assert [_] = next_actions(researcher)
+      refute_signal_dispatched({:next_action, :cleared})
+      refute_signal_dispatched({:pool, :researchers_updated})
+    end
+
+    test "sends the To-do's signal on removal", %{
+      pool: pool,
+      owner: owner,
+      researcher: researcher
+    } do
+      isolate_signals()
+
+      :ok = Pool.Public.remove_researcher(pool, researcher, owner)
+
+      assert_signal_dispatched({:next_action, :cleared})
     end
 
     test "clears the researcher's To-do", %{pool: pool, owner: owner, researcher: researcher} do
