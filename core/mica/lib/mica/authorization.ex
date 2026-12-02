@@ -7,7 +7,7 @@ defmodule Mica.Authorization do
   """
   use Frameworks.GreenLight.Public,
     repo: Mica.Repo,
-    roles: [:visitor, :member, :creator, :owner, :participant, :admin],
+    roles: [:visitor, :member, :creator, :owner, :participant, :beneficiary, :admin],
     role_assignment_schema: Mica.Authorization.RoleAssignment,
     grants: {Mica.SaaS, :grants, []}
 

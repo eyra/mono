@@ -655,6 +655,38 @@ defmodule Systems.Org.PublicTest do
 
       assert [] = Public.list_research_institutes(owner)
     end
+
+    test "get_research_institute_membership/1 is the member's current membership",
+         %{admin: admin, org: org} do
+      user = Factories.insert!(:member)
+      {:ok, org} = Public.mark_research_institute(org, true, admin)
+      :ok = Public.add_member(org, user, admin)
+
+      assert %Org.MembershipModel{org_id: org_id, removed_at: nil} =
+               Public.get_research_institute_membership(user)
+
+      assert org_id == org.id
+    end
+
+    test "get_research_institute_membership/1 is nil once the member is removed",
+         %{admin: admin, org: org} do
+      user = Factories.insert!(:member)
+      {:ok, org} = Public.mark_research_institute(org, true, admin)
+      :ok = Public.add_member(org, user, admin)
+      Public.remove_member(org, user, admin)
+
+      assert nil == Public.get_research_institute_membership(user)
+    end
+
+    test "get_research_institute_membership/1 skips an archived research institute",
+         %{admin: admin, org: org} do
+      user = Factories.insert!(:member)
+      {:ok, org} = Public.mark_research_institute(org, true, admin)
+      :ok = Public.add_member(org, user, admin)
+      {:ok, _} = Public.archive(org)
+
+      assert nil == Public.get_research_institute_membership(user)
+    end
   end
 
   describe "NodeModel.names_changeset/2" do

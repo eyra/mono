@@ -12,13 +12,9 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0||(n%100>0 && n%100<20)) ? 1 : 2);\n"
 
 #, elixir-autogen, elixir-format
-msgid "request.verification.body"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "request.verification.title"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "file.error.fetch_failed"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "publish.blocked.title"
 msgstr ""

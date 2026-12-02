@@ -133,3 +133,27 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "marketplace.filter.none"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "researchers.empty.message"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "researchers.invited.by.info"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "researchers.invited.info"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "researchers.participant_account.message"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "researchers.remove.confirm.text"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "researchers.title"
+msgstr ""

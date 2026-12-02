@@ -34,6 +34,11 @@ defmodule Next.Systems.Announcement.Cards do
 
   defp timezone(assigns), do: Map.get(assigns, :timezone, "Etc/UTC")
 
+  # A read card's label holds a non-breaking space: it keeps the label's height
+  # without the word "Unread".
+  defp unread_label(true), do: dgettext("eyra-announcement", "desktop.unread")
+  defp unread_label(false), do: <<0xA0::utf8>>
+
   attr(:items, :list, required: true)
 
   def list(assigns) do
@@ -54,11 +59,14 @@ defmodule Next.Systems.Announcement.Cards do
               </div>
             </:title>
             <div class="flex flex-col gap-4 mt-4">
-              <%= if item.unread? do %>
-                <div>
-                  <Tag.tag text={dgettext("eyra-announcement", "desktop.unread")} />
-                </div>
-              <% end %>
+              <%!-- A read card keeps the label's room, so its summary and date sit on the same lines as an unread card's. --%>
+              <div
+                data-testid="announcement-unread"
+                class={unless item.unread?, do: "invisible"}
+                aria-hidden={unless item.unread?, do: "true"}
+              >
+                <Tag.tag text={unread_label(item.unread?)} />
+              </div>
               <Text.body_medium color="text-grey1">
                 <span class="break-words"><%= item.summary %></span>
               </Text.body_medium>
