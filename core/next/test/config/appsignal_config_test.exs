@@ -56,6 +56,14 @@ defmodule Next.Config.AppsignalConfigTest do
     assert config[:appsignal][:config][:send_session_data] == false
   end
 
+  test "the running app reports crashed processes to AppSignal" do
+    assert Appsignal.Config.error_backend_enabled?()
+  end
+
+  test "a release reports crashed processes to AppSignal" do
+    assert release_config()[:appsignal][:config][:enable_error_backend] == true
+  end
+
   test "a release keeps the conn out of crash log metadata" do
     assert release_config()[:plug_cowboy][:conn_in_exception_metadata] == false
   end
