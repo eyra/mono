@@ -69,4 +69,24 @@ defmodule Frameworks.Pixel.ClickableCardTest do
 
     assert attribute(card, "aria-describedby") == "card-7-body"
   end
+
+  defp bottom_body(assigns) do
+    ~H"""
+    <.clickable_card id={7} {@position}>
+      <:title>Project title</:title>
+      Body
+    </.clickable_card>
+    """
+    |> rendered_to_string()
+    |> Floki.parse_fragment!()
+    |> Floki.find(".mt-auto #card-7-body")
+  end
+
+  test "the body sits at the bottom of the card by default" do
+    assert [_] = bottom_body(%{__changed__: nil, position: %{}})
+  end
+
+  test "a body at the top follows the title, so a longer body only grows downwards" do
+    assert [] = bottom_body(%{__changed__: nil, position: %{body_position: :top}})
+  end
 end

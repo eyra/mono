@@ -90,6 +90,10 @@ defmodule Frameworks.Pixel.ClickableCard do
   attr(:bg_color, :string, default: "grey6")
   attr(:size, :string, default: "h-full")
 
+  # :bottom lines up the bodies' last lines across a row of cards, :top lines
+  # up their first lines, so a body that grows only moves its own lines down.
+  attr(:body_position, :atom, default: :bottom, values: [:bottom, :top])
+
   attr(:left_actions, :list, default: [])
   attr(:right_actions, :list, default: [])
 
@@ -129,7 +133,7 @@ defmodule Frameworks.Pixel.ClickableCard do
             <% else %>
               <div class="pt-6 px-6 lg:pl-8 lg:pr-8 lg:pt-8" />
             <% end %>
-            <div class="mt-auto">
+            <div class={if @body_position == :bottom, do: "mt-auto"}>
               <div
                 class="relative pl-6 pr-6 pb-6 lg:pl-8 lg:pr-8 lg:pb-8"
               >
