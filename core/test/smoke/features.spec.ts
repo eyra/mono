@@ -12,12 +12,14 @@ import { test, expect } from '@playwright/test';
  */
 
 const PROD_FEATURES = [
+  'announcements',
   'debug',
   'leaderboard',
   'member_google_sign_in',
   'otp',
   'panl',
   'password_sign_in',
+  'probe',
 ].sort();
 
 const PRE_PROD_FEATURES = [
