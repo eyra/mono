@@ -13,7 +13,3 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "file.error.fetch_failed"
 msgstr "Unable to process the file. Please try again. If the problem persists, please contact support."
-
-#, elixir-autogen, elixir-format
-msgid "publish.blocked.title"
-msgstr "You can't publish this now"
