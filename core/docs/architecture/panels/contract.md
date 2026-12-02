@@ -14,7 +14,7 @@ Outside parties bring participants and questionnaires to Next assignments, on th
 - a **panel** owns a pool of research participants (its **members**);
 - a **survey host** runs the questionnaire software a member fills in.
 
-Some companies are both — Centerdata runs the LISS panel and its survey software Quest. Others are only a panel, and their members fill in questionnaires hosted elsewhere.
+A survey host in this contract is always also the panel of the members it serves: it identifies them by the `sub` of its own sign-in, which only it knows. Centerdata is both, with the LISS panel and its survey software Quest. In Next's code a survey host is an **Alliance** (`Systems.Alliance`): an external platform Next sends participants to and gets them back from. Survey tools without their own sign-in, such as Qualtrics, are Alliances of the plain kind: an unsigned link, outside this contract.
 
 Next defines one contract for each role, and every partner implements the same contract. How a partner implements its side — which systems, which internal APIs — is its own business; Next only sees the interfaces below.
 
@@ -33,8 +33,7 @@ All of it is plain HTTPS, CSV, OpenID Connect and signed JSON Web Tokens (JWT, [
 - **A partner's internals stay its own.** Next never calls a partner's systems, so a partner can change its software and internal APIs whenever it likes, without coordinating with Eyra.
 - **No partner credentials leave the partner.** Next never receives or stores a member's access token for a partner's APIs. Each side holds only its own private key; trust is revoked by rotating a key.
 - **The survey host stays in control.** It decides at every launch whether this participant may take this questionnaire, and reports `unavailable` when not.
-- **Independent of sessions.** A launch works however long ago the member signed in to Next, with or without the panel's sign-in, and without a session at the survey host.
-- **Panels and survey hosts combine freely.** A panel without survey software works with any survey host that implements the contract.
+- **Independent of sessions.** A launch works however long ago the member signed in to Next, and without a session at the survey host.
 - **A familiar pattern.** It is the shape of an LTI launch in education and of the entry and exit redirects market research uses, with signatures on both legs.
 - **The same terms for everyone.** One conformance test in Next checks every survey host, against Next's [reference survey host](#reference-survey-host).
 
@@ -42,8 +41,7 @@ All of it is plain HTTPS, CSV, OpenID Connect and signed JSON Web Tokens (JWT, [
 
 - **Panel** — a company that manages a pool of research participants, its **members**.
 - **Member ID** — the panel's identifier for a member: the `sub` of the panel's own sign-in (stable, never reassigned, opaque to Next).
-- **Participant ID** — Next's own pseudonymous identifier for a participant in one assignment.
-- **Survey host** — a party that runs questionnaire software and implements interfaces 3 and 4.
+- **Survey host** — a panel that also runs questionnaire software and implements interfaces 3 and 4; an Alliance in Next's code.
 - **Questionnaire ID** — the survey host's identifier for one of its questionnaires, opaque to Next.
 - **Questionnaire task** — a task in a Next assignment's workflow that sends the participant to a questionnaire at a survey host.
 
@@ -51,14 +49,13 @@ All of it is plain HTTPS, CSV, OpenID Connect and signed JSON Web Tokens (JWT, [
 
 **Once per panel**, Eyra registers the panel in Next with its name and, optionally, its OpenID Connect provider (Interface 2).
 
-**Once per survey host**, Eyra registers the host in Next with:
+**Once per survey host**, Eyra registers the host as an Alliance of the panel's organisation in Next, with:
 
 - its name;
 - its **audience** — the value Next puts in `aud` of a launch token, chosen by the host (for example its base URL);
-- its **launch origin** — the scheme and host its launch URLs live on;
+- its **launch URL** — where Next sends a participant with a launch token, one for all its questionnaires;
 - its **result keys** — the public keys that verify its results: either the URL of a [JWK Set](https://datatracker.ietf.org/doc/html/rfc7517) the host publishes, or, for a host that can't publish one, the public keys themselves as JWKs, stored by Eyra (the host rotates by sending a new key);
 - its **issuer** — the value the host puts in `iss` of a result;
-- optionally its **panel** — the one panel whose members the host may know by member ID (Quest: LISS). It gets the member ID only for that panel's members, and only once the panel's own sign-in proved it (§2). For every other participant, and for a host without a panel, `sub` is Next's participant ID: a host never learns another panel's member IDs.
 
 The survey host needs, from Next, Next's **issuer** (Next's base URL, for example `https://next.eyra.co`), Next's key set at `<issuer>/.well-known/jwks.json`, and Next's result webhook URL (§4.4).
 
@@ -67,7 +64,7 @@ The survey host needs, from Next, Next's **issuer** (Next's base URL, for exampl
 The operator:
 
 1. creates the assignment in the Next CMS;
-2. adds a questionnaire task for each questionnaire and fills in the survey host, the questionnaire's **launch URL** (on the host's launch origin) and its **questionnaire ID**;
+2. adds a questionnaire task for each questionnaire from the template's library, where its survey host is already set, and fills in its **questionnaire ID**;
 3. imports the panel's members (Interface 1).
 
 Eyra checks and publishes the assignment.
@@ -111,7 +108,7 @@ Next uses only the ID token. It does not keep or use the panel's access token, s
 ### 3.1 Flow
 
 1. A signed-in participant taps **Start** on a questionnaire task.
-2. Next creates a **launch token** and redirects the participant's browser (`GET`) to the task's launch URL with the token added as the query parameter `launch_token`.
+2. Next creates a **launch token** and redirects the participant's browser (`GET`) to the survey host's launch URL with the token added as the query parameter `launch_token`. Next only launches a participant who signed in through the survey host's own sign-in; anyone else is asked to sign in there first.
 3. The survey host verifies the token (§3.3), decides whether the participant may take the questionnaire, and opens it — however it likes.
 4. When the participant finishes or stops, the host sends them back to the token's `return_url` with a result (§4).
 
@@ -125,7 +122,7 @@ A JWT signed by Next with an asymmetric key (`ES256` or `RS256`). Its header car
 |---|---|
 | `iss` | Next's issuer. |
 | `aud` | The survey host's audience. |
-| `sub` | The member ID, if the host is registered for the participant's panel and the panel's sign-in proved it; otherwise the participant ID (§Setup). |
+| `sub` | The member ID: the `sub` the survey host's own sign-in issued for this participant. |
 | `questionnaire_id` | The questionnaire ID from the task. |
 | `return_url` | Where the host sends the participant back to (§4.3). |
 | `jti` | A unique launch ID. The host echoes it in the result. |
@@ -224,9 +221,9 @@ A per-host setting under which Next posts `launch_token` to the launch URL from 
 
 ## Reference survey host
 
-Next provides a reference survey host: a minimal questionnaire that implements interfaces 3 and 4 — it verifies the launch token, shows a few questions, and returns a signed result by redirect and webhook. It is the counterpart of Next's conformance tests, a demonstration, and a working example for makers of survey software.
+Next provides a reference survey host: a minimal questionnaire, with a test sign-in of its own, that implements interfaces 2 to 4 — it signs participants in, verifies the launch token, shows a few questions, and returns a signed result by redirect and webhook. It is the counterpart of Next's conformance tests, a demonstration, and a working example for makers of survey software.
 
-Survey tools that can't implement interfaces 3 and 4 can still be linked through Next's unsigned questionnaire task (a URL with the participant ID and a callback), without the guarantees of this contract.
+Survey tools without their own sign-in, or that can't implement interfaces 3 and 4, are linked through Next's plain questionnaire task (a URL with Next's participant ID and a callback), without the guarantees of this contract.
 
 ## What a panel implements
 
@@ -235,6 +232,7 @@ Survey tools that can't implement interfaces 3 and 4 can still be linked through
 
 ## What a survey host implements
 
-1. A launch URL that verifies Next's launch token and opens the questionnaire.
-2. A redirect back to `return_url` with a result token signed with its private key, and the matching public keys: a published key set, or keys given to Eyra.
-3. Recommended: the result webhook.
+1. Everything a panel implements: its own sign-in, whose `sub` is what Next sends back in the launch token.
+2. A launch URL that verifies Next's launch token and opens the questionnaire.
+3. A redirect back to `return_url` with a result token signed with its private key, and the matching public keys: a published key set, or keys given to Eyra.
+4. Recommended: the result webhook.

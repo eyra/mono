@@ -31,13 +31,13 @@ As a survey host for Quest, per the [survey host checklist](../../panels/contrac
 **Once:**
 
 1. Centerdata registers Next as an OpenID Connect client per environment — done for the test environment.
-2. Centerdata gives Eyra its audience, launch origin, result keys and issuer; Eyra registers Centerdata in Next as a panel and as a survey host for that panel, which gets the member ID.
+2. Centerdata gives Eyra its launch URL, audience, result keys and issuer; Eyra registers Quest in Next as an Alliance of the Centerdata organisation, which is also its sign-in.
 3. The Centerdata operator becomes a member of the Centerdata organisation in Next, which shows them the Centerdata study template.
 
 **Per assignment:**
 
 4. The operator creates the assignment in the Next CMS.
-5. The operator adds a questionnaire task for each Quest questionnaire, with Centerdata's launch URL and the questionnaire ID.
+5. The operator adds a LISS questionnaire task for each Quest questionnaire from the Centerdata study template's library and fills in its questionnaire ID.
 6. The operator imports the CSV.
 7. Eyra checks and publishes the assignment.
 
@@ -54,7 +54,7 @@ As a survey host for Quest, per the [survey host checklist](../../panels/contrac
 | OpenID Connect provider (test) | `https://messpanel.test.centerdata.nl`, with discovery. |
 | Next's redirect URI | `<Next base URL>/auth/centerdata/callback` — web and mobile alike. |
 | Sign-in request | Authorization Code with PKCE, scope `email`, client authentication `client_secret_post`. Next requires `sub`, `email` and `email_verified: true`. |
-| Launch origin, audience, result keys, issuer | To be provided by Centerdata. |
+| Launch URL, audience, result keys, issuer | To be provided by Centerdata. |
 
 A LISS member who signs in through Centerdata gets the `liss` profile in Next, which shows them the LISS Home in the app.
 
@@ -65,7 +65,7 @@ v0.1's questions 1–3 (OpenID Connect with PKCE and discovery, a stable `sub`, 
 Remaining:
 
 1. **CSV export.** Can Centerdata export the LISS members selected for an assignment with their `sub`? Who in the Centerdata organisation operates the import in Next?
-2. **Launch and result.** Can Centerdata implement the launch URL and the signed result redirect, and by when? What audience, launch origin, result keys and issuer will it use?
+2. **Launch and result.** Can Centerdata implement the launch URL and the signed result redirect, and by when? What launch URL, audience, result keys and issuer will it use?
 3. **Webhook.** Can Centerdata also send results to Next's webhook?
 4. **Completion without a LISS session.** A member who starts from Next has no session on the LISS site. Centerdata's own bookkeeping (status FINISHED, the payment) must not depend on one.
 5. **Testing.** Which test accounts can reach `completed` on the test environment? Today test accounts never reach FINISHED.

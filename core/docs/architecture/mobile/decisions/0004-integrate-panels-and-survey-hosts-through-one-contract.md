@@ -22,11 +22,10 @@ Centerdata is the contract's first implementer, in both roles.
 ## Consequences
 
 - **One implementation in Next, for every partner.** Adding a panel or a survey host is registration, not code. The questionnaire task, launch and result handling are generic and belong in Mica; no partner name appears in them.
-- **Panels and survey hosts combine freely.** A panel without survey software works with any survey host that implements the contract, including the reference survey host.
 - **Next controls its own interface.** Changes to the contract are Next's to version. A partner can change its internals — its survey software, its own APIs — without breaking Next or coordinating with Eyra.
 - **Next holds no member credentials of a partner.** A breach of Next cannot be used against a partner's APIs. Each side keeps only its own private key and publishes the public one; revoking trust is a key rotation.
 - **Starting a questionnaire doesn't depend on when the member signed in.** It works weeks after sign-in.
-- **A survey host only learns what it needs.** A host registered for a panel gets the member IDs of that panel's members, as proven by the panel's sign-in; any other host, and any other participant, gets Next's participant ID.
+- **A survey host is also its members' identity provider.** It gets back only the `sub` its own sign-in issued, so it never learns anyone else's identifiers. In Next's code it is an Alliance (`Systems.Alliance.Model`) of the panel's organisation, holding launch URL, audience, issuer and result keys; survey tools without a sign-in of their own, such as Qualtrics, stay plain Alliances with an unsigned link.
 - **A member is their `sub`, not their email.** Members are found by the panel's `sub` and enrolled by member ID; an email may be shared (a family), so Next stores `<name>+<sub>@<domain>`.
 - **Who may act for a panel follows from the audience of its study template**: only the panel's organisation creates its assignments and imports its members.
 - **Completion is part of the contract.** Next learns the result on return and, through the webhook, also when the participant never returns; the task's state, reporting and any reward follow from it.
