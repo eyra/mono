@@ -14,6 +14,7 @@ defmodule Systems.Fund.Public do
   alias Frameworks.Utility.Identifier
 
   alias Systems.Account
+  alias Systems.Admin
   alias Systems.Assignment
 
   alias Systems.Fund
@@ -650,21 +651,37 @@ defmodule Systems.Fund.Public do
     )
   end
 
-  def make_test_deposit(
-        %Fund.Model{
-          id: fund_id,
-          currency: %{
-            bank_account: %{
-              id: bank_account_id,
-              account: %{
-                identifier: bank_account
-              }
-            }
-          },
-          available: %{identifier: fund_account}
-        },
-        %Fund.DepositModel{amount: amount, reference: reference}
-      ) do
+  @doc """
+  Credits a fund from its currency's bank account without a payment. Only a
+  system admin may do this: the balance is what funding and budget checks read.
+  """
+  def make_test_deposit(fund, deposit, by) do
+    if Admin.Public.admin?(by) do
+      enter_test_deposit(fund, deposit)
+    else
+      {:error, :forbidden}
+    end
+  end
+
+  defp enter_test_deposit(%Fund.Model{currency: %{bank_account: nil}}, _deposit) do
+    {:error, :no_bank_account}
+  end
+
+  defp enter_test_deposit(
+         %Fund.Model{
+           id: fund_id,
+           currency: %{
+             bank_account: %{
+               id: bank_account_id,
+               account: %{
+                 identifier: bank_account
+               }
+             }
+           },
+           available: %{identifier: fund_account}
+         },
+         %Fund.DepositModel{amount: amount, reference: reference}
+       ) do
     amount = String.to_integer(amount)
 
     transaction = %{
