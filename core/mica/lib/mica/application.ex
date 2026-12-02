@@ -10,9 +10,7 @@ defmodule Mica.Application do
   def start(_type, _args) do
     Appsignal.Logger.Handler.add("core")
 
-    # Reports a crash in mount, handle_params, handle_event or render, and in a
-    # live component, with the view and event it happened in.
-    Appsignal.Phoenix.LiveView.attach()
+    Mica.AppSignal.LiveView.attach()
 
     Mica.AppSignal.TelemetryHandler.attach()
 
