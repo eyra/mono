@@ -160,6 +160,7 @@
   {:post, "/user/account/native/photo", Systems.Account.NativeController, :photo, "native", nil},
   {:delete, "/user/account/native/session", Systems.Account.NativeController, :sign_out, "native",
    nil},
+  {:get, "/.well-known/jwks.json", Systems.Account.Auth.KeySetController, :show, "key_set", nil},
   {:get, "/notify/open/:id", Systems.Notify.Controller, :show, "", nil},
   {:post, "/notify/open/:id", Systems.Notify.Controller, :open, "", nil},
   {:get, "/graphite/leaderboard/:id/content", Phoenix.LiveView.Plug,
