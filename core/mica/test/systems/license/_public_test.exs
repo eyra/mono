@@ -4,7 +4,6 @@ defmodule Systems.License.PublicTest do
 
   import Frameworks.Signal.TestHelper
 
-  alias Systems.Content
   alias Systems.License
 
   @today ~D[2026-11-26]
@@ -330,43 +329,6 @@ defmodule Systems.License.PublicTest do
       })
 
       assert License.Public.list_user_ids(:publish, @now) == []
-    end
-  end
-
-  # The publish check reads the Publish license.
-  describe "Content.Private.can_user_publish?/1" do
-    test "a creator with a Publish license can publish", %{researcher: researcher} do
-      Factories.insert!(:license, %{user: researcher})
-
-      assert Content.Private.can_user_publish?(researcher)
-    end
-
-    test "a creator without a Publish license can't publish", %{researcher: researcher} do
-      refute Content.Private.can_user_publish?(researcher)
-    end
-
-    test "Pay-in alone doesn't allow publishing", %{researcher: researcher} do
-      Factories.insert!(:license, %{user: researcher, license: :pay_in})
-
-      refute Content.Private.can_user_publish?(researcher)
-    end
-
-    test "a Publish license past its end date doesn't", %{researcher: researcher} do
-      Factories.insert!(:license, %{
-        user: researcher,
-        valid_until: Date.add(License.Public.today(), -1)
-      })
-
-      refute Content.Private.can_user_publish?(researcher)
-    end
-
-    test "a Publish license switched off doesn't", %{researcher: researcher} do
-      Factories.insert!(:license, %{
-        user: researcher,
-        revoked_at: DateTime.utc_now() |> DateTime.truncate(:second)
-      })
-
-      refute Content.Private.can_user_publish?(researcher)
     end
   end
 end

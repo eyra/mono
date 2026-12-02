@@ -4,7 +4,6 @@ defmodule Next.Systems.Graphite.LeaderboardContentPageBuilder do
 
   use Gettext, backend: MicaWeb.Gettext
   alias Frameworks.Concept
-  alias Systems.Content
   alias Next.Systems.Graphite
 
   def view_model(%Graphite.LeaderboardModel{id: id} = leaderboard, %{branch: branch} = assigns) do
@@ -72,7 +71,7 @@ defmodule Next.Systems.Graphite.LeaderboardContentPageBuilder do
           action: publish_action,
           face: %{type: :icon, icon: :publish, alt: dgettext("eyra-graphite", "preview.button")}
         },
-        handle_click: &handle_publish/1
+        handle_click: &handle_publish(&1, :publish)
       },
       retract: %{
         label: %{

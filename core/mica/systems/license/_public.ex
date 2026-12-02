@@ -74,8 +74,23 @@ defmodule Systems.License.Public do
   switched off, `{:license_ended, :pay_in}` past its end date). The grounds
   are what the pay-in rests on: `%{license: License.Model, membership:
   Org.MembershipModel}`, the oldest current research-institute membership.
+
+  `:publish`, on any target, for a study, an advert's own publish and a
+  leaderboard: the user has the Publish license on (`{:no_license, :publish}`,
+  `{:license_ended, :publish}`). Membership of a research institute and a
+  place on a pool's list aren't needed. The grounds are `%{license:
+  License.Model}`.
   """
   def check(user, action, target, now \\ DateTime.utc_now())
+
+  def check(%User{} = user, :publish, %{} = _target, %DateTime{} = now) do
+    license = get_current(user, :publish)
+
+    case license_reason(license, :publish, today(now)) do
+      nil -> {:ok, %{license: license}}
+      reason -> {:error, [reason]}
+    end
+  end
 
   def check(%User{} = user, :pay_in, %{pool: _pool}, %DateTime{} = now) do
     membership = Org.Public.get_research_institute_membership(user)
