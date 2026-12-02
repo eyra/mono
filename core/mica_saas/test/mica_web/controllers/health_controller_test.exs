@@ -41,6 +41,19 @@ defmodule MicaSaasWeb.HealthControllerTest do
       refute log =~ "HealthController"
     end
 
+    test "that fails logs its Sent line as an error", %{conn: conn} do
+      # Return the database connection so the check query will fail.
+      Ecto.Adapters.SQL.Sandbox.checkin(Mica.Repo)
+
+      log =
+        capture_log(fn ->
+          conn = get(conn, "/.status/health")
+          assert text_response(conn, 500) == "error connecting to database"
+        end)
+
+      assert log =~ ~r/\[error\] Sent 500 in/
+    end
+
     test "is not counted by AppSignal", %{conn: conn} do
       conn = get(conn, "/.status/health")
 

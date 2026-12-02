@@ -30,9 +30,15 @@ defmodule MicaWeb.Endpoint do
 
   @doc """
   The level of the request log lines (`GET /path`, `Sent 200 in 1ms`) for `conn`.
-  The health check isn't logged: each host's local proxy calls it about 149 times
-  a minute, which would make it nearly all of the request log.
+  A passing health check isn't logged: each host's local proxy calls it about 149
+  times a minute, which would make it nearly all of the request log. A failing
+  one (500 or higher) logs its `Sent` line as an error; the `GET` line is written
+  before the status is known, so it never is.
   """
+  def log_level(%Plug.Conn{path_info: [".status", "health"], status: status})
+      when is_integer(status) and status >= 500,
+      do: :error
+
   def log_level(%Plug.Conn{path_info: [".status", "health"]}), do: false
   def log_level(%Plug.Conn{}), do: :info
 
