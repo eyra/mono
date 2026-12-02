@@ -173,3 +173,15 @@ msgstr "Hij is afgelopen op %{date}. Je kunt geen nieuwe studies publiceren. Lop
 #, elixir-autogen, elixir-format
 msgid "license.ended.title"
 msgstr "Je licentie %{license} is afgelopen"
+
+#, elixir-autogen, elixir-format
+msgid "pool.create_studies.cta"
+msgstr "Naar projecten"
+
+#, elixir-autogen, elixir-format
+msgid "pool.create_studies.description"
+msgstr "Je bent toegevoegd aan de onderzoekerslijst van %{pool}."
+
+#, elixir-autogen, elixir-format
+msgid "pool.create_studies.title"
+msgstr "Je kunt nu %{pool}-studies maken"
