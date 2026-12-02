@@ -11,16 +11,25 @@ defmodule Systems.Alliance.ToolViewBuilder do
   - tool: The Alliance tool model (not used, url comes from context)
   - assigns: Contains title, description, and url from LiveContext
   """
-  def view_model(_tool, %{title: title, description: description, url: url}) do
+  def view_model(_tool, %{title: title, description: description, url: url} = assigns) do
     %{
       title: title,
       description: description,
       url: url,
-      button: build_button(url)
+      button: build_button(url, assigns)
     }
   end
 
-  defp build_button(url) do
+  # A signed launch (`navigate?`) is a plain link: the click itself goes to Next's launch
+  # route, once, without the `start_tool` event opening it a second time
+  defp build_button(url, %{navigate?: true}) do
+    %{
+      action: %{type: :http_get, to: url, target: "_self"},
+      face: %{type: :primary, label: dgettext("eyra-alliance", "tool.button")}
+    }
+  end
+
+  defp build_button(url, _assigns) do
     %{
       action: %{
         type: :http_get,

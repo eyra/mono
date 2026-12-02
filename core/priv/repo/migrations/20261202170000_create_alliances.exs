@@ -25,6 +25,8 @@ defmodule Mica.Repo.Migrations.CreateAlliances do
       add(:questionnaire_id, :string)
     end
 
+    create(index(:alliance_tools, [:alliance_id]))
+
     create table(:alliance_launches) do
       add(:jti, :string, null: false)
       add(:alliance_id, references(:alliances, on_delete: :delete_all), null: false)
@@ -37,12 +39,14 @@ defmodule Mica.Repo.Migrations.CreateAlliances do
 
     create(unique_index(:alliance_launches, [:jti]))
     create(index(:alliance_launches, [:task_id]))
+    create(index(:alliance_launches, [:alliance_id]))
 
     create table(:alliance_results) do
       add(:launch_id, references(:alliance_launches, on_delete: :delete_all), null: false)
       add(:status, :string, null: false)
-      add(:reason, :string)
-      add(:jti, :string, null: false)
+      # The Alliance chooses both; text, so a long one can't make the insert fail
+      add(:reason, :text)
+      add(:jti, :text, null: false)
       add(:expires_at, :utc_datetime, null: false)
       timestamps(updated_at: false)
     end

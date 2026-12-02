@@ -69,6 +69,40 @@ defmodule Systems.Alliance.KeySetTest do
     assert Agent.get(counter, & &1) == 1
   end
 
+  # As if the set was fetched and last tried `seconds` ago
+  defp cache_aged(alliance, keys, seconds) do
+    at = System.monotonic_time(:second) - seconds
+
+    :persistent_term.put(
+      Alliance.KeySet.cache_key(alliance.id, alliance.result_jwks_url),
+      %{keys: keys, fetched_at: at, attempted_at: at}
+    )
+  end
+
+  test "keeps the last good keys when a refresh fails", %{bypass: bypass} do
+    %{"kid" => kid} = jwk = jwk()
+    alliance = alliance(bypass)
+    cache_aged(alliance, [jwk], 400)
+    Bypass.expect(bypass, "GET", "/jwks.json", &Plug.Conn.resp(&1, 500, ""))
+
+    assert {:ok, ^jwk} = Alliance.KeySet.key(alliance, kid)
+  end
+
+  test "many tokens with an unknown kid at once fetch the set once", %{
+    bypass: bypass,
+    counter: counter
+  } do
+    alliance = alliance(bypass)
+    cache_aged(alliance, [jwk()], 120)
+    serve(bypass, [jwk()], counter)
+
+    1..10
+    |> Task.async_stream(fn _ -> Alliance.KeySet.key(alliance, "unknown") end)
+    |> Stream.run()
+
+    assert Agent.get(counter, & &1) == 1
+  end
+
   test "finds nothing when the Alliance's set can't be fetched", %{bypass: bypass} do
     Bypass.expect(bypass, "GET", "/jwks.json", &Plug.Conn.resp(&1, 500, ""))
 

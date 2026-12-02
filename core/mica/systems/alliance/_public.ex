@@ -134,8 +134,8 @@ defmodule Systems.Alliance.Public do
       )
       when is_binary(questionnaire_id) do
     with {:ok, sub} <- sub(user, alliance),
-         {:ok, launch} <- insert_launch(alliance, task, sub, questionnaire_id),
-         {:ok, token} <- sign_launch(launch, alliance, issuer, return_url) do
+         {:ok, token} <-
+           record_and_sign(alliance, task, sub, questionnaire_id, issuer, return_url) do
       {:ok, launch_url(alliance, token)}
     end
   end
@@ -164,6 +164,21 @@ defmodule Systems.Alliance.Public do
       {_method, module} -> {:ok, module}
       nil -> :error
     end
+  end
+
+  # No launch is kept that wasn't signed
+  defp record_and_sign(alliance, task, sub, questionnaire_id, issuer, return_url) do
+    # A function transaction, for the row lock and the rollback; nothing in it needs
+    # Observatory updates of its own (Repo.commit/2 takes a Multi)
+    # credo:disable-for-next-line Credo.Check.Warning.NoRepoTransaction
+    Repo.transaction(fn ->
+      with {:ok, launch} <- insert_launch(alliance, task, sub, questionnaire_id),
+           {:ok, token} <- sign_launch(launch, alliance, issuer, return_url) do
+        token
+      else
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
   end
 
   defp insert_launch(
@@ -210,10 +225,17 @@ defmodule Systems.Alliance.Public do
     )
   end
 
+  # The registered URL as it is, with the token appended to its query
   defp launch_url(%Alliance.Model{launch_url: launch_url}, token) do
-    uri = URI.parse(launch_url)
-    query = URI.decode_query(uri.query || "") |> Map.put("launch_token", token)
-    URI.to_string(%URI{uri | query: URI.encode_query(query)})
+    parameter = "launch_token=" <> URI.encode_www_form(token)
+
+    case URI.parse(launch_url) do
+      %URI{query: query} = uri when query in [nil, ""] ->
+        URI.to_string(%URI{uri | query: parameter})
+
+      %URI{query: query} = uri ->
+        URI.to_string(%URI{uri | query: query <> "&" <> parameter})
+    end
   end
 
   @doc """
@@ -228,20 +250,42 @@ defmodule Systems.Alliance.Public do
     end
   end
 
-  defp record(%{launch: %Alliance.LaunchModel{id: launch_id} = launch, status: status} = result) do
+  # One transaction, with the task locked: the result and its effect on the task are
+  # recorded together, and two results for one task are applied one after the other.
+  defp record(
+         %{launch: %Alliance.LaunchModel{task_id: task_id} = launch, status: status} = result
+       ) do
+    # A function transaction, for the row lock and the rollback (Repo.commit/2 takes a
+    # Multi); the task update inside commits its own Observatory updates
+    # credo:disable-for-next-line Credo.Check.Warning.NoRepoTransaction
+    Repo.transaction(fn ->
+      task = lock_task(task_id)
+
+      with :ok <- new_result(result),
+           {:ok, task} <- apply_status(task, status) do
+        %{launch: launch, status: status, task: task}
+      else
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  defp lock_task(task_id),
+    do: Repo.one!(from(task in Crew.TaskModel, where: task.id == ^task_id, lock: "FOR UPDATE"))
+
+  # A result Next already has for this launch and status is applied as it is (applying
+  # it again changes nothing); another result reusing a `jti` is refused.
+  defp new_result(
+         %{launch: %Alliance.LaunchModel{id: launch_id}, status: status, jti: jti} = result
+       ) do
     cond do
-      Repo.get_by(Alliance.ResultModel, launch_id: launch_id, status: status) ->
-        {:ok, %{launch: launch, status: status, task: task(launch)}}
-
-      Repo.get_by(Alliance.ResultModel, jti: result.jti) ->
-        {:error, :replayed}
-
-      true ->
-        insert_and_apply(result)
+      Repo.get_by(Alliance.ResultModel, launch_id: launch_id, status: status) -> :ok
+      Repo.get_by(Alliance.ResultModel, jti: jti) -> {:error, :replayed}
+      true -> insert_result(result)
     end
   end
 
-  defp insert_and_apply(%{
+  defp insert_result(%{
          launch: launch,
          status: status,
          reason: reason,
@@ -258,25 +302,27 @@ defmodule Systems.Alliance.Public do
     |> Ecto.Changeset.put_assoc(:launch, launch)
     |> Repo.insert()
     |> case do
-      {:ok, _result} ->
-        {:ok, %{launch: launch, status: status, task: apply_status(task(launch), status)}}
-
-      {:error, %Ecto.Changeset{}} ->
-        record(%{launch: launch, status: status, jti: jti})
+      {:ok, _result} -> :ok
+      {:error, %Ecto.Changeset{}} -> {:error, :invalid_result}
     end
   end
 
-  defp task(%Alliance.LaunchModel{task_id: task_id}), do: Repo.get!(Crew.TaskModel, task_id)
-
-  defp apply_status(%Crew.TaskModel{status: :pending} = task, :completed),
-    do: Crew.Public.complete_task!(task)
-
-  defp apply_status(%Crew.TaskModel{status: :pending} = task, :unavailable) do
-    {:ok, %{crew_task: task}} = Crew.Public.make_task_unavailable(task)
-    task
+  # `completed` and `unavailable` end a pending task; nothing changes a task that ended
+  defp apply_status(%Crew.TaskModel{status: :pending} = task, :completed) do
+    case Crew.Public.complete_task(task) do
+      {:ok, %{crew_task: task}} -> {:ok, task}
+      _error -> {:error, :task_not_updated}
+    end
   end
 
-  defp apply_status(%Crew.TaskModel{} = task, _status), do: task
+  defp apply_status(%Crew.TaskModel{status: :pending} = task, :unavailable) do
+    case Crew.Public.make_task_unavailable(task) do
+      {:ok, %{crew_task: task}} -> {:ok, task}
+      _error -> {:error, :task_not_updated}
+    end
+  end
+
+  defp apply_status(%Crew.TaskModel{} = task, _status), do: {:ok, task}
 end
 
 defimpl Mica.Persister, for: Systems.Alliance.ToolModel do

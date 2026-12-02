@@ -59,6 +59,7 @@ defmodule Systems.Alliance.LaunchAndResultTest do
      next_key: next_key,
      host_key: host_key,
      alliance: alliance,
+     assignment: assignment,
      tool: tool,
      task: task,
      user: user}
@@ -216,6 +217,24 @@ defmodule Systems.Alliance.LaunchAndResultTest do
       assert {:error, :no_signing_key} =
                Alliance.Public.launch(ctx.tool, ctx.task, ctx.user, @context)
     end
+
+    test "keeps no launch when it couldn't sign it", ctx do
+      Mica.Env.put(SigningKey, keys: [])
+      {:error, :no_signing_key} = Alliance.Public.launch(ctx.tool, ctx.task, ctx.user, @context)
+
+      assert Repo.aggregate(Alliance.LaunchModel, :count) == 0
+    end
+
+    test "appends the token to the registered query as it is", ctx do
+      ctx.alliance
+      |> Ecto.Changeset.change(launch_url: "#{@host}/launch?b=2&a=x%20y")
+      |> Repo.update!()
+
+      tool = Repo.preload(ctx.tool, :alliance, force: true)
+      {:ok, url} = Alliance.Public.launch(tool, ctx.task, ctx.user, @context)
+
+      assert String.starts_with?(url, "#{@host}/launch?b=2&a=x%20y&launch_token=")
+    end
   end
 
   describe "record_result/2" do
@@ -238,6 +257,13 @@ defmodule Systems.Alliance.LaunchAndResultTest do
 
       assert {:ok, %{status: :unavailable}} = Alliance.Public.record_result(token, @issuer)
       assert task_status(ctx.task) == :unavailable
+    end
+
+    test "a participant whose task ended unavailable has the status unavailable", ctx do
+      token = result_token(ctx.host_key, launch!(ctx), %{"status" => "unavailable"})
+      {:ok, _} = Alliance.Public.record_result(token, @issuer)
+
+      assert Assignment.Public.status(ctx.assignment, ctx.user) == :unavailable
     end
 
     test "incomplete leaves the task open", ctx do
@@ -313,6 +339,53 @@ defmodule Systems.Alliance.LaunchAndResultTest do
       {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, claims), @issuer)
 
       assert task_status(ctx.task) == :unavailable
+    end
+
+    test "applies a result it stored earlier but never applied to the task", ctx do
+      %{"jti" => launch_jti} = claims = launch!(ctx)
+      launch = Repo.get_by!(Alliance.LaunchModel, jti: launch_jti)
+
+      Repo.insert!(%Alliance.ResultModel{
+        launch: launch,
+        status: :completed,
+        jti: "stored-earlier",
+        expires_at: DateTime.add(DateTime.utc_now(:second), 300)
+      })
+
+      {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, claims), @issuer)
+
+      assert task_status(ctx.task) == :completed
+    end
+
+    test "keeps a reason longer than 255 characters", ctx do
+      reason = String.duplicate("r", 300)
+
+      token =
+        result_token(ctx.host_key, launch!(ctx), %{"status" => "unavailable", "reason" => reason})
+
+      assert {:ok, %{status: :unavailable}} = Alliance.Public.record_result(token, @issuer)
+      assert %Alliance.ResultModel{reason: ^reason} = Repo.one(Alliance.ResultModel)
+    end
+
+    test "accepts a jti longer than 255 characters", ctx do
+      token = result_token(ctx.host_key, launch!(ctx), %{"jti" => String.duplicate("j", 300)})
+
+      assert {:ok, %{status: :completed}} = Alliance.Public.record_result(token, @issuer)
+    end
+
+    test "of two final results for two launches of one task, the first ends it", ctx do
+      first = launch!(ctx)
+      second = launch!(ctx)
+
+      {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, first), @issuer)
+
+      {:ok, _} =
+        Alliance.Public.record_result(
+          result_token(ctx.host_key, second, %{"status" => "unavailable"}),
+          @issuer
+        )
+
+      assert task_status(ctx.task) == :completed
     end
 
     test "refuses an expired token", ctx do

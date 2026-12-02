@@ -1,15 +1,18 @@
 defmodule Systems.Alliance.KeySet do
   @moduledoc """
   The public keys that verify an Alliance's result tokens: the JWK Set Eyra stored for it,
-  or the one it publishes at `result_jwks_url`. A published set is fetched once and kept
-  for 5 minutes; an unknown `kid` fetches it again, at most once a minute, so a rotated
-  key works at once without letting a stream of bad tokens hammer the platform.
+  or the one it publishes at `result_jwks_url`.
+
+  A published set is fetched once and kept for 5 minutes. An unknown `kid` fetches it
+  again, so a rotated key works at once. Fetches are limited to one at a time and at most
+  one a minute per Alliance on each node, however many tokens arrive at once, and a failed
+  fetch keeps the last good keys.
   """
 
   alias Systems.Alliance
 
   @max_age_seconds 300
-  @refetch_after_seconds 60
+  @retry_after_seconds 60
   @timeout_ms 5_000
 
   @doc "The JWK with `kid` for `alliance`, or `:error`."
@@ -19,9 +22,8 @@ defmodule Systems.Alliance.KeySet do
 
   def key(%Alliance.Model{id: id, result_jwks_url: url}, kid)
       when is_binary(url) and is_binary(kid) do
-    with :error <- find(cached_keys(id, url), kid),
-         {:ok, keys} <- refetch(id, url) do
-      find(keys, kid)
+    with :error <- find(current_keys(id, url), kid) do
+      find(refresh(id, url), kid)
     end
   end
 
@@ -32,37 +34,44 @@ defmodule Systems.Alliance.KeySet do
     end
   end
 
-  defp cached_keys(id, url) do
+  defp current_keys(id, url) do
     case cached(id, url) do
-      {keys, fetched_at} ->
-        if age(fetched_at) < @max_age_seconds, do: keys, else: fetched_keys(id, url)
+      %{keys: keys, fetched_at: fetched_at} when is_integer(fetched_at) ->
+        if age(fetched_at) < @max_age_seconds, do: keys, else: refresh(id, url)
 
-      nil ->
-        fetched_keys(id, url)
+      _ ->
+        refresh(id, url)
     end
   end
 
-  defp refetch(id, url) do
+  # One refresh at a time per Alliance on this node; a request that waited for another
+  # refresh uses its outcome, since that attempt is less than a minute old.
+  defp refresh(id, url) do
+    :global.trans({{__MODULE__, id, url}, self()}, fn -> refresh_unlocked(id, url) end, [node()])
+  end
+
+  defp refresh_unlocked(id, url) do
     case cached(id, url) do
-      {_keys, fetched_at} ->
-        if age(fetched_at) >= @refetch_after_seconds,
-          do: {:ok, fetched_keys(id, url)},
-          else: :error
+      %{keys: keys, attempted_at: attempted_at} ->
+        if age(attempted_at) < @retry_after_seconds, do: keys, else: fetch_and_keep(id, url)
 
       nil ->
-        {:ok, fetched_keys(id, url)}
+        fetch_and_keep(id, url)
     end
   end
 
-  defp fetched_keys(id, url) do
-    keys =
+  defp fetch_and_keep(id, url) do
+    now = System.monotonic_time(:second)
+    previous = cached(id, url) || %{keys: [], fetched_at: nil}
+
+    entry =
       case fetch(url) do
-        {:ok, keys} -> keys
-        :error -> []
+        {:ok, keys} -> %{keys: keys, fetched_at: now, attempted_at: now}
+        :error -> Map.put(previous, :attempted_at, now)
       end
 
-    :persistent_term.put(cache_key(id, url), {keys, System.monotonic_time(:second)})
-    keys
+    :persistent_term.put(cache_key(id, url), entry)
+    entry.keys
   end
 
   defp fetch(url) do
@@ -79,6 +88,10 @@ defmodule Systems.Alliance.KeySet do
   end
 
   defp cached(id, url), do: :persistent_term.get(cache_key(id, url), nil)
-  defp cache_key(id, url), do: {__MODULE__, id, url}
-  defp age(fetched_at), do: System.monotonic_time(:second) - fetched_at
+
+  @doc false
+  # The cache entry of an Alliance's published key set, for tests.
+  def cache_key(id, url), do: {__MODULE__, id, url}
+
+  defp age(at), do: System.monotonic_time(:second) - at
 end

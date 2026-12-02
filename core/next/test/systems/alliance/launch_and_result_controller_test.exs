@@ -4,6 +4,7 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
 
   alias Mica.Factories
   alias Mica.Repo
+  alias Systems.Account
   alias Systems.Account.Auth.Centerdata
   alias Systems.Account.Auth.SigningKey
   alias Systems.Alliance
@@ -49,8 +50,16 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
     Repo.insert!(%Centerdata.UserModel{user: user, sub: @sub, email: user.email})
 
     {:ok, conn: conn, user: _user} = login(user, ctx)
+    conn = signed_in_through_centerdata(conn, user)
 
-    {:ok, conn: conn, host_key: host_key, assignment: assignment, tool: tool, task: task}
+    {:ok,
+     conn: conn, user: user, host_key: host_key, assignment: assignment, tool: tool, task: task}
+  end
+
+  # A session that Centerdata's sign-in started, as `UserAuth.log_in_user/4` stores it
+  defp signed_in_through_centerdata(conn, user) do
+    token = Account.Public.generate_user_session_token(user, :browser, "centerdata")
+    Plug.Conn.put_session(conn, :user_token, token)
   end
 
   defp launch_claims(conn, %{id: tool_id}) do
@@ -100,6 +109,32 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
     } do
       assert %{"sub" => @sub, "aud" => @host, "questionnaire_id" => "sel1"} =
                launch_claims(conn, tool)
+    end
+
+    test "sends a session that Centerdata's sign-in didn't start to that sign-in first", %{
+      conn: conn,
+      tool: %{id: tool_id},
+      user: user
+    } do
+      token = Account.Public.generate_user_session_token(user)
+
+      conn =
+        conn |> Plug.Conn.put_session(:user_token, token) |> get("/alliance/launch/#{tool_id}")
+
+      assert redirected_to(conn) == "/auth/centerdata"
+      assert get_session(conn, :user_return_to) == "/alliance/launch/#{tool_id}"
+    end
+
+    test "doesn't start the task before the participant signed in through Centerdata", %{
+      conn: conn,
+      tool: tool,
+      task: task,
+      user: user
+    } do
+      token = Account.Public.generate_user_session_token(user)
+      conn |> Plug.Conn.put_session(:user_token, token) |> get("/alliance/launch/#{tool.id}")
+
+      assert task(task).started_at == nil
     end
 
     test "starts the task", %{conn: conn, tool: tool, task: task} do
@@ -169,6 +204,22 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
 
       assert conn.status == 204
       assert task(task).status == :unavailable
+    end
+
+    test "accepts a host that asks for application/jwt back", %{
+      conn: conn,
+      tool: tool,
+      host_key: host_key
+    } do
+      token = result_token(host_key, launch_claims(conn, tool), "completed")
+
+      conn =
+        NextWeb.ConnCase.build_conn()
+        |> put_req_header("content-type", "application/jwt")
+        |> put_req_header("accept", "application/jwt")
+        |> post("/api/alliance/results", token)
+
+      assert conn.status == 204
     end
 
     test "answers 204 again for a result it already has", %{

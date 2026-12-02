@@ -87,6 +87,15 @@ defmodule Systems.Alliance.ToolModelTest do
       refute Ecto.Changeset.changed?(changeset, :alliance_id)
     end
 
+    test "the CMS form can't set the questionnaire ID" do
+      changeset =
+        Alliance.ToolModel.changeset(%Alliance.ToolModel{}, :auto_save, %{
+          questionnaire_id: "sel1"
+        })
+
+      refute Ecto.Changeset.changed?(changeset, :questionnaire_id)
+    end
+
     test "a copy keeps the Alliance and the questionnaire ID" do
       changeset =
         Alliance.ToolModel.changeset(%Alliance.ToolModel{}, :copy, %{

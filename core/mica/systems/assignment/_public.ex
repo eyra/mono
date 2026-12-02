@@ -687,6 +687,8 @@ defmodule Systems.Assignment.Public do
     cond do
       Enum.member?(statuses, :rejected) -> :rejected
       Enum.member?(statuses, :pending) -> :pending
+      # Ended without completion (an Alliance couldn't take the participant): no reward
+      Enum.member?(statuses, :unavailable) -> :unavailable
       Enum.member?(statuses, :completed) -> :completed
       true -> :accepted
     end

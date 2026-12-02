@@ -35,6 +35,9 @@ defmodule Systems.Account.SignInHandoff do
   that takes it answers, otherwise `log_in_user` does.
   """
   def sign_in(conn, provider, user, first_time?, log_in_user) when is_atom(provider) do
+    # The session this sign-in starts records `provider` (`UserAuth.log_in_user_without_redirect/3`)
+    conn = put_sign_in_method(conn, provider)
+
     case ask(& &1.hand_off(conn, provider, user, first_time?)) do
       {:ok, conn} -> conn
       :skip -> log_in_user.(conn, user, first_time?)
@@ -53,6 +56,10 @@ defmodule Systems.Account.SignInHandoff do
       :skip -> otherwise.(conn)
     end
   end
+
+  @doc "Marks `conn` as a sign-in through `provider`, for the session it starts."
+  def put_sign_in_method(conn, provider) when is_atom(provider),
+    do: Plug.Conn.put_private(conn, :sign_in_method, Atom.to_string(provider))
 
   defp ask(hand_off) do
     Enum.find_value(Mica.SaaS.sign_in_handoffs(), :skip, fn handoff ->

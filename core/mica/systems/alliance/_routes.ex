@@ -13,8 +13,8 @@ defmodule Systems.Alliance.Routes do
         get("/alliance/return", ResultController, :return)
       end
 
+      # No pipeline: a host may send any Accept header, such as application/jwt
       scope "/", Systems.Alliance do
-        pipe_through([:api])
         post("/api/alliance/results", ResultController, :create)
       end
     end

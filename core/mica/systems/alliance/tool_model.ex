@@ -52,7 +52,7 @@ defmodule Systems.Alliance.ToolModel do
   end
 
   @operational_fields ~w(url)a
-  @fields ~w(url questionnaire_id)a
+  @fields ~w(url)a
   @required_fields ~w()a
 
   @impl true
@@ -78,13 +78,13 @@ defmodule Systems.Alliance.ToolModel do
 
   def changeset(tool, _, params) do
     tool
-    |> cast(params, [:director, :alliance_id])
+    |> cast(params, [:director, :alliance_id, :questionnaire_id])
     |> cast(params, @fields)
   end
 
   def changeset(tool, params) do
     tool
-    |> cast(params, @fields)
+    |> cast(params, @fields ++ [:questionnaire_id])
   end
 
   def validate(changeset) do

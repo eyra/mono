@@ -65,7 +65,12 @@ defmodule Systems.Assignment.ToolViewFactory do
        )
        when not is_nil(alliance_id) do
     description = dgettext("eyra-alliance", "tool.description")
-    LiveContext.extend(context, %{url: ~m"/alliance/launch/#{id}", description: description})
+
+    LiveContext.extend(context, %{
+      url: ~m"/alliance/launch/#{id}",
+      description: description,
+      navigate?: true
+    })
   end
 
   # Alliance tool: add url (with participant) and description
@@ -75,7 +80,7 @@ defmodule Systems.Assignment.ToolViewFactory do
     url = build_alliance_url(base_url, participant)
     description = dgettext("eyra-alliance", "tool.description")
 
-    LiveContext.extend(context, %{url: url, description: description})
+    LiveContext.extend(context, %{url: url, description: description, navigate?: false})
   end
 
   # Feldspar tool: start screen description of a template added by the SaaS, nil for the default

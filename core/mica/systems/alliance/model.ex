@@ -49,16 +49,28 @@ defmodule Systems.Alliance.Model do
   end
 
   defp validate_url(changeset, field) do
-    validate_change(changeset, field, fn _, url ->
-      case URI.new(url) do
-        {:ok, %URI{scheme: scheme, host: host}}
-        when scheme in ["https", "http"] and host != nil ->
-          []
+    schemes = schemes()
 
-        _ ->
-          [{field, "must be an http(s) URL"}]
-      end
+    validate_change(changeset, field, fn _, url ->
+      if allowed_url?(url, schemes), do: [], else: [{field, "must be an https URL"}]
     end)
+  end
+
+  defp allowed_url?(url, schemes) do
+    case URI.new(url) do
+      {:ok, %URI{scheme: scheme, host: host}} when is_binary(host) and host != "" ->
+        scheme in schemes
+
+      _ ->
+        false
+    end
+  end
+
+  # http only where config allows it: development and tests, never a deployment
+  defp schemes do
+    if Keyword.get(Mica.Env.get(__MODULE__, []), :allow_http, false),
+      do: ["https", "http"],
+      else: ["https"]
   end
 
   defp validate_result_keys(changeset) do
