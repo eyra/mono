@@ -11,15 +11,21 @@ defmodule Systems.Assignment.PaidSlotsLogic do
       `format_cents/1`, etc.) are called directly from the parent's
       `update/2` and render.
 
+  Adding participants, resuming a payment and confirming a pay-in each ask
+  `License.Public.check/4` for the signed-in user first; when it refuses,
+  the block shows every reason (`pay_in_reasons`) and nothing goes ahead.
+
   All state lives on the parent component's socket; this module owns
   none.
   """
 
   use Gettext, backend: MicaWeb.Gettext
+  use MicaWeb, :verified_routes
 
   alias Systems.Assignment
   alias Systems.Assignment.CurrencyHelpers
   alias Systems.Fund
+  alias Systems.License
 
   defmacro __using__(_opts) do
     quote do
@@ -30,6 +36,7 @@ defmodule Systems.Assignment.PaidSlotsLogic do
       def compose(:pay_in_request_form, %{
             assignment: assignment,
             user: user,
+            pool: pool,
             active_currency: active_currency,
             transactions: transactions
           }) do
@@ -38,6 +45,7 @@ defmodule Systems.Assignment.PaidSlotsLogic do
           params: %{
             assignment: assignment,
             user: user,
+            pool: pool,
             active_currency: active_currency,
             reward_locked?: transactions != []
           }
@@ -46,10 +54,25 @@ defmodule Systems.Assignment.PaidSlotsLogic do
 
       @impl true
       def handle_event("add_budget", _, socket) do
+        case Systems.Assignment.PaidSlotsLogic.check_pay_in(socket) do
+          {:ok, _grounds} ->
+            {:noreply,
+             socket
+             |> assign(pay_in_reasons: [])
+             |> compose_child(:pay_in_request_form)
+             |> show_modal(:pay_in_request_form, :compact)}
+
+          {:error, reasons} ->
+            {:noreply, assign(socket, pay_in_reasons: reasons)}
+        end
+      end
+
+      @impl true
+      def handle_event("pay_in_request_form_refused", %{reasons: reasons}, socket) do
         {:noreply,
          socket
-         |> compose_child(:pay_in_request_form)
-         |> show_modal(:pay_in_request_form, :compact)}
+         |> assign(pay_in_reasons: reasons)
+         |> hide_modal(:pay_in_request_form)}
       end
 
       @impl true
@@ -82,6 +105,16 @@ defmodule Systems.Assignment.PaidSlotsLogic do
 
       @impl true
       def handle_event("resume_payment", %{"provider-uid" => provider_uid}, socket) do
+        case Systems.Assignment.PaidSlotsLogic.check_pay_in(socket) do
+          {:ok, _grounds} ->
+            resume_payment(assign(socket, pay_in_reasons: []), provider_uid)
+
+          {:error, reasons} ->
+            {:noreply, assign(socket, pay_in_reasons: reasons)}
+        end
+      end
+
+      defp resume_payment(socket, provider_uid) do
         case Systems.Payment.Public.get_transaction(provider_uid) do
           {:ok, %{payment_url: payment_url}} when is_binary(payment_url) ->
             {:noreply, redirect(socket, external: payment_url)}
@@ -113,9 +146,31 @@ defmodule Systems.Assignment.PaidSlotsLogic do
     |> assign_transactions()
     |> assign_active_currency()
     |> assign_add_button()
+    |> Phoenix.Component.assign_new(:pay_in_reasons, fn -> [] end)
   end
 
   def assign_paid_slots_state(socket), do: socket
+
+  @doc "Whether the signed-in user, who acts, may pay in for this study now."
+  def check_pay_in(%{assigns: %{user: user, pool: pool}}) do
+    License.Public.check(user, :pay_in, %{pool: pool})
+  end
+
+  def reason_text(reason), do: License.Reason.text(reason)
+
+  def helpdesk_button(reasons) do
+    if Enum.any?(reasons, &License.Reason.helpdesk?/1) do
+      %{
+        action: %{type: :redirect, to: ~m"/support/helpdesk"},
+        face: %{
+          type: :plain,
+          icon: :forward,
+          label: dgettext("eyra-license", "helpdesk.button")
+        },
+        testid: "pay-in-helpdesk-button"
+      }
+    end
+  end
 
   def assign_transactions(%{assigns: %{assignment: assignment}} = socket) do
     Phoenix.Component.assign(socket, transactions: list_transactions(assignment))

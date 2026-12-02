@@ -7,6 +7,7 @@ defmodule Systems.Assignment.PaidSlotsHtml do
 
   use Gettext, backend: MicaWeb.Gettext
 
+  alias Frameworks.Pixel.AlertBanner
   alias Frameworks.Pixel.Panel
   alias Frameworks.Pixel.Tag
   alias Frameworks.Pixel.Button
@@ -15,6 +16,7 @@ defmodule Systems.Assignment.PaidSlotsHtml do
   attr(:entity, :map, required: true)
   attr(:transactions, :list, required: true)
   attr(:add_button, :map, required: true)
+  attr(:reasons, :list, default: [])
   attr(:target, :any, required: true)
 
   def paid_slots(assigns) do
@@ -41,7 +43,30 @@ defmodule Systems.Assignment.PaidSlotsHtml do
         <% end %>
       </div>
 
+      <.reasons reasons={@reasons} />
+
       <Button.dynamic {@add_button} />
+    </div>
+    """
+  end
+
+  attr(:reasons, :list, required: true)
+
+  defp reasons(%{reasons: []} = assigns), do: ~H""
+
+  defp reasons(%{reasons: reasons} = assigns) do
+    assigns = assign(assigns, helpdesk_button: Helpers.helpdesk_button(reasons))
+
+    ~H"""
+    <div class="flex flex-col gap-2 mb-6" data-testid="pay-in-reasons">
+      <%= for reason <- @reasons do %>
+        <AlertBanner.warning class="h-auto min-h-[40px] py-3 justify-start text-left">
+          <span data-testid="pay-in-reason"><%= Helpers.reason_text(reason) %></span>
+        </AlertBanner.warning>
+      <% end %>
+      <%= if @helpdesk_button do %>
+        <Button.dynamic {@helpdesk_button} />
+      <% end %>
     </div>
     """
   end
