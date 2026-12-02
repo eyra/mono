@@ -817,3 +817,11 @@ msgstr "Taak %{index} van %{count}"
 #, elixir-autogen, elixir-format
 msgid "task_steps.start.button"
 msgstr "Begin"
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.body"
+msgstr "Heb je vragen? Neem dan contact op met de onderzoeker die je heeft uitgenodigd."
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.title"
+msgstr "Deze taak is niet meer beschikbaar voor jou"
