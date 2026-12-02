@@ -12,13 +12,9 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #, elixir-autogen, elixir-format
-msgid "request.verification.body"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "request.verification.title"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "file.error.fetch_failed"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "publish.blocked.title"
 msgstr ""
