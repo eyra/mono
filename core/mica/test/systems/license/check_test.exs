@@ -1,0 +1,160 @@
+defmodule Systems.License.CheckTest do
+  use Mica.DataCase, async: false
+
+  alias Systems.License
+  alias Systems.Org
+
+  @now ~U[2026-11-26 12:00:00Z]
+  @target %{pool: nil}
+
+  setup do
+    admin = Factories.insert!(:admin, %{email: "admin1@example.org"})
+    researcher = Factories.insert!(:creator)
+    institute = research_institute(admin, "check_institute")
+
+    %{admin: admin, researcher: researcher, institute: institute}
+  end
+
+  describe "check/4 for :pay_in" do
+    test "passes a member of a research institute with the Pay-in license, on what it rests on",
+         %{admin: admin, researcher: researcher, institute: institute} do
+      :ok = Org.Public.add_member(institute, researcher, admin)
+      {:ok, license} = License.Public.grant(researcher, :pay_in, ~D[2026-12-31], admin)
+
+      assert {:ok, %{license: %License.Model{id: license_id}, membership: membership}} =
+               License.Public.check(researcher, :pay_in, @target, @now)
+
+      assert license_id == license.id
+      assert %Org.MembershipModel{org_id: org_id, user_id: user_id} = membership
+      assert {org_id, user_id} == {institute.id, researcher.id}
+    end
+
+    test "refuses a researcher in no research institute",
+         %{admin: admin, researcher: researcher} do
+      {:ok, _} = License.Public.grant(researcher, :pay_in, ~D[2026-12-31], admin)
+
+      assert {:error, [:no_research_institute]} =
+               License.Public.check(researcher, :pay_in, @target, @now)
+    end
+
+    test "refuses a member of an organisation that isn't a research institute",
+         %{admin: admin, researcher: researcher} do
+      org = Factories.insert!(:org_node, %{identifier: ["check_plain_org"]})
+      :ok = Org.Public.add_member(org, researcher, admin)
+      {:ok, _} = License.Public.grant(researcher, :pay_in, ~D[2026-12-31], admin)
+
+      assert {:error, [:no_research_institute]} =
+               License.Public.check(researcher, :pay_in, @target, @now)
+    end
+
+    test "refuses a researcher without the Pay-in license, also with Publish",
+         %{admin: admin, researcher: researcher, institute: institute} do
+      :ok = Org.Public.add_member(institute, researcher, admin)
+      {:ok, _} = License.Public.grant(researcher, :publish, ~D[2026-12-31], admin)
+
+      assert {:error, [{:no_license, :pay_in}]} =
+               License.Public.check(researcher, :pay_in, @target, @now)
+    end
+
+    test "refuses once the Pay-in license is switched off",
+         %{admin: admin, researcher: researcher, institute: institute} do
+      :ok = Org.Public.add_member(institute, researcher, admin)
+      {:ok, license} = License.Public.grant(researcher, :pay_in, ~D[2026-12-31], admin)
+      {:ok, _} = license |> License.Model.revoke_changeset(admin) |> Repo.update()
+
+      assert {:error, [{:no_license, :pay_in}]} =
+               License.Public.check(researcher, :pay_in, @target, @now)
+    end
+
+    test "refuses once the Pay-in license is past its end date in Amsterdam",
+         %{admin: admin, researcher: researcher, institute: institute} do
+      :ok = Org.Public.add_member(institute, researcher, admin)
+      {:ok, _} = License.Public.grant(researcher, :pay_in, ~D[2026-11-26], admin)
+
+      assert {:ok, _} = License.Public.check(researcher, :pay_in, @target, @now)
+
+      assert {:error, [{:license_ended, :pay_in}]} =
+               License.Public.check(researcher, :pay_in, @target, ~U[2026-11-26 23:00:00Z])
+    end
+
+    test "returns every failing reason at once", %{researcher: researcher} do
+      assert {:error, [:no_research_institute, {:no_license, :pay_in}]} =
+               License.Public.check(researcher, :pay_in, @target, @now)
+    end
+
+    test "refuses the next pay-in at once when the member is removed",
+         %{admin: admin, researcher: researcher, institute: institute} do
+      :ok = Org.Public.add_member(institute, researcher, admin)
+      {:ok, _} = License.Public.grant(researcher, :pay_in, ~D[2026-12-31], admin)
+      assert {:ok, _} = License.Public.check(researcher, :pay_in, @target, @now)
+
+      Org.Public.remove_member(institute, researcher, admin)
+
+      assert {:error, [:no_research_institute]} =
+               License.Public.check(researcher, :pay_in, @target, @now)
+    end
+
+    test "rests on the oldest current membership of a researcher in several research institutes",
+         %{admin: admin, researcher: researcher, institute: institute} do
+      other = research_institute(admin, "check_other_institute")
+      :ok = Org.Public.add_member(other, researcher, admin)
+      :ok = Org.Public.add_member(institute, researcher, admin)
+      backdate_membership(other, researcher, -60)
+      {:ok, _} = License.Public.grant(researcher, :pay_in, ~D[2026-12-31], admin)
+
+      assert {:ok, %{membership: %{org_id: org_id}}} =
+               License.Public.check(researcher, :pay_in, @target, @now)
+
+      assert org_id == other.id
+    end
+  end
+
+  describe "check/4 guards" do
+    @tag action: :unknown
+    test "crashes on an action it doesn't know", %{researcher: researcher, action: action} do
+      assert_raise FunctionClauseError, fn ->
+        License.Public.check(researcher, action, @target, @now)
+      end
+    end
+
+    @tag target: %{}
+    test "crashes on a pay-in target without its pool", %{researcher: researcher, target: target} do
+      assert_raise FunctionClauseError, fn ->
+        License.Public.check(researcher, :pay_in, target, @now)
+      end
+    end
+  end
+
+  describe "Reason.text/1" do
+    test "tells a researcher in no research institute to ask support through the helpdesk" do
+      assert License.Reason.text(:no_research_institute) ==
+               "You're not a member of a research institute. Ask support through the helpdesk to add you."
+    end
+
+    test "tells a researcher without the license which one to ask support for" do
+      assert License.Reason.text({:no_license, :pay_in}) ==
+               "You don't have the Pay-in license. Ask support for it through the helpdesk."
+    end
+
+    test "tells a researcher whose license ended to ask support to extend it" do
+      assert License.Reason.text({:license_ended, :pay_in}) ==
+               "Your Pay-in license has ended. Ask support through the helpdesk to extend it."
+    end
+  end
+
+  defp research_institute(admin, identifier) do
+    org = Factories.insert!(:org_node, %{identifier: [identifier]})
+    {:ok, org} = Org.Public.mark_research_institute(org, true, admin)
+    org
+  end
+
+  defp backdate_membership(%{id: org_id}, %{id: user_id}, minutes) do
+    inserted_at =
+      NaiveDateTime.utc_now()
+      |> NaiveDateTime.add(minutes * 60)
+      |> NaiveDateTime.truncate(:second)
+
+    from(m in Org.MembershipModel, where: m.org_id == ^org_id and m.user_id == ^user_id)
+    |> Repo.update_all(set: [inserted_at: inserted_at])
+  end
+end

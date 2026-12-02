@@ -10,6 +10,7 @@ defmodule Systems.Fund.PayInRequestForm do
 
   alias Systems.Assignment.CurrencyHelpers
   alias Systems.Fund
+  alias Systems.License
   alias Systems.Payment
 
   @impl true
@@ -19,6 +20,7 @@ defmodule Systems.Fund.PayInRequestForm do
           assignment:
             %{info: %{subject_reward: subject_reward, aim_of_study: aim_of_study}} = assignment,
           user: user,
+          pool: pool,
           active_currency: active_currency,
           reward_locked?: reward_locked?
         },
@@ -41,6 +43,7 @@ defmodule Systems.Fund.PayInRequestForm do
         id: id,
         assignment: assignment,
         user: user,
+        pool: pool,
         active_currency: active_currency,
         reward_locked?: reward_locked?,
         request: request,
@@ -63,9 +66,31 @@ defmodule Systems.Fund.PayInRequestForm do
      |> assign_totals()}
   end
 
+  # The check runs again here, on the server, so a pay-in is never created
+  # on a condition that stopped holding while the form was open.
   @impl true
-  def handle_event("confirm", %{"pay_in_request" => attrs}, socket) do
-    case Fund.Public.create_pay_in(socket.assigns.assignment, socket.assigns.user, attrs) do
+  def handle_event(
+        "confirm",
+        %{"pay_in_request" => attrs},
+        %{assigns: %{user: user, pool: pool}} = socket
+      ) do
+    case License.Public.check(user, :pay_in, %{pool: pool}) do
+      {:ok, grounds} ->
+        create_pay_in(socket, attrs, grounds)
+
+      {:error, reasons} ->
+        {:noreply,
+         send_event(socket, :parent, "pay_in_request_form_refused", %{reasons: reasons})}
+    end
+  end
+
+  @impl true
+  def handle_event("cancel", _, socket) do
+    {:noreply, socket |> send_event(:parent, "pay_in_request_form_cancelled")}
+  end
+
+  defp create_pay_in(%{assigns: %{assignment: assignment, user: user}} = socket, attrs, grounds) do
+    case Fund.Public.create_pay_in(assignment, user, attrs, grounds) do
       {:ok, %{payment_url: nil}} ->
         {:noreply, socket |> send_event(:parent, "pay_in_request_form_submit")}
 
@@ -81,11 +106,6 @@ defmodule Systems.Fund.PayInRequestForm do
         Logger.warning("[PayInRequestForm] Payment creation failed: #{inspect(reason)}")
         {:noreply, socket |> flash_error() |> send_event(:parent, "pay_in_request_form_failed")}
     end
-  end
-
-  @impl true
-  def handle_event("cancel", _, socket) do
-    {:noreply, socket |> send_event(:parent, "pay_in_request_form_cancelled")}
   end
 
   defp build_changeset(request, attrs, false) do
