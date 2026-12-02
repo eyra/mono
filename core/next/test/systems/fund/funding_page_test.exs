@@ -37,6 +37,8 @@ defmodule Next.Systems.Fund.FundingPageTest do
 
       view |> element(@new_fund_button) |> render_click()
 
+      assert view |> element("#fund_form") |> render() =~ "€funding_page_euro"
+
       view
       |> form("#fund_form", model: %{name: "New research fund", virtual_icon: "🧪"})
       |> render_submit()

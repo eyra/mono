@@ -99,7 +99,7 @@ defmodule Systems.Fund.Form do
       Enum.map(currencies, fn currency ->
         %{
           id: currency.id,
-          value: Fund.CurrencyModel.title(currency, locale)
+          label: Fund.CurrencyModel.title(currency, locale)
         }
       end)
 
