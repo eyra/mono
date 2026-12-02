@@ -6,18 +6,11 @@ defmodule Systems.Alliance.CallbackPage do
 
   alias Frameworks.Pixel.Text
   alias Frameworks.Pixel.Button
-  alias Frameworks.Concept.Directable
 
   alias Systems.{
     Assignment,
     Alliance
   }
-
-  @impl true
-  def get_authorization_context(%{"id" => id}, _session, %{assigns: %{current_user: user}}) do
-    tool = Alliance.Public.get_tool!(id)
-    Directable.director(tool).authorization_context(tool, user)
-  end
 
   @impl true
   def get_model(%{"id" => id}, _session, _socket) do
