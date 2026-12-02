@@ -59,7 +59,7 @@ defmodule MicaSaas.Systems.Org.MemberViewTest do
       researcher =
         Factories.insert!(:creator, %{
           email: "ada@gmail.test",
-          displayname: "Ada",
+          displayname: "Ada Byron",
           profile: %Account.UserProfileModel{
             fullname: "Ada Lovelace",
             photo_url: "https://photos.test/ada.png"
@@ -84,7 +84,10 @@ defmodule MicaSaas.Systems.Org.MemberViewTest do
 
       refute Org.Public.member?(org, researcher)
       refute html =~ researcher.email
-      refute html =~ "Ada"
+      # A name with a space: the page carries base64 session tokens, which never contain
+      # one, so a match is the name itself and not a chance run of letters in a token.
+      refute html =~ "Ada Byron"
+      refute html =~ "Ada Lovelace"
       refute html =~ "https://photos.test/ada.png"
     end
 
@@ -184,7 +187,7 @@ defmodule MicaSaas.Systems.Org.MemberViewTest do
       researcher =
         Factories.insert!(:creator, %{
           email: "ada@gmail.test",
-          displayname: "Ada",
+          displayname: "Ada Byron",
           profile: %Account.UserProfileModel{
             fullname: "Ada Lovelace",
             photo_url: "https://photos.test/ada.png"
@@ -203,7 +206,10 @@ defmodule MicaSaas.Systems.Org.MemberViewTest do
 
       assert has_element?(view, "[phx-click='add'][phx-value-item='#{researcher.id}']")
       assert html =~ researcher.email
-      refute html =~ "Ada"
+      # A name with a space: the page carries base64 session tokens, which never contain
+      # one, so a match is the name itself and not a chance run of letters in a token.
+      refute html =~ "Ada Byron"
+      refute html =~ "Ada Lovelace"
       refute html =~ "https://photos.test/ada.png"
 
       view
