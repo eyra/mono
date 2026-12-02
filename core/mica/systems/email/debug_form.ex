@@ -14,6 +14,8 @@ defmodule Systems.Email.DebugForm do
   import Ecto.Changeset
 
   import Frameworks.Pixel.Form
+
+  require Logger
   alias Frameworks.Pixel.Text
   alias Frameworks.Pixel.Button
 
@@ -47,11 +49,13 @@ defmodule Systems.Email.DebugForm do
       ) do
     changeset =
       case changeset(mail_data) do
-        %{valid?: true, changes: %{to: to, subject: subject, message: message}} ->
+        %{valid?: true, changes: %{to: to, subject: subject, message: message}} = changeset ->
           to_user = Account.Public.get_user_by_email(to)
 
-          send_mail(subject, message, from_user, to_user)
-          changeset(%{})
+          case send_mail(subject, message, from_user, to_user) do
+            {:ok, _email} -> changeset(%{})
+            {:error, error} -> not_sent(changeset, error)
+          end
 
         changeset ->
           changeset
@@ -87,6 +91,15 @@ defmodule Systems.Email.DebugForm do
 
   defp send_mail(subject, message, from_user, to_user) do
     Email.Factory.debug(subject, message, from_user, to_user)
-    |> Email.Public.deliver_now!()
+    |> Email.Public.deliver_now()
+  end
+
+  # The error's message can hold the whole email, so only its reason is logged.
+  defp not_sent(changeset, error) do
+    Logger.error("Debug email delivery error: reason=#{Email.TaskStrategy.reason(error)}")
+
+    changeset
+    |> add_error(:to, "The email could not be sent")
+    |> Map.put(:action, :insert)
   end
 end

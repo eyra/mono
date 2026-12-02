@@ -14,10 +14,11 @@ defmodule Systems.Email.TaskStrategy do
       where the template is the one `Bamboo.Phoenix` rendered, such as
       `contribution_declined`, or `unknown`.
 
-  The reason is the transport error, such as `:timeout`, or else the error's
-  module, never its message: the message of a `Bamboo.ApiError` holds every
-  parameter sent to the provider, the recipient and the body included. A
-  delivery that exits gives its reason only when it is an atom, else `exit`.
+  The reason (`reason/1`) is the transport error, such as `:timeout`, or else
+  the error's module, never its message: the message of a `Bamboo.ApiError`
+  holds every parameter sent to the provider, the recipient and the body
+  included. A delivery that exits gives its reason only when it is an atom,
+  else `exit`.
   """
   @behaviour Bamboo.DeliverLaterStrategy
 
@@ -52,13 +53,18 @@ defmodule Systems.Email.TaskStrategy do
   defp template(%{private: %{view_template: template}}) when is_atom(template), do: template
   defp template(_email), do: "unknown"
 
+  @doc """
+  Why a delivery failed, without the email: the transport error, such as
+  `:timeout`, else the error's module, such as `Bamboo.ApiError`, else
+  `unknown`.
+  """
   # A transport error comes as the inspected atom, such as ":timeout".
-  defp reason(%Bamboo.ApiError{message: message} = error) do
+  def reason(%Bamboo.ApiError{message: message} = error) do
     if message =~ ~r/\A:\w+\z/, do: message, else: inspect(error.__struct__)
   end
 
-  defp reason(%module{}), do: inspect(module)
-  defp reason(_error), do: "unknown"
+  def reason(%module{}), do: inspect(module)
+  def reason(_error), do: "unknown"
 
   # Any other exit reason can quote the request, recipient and body included.
   defp exit_reason(exit_reason) when is_atom(exit_reason), do: inspect(exit_reason)
