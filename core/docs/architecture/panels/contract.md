@@ -41,7 +41,7 @@ All of it is plain HTTPS, CSV, OpenID Connect and signed JSON Web Tokens (JWT, [
 ## Terms
 
 - **Panel** — a company that manages a pool of research participants, its **members**.
-- **Member ID** — the panel's own identifier for a member: stable, never reassigned, opaque to Next.
+- **Member ID** — the panel's identifier for a member: the `sub` of the panel's own sign-in (stable, never reassigned, opaque to Next), or, for a panel without one, the member's email address.
 - **Participant ID** — Next's own pseudonymous identifier for a participant in one assignment.
 - **Survey host** — a party that runs questionnaire software and implements interfaces 3 and 4.
 - **Questionnaire ID** — the survey host's identifier for one of its questionnaires, opaque to Next.
@@ -78,8 +78,7 @@ The operator enrolls the panel's members on an assignment by uploading a CSV in 
 
 | Column | Required | Purpose |
 |---|---|---|
-| `member_id` | yes | The member ID. |
-| `email` | only for a panel without sign-in (Interface 2) | How the member signs in to Next (by email code) and gets notifications. A panel with sign-in leaves it out: a member is known only by `sub`, and several members may share an email (a family). |
+| `member_id` | yes | The member ID: for a panel with its own sign-in (Interface 2) the `sub` it issues; for any other panel the member's email address, with which they sign in to Next by email code. |
 | `label` | no | A free-form handle for operators (a name, a batch tag). Per assignment, not per member. |
 
 RFC 4180 CSV, UTF-8, header row, any column order. Validation, the confirmation step and auditing are in [`csv-import.md`](csv-import.md).
@@ -88,7 +87,7 @@ An import may create a Next user for a member it hasn't seen; it never changes a
 
 ## 2. Sign-in through the panel
 
-Optional. A panel that runs an OpenID Connect provider lets its members sign in to Next with their panel account; without it, members sign in to Next with the email from the CSV.
+Optional. A panel that runs an OpenID Connect provider lets its members sign in to Next with their panel account; without it, members sign in to Next by email code, with the email address that is their member ID.
 
 - [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Authorization Code flow with PKCE, with discovery (`/.well-known/openid-configuration`).
 - One client registration per Next environment, with Next's redirect URI.
@@ -222,7 +221,7 @@ Survey tools that can't implement interfaces 3 and 4 can still be linked through
 
 ## What a panel implements
 
-1. A CSV export of its members for an assignment: `member_id`, optionally `label`; `email` only without sign-in.
+1. A CSV export of its members for an assignment: `member_id` (its sign-in's `sub`, or else the email address), optionally `label`.
 2. Optionally, an OpenID Connect provider whose `sub` is the member ID.
 
 ## What a survey host implements
