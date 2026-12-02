@@ -173,7 +173,14 @@ defmodule MicaSaas.Systems.Org.MemberViewTest do
 
       send(view.pid, {:add_user, %{user: researcher}})
 
-      assert render(view) =~ "Added by #{Account.User.label(owner)}"
+      # The page escapes the name, so a name with an apostrophe reads &#39; in the HTML.
+      label =
+        owner
+        |> Account.User.label()
+        |> Phoenix.HTML.html_escape()
+        |> Phoenix.HTML.safe_to_string()
+
+      assert render(view) =~ "Added by #{label}"
 
       assert [%{user: %{id: user_id}, added_by: %{id: added_by_id}}] =
                Org.Public.list_memberships(org)
