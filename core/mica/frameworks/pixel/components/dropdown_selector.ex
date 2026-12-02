@@ -152,24 +152,35 @@ defmodule Frameworks.Pixel.DropdownSelector do
         %{"item" => selected_item},
         %{assigns: %{options: options}} = socket
       ) do
-    selected_option_index = String.to_integer(selected_item)
+    case find_option(options, selected_item) do
+      nil ->
+        {:noreply, socket}
 
-    selected_option =
-      options
-      |> Enum.at(selected_option_index)
-
-    {
-      :noreply,
-      socket
-      |> assign(
-        selected_option: selected_option,
-        selected_option_index: selected_option_index,
-        show_options?: false
-      )
-      |> update_selector_text()
-      |> emit_to_parent({"dropdown_selected", %{option: selected_option}})
-    }
+      {selected_option, selected_option_index} ->
+        {
+          :noreply,
+          socket
+          |> assign(
+            selected_option: selected_option,
+            selected_option_index: selected_option_index,
+            show_options?: false
+          )
+          |> update_selector_text()
+          |> emit_to_parent({"dropdown_selected", %{option: selected_option}})
+        }
+    end
   end
+
+  defp find_option(options, selected_item) when is_binary(selected_item) do
+    with {index, ""} when index >= 0 <- Integer.parse(selected_item),
+         %{} = option <- Enum.at(options, index) do
+      {option, index}
+    else
+      _ -> nil
+    end
+  end
+
+  defp find_option(_options, _selected_item), do: nil
 
   defp icon(%{show_options?: false}), do: :dropdown
   defp icon(_), do: :dropup

@@ -173,6 +173,15 @@ defmodule Systems.Fund.FundingPage do
     }
   end
 
+  defp find_fund(funds, fund_id) when is_binary(fund_id) do
+    case Integer.parse(fund_id) do
+      {id, ""} -> Enum.find(funds, &(&1.id == id))
+      _ -> nil
+    end
+  end
+
+  defp find_fund(_funds, _fund_id), do: nil
+
   # Events
 
   @impl true
@@ -220,7 +229,7 @@ defmodule Systems.Fund.FundingPage do
         %{"item" => fund_id},
         %{assigns: %{funds: funds}} = socket
       ) do
-    case Enum.find(funds, &(&1.id == String.to_integer(fund_id))) do
+    case find_fund(funds, fund_id) do
       nil ->
         {:noreply, socket}
 

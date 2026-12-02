@@ -52,6 +52,18 @@ defmodule Next.Systems.Fund.FundingPageTest do
       assert currency_id == currency.id
     end
 
+    test "a crafted currency option keeps the selected currency", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~m"/funding")
+      view |> element(@new_fund_button) |> render_click()
+      view |> element("#fund_form [phx-click='toggle_options']") |> render_click()
+      option = element(view, "#fund_form [phx-click='option_click']")
+
+      render_click(option, %{"item" => "abc"})
+      render_click(option, %{"item" => "7"})
+
+      assert view |> element("#fund_form") |> render() =~ "€funding_page_euro"
+    end
+
     test "edits a fund", %{conn: conn, fund: fund} do
       {:ok, view, _html} = live(conn, ~m"/funding")
 
@@ -76,6 +88,15 @@ defmodule Next.Systems.Fund.FundingPageTest do
 
       refute render(view) =~ other_fund.name
       assert %Fund.Model{name: "funding_page_other_fund"} = Mica.Repo.reload!(other_fund)
+    end
+
+    test "a crafted event with a malformed fund id changes nothing", %{conn: conn, fund: fund} do
+      {:ok, view, _html} = live(conn, ~m"/funding")
+
+      render_click(view, "select_fund", %{"item" => "abc"})
+      render_click(view, "select_fund", %{"item" => 1})
+
+      assert render(view) =~ fund.name
     end
 
     test "a crafted deposit event changes nothing", %{conn: conn, fund: fund} do
