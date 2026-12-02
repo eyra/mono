@@ -17,7 +17,8 @@ defmodule Mica.Repo do
   @doc """
   `Ecto.Repo.preload/3`, plus the tools of tool refs: a `tool:` entry under a
   `Systems.Workflow.ToolRefModel` in the graph (`ToolRefModel.preload_graph/1`)
-  is loaded through the registry, `Mica.Tools.preload/2`, after Ecto's preload.
+  is loaded through the registry, `Mica.Tools.preload/3`, after Ecto's preload,
+  and `force: true` reloads it as it does an association.
   Only this function knows that entry, so a tool is preloaded here and not in a
   query's `preload:`, where Ecto rejects it.
   """
@@ -28,8 +29,13 @@ defmodule Mica.Repo do
 
       schema ->
         case Mica.Tools.split_preloads(schema, preloads) do
-          {preloads, nil} -> super(structs, preloads, opts)
-          {preloads, depth} -> structs |> super(preloads, opts) |> Mica.Tools.preload(depth)
+          {preloads, nil} ->
+            super(structs, preloads, opts)
+
+          {preloads, depth} ->
+            structs
+            |> super(preloads, opts)
+            |> Mica.Tools.preload(depth, Keyword.take(opts, [:force]))
         end
     end
   end

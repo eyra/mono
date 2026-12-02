@@ -92,6 +92,41 @@ defmodule Mica.ToolsPreloadTest do
                Repo.preload(ref, ToolRefModel.preload_graph(:tool))
     end
 
+    test "force: true reloads a loaded tool, as Ecto reloads a loaded association" do
+      %{tool: %Alliance.ToolModel{id: tool_id}} =
+        ref = Repo.preload(alliance_ref(), ToolRefModel.preload_graph(:tool))
+
+      Repo.query!("UPDATE alliance_tools SET url = 'https://changed.test' WHERE id = $1", [
+        tool_id
+      ])
+
+      assert %ToolRefModel{tool: %Alliance.ToolModel{url: url}} =
+               Repo.preload(ref, ToolRefModel.preload_graph(:tool))
+
+      refute url == "https://changed.test"
+
+      assert %ToolRefModel{tool: %Alliance.ToolModel{url: "https://changed.test"}} =
+               Repo.preload(ref, ToolRefModel.preload_graph(:tool), force: true)
+    end
+
+    test "a tool loaded as a record gets its graph from a later :down preload" do
+      ref = Repo.preload(alliance_ref(), ToolRefModel.preload_graph(:tool))
+
+      assert %ToolRefModel{tool: %Alliance.ToolModel{auth_node: %Ecto.Association.NotLoaded{}}} =
+               ref
+
+      assert %ToolRefModel{tool: %Alliance.ToolModel{auth_node: %{id: _}}} =
+               Repo.preload(ref, ToolRefModel.preload_graph(:down))
+    end
+
+    test "a tool entry other than :down or :record reaches Ecto, which rejects it" do
+      ref = alliance_ref()
+
+      assert_raise ArgumentError, ~r/does not have association or embed :tool/, fn ->
+        Repo.preload(ref, tool: [:auth_node])
+      end
+    end
+
     test "a graph without a tool entry leaves the tool unloaded" do
       ref = alliance_ref()
       assert %ToolRefModel{tool: :not_loaded} = Repo.preload(ref, [:workflow_item])

@@ -27,7 +27,7 @@ defmodule Systems.Workflow.ToolRefModel do
     # columns are still written.
     field(:tool_type, Mica.Tool.Type, read_after_writes: true)
     field(:tool_id, :id, read_after_writes: true)
-    # The tool itself, loaded per type through the registry (`Mica.Tools.preload/2`,
+    # The tool itself, loaded per type through the registry (`Mica.Tools.preload/3`,
     # which `Mica.Repo.preload/3` runs for a `tool:` entry in a preload graph).
     # `:not_loaded` until then; `nil` for `none`, a retired or unknown type, or a
     # missing tool row.
@@ -57,7 +57,7 @@ defmodule Systems.Workflow.ToolRefModel do
     |> validate_required(@required_fields)
   end
 
-  # The tool and its own graph (`Mica.Tools.preload/2`). Only `Mica.Repo.preload/3`
+  # The tool and its own graph (`Mica.Tools.preload/3`). Only `Mica.Repo.preload/3`
   # understands the `tool:` entry: a query `preload:` with it raises.
   def preload_graph(:down), do: [tool: :down]
 
@@ -74,16 +74,10 @@ defmodule Systems.Workflow.ToolRefModel do
 
   def form(%{special: special} = tool_ref), do: Concept.ToolModel.form(tool(tool_ref), special)
 
-  def external_path(%{tool: %Alliance.ToolModel{} = alliance_tool}, next_id) do
-    Alliance.ToolModel.external_path(alliance_tool, next_id)
-  end
-
-  def external_path(_, _), do: nil
-
   def tool_field(tool), do: String.to_existing_atom("#{Concept.ToolModel.key(tool)}_tool")
 
   @doc """
-  The ref's tool, as `Mica.Tools.preload/2` loaded it: `nil` for `none`, a retired
+  The ref's tool, as `Mica.Tools.preload/3` loaded it: `nil` for `none`, a retired
   or unknown type, or a missing tool row. A tool that was never loaded is a missed
   preload: tests raise on it (`config :mica, raise_on_unloaded_tool: true`), and
   elsewhere it is logged and read as `nil`.
