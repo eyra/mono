@@ -74,9 +74,9 @@ Eyra checks and publishes the assignment.
 
 ## 1. Enrollment
 
-A panel enrolls its members in one of two ways, depending on whether it has its own sign-in.
+A panel enrolls its members in one of two ways. A panel with its own survey software (it is also a survey host, as Centerdata is) has its own sign-in and enrolls by CSV. A panel with only a participant pool uses invite links.
 
-### 1.1 CSV, for a panel with its own sign-in
+### 1.1 CSV, for a panel with its own survey software and sign-in
 
 The operator enrolls the panel's members on an assignment by uploading a CSV in the Next CMS. Members then sign in through the panel (Interface 2). The CSV is the declarative truth for the assignment's participants: an import replaces the list, except for participants who already started (they are kept).
 
@@ -89,7 +89,7 @@ RFC 4180 CSV, UTF-8, header row, any column order. Validation, the confirmation 
 
 An import may create a Next user for a member it hasn't seen; it never changes an existing user's fields. Only sign-in (Interface 2) updates them.
 
-### 1.2 Invite links, for a panel without its own sign-in
+### 1.2 Invite links, for a panel with only a participant pool
 
 Next's existing invite link for an assignment (`/a/<code>`): the panel sends each member the link with their identifier added (`?p=<member ID>`), and Next signs them in as that participant, without an account of their own. At the end Next sends them back to the panel's redirect URL and notifies its callback URL.
 
