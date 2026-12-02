@@ -20,8 +20,8 @@ Next defines one contract for each role, and every partner implements the same c
 
 | # | Interface | Between Next and | Direction | Required |
 |---|-----------|------------------|-----------|----------|
-| 1 | [Enrollment](#1-enrollment) | the panel | Panel → Next | yes: a CSV, or invite links |
-| 2 | [Sign-in through the panel](#2-sign-in-through-the-panel) | the panel | Next → Panel | with a CSV |
+| 1 | [Enrollment](#1-enrollment) | the panel | Panel → Next | yes |
+| 2 | [Sign-in through the panel](#2-sign-in-through-the-panel) | the panel | Next → Panel | yes |
 | 3 | [Questionnaire launch](#3-questionnaire-launch) | the survey host | Next → Host | yes |
 | 4 | [Questionnaire result](#4-questionnaire-result) | the survey host | Host → Next | yes |
 
@@ -41,7 +41,7 @@ All of it is plain HTTPS, CSV, OpenID Connect and signed JSON Web Tokens (JWT, [
 ## Terms
 
 - **Panel** — a company that manages a pool of research participants, its **members**.
-- **Member ID** — the panel's identifier for a member: the `sub` of the panel's own sign-in (stable, never reassigned, opaque to Next), or, for a panel that uses invite links, the identifier in the link.
+- **Member ID** — the panel's identifier for a member: the `sub` of the panel's own sign-in (stable, never reassigned, opaque to Next).
 - **Participant ID** — Next's own pseudonymous identifier for a participant in one assignment.
 - **Survey host** — a party that runs questionnaire software and implements interfaces 3 and 4.
 - **Questionnaire ID** — the survey host's identifier for one of its questionnaires, opaque to Next.
@@ -62,23 +62,23 @@ All of it is plain HTTPS, CSV, OpenID Connect and signed JSON Web Tokens (JWT, [
 
 The survey host needs, from Next, Next's **issuer** (Next's base URL, for example `https://next.eyra.co`), Next's key set at `<issuer>/.well-known/jwks.json`, and Next's result webhook URL (§4.4).
 
-**Per assignment**, the panel's operator. Who may create a panel's assignments and import its members follows from the audience of the panel's study template: only members of the panel's organisation see it.
+**Per assignment**, the panel's operator. An assignment belongs to the panel of the study template it was made from. Next checks every create and every import against that template's audience, only members of the panel's organisation; an import enrolls members of that panel only.
 
 The operator:
 
 1. creates the assignment in the Next CMS;
 2. adds a questionnaire task for each questionnaire and fills in the survey host, the questionnaire's **launch URL** (on the host's launch origin) and its **questionnaire ID**;
-3. enrolls the panel's members (Interface 1): imports a CSV, or gives the panel the invite link.
+3. imports the panel's members (Interface 1).
 
 Eyra checks and publishes the assignment.
 
 ## 1. Enrollment
 
-A panel enrolls its members in one of two ways. A panel with its own survey software (it is also a survey host, as Centerdata is) has its own sign-in and enrolls by CSV. A panel with only a participant pool uses invite links.
+A panel in this contract has its own sign-in (Interface 2), which a CSV's `sub` comes from; in practice that is a panel with its own survey software, such as Centerdata. It enrolls its members by CSV.
 
-### 1.1 CSV, for a panel with its own survey software and sign-in
+### 1.1 CSV, for a panel with its own sign-in
 
-The operator enrolls the panel's members on an assignment by uploading a CSV in the Next CMS. Members then sign in through the panel (Interface 2). The CSV is the declarative truth for the assignment's participants: an import replaces the list, except for participants who already started (they are kept).
+The operator enrolls the panel's members on an assignment by uploading a CSV in the Next CMS. Members then sign in through the panel (Interface 2). The CSV is the declarative truth for the assignment's participants: an import replaces the list, except for participants who already started (they are kept). A participant missing from a new CSV is deactivated, not deleted, and a later import that lists them again makes them active again. Nothing is deleted: results, import audits and the users an import created stay.
 
 | Column | Required | Purpose |
 |---|---|---|
@@ -89,20 +89,19 @@ RFC 4180 CSV, UTF-8, header row, any column order. The identifier column's name 
 
 An import may create a Next user for a member it hasn't seen; it never changes an existing user's fields. Only sign-in (Interface 2) updates them.
 
-### 1.2 Invite links, for a panel with only a participant pool
+### 1.2 Panels without their own sign-in
 
-Next's existing invite link for an assignment (`/a/<code>`): the panel sends each member the link with their identifier added (`?p=<member ID>`), and Next signs them in as that participant, without an account of their own. At the end Next sends them back to the panel's redirect URL and notifies its callback URL.
-
-The link is the member's credential: whoever has it takes part as that member. So a survey host never gets these members' IDs, only the participant ID (§Setup). Invite links open in the browser, not in the Next app.
+Not part of this contract. Next's existing invite links (`Systems.Affiliate`) serve such panels today, outside it.
 
 ## 2. Sign-in through the panel
 
-For a panel that enrolls by CSV (§1.1). A panel without its own sign-in uses invite links instead (§1.2).
+Required: the CSV's `sub` is the `sub` this sign-in issues (§1.1).
 
 - [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Authorization Code flow with PKCE, with discovery (`/.well-known/openid-configuration`).
 - One client registration per Next environment, with Next's redirect URI.
 - The ID token's `sub` **is the member ID** (the same value as in the CSV), plus `email` and `email_verified`.
 - Next finds the member by `sub`, never by email: several members may share one email, such as a family. Next stores it as `<name>+<sub>@<domain>` (`jan@example.nl` becomes `jan+12345@example.nl`): unique in Next, and at most providers still delivered to the shared inbox.
+- A user who signs in through a provider (a panel's sign-in, and likewise Google, SURFconext or Apple) has no password: password reset and email-code sign-in refuse them. That is Next's rule for every provider, not only for panels. An `<name>+<sub>@<domain>` address that is already taken belongs to the same member.
 - The same flow serves web and the mobile app: Next runs it server-side.
 
 Next uses only the ID token. It does not keep or use the panel's access token, so the panel's own APIs are never part of this contract.
@@ -135,10 +134,10 @@ A JWT signed by Next with an asymmetric key (`ES256` or `RS256`). Its header car
 ### 3.3 What the survey host checks
 
 1. The header: `alg` is `ES256` or `RS256` — never `none` or an `HS*` algorithm, whatever the token says — and `typ` is `questionnaire-launch+jwt`. The host ignores any `jku`, `x5u`, `jwk` or `x5c` header: it takes keys only from Next's key set.
-2. The signature, against the key in Next's key set with the header's `kid` (fetched from `<iss>/.well-known/jwks.json`, cached, fetched again for an unknown `kid`).
+2. The signature, against the key in Next's key set with the header's `kid`. The host fetches the key set from Next's issuer as configured at the host (`<issuer>/.well-known/jwks.json`), never from a URL built from the token's own `iss`; it caches the set and fetches it again for an unknown `kid`.
 3. `iss` is Next's issuer and `aud` is the host's own audience.
 4. `exp` has not passed (allow at most 30 seconds of clock skew).
-5. `jti` has not been used before (keep used IDs until they expire).
+5. `jti` has not been used before (keep used IDs until `exp` plus the 30 seconds of clock skew).
 
 These are the rules of [RFC 8725](https://datatracker.ietf.org/doc/html/rfc8725), the JWT best current practices; a JWT library configured with an allowed-algorithm list does most of them.
 
@@ -173,7 +172,7 @@ Next checks, in this order:
 3. `aud` is Next's issuer and `exp` has not passed (30 seconds of clock skew).
 4. `launch` is a launch Next issued **to this host**, for this `sub` and this `questionnaire_id`. A result from another host for the same launch is rejected.
 5. A result Next already has for this `launch` and `status` is acknowledged as it is, without the next check.
-6. `jti` has not been used before.
+6. `jti` has not been used before (Next keeps used IDs until `exp` plus the 30 seconds of clock skew).
 
 ### 4.2 Status
 
@@ -231,8 +230,8 @@ Survey tools that can't implement interfaces 3 and 4 can still be linked through
 
 ## What a panel implements
 
-1. Either an OpenID Connect provider whose `sub` is the member ID, and a CSV export of its members for an assignment (`sub`, optionally `label`);
-2. or invite links: sending each member the assignment's link with their identifier.
+1. An OpenID Connect provider whose `sub` is the member ID.
+2. A CSV export of its members for an assignment: `sub`, optionally `label`.
 
 ## What a survey host implements
 

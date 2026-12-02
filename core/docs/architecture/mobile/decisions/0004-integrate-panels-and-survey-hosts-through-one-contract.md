@@ -10,7 +10,7 @@ The June 2026 [Centerdata design briefing](../centerdata/design-briefing.md) pro
 
 Next defines one provider-neutral [integration contract for panels and survey hosts](../../panels/contract.md), and every partner implements its role in it:
 
-- a **panel** with its own OpenID Connect sign-in exports a CSV enrollment keyed on the `sub` it issues; a panel without one uses Next's existing invite links (Affiliate), with its member ID in the link;
+- a **panel** with its own OpenID Connect sign-in exports a CSV enrollment keyed on the `sub` it issues (panels without their own sign-in are outside this contract);
 - a **survey host** verifies a launch token signed by Next against Next's published keys, and returns a result token signed with its own asymmetric key, by redirect and recommended by webhook.
 
 How a partner implements its side is its own business. Next calls no partner-specific API and keeps no partner credentials beyond its OpenID Connect client.
@@ -25,7 +25,7 @@ Centerdata is the contract's first implementer, in both roles.
 - **Panels and survey hosts combine freely.** A panel without survey software works with any survey host that implements the contract, including the reference survey host.
 - **Next controls its own interface.** Changes to the contract are Next's to version. A partner can change its internals — its survey software, its own APIs — without breaking Next or coordinating with Eyra.
 - **Next holds no member credentials of a partner.** A breach of Next cannot be used against a partner's APIs. Each side keeps only its own private key and publishes the public one; revoking trust is a key rotation.
-- **Starting a questionnaire doesn't depend on when the member signed in.** It works weeks after sign-in, and for panels without an identity provider, through an invite link.
+- **Starting a questionnaire doesn't depend on when the member signed in.** It works weeks after sign-in.
 - **A survey host only learns what it needs.** A host registered for a panel gets the member IDs of that panel's members, as proven by the panel's sign-in; any other host, and any other participant, gets Next's participant ID.
 - **A member is their `sub`, not their email.** Members are found by the panel's `sub` and enrolled by member ID; an email may be shared (a family), so Next stores `<name>+<sub>@<domain>`.
 - **Who may act for a panel follows from the audience of its study template**: only the panel's organisation creates its assignments and imports its members.

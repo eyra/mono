@@ -32,7 +32,7 @@ As a survey host for Quest, per the [survey host checklist](../../panels/contrac
 
 1. Centerdata registers Next as an OpenID Connect client per environment — done for the test environment.
 2. Centerdata gives Eyra its audience, launch origin, result keys and issuer; Eyra registers Centerdata in Next as a panel and as a survey host for that panel, which gets the member ID.
-3. The Centerdata operator gets a Next account with the creator role.
+3. The Centerdata operator becomes a member of the Centerdata organisation in Next, which shows them the Centerdata study template.
 
 **Per assignment:**
 
