@@ -197,14 +197,6 @@ msgid "licenses.custom_date.label"
 msgstr "Custom end date"
 
 #, elixir-autogen, elixir-format
-msgid "licenses.end_date.choose"
-msgstr "Choose an end date"
-
-#, elixir-autogen, elixir-format
-msgid "licenses.end_date.keep"
-msgstr "Keep %{date}"
-
-#, elixir-autogen, elixir-format
 msgid "licenses.end_date.label"
 msgstr "End date"
 

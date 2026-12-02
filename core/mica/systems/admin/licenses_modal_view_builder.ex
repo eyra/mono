@@ -52,7 +52,7 @@ defmodule Systems.Admin.LicensesModalViewBuilder do
       status: status(record, active?, today),
       note: note(record),
       on?: on?,
-      select: build_select(on?, active?, record, period, Map.get(draft, :open?, false), today),
+      periods: build_periods(on?, period, today),
       custom?: on? and period == :custom,
       custom_date: custom_date,
       custom_label: dgettext("eyra-admin", "licenses.custom_date.label"),
@@ -139,32 +139,23 @@ defmodule Systems.Admin.LicensesModalViewBuilder do
   defp by_name(%Account.User{} = user), do: Account.User.label(user)
   defp by_name(nil), do: dgettext("eyra-admin", "licenses.note.deleted_account")
 
-  # The end date: a period or a custom date. Shown while the license is on.
+  # The end date: a period or a custom date, all shown while the license is on.
+  # None is picked until support picks one; a license that is on keeps its end
+  # date until then.
 
-  defp build_select(false, _active?, _record, _period, _open?, _today), do: nil
+  defp build_periods(false, _period, _today), do: nil
 
-  defp build_select(true, active?, record, period, open?, today) do
+  defp build_periods(true, period, today) do
     options = License.Public.periods() ++ [:custom]
 
     %{
       label: dgettext("eyra-admin", "licenses.end_date.label"),
-      value: select_value(period, active?, record, today),
-      placeholder?: period == nil,
-      open?: open?,
       options:
         Enum.map(options, fn option ->
-          %{id: option, label: period_label(option, today), selected?: option == period}
+          %{id: option, label: period_label(option, today), checked?: option == period}
         end)
     }
   end
-
-  defp select_value(nil, true, %{valid_until: valid_until}, _today),
-    do: dgettext("eyra-admin", "licenses.end_date.keep", date: format_date(valid_until))
-
-  defp select_value(nil, false, _record, _today),
-    do: dgettext("eyra-admin", "licenses.end_date.choose")
-
-  defp select_value(period, _active?, _record, today), do: period_label(period, today)
 
   defp period_label(:custom, _today), do: dgettext("eyra-admin", "licenses.period.custom")
 

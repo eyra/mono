@@ -43,7 +43,7 @@ defmodule Systems.Admin.LicensesModalViewBuilderTest do
     end
 
     test "show a license that is off", %{researcher: researcher} do
-      assert %{on?: false, status: "Off", select: nil, change: :none} =
+      assert %{on?: false, status: "Off", periods: nil, change: :none} =
                item(vm(researcher), :publish)
     end
 
@@ -215,19 +215,33 @@ defmodule Systems.Admin.LicensesModalViewBuilderTest do
     end
   end
 
-  describe "the end date select" do
-    test "lists the four periods and a custom date", %{researcher: researcher} do
-      %{select: %{options: options}} =
+  describe "the end date options" do
+    test "are the four periods and a custom date", %{researcher: researcher} do
+      %{periods: %{options: options}} =
         item(vm(researcher, draft(:publish, %{on?: true})), :publish)
 
       assert Enum.map(options, & &1.id) == [:days_30, :days_60, :days_90, :year_1, :custom]
     end
 
-    test "names each period's end date", %{researcher: researcher} do
-      %{select: %{options: [days_30 | _]}} =
+    test "name each period's end date", %{researcher: researcher} do
+      %{periods: %{options: [days_30 | _]}} =
         item(vm(researcher, draft(:publish, %{on?: true})), :publish)
 
       assert days_30.label == "30 days, until 26 Dec 2026"
+    end
+
+    test "have none checked until one is picked", %{researcher: researcher} do
+      %{periods: %{options: options}} =
+        item(vm(researcher, draft(:publish, %{on?: true})), :publish)
+
+      refute Enum.any?(options, & &1.checked?)
+    end
+
+    test "have the picked one checked", %{researcher: researcher} do
+      %{periods: %{options: options}} =
+        item(vm(researcher, draft(:publish, %{on?: true, period: :days_60})), :publish)
+
+      assert [:days_60] = for(%{id: id, checked?: true} <- options, do: id)
     end
   end
 end
