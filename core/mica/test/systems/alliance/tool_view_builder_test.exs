@@ -30,8 +30,8 @@ defmodule Systems.Alliance.ToolViewBuilderTest do
     end
 
     test "a signed launch is a plain link, without the start_tool event" do
-      tool = Factories.insert!(:alliance_tool, %{url: "https://external-tool.example.com"})
-      assigns = %{title: "Quest", description: "", url: "/alliance/launch/1", navigate?: true}
+      tool = %Alliance.ToolModel{id: 1, alliance_id: 7, questionnaire_id: "sel1"}
+      assigns = %{title: "Quest", description: "", url: "/alliance/launch/1"}
 
       assert %{button: %{action: action}} = Alliance.ToolViewBuilder.view_model(tool, assigns)
       assert %{type: :http_get, to: "/alliance/launch/1", target: "_self"} = action
