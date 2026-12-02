@@ -57,6 +57,8 @@ All of it is plain HTTPS, CSV, OpenID Connect and signed JSON Web Tokens (JWT, [
 - its **result keys** — the public keys that verify its results: either the URL of a [JWK Set](https://datatracker.ietf.org/doc/html/rfc7517) the host publishes, or, for a host that can't publish one, the public keys themselves as JWKs, stored by Eyra (the host rotates by sending a new key);
 - its **issuer** — the value the host puts in `iss` of a result;
 
+Next keeps `audience` and `issuer` unique across Alliances, so a token names exactly one. Only Eyra's system admins register or change an Alliance.
+
 The survey host needs, from Next, Next's **issuer** (Next's base URL, for example `https://next.eyra.co`), Next's key set at `<issuer>/.well-known/jwks.json`, and Next's result webhook URL (§4.4).
 
 **Per assignment**, the panel's operator. An assignment belongs to the panel of the study template it was made from. Next checks every create and every import against that template's audience, only members of the panel's organisation; an import enrolls members of that panel only.
@@ -64,7 +66,7 @@ The survey host needs, from Next, Next's **issuer** (Next's base URL, for exampl
 The operator:
 
 1. creates the assignment in the Next CMS;
-2. adds a questionnaire task for each questionnaire from the template's library, where its survey host is already set, and fills in its **questionnaire ID**;
+2. adds a questionnaire task for each questionnaire from the template's library, where its survey host is already set, and fills in its **questionnaire ID**. The Alliance comes only from the library block and the launch URL only from the Alliance's registration: the CMS doesn't let anyone change either on a task, so a launch never goes anywhere but the registered launch URL;
 3. imports the panel's members (Interface 1).
 
 Eyra checks and publishes the assignment.
@@ -98,7 +100,8 @@ Required: the CSV's `sub` is the `sub` this sign-in issues (§1.1).
 - One client registration per Next environment, with Next's redirect URI.
 - The ID token's `sub` **is the member ID** (the same value as in the CSV), plus `email` and `email_verified`.
 - Next finds the member by `sub`, never by email: several members may share one email, such as a family. Next stores it as `<name>+<sub>@<domain>` (`jan@example.nl` becomes `jan+12345@example.nl`): unique in Next, and at most providers still delivered to the shared inbox.
-- A user who signs in through a provider (a panel's sign-in, and likewise Google, SURFconext or Apple) has no password: password reset and email-code sign-in refuse them. That is Next's rule for every provider, not only for panels. An `<name>+<sub>@<domain>` address that is already taken belongs to the same member.
+- A user who signs in through a provider (a panel's sign-in, and likewise Google, SURFconext or Apple) has no password: password reset and email-code sign-in refuse them. That is Next's rule for every provider, not only for panels.
+- If the `<name>+<sub>@<domain>` address is already used by an account that this member's own sign-in didn't create, Next refuses the sign-in and never links the two accounts: anyone can sign up with that address, since its confirmation lands in the shared inbox. The member sees a page, without being signed in, with a short reference code and how to reach support. Next reports an error to its monitoring (AppSignal) carrying that code, the provider, the `sub` and the id of the account that holds the address, but no email address.
 - The same flow serves web and the mobile app: Next runs it server-side.
 
 Next uses only the ID token. It does not keep or use the panel's access token, so the panel's own APIs are never part of this contract.

@@ -48,7 +48,8 @@ As a survey host for Quest, per the [survey host checklist](../../panels/contrac
 | Member ID | The `sub` Centerdata's OpenID Connect provider issues for a LISS member (test accounts have negative numbers, for example `-990072`). |
 | Survey software | Quest. |
 | Subject in the launch token | The member ID, proven by Centerdata sign-in: Centerdata records and pays per LISS member. |
-| Email | Shared within a family at times. Next finds LISS members by `sub` and stores their email as `<name>+<sub>@<domain>`. |
+| Email | Shared within a family at times. Next finds LISS members by `sub` and stores their email as `<name>+<sub>@<domain>`; if that address already belongs to another account, the sign-in is refused with a support reference (contract §2). |
+| Passwords | A LISS member has no password in Next, and password reset and email-code sign-in refuse them (contract §2). Not enforced yet: Flux 10567255281. |
 | Who acts for Centerdata | Members of the Centerdata organisation in Next: the Centerdata study template is visible only to them. |
 | Questionnaire ID | Centerdata's questionnaire selection ID: alphanumeric, starting with `sel`, at most 20 characters (for example `sel0M6v8HyyK6432AoF5`). |
 | OpenID Connect provider (test) | `https://messpanel.test.centerdata.nl`, with discovery. |
