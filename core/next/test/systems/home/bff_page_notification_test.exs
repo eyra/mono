@@ -1,9 +1,10 @@
 defmodule Next.Systems.Home.BFFPageNotificationTest do
   @moduledoc """
-  The app's Home (`/bff/page/home`) shows a next action that a notification
-  shows, such as a license To-do, with a button to where it leads. On the web
-  that button POSTs (`Notify.Public.open_action/2`); the app gets the stored
-  target instead, and showing Home marks nothing seen.
+  Mica's app Home (`Systems.Home.BFFPage`, which Self serves at `/bff/page/home`;
+  Next serves the LISS Home there) shows a next action that a notification shows,
+  such as a license To-do, with a button to where it leads. On the web that button
+  POSTs (`Notify.Public.open_action/2`); the app gets the stored target instead, and
+  showing Home marks nothing seen.
   """
   use NextWeb.ConnCase, async: false
 

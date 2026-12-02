@@ -29,19 +29,39 @@ defmodule Next.Systems.Liss.BFFPagesTest do
     Repo.update!(Ecto.Changeset.change(assignment.info, title: title))
     {:ok, %{member: member}} = Assignment.Public.add_participant!(assignment, user)
 
-    if opts[:finished] do
-      Crew.Factories.create_task(assignment.crew, member, ["task", "#{assignment.id}"],
-        status: :completed
+    # Finished: a completed task; started: one completed and one still pending.
+    for {status, n} <- tasks(opts) do
+      Crew.Factories.create_task(assignment.crew, member, ["task", "#{assignment.id}", "#{n}"],
+        status: status
       )
     end
 
     assignment
   end
 
+  defp tasks(opts) do
+    cond do
+      opts[:finished] -> [{:completed, 1}]
+      opts[:started] -> [{:completed, 1}, {:pending, 2}]
+      true -> []
+    end
+  end
+
   describe "a LISS member" do
     setup %{user: user} do
       Account.Public.add_profile(user, Liss.Public.profile())
       :ok
+    end
+
+    test "a questionnaire with a task still to do stays available", %{conn: conn, user: user} do
+      %{id: started} = questionnaire(user, "Persoonlijke eigenschappen", started: true)
+      questionnaire(user, "Verwachtingen voor de economie", finished: true)
+
+      assert ["available/assignment/#{started}"] ==
+               for(
+                 {"available/assignment/" <> _ = id, _, _} <- blocks(page(conn, "/bff/page/home")),
+                 do: id
+               )
     end
 
     test "Home: the hero, the link to the panel, Welkom and the questionnaires to start, the most recent first",

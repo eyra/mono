@@ -9,7 +9,4 @@ defmodule Next.Systems.Liss.Switch do
   def intercept({:user, :provider_signed_in}, %{user: user, provider: Account.Auth.Centerdata}) do
     Account.Public.add_profile(user, Liss.Public.profile())
   end
-
-  @impl true
-  def intercept({:user, :provider_signed_in}, _message), do: :ok
 end
