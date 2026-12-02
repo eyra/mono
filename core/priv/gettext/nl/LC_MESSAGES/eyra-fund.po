@@ -245,3 +245,7 @@ msgstr "Gedoneerd aan Eyra"
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.donate.pending"
 msgstr "We bevestigen je donatie nog. Je hoeft het niet opnieuw te proberen."
+
+#, elixir-autogen, elixir-format
+msgid "deposit.error.no_bank_account"
+msgstr "Deze valuta heeft nog geen bankrekening. Voeg er een toe onder Bank rekeningen op het tabblad Systeem van de Admin-pagina."

@@ -246,3 +246,7 @@ msgstr "Donado a Eyra"
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.donate.pending"
 msgstr "Todavía estamos confirmando tu donación. No hace falta que lo intentes de nuevo."
+
+#, elixir-autogen, elixir-format
+msgid "deposit.error.no_bank_account"
+msgstr ""
