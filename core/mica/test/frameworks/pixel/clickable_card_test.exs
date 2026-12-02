@@ -69,4 +69,50 @@ defmodule Frameworks.Pixel.ClickableCardTest do
 
     assert attribute(card, "aria-describedby") == "card-7-body"
   end
+
+  defp render_layout(assigns) do
+    ~H"""
+    <.clickable_card id={7} {@layout}>
+      <:top>Concept</:top>
+      <:title>Project title</:title>
+      Body
+    </.clickable_card>
+    """
+    |> rendered_to_string()
+    |> Floki.parse_fragment!()
+  end
+
+  defp classes(element), do: element |> Floki.attribute("class") |> Enum.join(" ")
+  defp children(element), do: Floki.children(element, include_text: false)
+
+  test "the body sits at the bottom of the card by default" do
+    html = render_layout(%{__changed__: nil, layout: %{}})
+
+    assert [_] = Floki.find(html, ".mt-auto #card-7-body")
+    refute html |> Floki.find("#card-7") |> classes() =~ "subgrid"
+  end
+
+  # Each element from the card down to its sections takes the rows of its
+  # parent, so the sections sit on the rows of the grid the card is in; the
+  # fourth row is for the actions.
+  test "a card on subgrid rows lays its top, title and body on its rows" do
+    html = render_layout(%{__changed__: nil, layout: %{subgrid: true}})
+
+    [card] = Floki.find(html, "#card-7")
+    [column] = children(card)
+    [content] = children(column)
+    [open] = children(content)
+    [top, title, body] = children(open)
+
+    for element <- [card, column],
+        do: assert(classes(element) =~ "row-span-4 grid grid-rows-[subgrid]")
+
+    for element <- [content, open],
+        do: assert(classes(element) =~ "row-span-3 grid grid-rows-[subgrid]")
+
+    assert Floki.attribute(top, "id") == ["card-7-top"]
+    assert Floki.attribute(title, "id") == ["card-7-title"]
+    assert [_] = Floki.find(body, "#card-7-body")
+    refute classes(body) =~ "mt-auto"
+  end
 end
