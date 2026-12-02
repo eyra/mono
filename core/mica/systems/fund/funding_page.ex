@@ -7,6 +7,7 @@ defmodule Systems.Fund.FundingPage do
 
   alias Frameworks.Pixel.Text
   alias Frameworks.Pixel.Square
+  alias Systems.Admin
   alias Systems.Fund
   alias Systems.Bookkeeping
   alias Systems.Advert
@@ -55,10 +56,10 @@ defmodule Systems.Fund.FundingPage do
   end
 
   @impl true
-  def compose(:fund_deposit_form, %{selected_fund: selected_fund}) do
+  def compose(:fund_deposit_form, %{selected_fund: selected_fund, current_user: user}) do
     %{
       module: Systems.Fund.DepositForm,
-      params: %{fund: selected_fund}
+      params: %{fund: selected_fund, user: user}
     }
   end
 
@@ -191,13 +192,17 @@ defmodule Systems.Fund.FundingPage do
   end
 
   @impl true
-  def handle_event("deposit_money", _, socket) do
-    {
-      :noreply,
-      socket
-      |> compose_child(:fund_deposit_form)
-      |> Fabric.ModalController.show_modal(:fund_deposit_form, :compact)
-    }
+  def handle_event("deposit_money", _, %{assigns: %{current_user: user}} = socket) do
+    if Admin.Public.admin?(user) do
+      {
+        :noreply,
+        socket
+        |> compose_child(:fund_deposit_form)
+        |> Fabric.ModalController.show_modal(:fund_deposit_form, :compact)
+      }
+    else
+      {:noreply, socket}
+    end
   end
 
   @impl true
@@ -265,7 +270,7 @@ defmodule Systems.Fund.FundingPage do
   @impl true
   def render(assigns) do
     ~H"""
-    <.workspace title={dgettext("eyra-fund", "funding.title")} menus={@menus}>
+    <.live_workspace title={dgettext("eyra-fund", "funding.title")} menus={@menus} modal={@modal} socket={@socket}>
       <Margin.y id={:page_top} />
       <Area.content>
         <Text.title1>
@@ -286,7 +291,9 @@ defmodule Systems.Fund.FundingPage do
               <Text.title2 margin=""><%= @selected_fund.name %></Text.title2>
               <div class="flex-grow" />
               <Button.dynamic {@vm.edit_button} />
-              <Button.dynamic {@vm.deposit_button} />
+              <%= if @vm.deposit_button do %>
+                <Button.dynamic {@vm.deposit_button} />
+              <% end %>
             </div>
             <%= if @balance do %>
               <.balance_view {@balance} />
@@ -299,7 +306,7 @@ defmodule Systems.Fund.FundingPage do
           </div>
         <% end %>
       </Area.content>
-    </.workspace>
+    </.live_workspace>
     """
   end
 end
