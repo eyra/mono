@@ -144,6 +144,12 @@ defmodule Systems.Admin.LicensesModalViewBuilderTest do
       assert item(vm(researcher), :publish).change == :none
     end
 
+    test "is :none for a license on with Keep picked", %{researcher: researcher} do
+      Factories.insert!(:license, %{user: researcher, valid_until: ~D[2027-11-26]})
+
+      assert item(vm(researcher, draft(:publish, %{period: :keep})), :publish).change == :none
+    end
+
     test "30 days ends 30 days from today", %{researcher: researcher} do
       vm = vm(researcher, draft(:pay_in, %{on?: true, period: :days_30}))
       assert item(vm, :pay_in).change == {:on, ~D[2026-12-26]}
@@ -235,6 +241,33 @@ defmodule Systems.Admin.LicensesModalViewBuilderTest do
         item(vm(researcher, draft(:publish, %{on?: true})), :publish)
 
       refute Enum.any?(options, & &1.checked?)
+    end
+
+    test "of a license that is on open with Keep and its end date checked",
+         %{researcher: researcher} do
+      Factories.insert!(:license, %{user: researcher, valid_until: ~D[2027-11-26]})
+
+      %{periods: %{options: [first | _] = options}} = item(vm(researcher), :publish)
+
+      assert %{id: :keep, label: "Keep 26 Nov 2027", checked?: true} = first
+      assert [:keep] = for(%{id: id, checked?: true} <- options, do: id)
+    end
+
+    test "of a license that is on uncheck Keep once another is picked",
+         %{researcher: researcher} do
+      Factories.insert!(:license, %{user: researcher, valid_until: ~D[2027-11-26]})
+
+      %{periods: %{options: options}} =
+        item(vm(researcher, draft(:publish, %{period: :days_30})), :publish)
+
+      assert [:days_30] = for(%{id: id, checked?: true} <- options, do: id)
+    end
+
+    test "of a new license have no Keep", %{researcher: researcher} do
+      %{periods: %{options: options}} =
+        item(vm(researcher, draft(:publish, %{on?: true})), :publish)
+
+      refute Enum.any?(options, &(&1.id == :keep))
     end
 
     test "have the picked one checked", %{researcher: researcher} do

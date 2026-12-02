@@ -42,7 +42,8 @@ defmodule Systems.Admin.LicensesModalViewBuilder do
 
     active? = record != nil and License.Model.active?(record, today)
     on? = Map.get(draft, :on?, active?)
-    period = Map.get(draft, :period)
+    kept = if active?, do: record
+    period = Map.get(draft, :period, if(active?, do: :keep))
     custom_date = Map.get(draft, :custom_date, "")
     change = change(on?, active?, period, custom_date, today)
 
@@ -52,7 +53,7 @@ defmodule Systems.Admin.LicensesModalViewBuilder do
       status: status(record, active?, today),
       note: note(record),
       on?: on?,
-      periods: build_periods(on?, period, today),
+      periods: build_periods(on?, kept, period, today),
       custom?: on? and period == :custom,
       custom_date: custom_date,
       custom_label: dgettext("eyra-admin", "licenses.custom_date.label"),
@@ -67,8 +68,10 @@ defmodule Systems.Admin.LicensesModalViewBuilder do
 
   defp change(false, true, _period, _custom_date, _today), do: :off
   defp change(false, false, _period, _custom_date, _today), do: :none
-  defp change(true, true, nil, _custom_date, _today), do: :none
-  defp change(true, false, nil, _custom_date, _today), do: {:error, :no_end_date}
+  defp change(true, true, period, _custom_date, _today) when period in [nil, :keep], do: :none
+
+  defp change(true, false, period, _custom_date, _today) when period in [nil, :keep],
+    do: {:error, :no_end_date}
 
   defp change(true, _active?, :custom, custom_date, today) do
     case Date.from_iso8601(custom_date) do
@@ -140,21 +143,32 @@ defmodule Systems.Admin.LicensesModalViewBuilder do
   defp by_name(nil), do: dgettext("eyra-admin", "licenses.note.deleted_account")
 
   # The end date: a period or a custom date, all shown while the license is on.
-  # None is picked until support picks one; a license that is on keeps its end
-  # date until then.
+  # A license that is on also has its own end date to keep, picked until support
+  # picks another; a new license has none picked.
 
-  defp build_periods(false, _period, _today), do: nil
+  defp build_periods(false, _kept, _period, _today), do: nil
 
-  defp build_periods(true, period, today) do
-    options = License.Public.periods() ++ [:custom]
-
+  defp build_periods(true, kept, period, today) do
     %{
       label: dgettext("eyra-admin", "licenses.end_date.label"),
       options:
-        Enum.map(options, fn option ->
-          %{id: option, label: period_label(option, today), checked?: option == period}
-        end)
+        keep_option(kept, period) ++
+          Enum.map(License.Public.periods() ++ [:custom], fn option ->
+            %{id: option, label: period_label(option, today), checked?: option == period}
+          end)
     }
+  end
+
+  defp keep_option(nil, _period), do: []
+
+  defp keep_option(%{valid_until: valid_until}, period) do
+    [
+      %{
+        id: :keep,
+        label: dgettext("eyra-admin", "licenses.end_date.keep", date: format_date(valid_until)),
+        checked?: period == :keep
+      }
+    ]
   end
 
   defp period_label(:custom, _today), do: dgettext("eyra-admin", "licenses.period.custom")

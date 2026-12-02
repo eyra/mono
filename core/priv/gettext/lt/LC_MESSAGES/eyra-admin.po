@@ -199,6 +199,10 @@ msgid "licenses.custom_date.label"
 msgstr ""
 
 #, elixir-autogen, elixir-format
+msgid "licenses.end_date.keep"
+msgstr ""
+
+#, elixir-autogen, elixir-format
 msgid "licenses.end_date.label"
 msgstr ""
 

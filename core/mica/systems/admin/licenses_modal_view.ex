@@ -40,7 +40,9 @@ defmodule Systems.Admin.LicensesModalView do
 
   @impl true
   def handle_event("pick_period", %{"license" => license, "period" => period}, socket) do
-    period = Enum.find(License.Public.periods() ++ [:custom], &(to_string(&1) == period))
+    period =
+      Enum.find([:keep | License.Public.periods()] ++ [:custom], &(to_string(&1) == period))
+
     {:noreply, update_draft(socket, license, &Map.put(&1, :period, period))}
   end
 
