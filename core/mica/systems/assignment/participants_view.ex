@@ -207,6 +207,7 @@ defmodule Systems.Assignment.ParticipantsView do
               entity={@entity}
               transactions={@transactions}
               add_button={@add_button}
+              reasons={@pay_in_reasons}
               target={@myself}
             />
             <.spacing value="L" />
