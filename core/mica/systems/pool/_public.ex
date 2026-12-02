@@ -232,8 +232,12 @@ defmodule Systems.Pool.Public do
     end
   end
 
-  defp researcher_account?(%Account.User{creator: true}), do: true
-  defp researcher_account?(_), do: false
+  @doc """
+  Whether `user` is a researcher account, the only kind of account that can be
+  put on a pool's researcher list.
+  """
+  def researcher_account?(%Account.User{creator: true}), do: true
+  def researcher_account?(_), do: false
 
   defp insert_researcher(%Pool.Model{id: pool_id} = pool, user, invited_by) do
     Multi.new()
