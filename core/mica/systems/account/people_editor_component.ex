@@ -5,7 +5,8 @@ defmodule Systems.Account.PeopleEditorComponent do
   Features:
   - Display list of current people with remove buttons
   - Search by email to add new people
-  - Self-removal confirmation (when removing yourself)
+  - Removal confirmation (when removing yourself, or for everyone with
+    `confirm_remove_text`)
   - Sends `add_user` and `remove_user` events to parent
 
   ## Usage
@@ -24,6 +25,14 @@ defmodule Systems.Account.PeopleEditorComponent do
   - `keep_last` - when true (the default), the last person can't be removed
   - `show_match_profile` - when false, a person found by email shows only that
     email, without name or photo, until they're added (default true)
+  - `find_user` - a function that takes the full email address typed in the
+    search and returns the account with that address, `nil` when there is
+    none, or `{:error, message}` when that account can't be added; the
+    message shows in the place of the account. Use it to look the address
+    up on the server instead of passing every account as `users`. By
+    default the address is matched against `users`.
+  - `confirm_remove_text` - when given, every removal asks to confirm with
+    this text; by default only removing yourself asks
 
   ## Events sent to parent
   - `{:add_user, %{user: user}}` - when a user is added; the parent saves it
@@ -49,8 +58,7 @@ defmodule Systems.Account.PeopleEditorComponent do
     {:ok,
      socket
      |> assign(:query_string, query_string)
-     |> update_user_item()
-     |> update_search_message()}
+     |> update_search()}
   end
 
   def update(assigns, socket) do
@@ -61,33 +69,36 @@ defmodule Systems.Account.PeopleEditorComponent do
       |> assign_new(:info, fn -> %{} end)
       |> assign_new(:keep_last, fn -> true end)
       |> assign_new(:show_match_profile, fn -> true end)
+      |> assign_new(:users, fn -> [] end)
+      |> assign_new(:find_user, fn -> nil end)
+      |> assign_new(:confirm_remove_text, fn -> nil end)
       |> assign_new(:query_string, fn -> "" end)
       |> assign_new(:confirm_removal_user_ids, fn -> MapSet.new() end)
+      |> assign_new(:match, fn -> nil end)
       |> assign_new(:user_item, fn -> nil end)
       |> assign_new(:message, fn -> nil end)
 
     {:ok,
      socket
      |> update_people_items()
-     |> update_search_message()}
+     |> update_search()}
   end
 
   @impl true
-  def handle_event("add", %{"item" => user_id_string}, socket) do
+  def handle_event("add", %{"item" => user_id_string}, %{assigns: %{match: match}} = socket) do
     user_id = String.to_integer(user_id_string)
-    %{users: users, query_string: query_string} = socket.assigns
 
     # Only the account the current search found can be added, so an id sent
     # without looking up its email adds nobody. The parent may refuse the add,
     # so the list only changes when the parent passes the new people.
-    case find_user_by_email(users, query_string) do
+    case match do
       %{id: ^user_id} = user ->
         send(self(), {:add_user, %{user: user}})
 
         {:noreply,
          socket
-         |> assign(query_string: "", user_item: nil)
-         |> update_search_message()}
+         |> assign(query_string: "")
+         |> update_search()}
 
       _ ->
         {:noreply, socket}
@@ -97,21 +108,21 @@ defmodule Systems.Account.PeopleEditorComponent do
   @impl true
   def handle_event("remove", %{"item" => user_id_string}, socket) do
     user_id = String.to_integer(user_id_string)
-    %{people: people, current_user: me, confirm_removal_user_ids: ids} = socket.assigns
+    %{people: people, confirm_removal_user_ids: ids} = socket.assigns
 
     case Enum.find(people, &(&1.id == user_id)) do
       nil ->
         {:noreply, socket}
 
       user ->
-        if user.id == me.id and not MapSet.member?(ids, user.id) do
-          # First click on self: show confirmation
+        if confirm_remove?(socket, user) and not MapSet.member?(ids, user.id) do
+          # First click: show confirmation
           {:noreply,
            socket
            |> assign(:confirm_removal_user_ids, MapSet.put(ids, user.id))
            |> update_people_items()}
         else
-          # Confirmed or removing someone else
+          # Confirmed, or a removal that needs no confirmation
           finalize_remove(socket, user)
         end
     end
@@ -128,6 +139,12 @@ defmodule Systems.Account.PeopleEditorComponent do
      |> update_people_items()}
   end
 
+  defp confirm_remove?(%{assigns: %{confirm_remove_text: text}}, _user) when is_binary(text),
+    do: true
+
+  defp confirm_remove?(%{assigns: %{current_user: %{id: my_id}}}, %{id: user_id}),
+    do: user_id == my_id
+
   # The parent may refuse the remove, so the list only changes when the parent
   # passes the new people.
   defp finalize_remove(socket, user) do
@@ -142,58 +159,64 @@ defmodule Systems.Account.PeopleEditorComponent do
   end
 
   defp update_people_items(socket) do
-    %{people: people, current_user: me, confirm_removal_user_ids: ids, myself: target} =
-      socket.assigns
-
-    %{info: info, keep_last: keep_last} = socket.assigns
+    %{people: people, confirm_removal_user_ids: ids, myself: target} = socket.assigns
+    %{info: info, keep_last: keep_last, confirm_remove_text: confirm_text} = socket.assigns
     removable? = not keep_last or Enum.count(people) > 1
 
     people_items =
       Enum.map(people, fn person ->
         person
-        |> build_person_item(me, removable?, ids, target)
+        |> build_person_item(removable?, ids, confirm_text, target)
         |> Map.put(:info, Map.get(info, person.id))
       end)
 
     assign(socket, people_items: people_items)
   end
 
-  defp update_user_item(socket) do
-    %{query_string: qs, users: users, show_match_profile: show_profile?, myself: target} =
-      socket.assigns
+  defp update_search(%{assigns: %{query_string: ""}} = socket) do
+    assign(socket, match: nil, user_item: nil, message: nil)
+  end
 
-    user = find_user_by_email(users, qs)
+  defp update_search(%{assigns: %{query_string: qs, people: people}} = socket) do
+    case find_user(socket.assigns, qs) do
+      %{id: id} = user ->
+        if Enum.any?(people, &(&1.id == id)),
+          do: show_search_message(socket, already_added_message()),
+          else: show_match(socket, user)
+
+      {:error, message} ->
+        show_search_message(socket, message)
+
+      nil ->
+        if find_user_by_email(people, qs),
+          do: show_search_message(socket, already_added_message()),
+          else: show_search_message(socket, no_match_message())
+    end
+  end
+
+  defp find_user(%{find_user: find_user}, email) when is_function(find_user, 1),
+    do: find_user.(email)
+
+  defp find_user(%{users: users}, email), do: find_user_by_email(users, email)
+
+  defp show_match(%{assigns: %{show_match_profile: show_profile?, myself: target}} = socket, user) do
     user_item = build_search_result_item(user, show_profile?, target)
-    assign(socket, user_item: user_item)
+    assign(socket, match: user, user_item: user_item, message: nil)
   end
 
-  defp update_search_message(%{assigns: %{query_string: ""}} = socket) do
-    assign(socket, message: nil)
+  defp show_search_message(socket, message) do
+    assign(socket, match: nil, user_item: nil, message: message)
   end
 
-  defp update_search_message(
-         %{assigns: %{user_item: nil, people: people, query_string: qs}} = socket
-       )
-       when qs != "" do
-    message =
-      if find_user_by_email(people, qs) do
-        dgettext("eyra-account", "people.search.alread_added.message")
-      else
-        dgettext("eyra-account", "people.search.no_match.message")
-      end
+  defp already_added_message, do: dgettext("eyra-account", "people.search.alread_added.message")
 
-    assign(socket, message: message)
-  end
-
-  defp update_search_message(socket) do
-    assign(socket, message: nil)
-  end
+  defp no_match_message, do: dgettext("eyra-account", "people.search.no_match.message")
 
   defp find_user_by_email(users, email) do
     Enum.find(users, &(&1.email == String.trim(email)))
   end
 
-  defp build_person_item(user, me, removable?, confirm_ids, target) do
+  defp build_person_item(user, removable?, confirm_ids, confirm_text, target) do
     photo_url = ImageHelpers.get_photo_url(user.profile)
 
     base_item = %{
@@ -202,11 +225,10 @@ defmodule Systems.Account.PeopleEditorComponent do
       email: user.email
     }
 
-    if user.id == me.id and MapSet.member?(confirm_ids, user.id) do
-      # Show confirmation row for self-removal
+    if MapSet.member?(confirm_ids, user.id) do
       base_item
       |> Map.put(:action_buttons, [])
-      |> Map.merge(PeopleHelpers.build_confirm_row(user.id, target))
+      |> Map.merge(PeopleHelpers.build_confirm_row(user.id, target, confirm_text))
     else
       Map.put(base_item, :action_buttons, build_remove_buttons(user, removable?, target))
     end
@@ -222,8 +244,6 @@ defmodule Systems.Account.PeopleEditorComponent do
       }
     ]
   end
-
-  defp build_search_result_item(nil, _show_profile?, _target), do: nil
 
   defp build_search_result_item(user, true, target) do
     user
