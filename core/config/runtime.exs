@@ -346,6 +346,30 @@ if config_env() == :prod do
     config :mica, :service_login, key: service_login_key
   end
 
+  # The keys this host signs tokens for other parties with (a questionnaire launch for a
+  # survey host), published at /.well-known/jwks.json: each a base64-encoded PEM EC P-256
+  # private key. SIGNING_KEY signs; SIGNING_KEY_PREVIOUS keeps a rotated-out key published
+  # until the next deploy. Without SIGNING_KEY nothing is signed. A malformed key stops the
+  # release here, naming the variable and not its value.
+  if signing_key = System.get_env("SIGNING_KEY") do
+    signing_keys =
+      [
+        {"SIGNING_KEY", signing_key},
+        {"SIGNING_KEY_PREVIOUS", System.get_env("SIGNING_KEY_PREVIOUS")}
+      ]
+      |> Enum.reject(fn {_name, value} -> value in [nil, ""] end)
+      |> Enum.map(fn {name, value} ->
+        with {:ok, pem} <- Base.decode64(String.replace(value, ~r/\s/, "")),
+             %Systems.Account.Auth.SigningKey{} <- Systems.Account.Auth.SigningKey.parse_pem(pem) do
+          pem
+        else
+          _ -> raise "#{name} is not a base64-encoded PEM EC P-256 private key"
+        end
+      end)
+
+    config :mica, Systems.Account.Auth.SigningKey, keys: signing_keys
+  end
+
   # The Android apps this host vouches for at /.well-known/assetlinks.json:
   # `<package>=<SHA-256 fingerprint>` per signing certificate, separated by commas or
   # whitespace. Each environment lists only its own app (prod: the production app
