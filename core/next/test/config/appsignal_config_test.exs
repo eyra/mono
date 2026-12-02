@@ -64,6 +64,11 @@ defmodule Next.Config.AppsignalConfigTest do
     assert release_config()[:appsignal][:config][:enable_error_backend] == true
   end
 
+  test "a release doesn't count the health check" do
+    ignored = release_config()[:appsignal][:config][:ignore_actions]
+    assert "MicaWeb.HealthController#get" in ignored
+  end
+
   test "a release keeps the conn out of crash log metadata" do
     assert release_config()[:plug_cowboy][:conn_in_exception_metadata] == false
   end
