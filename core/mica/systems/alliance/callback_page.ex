@@ -55,8 +55,10 @@ defmodule Systems.Alliance.CallbackPage do
     <.live_workspace title={@vm.hero_title} menus={@menus} modal={@modal} socket={@socket}>
       <Area.content>
         <Margin.y id={:page_top} />
-        <Text.title1><%= @vm.title %></Text.title1>
-        <.spacing value="M" />
+        <%= if @vm.title do %>
+          <Text.title1><%= @vm.title %></Text.title1>
+          <.spacing value="M" />
+        <% end %>
         <%= if @vm.state == :expired do %>
           <div>
             <Text.title3><%= dgettext("eyra-crew", "task.expired.subtitle") %></Text.title3>

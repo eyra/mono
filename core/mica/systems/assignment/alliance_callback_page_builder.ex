@@ -18,11 +18,12 @@ defmodule Systems.Assignment.AllianceCallbackPageBuilder do
       ) do
     %{title: title} = Workflow.Public.get_item_by_tool!(:alliance_tool_id, tool.id)
     assignment = Assignment.Public.get_by_tool(tool, [:crew])
+    state = state(assignment, user)
 
     %{
       id: id,
-      title: title,
-      state: state(assignment, user),
+      title: title_for(state, title),
+      state: state,
       hero_title: dgettext("link-questionnaire", "task.hero.title"),
       call_to_action: forward_call_to_action(user)
     }
@@ -39,6 +40,9 @@ defmodule Systems.Assignment.AllianceCallbackPageBuilder do
       end
     end
   end
+
+  defp title_for(:expired, _title), do: nil
+  defp title_for(_state, title), do: title
 
   defp forward_call_to_action(user) do
     %{

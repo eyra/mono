@@ -883,7 +883,7 @@ defmodule Systems.Assignment.Public do
 
     with %Crew.MemberModel{} = member <- Crew.Public.get_member(crew, user),
          identifier = Assignment.Private.task_identifier(assignment, item, member),
-         %Crew.TaskModel{} = task <- Crew.Public.get_task(crew, identifier) do
+         %Crew.TaskModel{status: :pending} = task <- Crew.Public.get_task(crew, identifier) do
       Crew.Public.complete_task!(task)
     end
   end
