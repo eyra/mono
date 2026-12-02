@@ -243,4 +243,42 @@ defmodule Systems.Monitor.PublicTest do
       assert 0 = Monitor.Public.sum(["assignment=1", "topic=declined", "user=3"])
     end
   end
+
+  describe "unique_since/2" do
+    setup do
+      now = NaiveDateTime.utc_now(:second)
+      hours_ago = &NaiveDateTime.add(now, -&1 * 3600)
+
+      insert_started = fn user, inserted_at ->
+        Factories.insert!(:monitor_event, %{
+          identifier: ["workflow_item=7", "topic=started", "user=#{user}"],
+          inserted_at: inserted_at
+        })
+      end
+
+      insert_started.(1, hours_ago.(1))
+      insert_started.(1, hours_ago.(2))
+      insert_started.(2, hours_ago.(23))
+      insert_started.(3, hours_ago.(25))
+
+      Factories.insert!(:monitor_event, %{
+        identifier: ["workflow_item=8", "topic=started", "user=4"],
+        inserted_at: hours_ago.(1)
+      })
+
+      %{since: hours_ago.(24)}
+    end
+
+    test "counts each user once, only within the window", %{since: since} do
+      assert 2 = Monitor.Public.unique_since(["workflow_item=7", "topic=started"], since)
+    end
+
+    test "counts all distinct users from the start of the table" do
+      assert 3 =
+               Monitor.Public.unique_since(
+                 ["workflow_item=7", "topic=started"],
+                 ~N[2000-01-01 00:00:00]
+               )
+    end
+  end
 end

@@ -28,6 +28,7 @@ defmodule Systems.Assignment.CrewPageBuilder do
         user_id: user.id,
         current_user_id: user.id,
         timezone: Map.get(assigns, :timezone),
+        platform: Map.get(assigns, :platform),
         panel_info: panel_info,
         user_state: user_state,
         user_state_namespace: [:assignment, assignment_id, :crew, crew.id],
