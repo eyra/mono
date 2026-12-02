@@ -10,6 +10,7 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
   alias Frameworks.Concept.LiveContext
   alias Mica.Factories
   alias Systems.Account
+  alias Systems.Org
   alias Systems.Pool
 
   @search_form "#researchers_editor_search_bar_form"
@@ -262,6 +263,22 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
       {:ok, conn: ctx[:conn], outsider: outsider}
     end
 
+    test "sees no list and finds nobody", %{
+      conn: conn,
+      context: context,
+      researcher: researcher,
+      outsider: outsider
+    } do
+      view = open_tab(conn, context)
+
+      refute render(view) =~ researcher.email
+
+      html = search(view, outsider.email)
+
+      assert html =~ "No one found with this email address."
+      refute has_element?(view, add_button(outsider))
+    end
+
     test "can't invite with a crafted event", %{
       conn: conn,
       context: context,
@@ -270,8 +287,10 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
     } do
       view = open_tab(conn, context)
 
-      search(view, outsider.email)
-      click(view, add_button(outsider))
+      view
+      |> with_target("#researchers_editor")
+      |> render_click("add", %{"item" => to_string(outsider.id)})
+
       send(view.pid, {:add_user, %{user: outsider}})
       render(view)
 
@@ -285,13 +304,78 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
       researcher: researcher
     } do
       view = open_tab(conn, context)
+      editor = with_target(view, "#researchers_editor")
 
-      click(view, remove_button(researcher))
-      click(view, remove_button(researcher))
+      render_click(editor, "remove", %{"item" => to_string(researcher.id)})
+      render_click(editor, "remove", %{"item" => to_string(researcher.id)})
       send(view.pid, {:remove_user, %{user: researcher}})
       render(view)
 
       assert Pool.Public.researcher?(pool, researcher)
+    end
+  end
+
+  describe "a manager whose owner role is revoked while the tab is open" do
+    test "finds nobody by email any more", %{
+      conn: conn,
+      context: context,
+      pool: pool,
+      owner: owner,
+      researcher: researcher
+    } do
+      participant = Factories.insert!(:member, %{email: "pat@uni.test"})
+      view = open_tab(conn, context)
+
+      :ok = Org.Public.revoke_owner(pool.org, owner)
+
+      html = search(view, researcher.email)
+      assert html =~ "No one found with this email address."
+      refute has_element?(view, add_button(researcher))
+
+      html = search(view, participant.email)
+      assert html =~ "No one found with this email address."
+      refute html =~ "Only researcher accounts can be invited."
+    end
+
+    test "gets no new list when another manager changes it", %{
+      conn: conn,
+      context: context,
+      pool: pool,
+      owner: owner,
+      researcher: researcher
+    } do
+      other_owner = Factories.insert!(:creator)
+      Mica.Authorization.assign_role(other_owner, pool.org, :owner)
+      view = open_tab(conn, context)
+
+      :ok = Org.Public.revoke_owner(pool.org, owner)
+      :ok = Pool.Public.add_researcher(pool, researcher, other_owner)
+
+      refute render(view) =~ researcher.email
+    end
+  end
+
+  describe "a removal confirmation left open" do
+    test "doesn't come back when that researcher is removed elsewhere and added again", %{
+      conn: conn,
+      context: context,
+      pool: pool,
+      owner: owner,
+      researcher: researcher
+    } do
+      :ok = Pool.Public.add_researcher(pool, researcher, owner)
+      view = open_tab(conn, context)
+
+      assert click(view, remove_button(researcher)) =~ "Remove this researcher?"
+
+      :ok = Pool.Public.remove_researcher(pool, researcher, owner)
+      refute render(view) =~ researcher.email
+
+      :ok = Pool.Public.add_researcher(pool, researcher, owner)
+      html = render(view)
+
+      assert html =~ researcher.email
+      refute html =~ "Remove this researcher?"
     end
   end
 

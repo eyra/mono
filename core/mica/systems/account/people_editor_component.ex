@@ -80,8 +80,18 @@ defmodule Systems.Account.PeopleEditorComponent do
 
     {:ok,
      socket
+     |> keep_confirmations_of_people()
      |> update_people_items()
      |> update_search()}
+  end
+
+  # A removal confirmation left open for someone who has since left the list
+  # (removed elsewhere) must not come back when they're added again.
+  defp keep_confirmations_of_people(
+         %{assigns: %{people: people, confirm_removal_user_ids: ids}} = socket
+       ) do
+    people_ids = MapSet.new(people, & &1.id)
+    assign(socket, :confirm_removal_user_ids, MapSet.intersection(ids, people_ids))
   end
 
   @impl true
