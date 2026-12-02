@@ -293,14 +293,25 @@ defmodule Systems.Account.User do
   def get_gender(%{features: nil}), do: nil
   def get_gender(%{features: %{gender: gender}}), do: gender
 
-  def label(%{profile: %{fullname: fullname}}) when is_binary(fullname) and fullname != "",
-    do: fullname
+  def label(user) do
+    Enum.find_value([fullname(user), Map.get(user, :displayname)], &non_blank/1) ||
+      email_label(user)
+  end
 
-  def label(%{displayname: displayname}) when is_binary(displayname) and displayname != "",
-    do: displayname
+  defp fullname(%{profile: %{fullname: fullname}}), do: fullname
+  defp fullname(_user), do: nil
 
-  def label(%{email: nil}), do: "?"
-  def label(%{email: email}), do: String.split(email, "@") |> List.first()
+  defp non_blank(text) when is_binary(text) do
+    case String.trim(text) do
+      "" -> nil
+      trimmed -> trimmed
+    end
+  end
+
+  defp non_blank(_text), do: nil
+
+  defp email_label(%{email: nil}), do: "?"
+  defp email_label(%{email: email}), do: String.split(email, "@") |> List.first()
 
   def user_id(%{assigns: assigns}), do: user_id(assigns)
   def user_id(%{current_user: user}), do: user_id(user)
@@ -312,13 +323,6 @@ defmodule Systems.Account.User do
   def user_id(_), do: nil
 
   defimpl Mica.Authentication.Subject do
-    def name(%{profile: %{fullname: fullname}}) when is_binary(fullname) and fullname != "",
-      do: fullname
-
-    def name(%{displayname: displayname}) when is_binary(displayname) and displayname != "",
-      do: displayname
-
-    def name(%{email: nil}), do: "?"
-    def name(%{email: email}), do: String.split(email, "@") |> List.first()
+    def name(user), do: @for.label(user)
   end
 end

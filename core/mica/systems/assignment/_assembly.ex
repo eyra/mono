@@ -106,10 +106,15 @@ defmodule Systems.Assignment.Assembly do
     }
   end
 
-  defp info_attrs(_, director) do
-    %{
+  defp info_attrs(template, director) do
+    attrs = %{
       director: director,
       devices: [:phone, :tablet, :desktop]
     }
+
+    case Assignment.TemplateExtension.default_language(template) do
+      nil -> attrs
+      language -> Map.put(attrs, :language, language)
+    end
   end
 end

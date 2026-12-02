@@ -447,7 +447,10 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
       assert delivered_participant() == public_id
     end
 
-    test "reports the participant's own id in telemetry", %{conn: conn, user: user} do
+    test "leaves the participant out of telemetry and logs their own id", %{
+      conn: conn,
+      user: user
+    } do
       assignment = create_assignment_with_storage()
       Assignment.Public.add_participant!(assignment, user)
       {:ok, public_id} = Assignment.Public.participant_id(assignment, user)
@@ -456,9 +459,25 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
       conn = post_donation(conn, %{assignment_id: assignment.id, participant: "someone_else"})
 
       assert json_response(conn, 200) == %{"status" => "ok"}
-      assert_received {:telemetry, [:feldspar, :donate, :start], %{participant: nil}}
-      assert_received {:telemetry, [:feldspar, :donate, :stop], %{participant: participant}}
-      assert to_string(participant) == to_string(public_id)
+      assert_received {:telemetry, [:feldspar, :donate, :start], start_metadata}
+      assert_received {:telemetry, [:feldspar, :donate, :stop], stop_metadata}
+      refute Map.has_key?(start_metadata, :participant)
+      refute Map.has_key?(stop_metadata, :participant)
+      assert Logger.metadata()[:feldspar_participant] == to_string(public_id)
+    end
+
+    test "leaves the participant out of a refused donation's telemetry", %{conn: conn} do
+      assignment = create_assignment_with_storage()
+      attach_telemetry([[:feldspar, :donate, :exception]])
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, participant: "p1"})
+
+      assert json_response(conn, 403)
+
+      assert_received {:telemetry, [:feldspar, :donate, :exception],
+                       %{reason: :not_participant} = metadata}
+
+      refute Map.has_key?(metadata, :participant)
     end
 
     test "delivers the key, task and group as sent", %{conn: conn, user: user} do
@@ -485,6 +504,84 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
 
       assert json_response(conn, 200) == %{"status" => "ok"}
       assert delivered_participant() == public_id
+    end
+  end
+
+  describe "donate/2 - telemetry tags" do
+    test "tags a refused donation with none of the client's values", %{conn: conn} do
+      attach_telemetry([[:feldspar, :donate, :start], [:feldspar, :donate, :exception]])
+
+      conn = post_donation(conn, %{assignment_id: "a-1", task: "t-free", group: "g-free"})
+
+      assert json_response(conn, 401)
+      assert_received {:telemetry, [:feldspar, :donate, :start], start_metadata}
+      assert_received {:telemetry, [:feldspar, :donate, :exception], metadata}
+      assert start_metadata == %{}
+      assert metadata == %{reason: :not_authenticated}
+    end
+  end
+
+  describe "donate/2 - telemetry tags when signed in" do
+    setup :login_as_member
+
+    test "tags a donation with the assignment's own task and group", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      item = create_workflow_item(assignment, "TikTok")
+      Assignment.Public.add_participant!(assignment, user)
+      attach_telemetry([[:feldspar, :donate, :stop]])
+
+      conn =
+        post_donation(conn, %{
+          assignment_id: "#{assignment.id}",
+          task: "#{item.id}",
+          group: "g-free"
+        })
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
+      assert_received {:telemetry, [:feldspar, :donate, :stop], metadata}
+      assert metadata == %{assignment_id: assignment.id, task: item.id, group: "tiktok"}
+    end
+
+    test "leaves out a task the assignment doesn't have", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+      attach_telemetry([[:feldspar, :donate, :stop]])
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: "t-free", group: "g-free"})
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
+      assert_received {:telemetry, [:feldspar, :donate, :stop], metadata}
+      assert metadata == %{assignment_id: assignment.id}
+    end
+
+    test "tags a donation to an assignment without a workflow with its id only", %{
+      conn: conn,
+      user: user
+    } do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+      assignment = without_workflow(assignment)
+      attach_telemetry([[:feldspar, :donate, :stop]])
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: "1", group: "g-free"})
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
+      assert_received {:telemetry, [:feldspar, :donate, :stop], metadata}
+      assert metadata == %{assignment_id: assignment.id}
+    end
+
+    test "tags a donation refused for its assignment with none of the client's values", %{
+      conn: conn
+    } do
+      assignment = create_assignment_with_storage()
+      item = create_workflow_item(assignment, "TikTok")
+      attach_telemetry([[:feldspar, :donate, :exception]])
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: item.id})
+
+      assert json_response(conn, 403)
+      assert_received {:telemetry, [:feldspar, :donate, :exception], metadata}
+      assert metadata == %{reason: :not_participant}
     end
   end
 
@@ -613,6 +710,29 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
         })
 
       assert json_response(conn, 422) == %{"error" => "Failed to read upload"}
+    end
+  end
+
+  describe "donate/2 - storage failure" do
+    setup :login_as_member
+
+    setup do
+      original_config = Application.get_env(:mica, :feldspar_data_donation)
+      on_exit(fn -> Application.put_env(:mica, :feldspar_data_donation, original_config) end)
+      :ok
+    end
+
+    test "reports the failure as storage_failed, not the file error", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+      read_only_folder = create_read_only_folder()
+      Application.put_env(:mica, :feldspar_data_donation, path: read_only_folder)
+      attach_telemetry([[:feldspar, :donate, :exception]])
+
+      conn = post_donation(conn, %{assignment_id: assignment.id})
+
+      assert json_response(conn, 422) == %{"error" => "Storage failed"}
+      assert_received {:telemetry, [:feldspar, :donate, :exception], %{reason: :storage_failed}}
     end
   end
 
@@ -873,6 +993,20 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
       assert Logger.metadata()[:feldspar_task] == ~s(%{"nested" => true})
     end
 
+    test "leaves the participant out of telemetry and keeps it in the log", %{conn: conn} do
+      attach_telemetry([[:feldspar, :log, :stop]])
+
+      post(conn, "/api/feldspar/log", %{
+        "level" => "info",
+        "message" => "message with a participant",
+        "context" => %{"assignment_id" => 123, "participant" => "p1"}
+      })
+
+      assert_received {:telemetry, [:feldspar, :log, :stop], metadata}
+      refute Map.has_key?(metadata, :participant)
+      assert Logger.metadata()[:feldspar_participant] == "p1"
+    end
+
     test "keeps the AppSignal telemetry handler attached for a nested context value", %{
       conn: conn
     } do
@@ -958,6 +1092,95 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
     end
   end
 
+  describe "log/2 - telemetry tags" do
+    test "tags a refused log with none of the client's values", %{conn: conn} do
+      attach_telemetry([[:feldspar, :log, :start], [:feldspar, :log, :exception]])
+
+      post(conn, "/api/feldspar/log", %{
+        "level" => "lvl-free",
+        "message" => "message",
+        "context" => %{"assignment_id" => "a-1", "task" => "t-free", "group" => "g-free"}
+      })
+
+      assert_received {:telemetry, [:feldspar, :log, :start], start_metadata}
+      assert_received {:telemetry, [:feldspar, :log, :exception], metadata}
+      assert start_metadata == %{}
+      assert metadata == %{reason: :not_authenticated}
+    end
+  end
+
+  describe "log/2 - telemetry tags when signed in" do
+    setup :login_as_member
+
+    test "doesn't tag an invalid level", %{conn: conn} do
+      attach_telemetry([[:feldspar, :log, :exception]])
+
+      conn = post(conn, "/api/feldspar/log", %{"level" => "lvl-free", "message" => "message"})
+
+      assert json_response(conn, 400)
+      assert_received {:telemetry, [:feldspar, :log, :exception], metadata}
+      assert metadata == %{reason: :invalid_level}
+    end
+
+    test "tags a log with the assignment's own task and group", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      item = create_workflow_item(assignment, "TikTok")
+      Assignment.Public.add_participant!(assignment, user)
+      attach_telemetry([[:feldspar, :log, :stop]])
+
+      post(conn, "/api/feldspar/log", %{
+        "level" => "info",
+        "message" => "message",
+        "context" => %{"assignment_id" => assignment.id, "task" => item.id, "group" => "g-free"}
+      })
+
+      assert_received {:telemetry, [:feldspar, :log, :stop], metadata}
+
+      assert metadata == %{
+               assignment_id: assignment.id,
+               task: item.id,
+               group: "tiktok",
+               level: "info"
+             }
+    end
+
+    test "tags a log about an assignment without a workflow with its id only", %{
+      conn: conn,
+      user: user
+    } do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+      assignment = without_workflow(assignment)
+      attach_telemetry([[:feldspar, :log, :stop]])
+
+      conn =
+        post(conn, "/api/feldspar/log", %{
+          "level" => "info",
+          "message" => "message",
+          "context" => %{"assignment_id" => assignment.id, "task" => "1"}
+        })
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
+      assert_received {:telemetry, [:feldspar, :log, :stop], metadata}
+      assert metadata == %{assignment_id: assignment.id, level: "info"}
+    end
+
+    test "leaves out an assignment the user isn't in", %{conn: conn} do
+      assignment = create_assignment_with_storage()
+      item = create_workflow_item(assignment, "TikTok")
+      attach_telemetry([[:feldspar, :log, :stop]])
+
+      post(conn, "/api/feldspar/log", %{
+        "level" => "info",
+        "message" => "message",
+        "context" => %{"assignment_id" => assignment.id, "task" => item.id}
+      })
+
+      assert_received {:telemetry, [:feldspar, :log, :stop], metadata}
+      assert metadata == %{level: "info"}
+    end
+  end
+
   describe "log/2 - rate limiting" do
     @describetag :rate_limit_test
 
@@ -1017,6 +1240,14 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
     path = Path.join(System.tmp_dir!(), "test_upload_#{:erlang.unique_integer()}.json")
     File.write!(path, content)
     on_exit(fn -> File.rm(path) end)
+    path
+  end
+
+  defp create_read_only_folder do
+    path = Path.join(System.tmp_dir!(), "test_read_only_#{System.unique_integer([:positive])}")
+    File.mkdir_p!(path)
+    File.chmod!(path, 0o555)
+    on_exit(fn -> File.rm_rf(path) end)
     path
   end
 
@@ -1087,6 +1318,22 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
       redirect_url: nil,
       participant: participant
     })
+  end
+
+  defp create_workflow_item(%{workflow: workflow}, group) do
+    Mica.Factories.insert!(:workflow_item, %{
+      workflow: workflow,
+      group: group,
+      title: "Donate",
+      description: "Donate your data",
+      position: 0
+    })
+  end
+
+  defp without_workflow(assignment) do
+    assignment
+    |> Ecto.Changeset.change(workflow_id: nil)
+    |> Mica.Repo.update!()
   end
 
   defp attach_telemetry(events) do

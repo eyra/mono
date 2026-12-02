@@ -85,35 +85,43 @@ defmodule Systems.Feldspar.Controller do
   defp do_donate(conn, key, upload, context) do
     # The participant comes from the server once the user is known, never from the client
     context = Map.drop(context, ["participant", "panel_info"])
-    telemetry_metadata = telemetry_metadata(context)
-    start_time = emit_telemetry_start([:feldspar, :donate], telemetry_metadata)
+    start_time = emit_telemetry_start([:feldspar, :donate], %{})
 
     with {:ok, user} <- get_current_user(conn),
          log_message("Server", "info", "Donation request, key=#{key}", context),
          {:ok, data} <- read_upload(upload),
          :ok <- check_rate_limit(:feldspar_data_donation, get_remote_ip(conn), byte_size(data)),
          {:ok, %{id: assignment_id} = assignment} <- get_assignment(context),
-         {:ok, participant} <- get_participant(conn, assignment, user),
-         {:ok, storage_endpoint} <- get_storage_endpoint(assignment),
-         context <-
-           Map.merge(context, %{"assignment_id" => assignment_id, "participant" => participant}),
+         {:ok, participant} <- get_participant(conn, assignment, user) do
+      context =
+        Map.merge(context, %{"assignment_id" => assignment_id, "participant" => participant})
+
+      store_donation(conn, key, data, assignment, context, start_time)
+    else
+      error -> donation_failed(conn, error, start_time, %{}, context)
+    end
+  end
+
+  defp store_donation(conn, key, data, assignment, context, start_time) do
+    telemetry_metadata = telemetry_metadata(assignment, context)
+
+    with {:ok, storage_endpoint} <- get_storage_endpoint(assignment),
          meta_data <- build_meta_data(conn, key, context),
          file_id <- Feldspar.DataDonationFolder.filename(context),
          {:ok, %{id: ^file_id}} <- Feldspar.DataDonationFolder.store(data, file_id),
          :ok <- schedule_delivery(storage_endpoint, file_id, meta_data) do
       measurements = %{file_size_bytes: byte_size(data)}
-
-      emit_telemetry_stop(
-        [:feldspar, :donate],
-        start_time,
-        measurements,
-        telemetry_metadata(context)
-      )
-
+      emit_telemetry_stop([:feldspar, :donate], start_time, measurements, telemetry_metadata)
       log_message("Server", "info", "Donation stored, key=#{key}, file_id=#{file_id}", context)
 
       json(conn, %{status: "ok"})
     else
+      error -> donation_failed(conn, error, start_time, telemetry_metadata, context)
+    end
+  end
+
+  defp donation_failed(conn, error, start_time, telemetry_metadata, context) do
+    case error do
       {:error, :not_authenticated} ->
         emit_telemetry_exception(
           [:feldspar, :donate],
@@ -215,7 +223,13 @@ defmodule Systems.Feldspar.Controller do
         |> json(%{error: "Scheduling failed"})
 
       {:error, reason} ->
-        emit_telemetry_exception([:feldspar, :donate], start_time, reason, telemetry_metadata)
+        emit_telemetry_exception(
+          [:feldspar, :donate],
+          start_time,
+          :storage_failed,
+          telemetry_metadata
+        )
+
         log_message("Server", "error", "Storage failed: #{inspect(reason)}", context)
 
         conn
@@ -244,41 +258,38 @@ defmodule Systems.Feldspar.Controller do
   """
   def log(conn, %{"level" => level, "message" => message} = params) do
     context = log_context(params["context"])
-    telemetry_metadata = telemetry_metadata(context) |> Map.put(:level, telemetry_value(level))
-    start_time = emit_telemetry_start([:feldspar, :log], telemetry_metadata)
+    start_time = emit_telemetry_start([:feldspar, :log], %{})
 
-    with {:ok, _user} <- get_current_user(conn),
+    with {:ok, user} <- get_current_user(conn),
          :ok <- validate_log_level(level),
          :ok <- check_rate_limit(:feldspar_log, get_remote_ip(conn), 1) do
       log_message("Client", level, message, context)
+
+      telemetry_metadata =
+        user
+        |> crew_assignment(context)
+        |> telemetry_metadata(context)
+        |> Map.put(:level, level)
+
       emit_telemetry_stop([:feldspar, :log], start_time, %{}, telemetry_metadata)
       json(conn, %{status: "ok"})
     else
       {:error, :not_authenticated} ->
-        emit_telemetry_exception(
-          [:feldspar, :log],
-          start_time,
-          :not_authenticated,
-          telemetry_metadata
-        )
+        emit_telemetry_exception([:feldspar, :log], start_time, :not_authenticated, %{})
 
         conn
         |> put_status(:unauthorized)
         |> json(%{error: "Not authenticated"})
 
       {:error, :invalid_level} ->
-        emit_telemetry_exception(
-          [:feldspar, :log],
-          start_time,
-          :invalid_level,
-          telemetry_metadata
-        )
+        emit_telemetry_exception([:feldspar, :log], start_time, :invalid_level, %{})
 
         conn
         |> put_status(:bad_request)
         |> json(%{error: "Invalid level. Must be one of: #{Enum.join(@valid_log_levels, ", ")}"})
 
       {:error, :rate_limited, reason} ->
+        telemetry_metadata = %{level: level}
         emit_telemetry_exception([:feldspar, :log], start_time, :rate_limited, telemetry_metadata)
         :telemetry.execute([:feldspar, :log, :rate_limited], %{count: 1}, telemetry_metadata)
 
@@ -440,6 +451,17 @@ defmodule Systems.Feldspar.Controller do
   defp validate_log_level(level) when level in @valid_log_levels, do: :ok
   defp validate_log_level(_), do: {:error, :invalid_level}
 
+  # A log line counts towards an assignment only when the user is in its crew
+  defp crew_assignment(user, context) do
+    with {:ok, id} <- parse_id(context["assignment_id"]),
+         %{} = assignment <- Assignment.Public.get(id, [:crew, workflow: :items]),
+         {:ok, _public_id} <- Assignment.Public.participant_id(assignment, user) do
+      assignment
+    else
+      _ -> nil
+    end
+  end
+
   defp log_message(source, level, message, context) do
     set_appsignal_attributes(context)
     formatted_context = format_log_context(context)
@@ -480,18 +502,32 @@ defmodule Systems.Feldspar.Controller do
   # Telemetry helpers
   # ============================================================================
 
-  defp telemetry_metadata(context) do
-    %{
-      assignment_id: telemetry_value(context["assignment_id"]),
-      participant: telemetry_value(context["participant"]),
-      group: telemetry_value(context["group"]),
-      task: telemetry_value(context["task"])
-    }
+  # Each tag value is a separate series in AppSignal, so the tags only take what the server
+  # knows: the assignment of the user's crew and its own workflow item, never a participant
+  defp telemetry_metadata(nil, _context), do: %{}
+
+  defp telemetry_metadata(%{id: assignment_id, workflow: workflow}, context) do
+    workflow
+    |> workflow_item(context["task"])
+    |> workflow_item_metadata()
+    |> Map.put(:assignment_id, assignment_id)
   end
 
-  # Telemetry handlers turn metadata values into tags with to_string/1
-  defp telemetry_value(nil), do: nil
-  defp telemetry_value(value), do: metadata_value(value)
+  defp workflow_item(nil, _task), do: nil
+
+  defp workflow_item(%{items: items}, task) do
+    case parse_id(task) do
+      {:ok, item_id} -> Enum.find(items, &(&1.id == item_id))
+      {:error, _} -> nil
+    end
+  end
+
+  defp workflow_item_metadata(nil), do: %{}
+  defp workflow_item_metadata(%{id: id, group: nil}), do: %{task: id}
+
+  # The Feldspar client gets the group lowercased (ToolViewBuilder)
+  defp workflow_item_metadata(%{id: id, group: group}),
+    do: %{task: id, group: String.downcase(group)}
 
   defp emit_telemetry_start(event_prefix, metadata) do
     start_time = System.monotonic_time()
