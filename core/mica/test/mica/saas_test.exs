@@ -65,6 +65,11 @@ defmodule Mica.SaaSTest do
     def bff_pages, do: %{home: Mica.SaaSTest.OtherHomePage, settings: Mica.SaaSTest.SettingsPage}
   end
 
+  defmodule HomeOverrideSystem do
+    use Mica.System
+    def override_bff_pages, do: %{home: Mica.SaaSTest.OtherHomePage}
+  end
+
   defmodule SettingsSystem do
     use Mica.System
     def bff_pages, do: %{settings: Mica.SaaSTest.SettingsPage}
@@ -354,6 +359,24 @@ defmodule Mica.SaaSTest do
     assert_raise ArgumentError,
                  "BFF page :home is served by more than one system",
                  fn -> Mica.SaaS.collect_bff_pages([PagesSystem, OtherPagesSystem]) end
+  end
+
+  test "a system's override replaces another system's BFF page" do
+    assert Mica.SaaS.collect_bff_pages([PagesSystem, HomeOverrideSystem]) == %{
+             home: Mica.SaaSTest.OtherHomePage
+           }
+  end
+
+  test "a BFF page replaced by two systems is an error" do
+    assert_raise ArgumentError,
+                 "BFF page :home is replaced by more than one system",
+                 fn ->
+                   Mica.SaaS.collect_bff_pages([
+                     PagesSystem,
+                     HomeOverrideSystem,
+                     HomeOverrideSystem
+                   ])
+                 end
   end
 
   test "Oban crons are collected in system order" do

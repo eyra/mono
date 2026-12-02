@@ -27,6 +27,7 @@ defmodule Systems.Account.Auth do
 
   alias Mica.Repo
   alias Ecto.Multi
+  alias Frameworks.Signal
   alias Systems.Account
   alias Systems.Account.Auth.Methods
   alias Systems.Account.User
@@ -143,10 +144,19 @@ defmodule Systems.Account.Auth do
     end
   end
 
+  # Dispatches `{:user, :provider_signed_in}` with the user and the provider module, so a
+  # SaaS can act on a sign-in through a provider, such as giving the user a profile.
   defp upsert_satellite(provider, user, userinfo) do
-    case provider.get(user) do
-      nil -> provider.attach(user, userinfo)
-      _existing -> {:ok, provider.refresh(user, userinfo)}
+    result =
+      case provider.get(user) do
+        nil -> provider.attach(user, userinfo)
+        _existing -> {:ok, provider.refresh(user, userinfo)}
+      end
+
+    with {:ok, _satellite} <- result do
+      Signal.Public.dispatch({:user, :provider_signed_in}, %{user: user, provider: provider})
     end
+
+    result
   end
 end
