@@ -19,6 +19,10 @@ defmodule Systems.Account.System do
         post("/photo", NativeController, :photo)
         delete("/session", NativeController, :sign_out)
       end
+
+      scope "/", Systems.Account.Auth do
+        get("/.well-known/jwks.json", KeySetController, :show)
+      end
     end
   end
 
