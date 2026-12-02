@@ -32,7 +32,7 @@ defmodule Systems.Fund.FundingPage do
   end
 
   @impl true
-  def compose(:create_fund_form, %{user: user, locale: locale}) do
+  def compose(:create_fund_form, %{current_user: user, locale: locale}) do
     %{
       module: Systems.Fund.Form,
       params: %{
@@ -44,7 +44,11 @@ defmodule Systems.Fund.FundingPage do
   end
 
   @impl true
-  def compose(:edit_fund_form, %{selected_fund: selected_fund, user: user, locale: locale}) do
+  def compose(:edit_fund_form, %{
+        selected_fund: selected_fund,
+        current_user: user,
+        locale: locale
+      }) do
     %{
       module: Systems.Fund.Form,
       params: %{
@@ -182,6 +186,11 @@ defmodule Systems.Fund.FundingPage do
   end
 
   @impl true
+  def handle_event("edit_fund", _, %{assigns: %{selected_fund: nil}} = socket) do
+    {:noreply, socket}
+  end
+
+  @impl true
   def handle_event("edit_fund", _, socket) do
     {
       :noreply,
@@ -211,16 +220,20 @@ defmodule Systems.Fund.FundingPage do
         %{"item" => fund_id},
         %{assigns: %{funds: funds}} = socket
       ) do
-    selected_fund = funds |> Enum.find(&(&1.id == String.to_integer(fund_id)))
+    case Enum.find(funds, &(&1.id == String.to_integer(fund_id))) do
+      nil ->
+        {:noreply, socket}
 
-    {
-      :noreply,
-      socket
-      |> assign(selected_fund: selected_fund)
-      |> update_balance()
-      |> update_squares()
-      |> update_adverts()
-    }
+      selected_fund ->
+        {
+          :noreply,
+          socket
+          |> assign(selected_fund: selected_fund)
+          |> update_balance()
+          |> update_squares()
+          |> update_adverts()
+        }
+    end
   end
 
   @impl true
@@ -249,7 +262,7 @@ defmodule Systems.Fund.FundingPage do
       |> update_selected_fund()
       |> update_balance()
       |> update_squares()
-      |> hide_modal(modal_id)
+      |> Fabric.ModalController.hide_modal(modal_id)
     }
   end
 
