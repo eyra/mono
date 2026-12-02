@@ -17,7 +17,7 @@ Centerdata's proposal of December 2026 — Next calls Centerdata's API with the 
 
 As the LISS panel, per the [panel checklist](../../panels/contract.md#what-a-panel-implements):
 
-1. **A CSV export** of LISS members for an assignment: `member_id` (the OpenID Connect `sub`), optionally `label`. No email: LISS members sign in through Centerdata, and several may share one email.
+1. **A CSV export** of LISS members for an assignment: `sub` (the member's OpenID Connect `sub`), optionally `label`. No email: LISS members sign in through Centerdata, and several may share one email.
 2. **The OpenID Connect provider** — done: Next signs LISS members in through it today (see below).
 
 As a survey host for Quest, per the [survey host checklist](../../panels/contract.md#what-a-survey-host-implements):
@@ -64,7 +64,7 @@ v0.1's questions 1–3 (OpenID Connect with PKCE and discovery, a stable `sub`, 
 
 Remaining:
 
-1. **CSV export.** Can Centerdata export the LISS members selected for an assignment with `member_id`? Who in the Centerdata organisation operates the import in Next?
+1. **CSV export.** Can Centerdata export the LISS members selected for an assignment with their `sub`? Who in the Centerdata organisation operates the import in Next?
 2. **Launch and result.** Can Centerdata implement the launch URL and the signed result redirect, and by when? What audience, launch origin, result keys and issuer will it use?
 3. **Webhook.** Can Centerdata also send results to Next's webhook?
 4. **Completion without a LISS session.** A member who starts from Next has no session on the LISS site. Centerdata's own bookkeeping (status FINISHED, the payment) must not depend on one.
