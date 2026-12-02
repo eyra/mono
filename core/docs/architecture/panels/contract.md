@@ -47,14 +47,14 @@ All of it is plain HTTPS, CSV, OpenID Connect and signed JSON Web Tokens (JWT, [
 
 ## Setup
 
-**Once per panel**, Eyra registers the panel in Next with its name and, optionally, its OpenID Connect provider (Interface 2).
+**Once per panel**, Eyra registers the panel in Next with its name and its OpenID Connect provider (Interface 2).
 
 **Once per survey host**, Eyra registers the host as an Alliance of the panel's organisation in Next, with:
 
 - its name;
 - its **audience** — the value Next puts in `aud` of a launch token, chosen by the host (for example its base URL);
 - its **launch URL** — where Next sends a participant with a launch token, one for all its questionnaires;
-- its **result keys** — the public keys that verify its results: either the URL of a [JWK Set](https://datatracker.ietf.org/doc/html/rfc7517) the host publishes, or, for a host that can't publish one, the public keys themselves as JWKs, stored by Eyra (the host rotates by sending a new key);
+- its **result keys** — the public keys that verify its results: either the URL of a [JWK Set](https://datatracker.ietf.org/doc/html/rfc7517) the host publishes, or, for a host that can't publish one, the public keys themselves as JWKs, stored by Eyra. Result keys change only through the registration, by one of Eyra's system admins, like the rest of it: a key that arrives by mail or any other channel is never accepted without that;
 - its **issuer** — the value the host puts in `iss` of a result;
 
 Next keeps `audience` and `issuer` unique across Alliances, so a token names exactly one. Only Eyra's system admins register or change an Alliance.
@@ -98,10 +98,11 @@ Required: the CSV's `sub` is the `sub` this sign-in issues (§1.1).
 
 - [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Authorization Code flow with PKCE, with discovery (`/.well-known/openid-configuration`).
 - One client registration per Next environment, with Next's redirect URI.
-- The ID token's `sub` **is the member ID** (the same value as in the CSV), plus `email` and `email_verified`.
+- The ID token's `sub` **is the member ID** (the same value as in the CSV), plus `email` and `email_verified`, which must be `true`; otherwise Next refuses the sign-in.
+- The `sub` contains only letters, digits, `.`, `_` and `-`, and `<name>+<sub>` together is at most 64 characters, so `<name>+<sub>@<domain>` stays a valid address; otherwise Next refuses the sign-in.
 - Next finds the member by `sub`, never by email: several members may share one email, such as a family. Next stores it as `<name>+<sub>@<domain>` (`jan@example.nl` becomes `jan+12345@example.nl`): unique in Next, and at most providers still delivered to the shared inbox.
 - A user who signs in through a provider (a panel's sign-in, and likewise Google, SURFconext or Apple) has no password: password reset and email-code sign-in refuse them. That is Next's rule for every provider, not only for panels.
-- If the `<name>+<sub>@<domain>` address is already used by an account that this member's own sign-in didn't create, Next refuses the sign-in and never links the two accounts: anyone can sign up with that address, since its confirmation lands in the shared inbox. The member sees a page, without being signed in, with a short reference code and how to reach support. Next reports an error to its monitoring (AppSignal) carrying that code, the provider, the `sub` and the id of the account that holds the address, but no email address.
+- If the `<name>+<sub>@<domain>` address is already held by an account other than the one Next found by this `sub`, Next refuses the sign-in and never links the two accounts: anyone can sign up with that address, since its confirmation lands in the shared inbox. The member sees a page, without being signed in, with a short reference code and how to reach support. Next reports an error to its monitoring (AppSignal) carrying that code, the provider, the `sub` and the id of the account that holds the address, but no email address.
 - The same flow serves web and the mobile app: Next runs it server-side.
 
 Next uses only the ID token. It does not keep or use the panel's access token, so the panel's own APIs are never part of this contract.
@@ -111,7 +112,7 @@ Next uses only the ID token. It does not keep or use the panel's access token, s
 ### 3.1 Flow
 
 1. A signed-in participant taps **Start** on a questionnaire task.
-2. Next creates a **launch token** and redirects the participant's browser (`GET`) to the survey host's launch URL with the token added as the query parameter `launch_token`. Next only launches a participant who signed in through the survey host's own sign-in; anyone else is asked to sign in there first.
+2. Next creates a **launch token** and redirects the participant's browser (`GET`) to the survey host's launch URL with the token added as the query parameter `launch_token`. Next only launches in a session that the survey host's own sign-in started (the provider sign-in of that organisation): an account that merely has that provider linked, but signed in another way, is asked to sign in there first.
 3. The survey host verifies the token (§3.3), decides whether the participant may take the questionnaire, and opens it — however it likes.
 4. When the participant finishes or stops, the host sends them back to the token's `return_url` with a result (§4).
 
@@ -168,7 +169,7 @@ A JWT signed by the survey host with one of its result keys, using an asymmetric
 Next checks, in this order:
 
 1. The header, by the same rules as §3.3: `ES256` or `RS256`, `typ` `questionnaire-result+jwt`, no keys from the header.
-2. The signature, against the result keys of the host whose issuer is `iss`.
+2. The signature, against the result keys of the host whose issuer is `iss`. Next keeps a published key set for 5 minutes; a `kid` it doesn't know makes it fetch the set again, at most once a minute per host.
 3. `aud` is Next's issuer and `exp` has not passed (30 seconds of clock skew).
 4. `launch` is a launch Next issued **to this host**, for this `sub` and this `questionnaire_id`. A result from another host for the same launch is rejected.
 5. A result Next already has for this `launch` and `status` is acknowledged as it is, without the next check.

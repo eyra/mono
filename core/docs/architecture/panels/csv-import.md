@@ -29,7 +29,7 @@ Rejected files (whole import fails):
 
 ## User and Participant record semantics
 
-- **User record** (one per panel and `sub`): identified by the panel and `sub`. Either CSV import or sign-in through the panel may **create** this record. **Only sign-in through the panel updates it**: the email becomes `<name>+<sub>@<domain>` from the ID token's email, since members may share one. If that address is already used by an account the member's sign-in didn't create, the sign-in is refused and the accounts are never linked (contract §2). CSV import never touches an existing User record's fields.
+- **User record** (one per panel and `sub`): identified by the panel and `sub`. Either CSV import or sign-in through the panel may **create** this record. **Only sign-in through the panel updates it**: the email becomes `<name>+<sub>@<domain>` from the ID token's email, since members may share one. If that address is already held by an account other than the one Next found by this `sub`, the sign-in is refused and the accounts are never linked (contract §2). CSV import never touches an existing User record's fields.
 - **Participant record** (one per user-per-assignment): membership row. Holds `user_id`, `assignment_id`, `label`, status. CSV import creates, updates (`label`), deactivates (expires) and reactivates these, subject to the started-protection rule; it never deletes one.
 
 The Crew model that Next uses internally to manage assignment membership is not exposed to operators — they only see "participants".
