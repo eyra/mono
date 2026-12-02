@@ -829,3 +829,11 @@ msgstr "Užduotis %{index} iš %{count}"
 #, elixir-autogen, elixir-format
 msgid "task_steps.start.button"
 msgstr "Pradėti"
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.body"
+msgstr "Kilus klausimų, galima kreiptis į tyrėją, kuris atsiuntė kvietimą."
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.title"
+msgstr "Šios užduoties atlikti nebegalima"

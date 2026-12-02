@@ -27,9 +27,12 @@ defmodule MicaSaas.Systems.Admin.LicensesModalViewTest do
   end
 
   defp pick(view, license, period) do
-    render_click(view, "toggle_periods", %{"license" => license})
-    render_click(view, "pick_period", %{"license" => license, "period" => period})
+    view
+    |> element("[data-testid='license-#{license}-periods']")
+    |> render_change(%{"license" => license, "period" => period})
   end
+
+  @periods ["days_30", "days_60", "days_90", "year_1", "custom"]
 
   describe "for a system admin" do
     setup ctx do
@@ -70,6 +73,43 @@ defmodule MicaSaas.Systems.Admin.LicensesModalViewTest do
 
       assert has_element?(view, "[data-testid='license-pay_in-institute-warning']")
       refute has_element?(view, "[data-testid='license-publish-institute-warning']")
+    end
+
+    test "shows every end date of Publish and Pay-in at once, with nothing to open",
+         %{conn: conn, researcher: researcher} do
+      view = open(conn, researcher)
+
+      for license <- ["publish", "pay_in"] do
+        render_click(view, "toggle", %{"license" => license})
+
+        for period <- @periods do
+          assert has_element?(
+                   view,
+                   "input[type='radio'][data-testid='license-#{license}-period-#{period}']"
+                 )
+        end
+      end
+    end
+
+    test "checks the picked end date", %{conn: conn, researcher: researcher} do
+      view = open(conn, researcher)
+
+      render_click(view, "toggle", %{"license" => "publish"})
+      pick(view, "publish", "days_60")
+
+      assert has_element?(view, "[data-testid='license-publish-period-days_60'][checked]")
+      refute has_element?(view, "[data-testid='license-publish-period-days_30'][checked]")
+    end
+
+    test "shows the date field once Custom date is picked", %{conn: conn, researcher: researcher} do
+      view = open(conn, researcher)
+
+      render_click(view, "toggle", %{"license" => "publish"})
+      refute has_element?(view, "[data-testid='license-publish-custom-date']")
+
+      pick(view, "publish", "custom")
+
+      assert has_element?(view, "[data-testid='license-publish-custom-date']")
     end
 
     test "gives Pay-in for 1 year", %{conn: conn, admin: admin, researcher: researcher} do
