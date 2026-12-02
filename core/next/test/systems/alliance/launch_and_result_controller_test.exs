@@ -1,0 +1,201 @@
+defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
+  # Not async: the tests change the app's signing keys.
+  use NextWeb.ConnCase, async: false
+
+  alias Mica.Factories
+  alias Mica.Repo
+  alias Systems.Account.Auth.Centerdata
+  alias Systems.Account.Auth.SigningKey
+  alias Systems.Alliance
+  alias Systems.Assignment
+  alias Systems.Crew
+
+  @host "https://quest.example.org"
+  @sub "12345"
+
+  setup ctx do
+    configured = Mica.Env.get(SigningKey)
+    on_exit(fn -> Mica.Env.put(SigningKey, configured) end)
+    Mica.Env.put(SigningKey, keys: [SigningKey.generate().private_key_pem])
+
+    host_key = SigningKey.generate()
+    org = Factories.insert!(:org_node, %{identifier: ["alliance", "quest"]})
+
+    alliance =
+      %Alliance.Model{org: org}
+      |> Alliance.Model.changeset(%{
+        name: "Quest",
+        identity_provider: "centerdata",
+        launch_url: "#{@host}/launch",
+        audience: @host,
+        issuer: @host,
+        result_jwks: %{"keys" => [host_key.public_jwk]}
+      })
+      |> Repo.insert!()
+
+    assignment = Assignment.Factories.create_questionnaire_assignment()
+    [%{tool_ref: %{alliance_tool: tool}} = item] = assignment.workflow.items
+
+    tool =
+      tool
+      |> Ecto.Changeset.change(alliance_id: alliance.id, questionnaire_id: "sel1")
+      |> Repo.update!()
+
+    user = Factories.insert!(:member)
+    Assignment.Factories.add_participant(assignment, user)
+    member = assignment.crew |> Crew.Public.get_member(user) |> Repo.preload(:user)
+    identifier = Assignment.Private.task_identifier(assignment, item, member)
+    task = Crew.Factories.create_task(assignment.crew, member, identifier)
+    Repo.insert!(%Centerdata.UserModel{user: user, sub: @sub, email: user.email})
+
+    {:ok, conn: conn, user: _user} = login(user, ctx)
+
+    {:ok, conn: conn, host_key: host_key, assignment: assignment, tool: tool, task: task}
+  end
+
+  defp launch_claims(conn, %{id: tool_id}) do
+    conn = get(conn, "/alliance/launch/#{tool_id}")
+    "#{@host}/launch?" <> query = redirected_to(conn)
+    %{"launch_token" => token} = URI.decode_query(query)
+    {:ok, %{claims: claims}} = Assent.JWTAdapter.AssentJWT.verify(token, nil, json_library: Jason)
+    claims
+  end
+
+  defp result_token(%SigningKey{kid: kid, private_key_pem: pem}, launch_claims, status) do
+    %{"jti" => launch, "sub" => sub, "questionnaire_id" => questionnaire_id} = launch_claims
+    now = System.os_time(:second)
+    header = %{"alg" => "ES256", "kid" => kid, "typ" => "questionnaire-result+jwt"}
+
+    claims = %{
+      "iss" => @host,
+      "aud" => NextWeb.Endpoint.url(),
+      "sub" => sub,
+      "questionnaire_id" => questionnaire_id,
+      "launch" => launch,
+      "status" => status,
+      "jti" => Base.url_encode64(:crypto.strong_rand_bytes(12), padding: false),
+      "iat" => now,
+      "exp" => now + 300
+    }
+
+    input = b64(Jason.encode!(header)) <> "." <> b64(Jason.encode!(claims))
+    [entry] = :public_key.pem_decode(pem)
+
+    {:"ECDSA-Sig-Value", r, s} =
+      input
+      |> :public_key.sign(:sha256, :public_key.pem_entry_decode(entry))
+      |> then(&:public_key.der_decode(:"ECDSA-Sig-Value", &1))
+
+    input <> "." <> b64(<<r::unsigned-big-256, s::unsigned-big-256>>)
+  end
+
+  defp b64(binary), do: Base.url_encode64(binary, padding: false)
+
+  defp task(%Crew.TaskModel{id: id}), do: Repo.get!(Crew.TaskModel, id)
+
+  describe "GET /alliance/launch/:tool_id" do
+    test "redirects to the Alliance with a launch token for the participant", %{
+      conn: conn,
+      tool: tool
+    } do
+      assert %{"sub" => @sub, "aud" => @host, "questionnaire_id" => "sel1"} =
+               launch_claims(conn, tool)
+    end
+
+    test "starts the task", %{conn: conn, tool: tool, task: task} do
+      launch_claims(conn, tool)
+
+      refute task(task).started_at == nil
+    end
+
+    test "shows the task as unavailable to a user who didn't sign in with the Alliance", %{
+      conn: conn,
+      tool: tool
+    } do
+      Repo.delete_all(Centerdata.UserModel)
+
+      assert conn |> get("/alliance/launch/#{tool.id}") |> html_response(200) =~
+               "no longer available"
+    end
+
+    test "shows the task as unavailable once it ended", %{conn: conn, tool: tool, task: task} do
+      Crew.Public.complete_task!(task)
+
+      assert conn |> get("/alliance/launch/#{tool.id}") |> html_response(200) =~
+               "no longer available"
+    end
+  end
+
+  describe "GET /alliance/return" do
+    test "records the result and redirects to the assignment", %{
+      conn: conn,
+      tool: tool,
+      task: task,
+      host_key: host_key,
+      assignment: %{id: assignment_id}
+    } do
+      token = result_token(host_key, launch_claims(conn, tool), "completed")
+      conn = get(conn, "/alliance/return", %{"result" => token})
+
+      assert redirected_to(conn) == "/assignment/#{assignment_id}"
+      assert task(task).status == :completed
+    end
+
+    test "refuses a token that doesn't check out", %{conn: conn, task: task} do
+      conn = get(conn, "/alliance/return", %{"result" => "not.a.token"})
+
+      assert conn.status == 400
+      assert task(task).status == :pending
+    end
+
+    test "refuses a return without a result", %{conn: conn} do
+      assert conn |> get("/alliance/return") |> Map.get(:status) == 400
+    end
+  end
+
+  describe "POST /api/alliance/results" do
+    test "records a result posted as application/jwt and answers 204", %{
+      conn: conn,
+      tool: tool,
+      task: task,
+      host_key: host_key
+    } do
+      token = result_token(host_key, launch_claims(conn, tool), "unavailable")
+
+      conn =
+        NextWeb.ConnCase.build_conn()
+        |> put_req_header("content-type", "application/jwt")
+        |> post("/api/alliance/results", token)
+
+      assert conn.status == 204
+      assert task(task).status == :unavailable
+    end
+
+    test "answers 204 again for a result it already has", %{
+      conn: conn,
+      tool: tool,
+      host_key: host_key
+    } do
+      claims = launch_claims(conn, tool)
+
+      post_result = fn ->
+        NextWeb.ConnCase.build_conn()
+        |> put_req_header("content-type", "application/jwt")
+        |> post("/api/alliance/results", result_token(host_key, claims, "completed"))
+      end
+
+      assert post_result.().status == 204
+      assert post_result.().status == 204
+    end
+
+    test "answers 400 to a token that doesn't check out", %{task: task} do
+      conn =
+        NextWeb.ConnCase.build_conn()
+        |> put_req_header("content-type", "application/jwt")
+        |> post("/api/alliance/results", "not.a.token")
+
+      assert conn.status == 400
+      assert task(task).status == :pending
+    end
+  end
+end

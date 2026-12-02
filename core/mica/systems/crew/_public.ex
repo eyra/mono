@@ -182,6 +182,15 @@ defmodule Systems.Crew.Public do
     end
   end
 
+  @doc """
+  Ends a pending task without completing it: the participant can't start it again, and it
+  doesn't count as finished. A task that isn't pending stays as it is.
+  """
+  def make_task_unavailable(%Crew.TaskModel{status: :pending} = task),
+    do: update_task(task, %{status: :unavailable}, :unavailable)
+
+  def make_task_unavailable(%Crew.TaskModel{} = task), do: {:ok, %{crew_task: task}}
+
   def complete_task!(%Crew.TaskModel{} = task) do
     case Crew.Public.complete_task(task) do
       {:ok, %{crew_task: task}} -> task

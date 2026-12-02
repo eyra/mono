@@ -19,8 +19,12 @@ defmodule Systems.Alliance.ToolModel do
 
   schema "alliance_tools" do
     field(:url, :string)
+    field(:questionnaire_id, :string)
     field(:director, Ecto.Enum, values: @tool_directors)
     belongs_to(:auth_node, Mica.Authorization.Node)
+    # Set by the library block a task comes from, never by the CMS form: with an Alliance
+    # the task launches signed (`Alliance.Public.launch/2`), without one it is a link.
+    belongs_to(:alliance, Systems.Alliance.Model)
 
     has_one(:tool_ref, Workflow.ToolRefModel, foreign_key: :alliance_tool_id)
 
@@ -48,7 +52,7 @@ defmodule Systems.Alliance.ToolModel do
   end
 
   @operational_fields ~w(url)a
-  @fields @operational_fields
+  @fields ~w(url questionnaire_id)a
   @required_fields ~w()a
 
   @impl true
@@ -74,7 +78,7 @@ defmodule Systems.Alliance.ToolModel do
 
   def changeset(tool, _, params) do
     tool
-    |> cast(params, [:director])
+    |> cast(params, [:director, :alliance_id])
     |> cast(params, @fields)
   end
 
@@ -85,8 +89,11 @@ defmodule Systems.Alliance.ToolModel do
 
   def validate(changeset) do
     changeset
-    |> validate_required(@operational_fields)
+    |> validate_required(required_fields(get_field(changeset, :alliance_id)))
   end
+
+  defp required_fields(nil), do: @operational_fields
+  defp required_fields(_alliance_id), do: [:questionnaire_id]
 
   def validate(changeset, :roundtrip) do
     changeset =

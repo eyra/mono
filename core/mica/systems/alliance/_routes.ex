@@ -4,6 +4,18 @@ defmodule Systems.Alliance.Routes do
       scope "/", Systems.Alliance do
         pipe_through([:browser, :require_authenticated_member])
         live("/alliance/:id/callback", CallbackPage)
+        get("/alliance/launch/:tool_id", LaunchController, :launch)
+      end
+
+      # The result token authenticates the return and the webhook, not a session.
+      scope "/", Systems.Alliance do
+        pipe_through([:browser])
+        get("/alliance/return", ResultController, :return)
+      end
+
+      scope "/", Systems.Alliance do
+        pipe_through([:api])
+        post("/api/alliance/results", ResultController, :create)
       end
     end
   end

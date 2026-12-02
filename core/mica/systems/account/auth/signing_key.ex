@@ -52,19 +52,38 @@ defmodule Systems.Account.Auth.SigningKey do
   @spec key_set() :: %{String.t() => [map()]}
   def key_set, do: %{"keys" => Enum.map(keys(), & &1.public_jwk)}
 
-  @doc "A JWT with `claims`, signed with the current key; its header names the key's `kid`."
-  @spec sign(map()) :: {:ok, String.t()} | {:error, term()}
-  def sign(claims) when is_map(claims) do
+  @doc """
+  A JWT with `claims`, signed with the current key. Its header names the key's `kid` and
+  the token's type: `typ` (default `"JWT"`), so a party can tell one kind of token from
+  another (RFC 8725, explicit typing).
+  """
+  @spec sign(map(), keyword()) :: {:ok, String.t()} | {:error, term()}
+  def sign(claims, opts \\ []) when is_map(claims) and is_list(opts) do
     case keys() do
-      [%__MODULE__{kid: kid, private_key_pem: pem} | _previous] ->
-        Assent.JWTAdapter.AssentJWT.sign(claims, @alg, pem,
-          private_key_id: kid,
-          json_library: Jason
-        )
+      [%__MODULE__{} = key | _previous] ->
+        {:ok, compact_jws(key, claims, Keyword.get(opts, :typ, "JWT"))}
 
       [] ->
         {:error, :no_signing_key}
     end
+  end
+
+  # RFC 7515 compact serialisation; an ES256 signature is r and s, 32 bytes each (RFC 7518 3.4)
+  defp compact_jws(%__MODULE__{kid: kid, private_key_pem: pem}, claims, typ) do
+    header = %{"alg" => @alg, "kid" => kid, "typ" => typ}
+    signing_input = base64url(Jason.encode!(header)) <> "." <> base64url(Jason.encode!(claims))
+
+    {:"ECDSA-Sig-Value", r, s} =
+      signing_input
+      |> :public_key.sign(:sha256, private_key(pem))
+      |> then(&:public_key.der_decode(:"ECDSA-Sig-Value", &1))
+
+    signing_input <> "." <> base64url(<<r::unsigned-big-256, s::unsigned-big-256>>)
+  end
+
+  defp private_key(pem) do
+    [entry] = :public_key.pem_decode(pem)
+    :public_key.pem_entry_decode(entry)
   end
 
   @doc """

@@ -1,0 +1,153 @@
+defmodule Systems.Alliance.ResultToken do
+  @moduledoc """
+  Checks a result token an Alliance sent back (contract §4.1), in the contract's order:
+
+  1. the header: `ES256` or `RS256`, `typ` `questionnaire-result+jwt`, a `kid`; keys are
+     never taken from the token (`jku`, `x5u`, `jwk` and `x5c` are ignored);
+  2. the signature, against the result keys of the Alliance whose issuer is `iss`;
+  3. `aud` is Next's issuer and `exp` hasn't passed (30 seconds of clock skew);
+  4. `launch` is a launch Next issued to this Alliance, for this `sub` and questionnaire;
+  5. `status` is one the contract knows.
+
+  Whether the result is new (`jti`, launch and status) is up to `Alliance.Public`.
+  """
+
+  import Ecto.Query, warn: false
+
+  alias Mica.Repo
+  alias Systems.Alliance
+
+  @algorithms ["ES256", "RS256"]
+  @typ "questionnaire-result+jwt"
+  @skew_seconds 30
+
+  def skew_seconds, do: @skew_seconds
+
+  @type result :: %{
+          alliance: Alliance.Model.t(),
+          launch: Alliance.LaunchModel.t(),
+          status: atom(),
+          reason: String.t() | nil,
+          jti: String.t(),
+          expires_at: DateTime.t()
+        }
+
+  @spec verify(String.t(), String.t()) :: {:ok, result()} | {:error, atom()}
+  def verify(token, issuer) when is_binary(token) and is_binary(issuer) do
+    with {:ok, header, claims} <- peek(token),
+         {:ok, kid} <- check_header(header),
+         {:ok, alliance} <- alliance(claims),
+         {:ok, jwk} <- key(alliance, kid),
+         :ok <- check_signature(token, jwk),
+         {:ok, expires_at} <- check_audience_and_expiry(claims, issuer),
+         {:ok, launch} <- launch(claims, alliance),
+         {:ok, status} <- status(claims),
+         {:ok, jti} <- jti(claims) do
+      {:ok,
+       %{
+         alliance: alliance,
+         launch: launch,
+         status: status,
+         reason: reason(claims),
+         jti: jti,
+         expires_at: expires_at
+       }}
+    end
+  end
+
+  defp peek(token) do
+    with [header, payload, _signature] <- String.split(token, "."),
+         {:ok, header} <- decode_part(header),
+         {:ok, claims} <- decode_part(payload) do
+      {:ok, header, claims}
+    else
+      _ -> {:error, :malformed}
+    end
+  end
+
+  defp decode_part(part) do
+    with {:ok, json} <- Base.url_decode64(part, padding: false),
+         {:ok, %{} = map} <- Jason.decode(json) do
+      {:ok, map}
+    else
+      _ -> :error
+    end
+  end
+
+  defp check_header(%{"alg" => alg, "typ" => @typ, "kid" => kid})
+       when alg in @algorithms and is_binary(kid),
+       do: {:ok, kid}
+
+  defp check_header(_header), do: {:error, :header}
+
+  defp alliance(%{"iss" => issuer}) when is_binary(issuer) do
+    case Repo.get_by(Alliance.Model, issuer: issuer) do
+      %Alliance.Model{} = alliance -> {:ok, alliance}
+      nil -> {:error, :unknown_issuer}
+    end
+  end
+
+  defp alliance(_claims), do: {:error, :unknown_issuer}
+
+  defp key(alliance, kid) do
+    case Alliance.KeySet.key(alliance, kid) do
+      {:ok, jwk} -> {:ok, jwk}
+      :error -> {:error, :unknown_key}
+    end
+  end
+
+  defp check_signature(token, jwk) do
+    case Assent.JWTAdapter.AssentJWT.verify(token, jwk, json_library: Jason) do
+      {:ok, %{verified?: true}} -> :ok
+      _ -> {:error, :signature}
+    end
+  end
+
+  defp check_audience_and_expiry(%{"aud" => issuer, "exp" => exp}, issuer)
+       when is_integer(exp) do
+    if exp + @skew_seconds > System.os_time(:second),
+      do: {:ok, DateTime.from_unix!(exp)},
+      else: {:error, :expired}
+  end
+
+  defp check_audience_and_expiry(%{"aud" => _other, "exp" => _exp}, _issuer),
+    do: {:error, :audience}
+
+  defp check_audience_and_expiry(_claims, _issuer), do: {:error, :malformed}
+
+  defp launch(
+         %{"launch" => jti, "sub" => sub, "questionnaire_id" => questionnaire_id},
+         %Alliance.Model{id: alliance_id}
+       )
+       when is_binary(jti) do
+    case Repo.get_by(Alliance.LaunchModel, jti: jti) do
+      %Alliance.LaunchModel{
+        alliance_id: ^alliance_id,
+        sub: ^sub,
+        questionnaire_id: ^questionnaire_id
+      } =
+          launch ->
+        {:ok, launch}
+
+      _ ->
+        {:error, :unknown_launch}
+    end
+  end
+
+  defp launch(_claims, _alliance), do: {:error, :unknown_launch}
+
+  defp status(%{"status" => status}) when is_binary(status) do
+    case Enum.find(Alliance.ResultModel.statuses(), &(Atom.to_string(&1) == status)) do
+      nil -> {:error, :status}
+      status -> {:ok, status}
+    end
+  end
+
+  defp status(_claims), do: {:error, :status}
+
+  defp jti(%{"jti" => jti}) when is_binary(jti) and jti != "", do: {:ok, jti}
+  defp jti(_claims), do: {:error, :malformed}
+
+  defp reason(%{"reason" => reason}) when is_binary(reason), do: reason
+  defp reason(_claims), do: nil
+end

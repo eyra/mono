@@ -124,6 +124,21 @@ defmodule Systems.Assignment.Public do
     |> Repo.one()
   end
 
+  @doc """
+  The task of `user` for the workflow item of `tool`, in the tool's assignment; nil when
+  the user isn't a member there or the item has no task for them.
+  """
+  def participant_task(%{id: _id} = tool, %User{} = user) do
+    with %Assignment.Model{crew: crew} = assignment <- get_by_tool(tool, [:crew]),
+         %{tool_ref: %{workflow_item: %Workflow.ItemModel{} = item}} <-
+           Repo.preload(tool, tool_ref: :workflow_item),
+         %Crew.MemberModel{} = member <- Crew.Public.get_member(crew, user) do
+      Crew.Public.get_task(crew, Assignment.Private.task_identifier(assignment, item, member))
+    else
+      _ -> nil
+    end
+  end
+
   def query_by_tool(field_name, id, preload) do
     from(assignment in Assignment.Model,
       join: workflow in Workflow.Model,

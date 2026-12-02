@@ -121,6 +121,15 @@ defmodule Systems.Account.Auth.SigningKeyTest do
       assert kid == current.kid
     end
 
+    test "names the token's type in its header when asked" do
+      configure([SigningKey.generate()])
+
+      {:ok, token} = SigningKey.sign(%{"sub" => "member-1"}, typ: "questionnaire-launch+jwt")
+
+      assert {:ok, %{header: %{"typ" => "questionnaire-launch+jwt"}}} =
+               AssentJWT.verify(token, nil, json_library: Jason)
+    end
+
     test "publish every configured key, current first" do
       current = SigningKey.generate()
       previous = SigningKey.generate()
