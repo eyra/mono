@@ -1,6 +1,6 @@
 # CSV import
 
-Companion to [`contract.md`](contract.md), Interface 1. The contract defines the CSV; this file captures the implementation specifics: validation rules, UX flow, race-condition handling and error reporting.
+Companion to [`contract.md`](contract.md), Interface 1.1. The contract defines the CSV; this file captures the implementation specifics: validation rules, UX flow, race-condition handling and error reporting.
 
 ## Flow
 
@@ -23,7 +23,6 @@ Rejected files (whole import fails):
 - Missing required header column (`member_id`).
 - Unknown extra columns.
 - Any row with a missing/empty `member_id`.
-- For a panel without its own sign-in, any `member_id` that isn't an email address (basic RFC 5322 shape).
 - Duplicate `member_id` within the file.
 
 `label` is optional and free-form; no validation beyond character encoding.

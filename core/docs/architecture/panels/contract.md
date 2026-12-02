@@ -20,8 +20,8 @@ Next defines one contract for each role, and every partner implements the same c
 
 | # | Interface | Between Next and | Direction | Required |
 |---|-----------|------------------|-----------|----------|
-| 1 | [Enrollment](#1-enrollment) | the panel | Panel → Next | yes |
-| 2 | [Sign-in through the panel](#2-sign-in-through-the-panel) | the panel | Next → Panel | no |
+| 1 | [Enrollment](#1-enrollment) | the panel | Panel → Next | yes: a CSV, or invite links |
+| 2 | [Sign-in through the panel](#2-sign-in-through-the-panel) | the panel | Next → Panel | with a CSV |
 | 3 | [Questionnaire launch](#3-questionnaire-launch) | the survey host | Next → Host | yes |
 | 4 | [Questionnaire result](#4-questionnaire-result) | the survey host | Host → Next | yes |
 
@@ -41,7 +41,7 @@ All of it is plain HTTPS, CSV, OpenID Connect and signed JSON Web Tokens (JWT, [
 ## Terms
 
 - **Panel** — a company that manages a pool of research participants, its **members**.
-- **Member ID** — the panel's identifier for a member: the `sub` of the panel's own sign-in (stable, never reassigned, opaque to Next), or, for a panel without one, the member's email address.
+- **Member ID** — the panel's identifier for a member: the `sub` of the panel's own sign-in (stable, never reassigned, opaque to Next), or, for a panel that uses invite links, the identifier in the link.
 - **Participant ID** — Next's own pseudonymous identifier for a participant in one assignment.
 - **Survey host** — a party that runs questionnaire software and implements interfaces 3 and 4.
 - **Questionnaire ID** — the survey host's identifier for one of its questionnaires, opaque to Next.
@@ -68,26 +68,36 @@ The operator:
 
 1. creates the assignment in the Next CMS;
 2. adds a questionnaire task for each questionnaire and fills in the survey host, the questionnaire's **launch URL** (on the host's launch origin) and its **questionnaire ID**;
-3. imports the panel's members (Interface 1).
+3. enrolls the panel's members (Interface 1): imports a CSV, or gives the panel the invite link.
 
 Eyra checks and publishes the assignment.
 
 ## 1. Enrollment
 
-The operator enrolls the panel's members on an assignment by uploading a CSV in the Next CMS. The CSV is the declarative truth for the assignment's participants: an import replaces the list, except for participants who already started (they are kept).
+A panel enrolls its members in one of two ways, depending on whether it has its own sign-in.
+
+### 1.1 CSV, for a panel with its own sign-in
+
+The operator enrolls the panel's members on an assignment by uploading a CSV in the Next CMS. Members then sign in through the panel (Interface 2). The CSV is the declarative truth for the assignment's participants: an import replaces the list, except for participants who already started (they are kept).
 
 | Column | Required | Purpose |
 |---|---|---|
-| `member_id` | yes | The member ID: for a panel with its own sign-in (Interface 2) the `sub` it issues; for any other panel the member's email address, with which they sign in to Next by email code. |
+| `member_id` | yes | The member ID: the `sub` the panel's sign-in issues. |
 | `label` | no | A free-form handle for operators (a name, a batch tag). Per assignment, not per member. |
 
 RFC 4180 CSV, UTF-8, header row, any column order. Validation, the confirmation step and auditing are in [`csv-import.md`](csv-import.md).
 
 An import may create a Next user for a member it hasn't seen; it never changes an existing user's fields. Only sign-in (Interface 2) updates them.
 
+### 1.2 Invite links, for a panel without its own sign-in
+
+Next's existing invite link for an assignment (`/a/<code>`): the panel sends each member the link with their identifier added (`?p=<member ID>`), and Next signs them in as that participant, without an account of their own. At the end Next sends them back to the panel's redirect URL and notifies its callback URL.
+
+The link is the member's credential: whoever has it takes part as that member. So a survey host never gets these members' IDs, only the participant ID (§Setup). Invite links open in the browser, not in the Next app.
+
 ## 2. Sign-in through the panel
 
-Optional. A panel that runs an OpenID Connect provider lets its members sign in to Next with their panel account; without it, members sign in to Next by email code, with the email address that is their member ID.
+For a panel that enrolls by CSV (§1.1). A panel without its own sign-in uses invite links instead (§1.2).
 
 - [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Authorization Code flow with PKCE, with discovery (`/.well-known/openid-configuration`).
 - One client registration per Next environment, with Next's redirect URI.
@@ -221,8 +231,8 @@ Survey tools that can't implement interfaces 3 and 4 can still be linked through
 
 ## What a panel implements
 
-1. A CSV export of its members for an assignment: `member_id` (its sign-in's `sub`, or else the email address), optionally `label`.
-2. Optionally, an OpenID Connect provider whose `sub` is the member ID.
+1. Either an OpenID Connect provider whose `sub` is the member ID, and a CSV export of its members for an assignment (`member_id`, optionally `label`);
+2. or invite links: sending each member the assignment's link with their identifier.
 
 ## What a survey host implements
 
