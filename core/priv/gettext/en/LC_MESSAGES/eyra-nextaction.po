@@ -173,3 +173,15 @@ msgstr "It ended on %{date}. You can't publish new studies. Running studies keep
 #, elixir-autogen, elixir-format
 msgid "license.ended.title"
 msgstr "Your %{license} license has ended"
+
+#, elixir-autogen, elixir-format
+msgid "pool.create_studies.cta"
+msgstr "Go to projects"
+
+#, elixir-autogen, elixir-format
+msgid "pool.create_studies.description"
+msgstr "You've been added to the %{pool} researcher list."
+
+#, elixir-autogen, elixir-format
+msgid "pool.create_studies.title"
+msgstr "You can now create %{pool} studies"
