@@ -17,7 +17,7 @@ defmodule Systems.Assignment.AllianceCallbackPageBuilder do
         %{current_user: user} = _assigns
       ) do
     %{title: title} = Workflow.Public.get_item_by_tool!(:alliance_tool_id, tool.id)
-    assignment = Assignment.Public.get_by_tool(tool)
+    assignment = Assignment.Public.get_by_tool(tool, [:crew])
 
     %{
       id: id,
