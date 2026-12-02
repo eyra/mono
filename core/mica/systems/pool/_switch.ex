@@ -31,10 +31,11 @@ defmodule Systems.Pool.Switch do
   end
 
   @impl true
-  def intercept({:pool, _}, %{pool: pool, from_pid: from_pid}) do
+  def intercept({:pool, signal}, %{pool: pool, from_pid: from_pid}) do
     pool = Mica.Repo.preload(pool, Pool.Model.preload_graph(:org))
     update_page(Pool.DetailPage, pool, from_pid)
     update_page(Pool.ContentPage, pool, from_pid)
+    update_tab(signal, pool, from_pid)
     :ok
   end
 
@@ -61,6 +62,14 @@ defmodule Systems.Pool.Switch do
   defp update_page(page, %{id: id} = model, from_pid) do
     dispatch!({:page, page}, %{id: id, model: model, from_pid: from_pid})
   end
+
+  # The pool admin page's tabs are embedded views that a page update doesn't
+  # reach.
+  defp update_tab(:researchers_updated, %{id: id} = pool, from_pid) do
+    dispatch!({:embedded, Pool.ResearchersView}, %{id: id, model: pool, from_pid: from_pid})
+  end
+
+  defp update_tab(_signal, _pool, _from_pid), do: :ok
 
   defp handle_fillin_characteristics_next_action(%{user_id: user_id}) do
     user = Account.Public.get_user!(user_id)

@@ -112,6 +112,7 @@
     Systems.Pool.BrandingModel,
     Systems.Pool.CriteriaModel,
     Systems.Pool.Model,
+    Systems.Pool.ResearcherModel,
     Systems.Pool.SubmissionModel,
     Systems.Project.Branch,
     Systems.Project.ItemModel,

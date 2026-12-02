@@ -115,6 +115,9 @@ defmodule Systems.Monitor.Public do
   defdelegate sum(event_template), to: Queries
   defdelegate unique(event_template), to: Queries
 
+  @doc "The number of distinct events matching the template logged since `since` (UTC)."
+  defdelegate unique_since(event_template, since), to: Queries
+
   def exists?(event) do
     count(event) > 0
   end

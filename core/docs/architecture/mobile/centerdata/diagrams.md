@@ -6,8 +6,8 @@ C4 diagrams (Context + two dynamic flow views) for the Next ↔ Centerdata integ
 
 - `workspace.dsl` — single Structurizr DSL workspace; source of truth for all views.
 - `structurizr-Context.png` — System Context (C4 L1).
-- `structurizr-SignIn.png` — Dynamic view, Interface 2.
-- `structurizr-QuestionnaireLaunch.png` — Dynamic view, Interface 3.
+- `structurizr-SignIn.png` — Dynamic view, Interface 2 of the [panel contract](../../panels/contract.md).
+- `structurizr-QuestionnaireLaunch.png` — Dynamic view, Interfaces 3 and 4.
 
 Interface 1 (CSV import) is a manual operator action — visible in the Context view, no dynamic diagram. No C4 Container view either: Next and Centerdata are each modelled as a single external party; their internals are not material to the contract.
 
