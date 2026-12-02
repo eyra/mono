@@ -130,6 +130,21 @@ defmodule Systems.Account.Public do
     |> Repo.commit()
   end
 
+  ## Profiles
+
+  @doc """
+  Gives the user the profile `name`, a name the SaaS chooses. A user keeps a profile,
+  and giving one they have changes nothing.
+  """
+  def add_profile(%User{id: user_id}, name) when is_binary(name) do
+    from(u in User, where: u.id == ^user_id and fragment("NOT (? = ANY(?))", ^name, u.profiles))
+    |> Repo.update_all(push: [profiles: name])
+
+    :ok
+  end
+
+  def has_profile?(%User{profiles: profiles}, name) when is_binary(name), do: name in profiles
+
   ## Affiliate
 
   def affiliate?(%User{id: user_id}) do
