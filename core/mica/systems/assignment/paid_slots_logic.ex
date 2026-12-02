@@ -115,6 +115,24 @@ defmodule Systems.Assignment.PaidSlotsLogic do
       end
 
       defp resume_payment(socket, provider_uid) do
+        transactions = Map.get(socket.assigns, :transactions, [])
+
+        if Enum.any?(transactions, &(&1.transaction_id == provider_uid)) do
+          redirect_to_payment(socket, provider_uid)
+        else
+          Logger.warning(
+            "[PaidSlots] Resume refused: #{inspect(provider_uid)} is not a transaction of this fund"
+          )
+
+          {:noreply,
+           socket
+           |> Frameworks.Pixel.Flash.push_error(
+             dgettext("eyra-assignment", "panl_participants.resume.error")
+           )}
+        end
+      end
+
+      defp redirect_to_payment(socket, provider_uid) do
         case Systems.Payment.Public.get_transaction(provider_uid) do
           {:ok, %{payment_url: payment_url}} when is_binary(payment_url) ->
             {:noreply, redirect(socket, external: payment_url)}
