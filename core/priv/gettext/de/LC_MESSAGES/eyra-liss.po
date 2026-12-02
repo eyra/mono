@@ -1,0 +1,84 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.body"
+msgstr "Haben Sie Fragen zum LISS-Panel oder Probleme beim Ausfüllen von Fragebögen?"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.hours.body"
+msgstr "Montag bis Freitag\n09:00 – 12:00 Uhr\n13:00 – 17:00 Uhr\n19:00 – 21:00 Uhr"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.hours.title"
+msgstr "Öffnungszeiten"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.link"
+msgstr "Helpdesk"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.phone.free"
+msgstr "(kostenlos)"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.title"
+msgstr "Helpdesk kontaktieren"
+
+#, elixir-autogen, elixir-format
+msgid "home.contribute.title"
+msgstr "Zur Forschung beitragen"
+
+#, elixir-autogen, elixir-format
+msgid "home.not_yet.body"
+msgstr "Zurzeit wird die App nur für Forschung im LISS-Panel genutzt. Ohne LISS-Konto können Sie noch nicht teilnehmen."
+
+#, elixir-autogen, elixir-format
+msgid "home.not_yet.title"
+msgstr "Noch etwas Geduld"
+
+#, elixir-autogen, elixir-format
+msgid "home.welcome.body"
+msgstr "Mit dieser App tragen Sie zur Forschung bei. Das geht auf verschiedene Weise, zum Beispiel indem Sie Fragen beantworten, Aufgaben erledigen oder Daten teilen."
+
+#, elixir-autogen, elixir-format
+msgid "home.welcome.title"
+msgstr "Willkommen"
+
+#, elixir-autogen, elixir-format
+msgid "panel.available.title"
+msgstr "Verfügbar"
+
+#, elixir-autogen, elixir-format
+msgid "panel.finished.none"
+msgstr "Sie haben noch keine Studien abgeschlossen."
+
+#, elixir-autogen, elixir-format
+msgid "panel.finished.title"
+msgstr "Abgeschlossen"
+
+#, elixir-autogen, elixir-format
+msgid "panel.title"
+msgstr "LISS-Panel"
+
+#, elixir-autogen, elixir-format
+msgid "questionnaire.untitled"
+msgstr "Fragebogen"
+
+#, elixir-autogen, elixir-format
+msgid "questionnaires.none"
+msgstr "Zurzeit stehen keine Studien für Sie bereit."
+
+#, elixir-autogen, elixir-format
+msgid "questionnaires.ready"
+msgstr "Diese Studien stehen für Sie bereit."

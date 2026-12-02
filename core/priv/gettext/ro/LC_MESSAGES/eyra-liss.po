@@ -1,0 +1,84 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0||(n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.body"
+msgstr "Aveți întrebări despre panelul LISS sau probleme la completarea chestionarelor?"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.hours.body"
+msgstr "Luni – vineri\n09:00 – 12:00\n13:00 – 17:00\n19:00 – 21:00"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.hours.title"
+msgstr "Program"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.link"
+msgstr "Asistență"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.phone.free"
+msgstr "(gratuit)"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.title"
+msgstr "Contactați asistența"
+
+#, elixir-autogen, elixir-format
+msgid "home.contribute.title"
+msgstr "Contribuiți la cercetare"
+
+#, elixir-autogen, elixir-format
+msgid "home.not_yet.body"
+msgstr "Deocamdată, aplicația este folosită doar pentru cercetări în panelul LISS. Fără un cont LISS nu puteți participa încă."
+
+#, elixir-autogen, elixir-format
+msgid "home.not_yet.title"
+msgstr "Mai aveți puțină răbdare"
+
+#, elixir-autogen, elixir-format
+msgid "home.welcome.body"
+msgstr "Cu această aplicație contribuiți la cercetare. Puteți face acest lucru în mai multe moduri, de exemplu răspunzând la întrebări, efectuând sarcini sau partajând date."
+
+#, elixir-autogen, elixir-format
+msgid "home.welcome.title"
+msgstr "Bun venit"
+
+#, elixir-autogen, elixir-format
+msgid "panel.available.title"
+msgstr "Disponibile"
+
+#, elixir-autogen, elixir-format
+msgid "panel.finished.none"
+msgstr "Nu ați finalizat încă niciun studiu."
+
+#, elixir-autogen, elixir-format
+msgid "panel.finished.title"
+msgstr "Finalizate"
+
+#, elixir-autogen, elixir-format
+msgid "panel.title"
+msgstr "Panelul LISS"
+
+#, elixir-autogen, elixir-format
+msgid "questionnaire.untitled"
+msgstr "Chestionar"
+
+#, elixir-autogen, elixir-format
+msgid "questionnaires.none"
+msgstr "Momentan nu există studii pregătite pentru dumneavoastră."
+
+#, elixir-autogen, elixir-format
+msgid "questionnaires.ready"
+msgstr "Aceste studii sunt pregătite pentru dumneavoastră."

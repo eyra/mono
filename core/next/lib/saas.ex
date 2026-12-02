@@ -13,6 +13,7 @@ defmodule Next.SaaS do
         Next.Systems.Account.System,
         Next.Systems.E2E.System,
         Next.Systems.Panl.System,
+        Next.Systems.Liss.System,
         Next.Systems.Announcement.System,
         Next.Systems.Graphite.System,
         Next.Systems.Onyx.System,
