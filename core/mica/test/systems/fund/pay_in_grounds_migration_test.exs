@@ -23,6 +23,14 @@ defmodule Systems.Fund.PayInGroundsMigrationTest do
   end
 
   describe "up" do
+    test "indexes the license and the membership a pay-in rests on" do
+      migrate_down()
+      migrate_up()
+
+      assert indexed?("transactions", "license_id")
+      assert indexed?("transactions", "org_membership_id")
+    end
+
     test "records a membership for a member added before memberships were recorded",
          %{org: org, user: user} do
       :ok = Mica.Authorization.assign_role(user, org, :member)
@@ -58,6 +66,21 @@ defmodule Systems.Fund.PayInGroundsMigrationTest do
   defp memberships(%{id: org_id}, %{id: user_id}) do
     from(m in Org.MembershipModel, where: m.org_id == ^org_id and m.user_id == ^user_id)
     |> Repo.all()
+  end
+
+  defp indexed?(table, column) do
+    %{rows: rows} =
+      Repo.query!(
+        """
+        SELECT 1 FROM pg_index i
+        JOIN pg_class t ON t.oid = i.indrelid
+        JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = i.indkey[0]
+        WHERE t.relname = $1 AND a.attname = $2 AND i.indnatts = 1
+        """,
+        [table, column]
+      )
+
+    rows != []
   end
 
   defp migrate_down do

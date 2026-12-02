@@ -16,6 +16,9 @@ defmodule Mica.Repo.Migrations.AddPayInGroundsToTransactions do
       add(:org_membership_id, references(:org_memberships, on_delete: :nilify_all))
     end
 
+    create(index(:transactions, [:license_id]))
+    create(index(:transactions, [:org_membership_id]))
+
     execute("""
     INSERT INTO org_memberships (org_id, user_id, inserted_at, updated_at)
     SELECT DISTINCT ON (node.id, ra.principal_id)
