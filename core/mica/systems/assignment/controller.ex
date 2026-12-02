@@ -29,16 +29,19 @@ defmodule Systems.Assignment.Controller do
     %{id: id, crew: crew} =
       assignment = Assignment.Public.get_by(:workflow_id, workflow_id, [:crew])
 
-    Crew.Public.get_member(crew, user)
-    |> then(&task_identifier(assignment, item, &1))
-    |> then(&Crew.Public.get_task(crew, &1))
-    |> Crew.Public.complete_task!()
+    with %Crew.MemberModel{} = member <- Crew.Public.get_member(crew, user),
+         identifier = task_identifier(assignment, item, member),
+         %Crew.TaskModel{} = task <- Crew.Public.get_task(crew, identifier) do
+      Crew.Public.complete_task!(task)
 
-    # Small delay to allow modal to close before redirect completes
-    Process.sleep(100)
+      # Small delay to allow modal to close before redirect completes
+      Process.sleep(100)
 
-    conn
-    |> redirect(to: ~m"/assignment/#{id}")
+      conn
+      |> redirect(to: ~m"/assignment/#{id}")
+    else
+      nil -> Assignment.ErrorHTML.task_unavailable(conn)
+    end
   end
 
   def invite(conn, %{"id" => id}), do: participate(conn, id)

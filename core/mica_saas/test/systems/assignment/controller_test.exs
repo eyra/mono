@@ -2,6 +2,7 @@ defmodule MicaSaas.Systems.Assignment.ControllerTest do
   use MicaSaasWeb.ConnCase, async: true
 
   alias Systems.Assignment
+  alias Systems.Crew
   alias Systems.Fund
   alias Systems.Workflow
   alias Systems.Monitor
@@ -40,6 +41,39 @@ defmodule MicaSaas.Systems.Assignment.ControllerTest do
 
       conn = get(conn, "/assignment/callback/#{item.id}")
       assert html_response(conn, 200) =~ "error-task_unavailable"
+    end
+
+    test "a participant who is no member shows a friendly page", %{conn: conn} do
+      %{workflow: workflow} = Assignment.Factories.create_assignment(31, 1, :online)
+      %{items: [item]} = Mica.Repo.preload(workflow, :items)
+
+      conn = get(conn, "/assignment/callback/#{item.id}")
+      assert html_response(conn, 200) =~ "error-task_unavailable"
+    end
+
+    test "a member without a task for the item shows a friendly page",
+         %{conn: conn, user: user} do
+      %{crew: crew, workflow: workflow} = Assignment.Factories.create_assignment(31, 1, :online)
+      %{items: [item]} = Mica.Repo.preload(workflow, :items)
+      Crew.Factories.create_member(crew, user)
+
+      conn = get(conn, "/assignment/callback/#{item.id}")
+      assert html_response(conn, 200) =~ "error-task_unavailable"
+    end
+
+    test "a member with a task completes it and returns to the assignment",
+         %{conn: conn, user: user} do
+      %{id: id, crew: crew, workflow: workflow} =
+        assignment = Assignment.Factories.create_assignment(31, 1, :online)
+
+      %{items: [item]} = Mica.Repo.preload(workflow, :items)
+      member = Crew.Factories.create_member(crew, user)
+      identifier = Assignment.Private.task_identifier(assignment, item, member)
+      task = Crew.Factories.create_task(crew, member, identifier)
+
+      conn = get(conn, "/assignment/callback/#{item.id}")
+      assert redirected_to(conn) == "/assignment/#{id}"
+      assert %{status: :completed} = Crew.Public.get_task!(task.id)
     end
   end
 
