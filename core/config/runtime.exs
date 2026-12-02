@@ -349,9 +349,10 @@ if config_env() == :prod do
   # The keys this host signs tokens for other parties with (a questionnaire launch for a
   # survey host), published at /.well-known/jwks.json: each a base64-encoded PEM EC P-256
   # private key. SIGNING_KEY signs; SIGNING_KEY_PREVIOUS keeps a rotated-out key published
-  # until the next deploy. Without SIGNING_KEY nothing is signed. A malformed key stops the
+  # until the next deploy. Without SIGNING_KEY (unset or empty) nothing is signed, also when
+  # SIGNING_KEY_PREVIOUS is set: a rotated-out key never signs. A malformed key stops the
   # release here, naming the variable and not its value.
-  if signing_key = System.get_env("SIGNING_KEY") do
+  if (signing_key = System.get_env("SIGNING_KEY")) not in [nil, ""] do
     signing_keys =
       [
         {"SIGNING_KEY", signing_key},

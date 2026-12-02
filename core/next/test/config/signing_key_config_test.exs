@@ -30,6 +30,14 @@ defmodule Next.Config.SigningKeyConfigTest do
              nil
   end
 
+  test "an empty SIGNING_KEY with SIGNING_KEY_PREVIOUS configures no key, so the previous key never signs" do
+    previous = SigningKey.generate()
+
+    assert release_config(%{"SIGNING_KEY" => "", "SIGNING_KEY_PREVIOUS" => encoded(previous)})[
+             :mica
+           ][SigningKey] == nil
+  end
+
   test "reads SIGNING_KEY as a base64-encoded PEM" do
     current = SigningKey.generate()
 
