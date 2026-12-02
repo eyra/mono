@@ -37,8 +37,8 @@ workspace "Next ↔ Centerdata integration" "Centerdata as the first panel and s
       participant -> centerdata  "Follows redirect; authenticates"
       centerdata  -> participant "302 Redirect to /auth/centerdata/callback with code"
       participant -> next        "GET /auth/centerdata/callback?code=..."
-      next        -> centerdata  "POST /token (code + PKCE verifier)"
-      centerdata  -> next        "id_token + access_token"
+      next        -> centerdata  "POST /token (code + PKCE verifier)" "OIDC / HTTPS"
+      centerdata  -> next        "id_token + access_token" "OIDC / HTTPS"
       next        -> participant "Session established; redirect to LiveView"
       autolayout tb
     }
@@ -47,8 +47,8 @@ workspace "Next ↔ Centerdata integration" "Centerdata as the first panel and s
       next        -> participant "302 Redirect to the launch URL with launch_token (signed by Next)"
       participant -> centerdata  "Follows redirect; Centerdata verifies the token against Next's JWKS; participant completes the questionnaire"
       centerdata  -> participant "302 Redirect to return_url with result (signed by Centerdata)"
-      participant -> next        "GET return_url?result=...; Next verifies against Centerdata's JWKS"
-      centerdata  -> next        "Webhook: POST result token (signed by Centerdata)"
+      participant -> next        "GET return_url?result=...; Next verifies against Centerdata's result keys" "HTTPS"
+      centerdata  -> next        "Webhook: POST result token (signed by Centerdata)" "HTTPS"
       autolayout tb
     }
     styles {

@@ -20,9 +20,9 @@ Companion to [`contract.md`](contract.md), Interface 1. The contract defines the
 
 Rejected files (whole import fails):
 
-- Missing required header column (`member_id` or `email`).
+- Missing required header column: `member_id`, and `email` for a panel without sign-in.
 - Unknown extra columns.
-- Any row with a missing/empty `member_id` or `email`.
+- Any row with a missing/empty `member_id`, or, for a panel without sign-in, `email`.
 - Any row with a malformed email (basic RFC 5322 shape).
 - Duplicate `member_id` within the file.
 
@@ -30,7 +30,7 @@ Rejected files (whole import fails):
 
 ## User and Participant record semantics
 
-- **User record** (one per panel and `member_id`): identified by the panel and `member_id`; holds `email`. Either CSV import or sign-in through the panel may **create** this record. **Only sign-in through the panel updates it**: `email` is overwritten from the ID token. CSV import never touches an existing User record's fields.
+- **User record** (one per panel and `member_id`): identified by the panel and `member_id`, never by email. Either CSV import or sign-in through the panel may **create** this record. **Only sign-in through the panel updates it**: the email becomes `<name>+<sub>@<domain>` from the ID token's email, since members may share one. CSV import never touches an existing User record's fields.
 - **Participant record** (one per user-per-assignment): membership row. Holds `user_id`, `assignment_id`, `label`, status. CSV import creates, updates (`label`), or removes these freely, subject to the started-protection rule.
 
 The Crew model that Next uses internally to manage assignment membership is not exposed to operators — they only see "participants".

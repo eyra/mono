@@ -58,11 +58,13 @@ All of it is plain HTTPS, CSV, OpenID Connect and signed JSON Web Tokens (JWT, [
 - its **launch origin** — the scheme and host its launch URLs live on;
 - its **result keys** — the public keys that verify its results: either the URL of a [JWK Set](https://datatracker.ietf.org/doc/html/rfc7517) the host publishes, or, for a host that can't publish one, the public keys themselves as JWKs, stored by Eyra (the host rotates by sending a new key);
 - its **issuer** — the value the host puts in `iss` of a result;
-- its **subject** — which identifier Next puts in `sub` of a launch token: the **member ID**, for a host that belongs to the participant's panel and needs to know the member (as Quest does for LISS), or the **participant ID**, for any other host, so that it never learns the panel's member IDs.
+- optionally its **panel** — the one panel whose members the host may know by member ID (Quest: LISS). It gets the member ID only for that panel's members, and only once the panel's own sign-in proved it (§2). For every other participant, and for a host without a panel, `sub` is Next's participant ID: a host never learns another panel's member IDs.
 
 The survey host needs, from Next, Next's **issuer** (Next's base URL, for example `https://next.eyra.co`), Next's key set at `<issuer>/.well-known/jwks.json`, and Next's result webhook URL (§4.4).
 
-**Per assignment**, the operator, a Next user with the creator role:
+**Per assignment**, the panel's operator. Who may create a panel's assignments and import its members follows from the audience of the panel's study template: only members of the panel's organisation see it.
+
+The operator:
 
 1. creates the assignment in the Next CMS;
 2. adds a questionnaire task for each questionnaire and fills in the survey host, the questionnaire's **launch URL** (on the host's launch origin) and its **questionnaire ID**;
@@ -77,12 +79,12 @@ The operator enrolls the panel's members on an assignment by uploading a CSV in 
 | Column | Required | Purpose |
 |---|---|---|
 | `member_id` | yes | The member ID. |
-| `email` | yes | Display, notifications, sign-in by email code, and a sanity check at first sign-in. |
+| `email` | only for a panel without sign-in (Interface 2) | How the member signs in to Next (by email code) and gets notifications. A panel with sign-in leaves it out: a member is known only by `sub`, and several members may share an email (a family). |
 | `label` | no | A free-form handle for operators (a name, a batch tag). Per assignment, not per member. |
 
 RFC 4180 CSV, UTF-8, header row, any column order. Validation, the confirmation step and auditing are in [`csv-import.md`](csv-import.md).
 
-An import may create a Next user for a member it hasn't seen; it never changes an existing user's fields. Only sign-in (Interface 2) updates them, so an old CSV can't roll back a newer email.
+An import may create a Next user for a member it hasn't seen; it never changes an existing user's fields. Only sign-in (Interface 2) updates them.
 
 ## 2. Sign-in through the panel
 
@@ -91,6 +93,7 @@ Optional. A panel that runs an OpenID Connect provider lets its members sign in 
 - [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html) Authorization Code flow with PKCE, with discovery (`/.well-known/openid-configuration`).
 - One client registration per Next environment, with Next's redirect URI.
 - The ID token's `sub` **is the member ID** (the same value as in the CSV), plus `email` and `email_verified`.
+- Next finds the member by `sub`, never by email: several members may share one email, such as a family. Next stores it as `<name>+<sub>@<domain>` (`jan@example.nl` becomes `jan+12345@example.nl`): unique in Next, and at most providers still delivered to the shared inbox.
 - The same flow serves web and the mobile app: Next runs it server-side.
 
 Next uses only the ID token. It does not keep or use the panel's access token, so the panel's own APIs are never part of this contract.
@@ -108,13 +111,13 @@ The participant is already signed in to Next; the launch is not a sign-in. The s
 
 ### 3.2 Launch token
 
-A JWT signed by Next with an asymmetric key (`ES256` or `RS256`); the header carries the key's `kid`.
+A JWT signed by Next with an asymmetric key (`ES256` or `RS256`). Its header carries the key's `kid` and the type `typ`: `questionnaire-launch+jwt`.
 
 | Claim | Value |
 |---|---|
 | `iss` | Next's issuer. |
 | `aud` | The survey host's audience. |
-| `sub` | The member ID or the participant ID, as registered for the host. |
+| `sub` | The member ID, if the host is registered for the participant's panel and the panel's sign-in proved it; otherwise the participant ID (§Setup). |
 | `questionnaire_id` | The questionnaire ID from the task. |
 | `return_url` | Where the host sends the participant back to (§4.3). |
 | `jti` | A unique launch ID. The host echoes it in the result. |
@@ -122,12 +125,17 @@ A JWT signed by Next with an asymmetric key (`ES256` or `RS256`); the header car
 
 ### 3.3 What the survey host checks
 
-1. The signature, against Next's key set (fetched from `<iss>/.well-known/jwks.json`, cached, fetched again for an unknown `kid`).
-2. `iss` is Next's issuer and `aud` is the host's own audience.
-3. `exp` has not passed (allow at most 30 seconds of clock skew).
-4. `jti` has not been used before (keep used IDs until they expire).
+1. The header: `alg` is `ES256` or `RS256` — never `none` or an `HS*` algorithm, whatever the token says — and `typ` is `questionnaire-launch+jwt`. The host ignores any `jku`, `x5u`, `jwk` or `x5c` header: it takes keys only from Next's key set.
+2. The signature, against the key in Next's key set with the header's `kid` (fetched from `<iss>/.well-known/jwks.json`, cached, fetched again for an unknown `kid`).
+3. `iss` is Next's issuer and `aud` is the host's own audience.
+4. `exp` has not passed (allow at most 30 seconds of clock skew).
+5. `jti` has not been used before (keep used IDs until they expire).
+
+These are the rules of [RFC 8725](https://datatracker.ietf.org/doc/html/rfc8725), the JWT best current practices; a JWT library configured with an allowed-algorithm list does most of them.
 
 If any check fails, the host shows its own error page and does **not** redirect: an unverified `return_url` can't be trusted.
+
+Once the token checks out, the host removes it from the address bar (by redirecting to its own URL without `launch_token`) and serves the questionnaire with `Referrer-Policy: no-referrer`. The token is signed, not encrypted: it shows the `sub` and the questionnaire to anyone who later reads the URL.
 
 If the token is valid but the participant can't take the questionnaire (not selected, closed), the host redirects to `return_url` with status `unavailable`. If the participant already finished it at the host, outside Next, the status is `completed`.
 
@@ -135,7 +143,7 @@ If the token is valid but the participant can't take the questionnaire (not sele
 
 ### 4.1 Result token
 
-A JWT signed by the survey host with one of its result keys, `kid` in the header, using an asymmetric algorithm (`ES256` or `RS256`). Next does not accept shared-secret signatures (`HS256`): with those, Next would hold a key that can forge results.
+A JWT signed by the survey host with one of its result keys, using an asymmetric algorithm (`ES256` or `RS256`); the header carries the key's `kid` and the type `typ`: `questionnaire-result+jwt`. Next does not accept shared-secret signatures (`HS256`): with those, Next would hold a key that can forge results.
 
 | Claim | Value |
 |---|---|
@@ -147,9 +155,16 @@ A JWT signed by the survey host with one of its result keys, `kid` in the header
 | `status` | `completed`, `incomplete` or `unavailable` (§4.2). |
 | `reason` | Optional: the host's own code for the status, such as `screenout`, `quota_full`, `closed` or `not_selected`. |
 | `jti` | A unique result ID. |
-| `iat`, `exp` | Issued at, and expiry: `iat` + 5 minutes. |
+| `iat`, `exp` | Issued at, and expiry: `iat` + 5 minutes. The host signs a new token, with a new `jti`, for every delivery (§4.4). |
 
-Next checks the signature, `iss`, `aud`, `exp`, that `launch` is a launch it issued to this `sub` for this `questionnaire_id`, and that `jti` is new.
+Next checks, in this order:
+
+1. The header, by the same rules as §3.3: `ES256` or `RS256`, `typ` `questionnaire-result+jwt`, no keys from the header.
+2. The signature, against the result keys of the host whose issuer is `iss`.
+3. `aud` is Next's issuer and `exp` has not passed (30 seconds of clock skew).
+4. `launch` is a launch Next issued **to this host**, for this `sub` and this `questionnaire_id`. A result from another host for the same launch is rejected.
+5. A result Next already has for this `launch` and `status` is acknowledged as it is, without the next check.
+6. `jti` has not been used before.
 
 ### 4.2 Status
 
@@ -165,16 +180,27 @@ Next stores and reports `reason` but never acts on it. Whether a study rewards, 
 
 ### 4.3 Return
 
-The survey host redirects the participant to `return_url` with the result token as the query parameter `result`. Next records the result, then shows the assignment.
+The survey host redirects the participant to `return_url` with the result token as the query parameter `result`. Next records the result, then redirects to the assignment, so the token doesn't stay in the address bar.
 
 ### 4.4 Webhook
 
 Recommended: the host also `POST`s a result token for every result to Next's result webhook URL, with `Content-Type: application/jwt` and the token as the body. This records the result even when the participant never comes back (closed the app, lost the connection).
 
 - Next answers `204` once the result is recorded, also for a result it already has.
-- On any other answer or no answer, the host retries with backoff for at least 24 hours.
+- On any other answer or no answer, the host retries with backoff for at least 24 hours, signing a new result token for every attempt: a token's 5 minutes would run out long before the retries do.
 
 The same result arriving twice (the same `launch` and `status`), by return and by webhook, is recorded once.
+
+### 4.5 Several results for one task
+
+A task can get several results: from the return and the webhook, from a participant who stops and starts again, or late, from a webhook retry. Next applies them by these rules, whatever order they arrive in:
+
+- `completed` and `unavailable` are final. The first final result ends the task; no later result reopens or changes it.
+- `incomplete` changes nothing once the task has a final result, and counts only for the task's newest launch.
+- A host sends at most one final result per launch; it may send `incomplete` before it.
+- A reward follows the task's first `completed`, once.
+
+Next keeps every result it accepts, for reporting.
 
 ## 5. Later extensions
 
@@ -186,7 +212,7 @@ A survey host may expose a status endpoint, so Next can catch up on a lost resul
 
 ### 5.2 Launch by form `POST`
 
-A per-host setting under which Next posts `launch_token` to the launch URL from an auto-submitting form instead of redirecting with it in the query string, keeping the token out of server logs, browser history and `Referer` headers. The token and the host's checks stay the same. Not in the first version because the token is single-use and expires in 60 seconds, so a logged token is already worthless; `GET` is the simplest for a host to build.
+A per-host setting under which Next posts `launch_token` to the launch URL from an auto-submitting form instead of redirecting with it in the query string, keeping the token out of server logs, browser history and `Referer` headers. The token and the host's checks stay the same. Not in the first version: the token is single-use and expires in 60 seconds, so a logged token can't be replayed, and the host removes it from the URL and sends no referrer (§3.3). `GET` is the simplest for a host to build.
 
 ## Reference survey host
 
@@ -196,7 +222,7 @@ Survey tools that can't implement interfaces 3 and 4 can still be linked through
 
 ## What a panel implements
 
-1. A CSV export of its members for an assignment: `member_id`, `email`, optionally `label`.
+1. A CSV export of its members for an assignment: `member_id`, optionally `label`; `email` only without sign-in.
 2. Optionally, an OpenID Connect provider whose `sub` is the member ID.
 
 ## What a survey host implements
