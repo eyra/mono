@@ -25,6 +25,7 @@ defmodule Systems.License.Public do
   alias Systems.Admin
   alias Systems.License
   alias Systems.Notify
+  alias Systems.Org
 
   @periods [:days_30, :days_60, :days_90, :year_1]
   @timezone "Europe/Amsterdam"
@@ -59,6 +60,45 @@ defmodule Systems.License.Public do
       nil -> false
       record -> License.Model.active?(record, today(now))
     end
+  end
+
+  @doc """
+  Whether `user`, the person who acts, may do `action` on `target` at `now`.
+  Every pay-in, publish and advert in a pool asks this, and checks nothing
+  itself. Returns `{:ok, grounds}`, or `{:error, reasons}` with every
+  condition that fails, for `License.Reason.text/1`.
+
+  `:pay_in`, on `%{pool: pool | nil}`, the pool the study recruits from:
+  the user is a member of a research institute (`:no_research_institute`)
+  and has the Pay-in license on (`{:no_license, :pay_in}` when never given or
+  switched off, `{:license_ended, :pay_in}` past its end date). The grounds
+  are what the pay-in rests on: `%{license: License.Model, membership:
+  Org.MembershipModel}`, the oldest current research-institute membership.
+  """
+  def check(user, action, target, now \\ DateTime.utc_now())
+
+  def check(%User{} = user, :pay_in, %{pool: _pool}, %DateTime{} = now) do
+    membership = Org.Public.get_research_institute_membership(user)
+    license = get_current(user, :pay_in)
+
+    [membership_reason(membership), license_reason(license, :pay_in, today(now))]
+    |> Enum.reject(&is_nil/1)
+    |> case do
+      [] -> {:ok, %{license: license, membership: membership}}
+      reasons -> {:error, reasons}
+    end
+  end
+
+  defp membership_reason(nil), do: :no_research_institute
+  defp membership_reason(%Org.MembershipModel{}), do: nil
+
+  defp license_reason(nil, license, _today), do: {:no_license, license}
+
+  defp license_reason(%License.Model{revoked_at: %DateTime{}}, license, _today),
+    do: {:no_license, license}
+
+  defp license_reason(%License.Model{} = record, license, today) do
+    if License.Model.active?(record, today), do: nil, else: {:license_ended, license}
   end
 
   @doc "The newest record of `user`'s `license`, its current state, or `nil` when never given."
