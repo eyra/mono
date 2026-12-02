@@ -54,8 +54,8 @@ defmodule Systems.Assignment.PaidSlotsHtml do
 
   defp reasons(%{reasons: []} = assigns), do: ~H""
 
-  defp reasons(%{reasons: reasons} = assigns) do
-    assigns = assign(assigns, helpdesk_button: Helpers.helpdesk_button(reasons))
+  defp reasons(assigns) do
+    assigns = assign(assigns, helpdesk_button: Helpers.helpdesk_button())
 
     ~H"""
     <div class="flex flex-col gap-2 mb-6" data-testid="pay-in-reasons">
@@ -64,9 +64,7 @@ defmodule Systems.Assignment.PaidSlotsHtml do
           <span data-testid="pay-in-reason"><%= Helpers.reason_text(reason) %></span>
         </AlertBanner.warning>
       <% end %>
-      <%= if @helpdesk_button do %>
-        <Button.dynamic {@helpdesk_button} />
-      <% end %>
+      <Button.dynamic {@helpdesk_button} />
     </div>
     """
   end

@@ -1640,7 +1640,7 @@ defmodule Systems.Fund.Public do
         %Assignment.Model{info: info} = assignment,
         %Account.User{} = user,
         attrs,
-        %{license: _, membership: _} = grounds
+        %{license: %{id: _}, membership: %{id: _}} = grounds
       )
       when is_map(attrs) do
     changeset =

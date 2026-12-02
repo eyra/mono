@@ -158,18 +158,16 @@ defmodule Systems.Assignment.PaidSlotsLogic do
 
   def reason_text(reason), do: License.Reason.text(reason)
 
-  def helpdesk_button(reasons) do
-    if Enum.any?(reasons, &License.Reason.helpdesk?/1) do
-      %{
-        action: %{type: :redirect, to: ~m"/support/helpdesk"},
-        face: %{
-          type: :plain,
-          icon: :forward,
-          label: dgettext("eyra-license", "helpdesk.button")
-        },
-        testid: "pay-in-helpdesk-button"
-      }
-    end
+  def helpdesk_button do
+    %{
+      action: %{type: :redirect, to: ~m"/support/helpdesk"},
+      face: %{
+        type: :plain,
+        icon: :forward,
+        label: dgettext("eyra-nextaction", "license.helpdesk.cta")
+      },
+      testid: "pay-in-helpdesk-button"
+    }
   end
 
   def assign_transactions(%{assigns: %{assignment: assignment}} = socket) do

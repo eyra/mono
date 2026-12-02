@@ -192,6 +192,21 @@ defmodule Systems.Fund.CreatePayInTest do
         Fund.Public.create_pay_in(assignment, user, @request, no_grounds)
       end
     end
+
+    @tag empty_grounds: %{license: nil, membership: nil}
+    test "crashes on empty grounds before saving anything or asking the provider",
+         %{empty_grounds: empty_grounds} do
+      %{assignment: %{info: %{id: info_id}} = assignment, user: user} = setup_assignment()
+
+      # No provider stub: a call to the provider fails with a Mox error, not
+      # the FunctionClauseError this test expects.
+      assert_raise FunctionClauseError, fn ->
+        Fund.Public.create_pay_in(assignment, user, @request, empty_grounds)
+      end
+
+      assert %{aim_of_study: nil} = Repo.get!(Assignment.InfoModel, info_id)
+      assert [] = Repo.all(Fund.TransactionModel)
+    end
   end
 
   # What `Assignment.PaidSlotsLogic.refresh_assignment/1` does before the

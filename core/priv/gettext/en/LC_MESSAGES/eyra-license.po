@@ -12,10 +12,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #, elixir-autogen, elixir-format
-msgid "helpdesk.button"
-msgstr "Go to helpdesk"
-
-#, elixir-autogen, elixir-format
 msgid "reason.license_ended"
 msgstr "Your %{license} license has ended. Ask support through the helpdesk to extend it."
 

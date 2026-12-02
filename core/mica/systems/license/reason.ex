@@ -22,9 +22,4 @@ defmodule Systems.License.Reason do
   def text({:license_ended, license}),
     do:
       dgettext("eyra-license", "reason.license_ended", license: License.NextActions.name(license))
-
-  @doc "Whether support helps with `reason`, through the helpdesk page."
-  def helpdesk?(:no_research_institute), do: true
-  def helpdesk?({:no_license, _license}), do: true
-  def helpdesk?({:license_ended, _license}), do: true
 end
