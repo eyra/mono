@@ -10,6 +10,8 @@ defmodule Mica.Application do
   def start(_type, _args) do
     Appsignal.Logger.Handler.add("core")
 
+    Mica.AppSignal.LiveView.attach()
+
     Mica.AppSignal.TelemetryHandler.attach()
 
     # Checks and caches the composition, so a broken one stops the boot.
