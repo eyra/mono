@@ -7,6 +7,16 @@ defmodule Frameworks.Pixel.ClickableCard do
   alias Frameworks.Pixel.Button
   alias Phoenix.LiveView.JS
 
+  # A card on subgrid rows takes four rows of its grid, one each for its top,
+  # title, body and actions, so these line up with the cards next to it
+  # whatever the height of each. Every element between the grid and the card
+  # takes the same rows.
+  @subgrid_rows "row-span-4 grid grid-rows-[subgrid] grid-cols-[minmax(0,1fr)] gap-y-0"
+  @subgrid_content_rows "row-span-3 grid grid-rows-[subgrid] grid-cols-[minmax(0,1fr)] gap-y-0"
+
+  def subgrid_rows, do: @subgrid_rows
+  defp subgrid_content_rows, do: @subgrid_content_rows
+
   defp has_actions?(%{left_actions: [_ | _]}), do: true
   defp has_actions?(%{right_actions: [_ | _]}), do: true
   defp has_actions?(_), do: false
@@ -90,6 +100,9 @@ defmodule Frameworks.Pixel.ClickableCard do
   attr(:bg_color, :string, default: "grey6")
   attr(:size, :string, default: "h-full")
 
+  # true lays the card on subgrid rows (see subgrid_rows/0); it needs a top.
+  attr(:subgrid, :boolean, default: false)
+
   attr(:left_actions, :list, default: [])
   attr(:right_actions, :list, default: [])
 
@@ -101,14 +114,17 @@ defmodule Frameworks.Pixel.ClickableCard do
   def clickable_card(assigns) do
     ~H"""
     <div
-      class={"h-full rounded-lg bg-#{@bg_color} #{@size}"}
+      class={["rounded-lg bg-#{@bg_color}", if(@subgrid, do: subgrid_rows(), else: "h-full #{@size}")]}
       id={"card-#{@id}"}
     >
-      <div class="flex flex-col h-full">
-        <div class="flex-grow">
+      <div class={if @subgrid, do: subgrid_rows(), else: "flex flex-col h-full"}>
+        <div class={if @subgrid, do: subgrid_content_rows(), else: "flex-grow"}>
           <div
             id={"card-#{@id}-open"}
-            class="flex flex-col cursor-pointer h-full overflow-hidden rounded-lg"
+            class={[
+              "cursor-pointer overflow-hidden rounded-lg",
+              if(@subgrid, do: subgrid_content_rows(), else: "flex flex-col h-full")
+            ]}
             role="button"
             tabindex="0"
             aria-labelledby={if @title != [], do: "card-#{@id}-title"}
@@ -129,7 +145,7 @@ defmodule Frameworks.Pixel.ClickableCard do
             <% else %>
               <div class="pt-6 px-6 lg:pl-8 lg:pr-8 lg:pt-8" />
             <% end %>
-            <div class="mt-auto">
+            <div class={unless @subgrid, do: "mt-auto"}>
               <div
                 class="relative pl-6 pr-6 pb-6 lg:pl-8 lg:pr-8 lg:pb-8"
               >
