@@ -1,4 +1,4 @@
-defmodule Systems.Account.Auth.KeySetControllerTest do
+defmodule Next.Systems.Account.Auth.KeySetControllerTest do
   # Not async: the tests change the app's signing keys.
   use NextWeb.ConnCase, async: false
 
