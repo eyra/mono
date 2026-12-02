@@ -40,7 +40,9 @@ defmodule MicaSaas.Systems.Assignment.ControllerTest do
       Mica.Repo.delete!(item)
 
       conn = get(conn, "/assignment/callback/#{item.id}")
-      assert html_response(conn, 200) =~ "error-task_unavailable"
+      response = html_response(conn, 200)
+      assert response =~ "error-task_unavailable"
+      assert response =~ "This task was removed from the study"
     end
 
     test "a participant who is no member shows a friendly page", %{conn: conn} do
@@ -48,7 +50,7 @@ defmodule MicaSaas.Systems.Assignment.ControllerTest do
       %{items: [item]} = Mica.Repo.preload(workflow, :items)
 
       conn = get(conn, "/assignment/callback/#{item.id}")
-      assert html_response(conn, 200) =~ "error-task_unavailable"
+      assert_participant_task_unavailable(conn)
     end
 
     test "a member without a task for the item shows a friendly page",
@@ -58,7 +60,21 @@ defmodule MicaSaas.Systems.Assignment.ControllerTest do
       Crew.Factories.create_member(crew, user)
 
       conn = get(conn, "/assignment/callback/#{item.id}")
-      assert html_response(conn, 200) =~ "error-task_unavailable"
+      assert_participant_task_unavailable(conn)
+    end
+
+    test "an expired member shows that the task is no longer available to them",
+         %{conn: conn, user: user} do
+      %{crew: crew, workflow: workflow} =
+        assignment = Assignment.Factories.create_assignment(31, 1, :online)
+
+      %{items: [item]} = Mica.Repo.preload(workflow, :items)
+      member = Crew.Factories.create_member(crew, user, %{expired: true})
+      identifier = Assignment.Private.task_identifier(assignment, item, member)
+      Crew.Factories.create_task(crew, member, identifier, expired: true)
+
+      conn = get(conn, "/assignment/callback/#{item.id}")
+      assert_participant_task_unavailable(conn)
     end
 
     test "a member with a task completes it and returns to the assignment",
@@ -566,4 +582,11 @@ defmodule MicaSaas.Systems.Assignment.ControllerTest do
 
   defp participant_entry(path),
     do: "/user/auth/identify/participant?return_to=#{URI.encode_www_form(path)}"
+
+  defp assert_participant_task_unavailable(conn) do
+    response = html_response(conn, 200)
+    assert response =~ "error-participant_task_unavailable"
+    assert response =~ "This task is no longer available to you"
+    refute response =~ "removed from the study"
+  end
 end

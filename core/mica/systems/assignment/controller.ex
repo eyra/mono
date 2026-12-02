@@ -40,7 +40,7 @@ defmodule Systems.Assignment.Controller do
       conn
       |> redirect(to: ~m"/assignment/#{id}")
     else
-      nil -> Assignment.ErrorHTML.task_unavailable(conn)
+      nil -> Assignment.ErrorHTML.participant_task_unavailable(conn)
     end
   end
 
