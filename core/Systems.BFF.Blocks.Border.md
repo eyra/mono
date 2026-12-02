@@ -1,7 +1,7 @@
 # `Systems.BFF.Blocks.Border`
 [🔗](https://github.com/eyra/mono/blob/main/mica/systems/bff/blocks.ex#L0)
 
-Markup `border`.
+Region `border`.
 
 # `t`
 

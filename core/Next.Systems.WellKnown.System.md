@@ -1,7 +1,8 @@
 # `Next.Systems.WellKnown.System`
 [🔗](https://github.com/eyra/mono/blob/main/next/systems/well_known/_system.ex#L1)
 
-The `/.well-known` files of Next's domains, such as the iOS app-site association.
+The `/.well-known` files of Next's domains: the iOS app-site association and
+the Android Digital Asset Links.
 
 # `account_tabs`
 

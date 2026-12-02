@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -4166,9 +4166,8 @@ only the texts differ. Behind the <code class="inline">:probe</code> feature fla
 
   </div>
 
-    <div class="summary-synopsis"><p>Serves the apple-app-site-association file, so iOS opens invitation links
-(<code class="inline">/assignment/*</code>) in the Next app (UC-SENSE-03), and so the sign-in sheet may
-hand an identity-provider sign-in back to the app on this host
+    <div class="summary-synopsis"><p>Serves the apple-app-site-association file, so the sign-in sheet may hand an
+identity-provider sign-in back to the Next iOS app on this host
 (<code class="inline">webcredentials</code>, see <a href="Next.Systems.Account.NativeHandoff.html"><code class="inline">Next.Systems.Account.NativeHandoff</code></a>).</p></div>
 
 </div>
@@ -4178,7 +4177,8 @@ hand an identity-provider sign-in back to the app on this host
 
   </div>
 
-    <div class="summary-synopsis"><p>The <code class="inline">/.well-known</code> files of Next's domains, such as the iOS app-site association.</p></div>
+    <div class="summary-synopsis"><p>The <code class="inline">/.well-known</code> files of Next's domains: the iOS app-site association and
+the Android Digital Asset Links.</p></div>
 
 </div>
 <div class="summary-row">
@@ -5110,20 +5110,6 @@ Used in both Account.Page (as a tab) and OnboardingPage (as a step).</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
-    <a href="Systems.Account.SettingsController.html" translate="no">Systems.<wbr />Account.<wbr />SettingsController</a>
-
-  </div>
-
-</div>
-<div class="summary-row">
-  <div class="summary-signature">
-    <a href="Systems.Account.SettingsHTML.html" translate="no">Systems.<wbr />Account.<wbr />SettingsHTML</a>
-
-  </div>
-
-</div>
-<div class="summary-row">
-  <div class="summary-signature">
     <a href="Systems.Account.SignInHandoff.html" translate="no">Systems.<wbr />Account.<wbr />SignInHandoff</a>
 
   </div>
@@ -5357,6 +5343,27 @@ current user reference for use by event handlers.</p></div>
     <a href="Systems.Admin.ConfigPageBuilder.html" translate="no">Systems.<wbr />Admin.<wbr />ConfigPageBuilder</a>
 
   </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Admin.LicensesModalView.html" translate="no">Systems.<wbr />Admin.<wbr />LicensesModalView</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The Licenses dialog of a researcher on Admin → Users: Publish and Pay-in,
+each switched on or off, with an end date picked from a period or a custom
+date. Saving goes through <code class="inline">License.Public.save/4</code>, which only system admins
+pass.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Admin.LicensesModalViewBuilder.html" translate="no">Systems.<wbr />Admin.<wbr />LicensesModalViewBuilder</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>ViewBuilder for the Licenses dialog (<a href="Systems.Admin.LicensesModalView.html"><code class="inline">Systems.Admin.LicensesModalView</code></a>).</p></div>
 
 </div>
 <div class="summary-row">
@@ -6661,7 +6668,7 @@ Currently has no flags defined.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>Markup <code class="inline">background</code>.</p></div>
+    <div class="summary-synopsis"><p>Region <code class="inline">background</code>.</p></div>
 
 </div>
 <div class="summary-row">
@@ -6670,7 +6677,7 @@ Currently has no flags defined.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>Markup <code class="inline">border</code>.</p></div>
+    <div class="summary-synopsis"><p>Region <code class="inline">border</code>.</p></div>
 
 </div>
 <div class="summary-row">
@@ -6706,7 +6713,7 @@ Currently has no flags defined.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>Markup <code class="inline">part</code>.</p></div>
+    <div class="summary-synopsis"><p>Region <code class="inline">part</code>.</p></div>
 
 </div>
 <div class="summary-row">
@@ -8263,6 +8270,131 @@ reload after webhook-driven state changes.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Systems.License.Model.html" translate="no">Systems.<wbr />License.<wbr />Model</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>A license support gave a user until an end date (<code class="inline">valid_until</code>, the last day
+it counts), with who gave it and when, and once switched off, who switched it
+off and when. The newest record of a user and license is that license's
+state; giving it again adds a record, so earlier ones stay as its history.
+<code class="inline">granted_by_system</code> marks a license given by no one (the transition, a seed):
+without it, an empty <code class="inline">granted_by</code> means the giver deleted their account.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.NextActions.html" translate="no">Systems.<wbr />License.<wbr />NextActions</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The To-dos that show the notifications about a user's license
+(<code class="inline">License.Notify</code>): <code class="inline">Given</code> when support gives it or gives it again,
+<code class="inline">SwitchedOff</code> when support switches it off, <code class="inline">Reminder</code> from 14 days before
+its end date, and <code class="inline">Ended</code> once its end date has passed. Their params are the
+notification's metadata (<code class="inline">&quot;license&quot;</code>, <code class="inline">&quot;valid_until&quot;</code>). A user has at most
+one of them per license: each new one marks the earlier ones seen
+(<code class="inline">License.Public.tell_current/3</code>). Clicking the button opens the notification, which
+marks it seen and clears the To-do (<code class="inline">Notify.Public.open_action/2</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.NextActions.Ended.html" translate="no">Systems.<wbr />License.<wbr />NextActions.<wbr />Ended</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The To-do once a license's end date has passed: which license ended and
+when, what is refused now, that running studies keep running, and that
+they can ask support through the helpdesk page. It replaces the reminder.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.NextActions.Given.html" translate="no">Systems.<wbr />License.<wbr />NextActions.<wbr />Given</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The To-do that tells a user support gave them a license, and until when.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.NextActions.Reminder.html" translate="no">Systems.<wbr />License.<wbr />NextActions.<wbr />Reminder</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The To-do from 14 days before a license's end date: which license ends and
+when, opening the helpdesk page to ask support to extend it. It goes away
+when support gives the license again.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.NextActions.SwitchedOff.html" translate="no">Systems.<wbr />License.<wbr />NextActions.<wbr />SwitchedOff</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The To-do that tells a user support switched off one of their licenses:
+what is refused now, that running studies keep running, and that they can
+ask support through the helpdesk page.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.Notify.html" translate="no">Systems.<wbr />License.<wbr />Notify</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The notifications about a user's license (<code class="inline">License.Public.tell_current/3</code>), each
+shown as a next action on the Actions channel (<code class="inline">:na</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.Public.html" translate="no">Systems.<wbr />License.<wbr />Public</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Licenses support gives a user, each until an end date: <code class="inline">:publish</code> and
+<code class="inline">:pay_in</code>. A license counts until the end of its end date in Amsterdam time,
+unless support switched it off; after that it is off until support gives it
+again. A license until 30 November is on through 30 November 23:59 and off
+from 1 December 00:00, Amsterdam time.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.ReminderWorker.html" translate="no">Systems.<wbr />License.<wbr />ReminderWorker</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Scheduled Oban worker that reminds users whose license ends within 14 days
+(<code class="inline">License.Public.remind/1</code>) and tells users whose license has passed its end
+date (<code class="inline">License.Public.tell_ended/1</code>). Runs daily (<code class="inline">License.System.oban_crons/0</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.System.html" translate="no">Systems.<wbr />License.<wbr />System</a>
+
+  </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.TellWorker.html" translate="no">Systems.<wbr />License.<wbr />TellWorker</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Tells a user how their license stands after support saved it
+(<code class="inline">License.Public.tell_current/3</code>). <code class="inline">License.Public.save/4</code> inserts the job in
+the same transaction as the change, so the tell is never lost after a save,
+nor done for a save that was rolled back. Running it again tells nothing new.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Systems.Manual.Assembly.html" translate="no">Systems.<wbr />Manual.<wbr />Assembly</a>
 
   </div>
@@ -8602,6 +8734,20 @@ time.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Systems.Notify.Controller.html" translate="no">Systems.<wbr />Notify.<wbr />Controller</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The button of a next action that a notification shows
+(<code class="inline">Notify.Public.open_action/2</code>) leads here. A click POSTs, with the page's
+CSRF token: the notification is marked seen, which clears its next action,
+then the user goes where the next action's button leads. A GET (the button
+opened in a new tab) only goes there and marks nothing seen. Where that is
+comes from the stored notification, never from the request.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Systems.Notify.Dispatcher.html" translate="no">Systems.<wbr />Notify.<wbr />Dispatcher</a>
 
   </div>
@@ -8836,6 +8982,18 @@ there.</p></div>
   </div>
 
     <div class="summary-synopsis"><p>ViewBuilder for Org.MemberView (members tab).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Org.MembershipModel.html" translate="no">Systems.<wbr />Org.<wbr />MembershipModel</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Records who added a member to an organisation and when, and once the member is
+removed, who removed them and when. The <code class="inline">:member</code> role on the organisation's
+auth node is the membership itself; this record is its history. A member added
+again gets a new record.</p></div>
 
 </div>
 <div class="summary-row">

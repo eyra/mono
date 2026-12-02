@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -130,6 +130,16 @@ mica
   <h3>
     <a href="#functions">Functions</a>
   </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#after_commit/1" data-no-tooltip="" translate="no">after_commit(fun)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Runs <code class="inline">fun</code> once the outermost <a href="#commit/2"><code class="inline">commit/2</code></a> of this process has committed.</p></div>
+
+    </div>
 
     <div class="summary-row">
       <div class="summary-signature">
@@ -674,6 +684,30 @@ adapter in the given repository.</p></div>
     </h2>
 
     <div class="functions-list">
+<section class="detail" id="after_commit/1">
+
+  <div class="detail-header">
+    <a href="#after_commit/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">after_commit(fun)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/repo.ex#L179" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Runs <code class="inline">fun</code> once the outermost <a href="#commit/2"><code class="inline">commit/2</code></a> of this process has committed.</p><p>Call it from a step of the Multi, so it is only registered when that step runs.
+A rollback drops it. A <a href="#commit/2"><code class="inline">commit/2</code></a> nested in another transaction hands its
+functions to the outer one, so they run only when the outer one commits too.</p>
+  </section>
+</section>
 <section class="detail" id="aggregate/3">
 
     <span id="aggregate/2"></span>
@@ -848,7 +882,7 @@ adapter in the given repository.</p></div>
       <h1 class="signature" translate="no">commit(multi, opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/repo.ex#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/repo.ex#L152" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -868,7 +902,8 @@ adapter in the given repository.</p></div>
 are only dispatched if the transaction succeeds. If the transaction fails,
 collected updates are cleared without being dispatched.</p><p>This is useful when you have signal handlers that collect Observatory updates
 and you want to ensure they are only dispatched after the database changes
-are committed.</p><h2 id="commit/2-examples" class="section-heading"><a href="#commit/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="nc">Multi</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w">
+are committed.</p><p>Functions registered with <a href="#after_commit/1"><code class="inline">after_commit/1</code></a> during the transaction run the
+same way: after it commits, never after a rollback.</p><h2 id="commit/2-examples" class="section-heading"><a href="#commit/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="nc">Multi</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Multi</span><span class="o">.</span><span class="n">update</span><span class="p" data-group-id="group-2">(</span><span class="ss">:model</span><span class="p">,</span><span class="w"> </span><span class="n">changeset</span><span class="p" data-group-id="group-2">)</span><span class="w">
 </span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Signal.Public</span><span class="o">.</span><span class="n">multi_dispatch</span><span class="p" data-group-id="group-3">(</span><span class="p" data-group-id="group-4">{</span><span class="ss">:model</span><span class="p">,</span><span class="w"> </span><span class="ss">:updated</span><span class="p" data-group-id="group-4">}</span><span class="p" data-group-id="group-3">)</span><span class="w">
 </span><span class="o">|&gt;</span><span class="w"> </span><span class="nc">Repo</span><span class="o">.</span><span class="n">commit</span><span class="p" data-group-id="group-5">(</span><span class="p" data-group-id="group-5">)</span><span class="w">
@@ -1414,7 +1449,7 @@ consult their documentation for more details.</p><p>For version compatibility, p
       <h1 class="signature" translate="no">multi_update(multi, name, changeset)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/repo.ex#L13" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/repo.ex#L15" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1436,7 +1471,7 @@ consult their documentation for more details.</p><p>For version compatibility, p
       <h1 class="signature" translate="no">multi_update_guard(multi, name, model)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/repo.ex#L19" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/repo.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1508,7 +1543,7 @@ consult their documentation for more details.</p><p>For version compatibility, p
       <h1 class="signature" translate="no">orphan?(struct, opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/repo.ex#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/repo.ex#L55" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

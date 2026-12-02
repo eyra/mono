@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -149,6 +149,8 @@ mica
 
       </div>
 
+        <div class="summary-synopsis"><p>Clears the next action of type <code class="inline">action</code> of the audience.</p></div>
+
     </div>
 
     <div class="summary-row">
@@ -260,6 +262,11 @@ in a project, pools in an org, etc.). Returns <code class="inline">nil</code> wh
 
       </div>
 
+        <div class="summary-synopsis"><p>The view model of a stored next action, or <code class="inline">nil</code>. A next action whose type
+this release doesn't have (stored by a later release, before a rollback or
+during a rolling deploy) is <code class="inline">nil</code> too, so lists leave it out instead of
+failing.</p></div>
+
     </div>
 
 </div>
@@ -310,7 +317,7 @@ in a project, pools in an org, etc.). Returns <code class="inline">nil</code> wh
       <h1 class="signature" translate="no">clear_next_action(audience, action, opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L184" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L194" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -319,7 +326,9 @@ in a project, pools in an org, etc.). Returns <code class="inline">nil</code> wh
 
   <section class="docstring">
 
-
+<p>Clears the next action of type <code class="inline">action</code> of the audience.</p><p>Options:</p><ul><li><code class="inline">:key</code> - the key it was created with</li><li><code class="inline">:params</code> - only a next action whose params hold these values, or don't
+hold such a param at all (one stored before it was). Clears nothing that
+was created again for something else in the meantime.</li></ul>
   </section>
 </section>
 <section class="detail" id="count_next_actions/1">
@@ -332,7 +341,7 @@ in a project, pools in an org, etc.). Returns <code class="inline">nil</code> wh
       <h1 class="signature" translate="no">count_next_actions(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L16" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L17" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -356,7 +365,7 @@ in a project, pools in an org, etc.). Returns <code class="inline">nil</code> wh
       <h1 class="signature" translate="no">create_next_action(audience, action, opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L101" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -383,7 +392,7 @@ option out instead of passing <code class="inline">nil</code>, which the changes
       <h1 class="signature" translate="no">create_next_actions(user_ids, action, opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L149" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L150" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -410,7 +419,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">list_next_actions(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L23" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -432,7 +441,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">list_next_actions_by_type(user, action_type)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L79" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -454,7 +463,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">next_best_action(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L32" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -476,7 +485,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">next_best_action!(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L41" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -498,7 +507,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">next_best_action_for_key(user, key)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L50" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -520,7 +529,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">next_best_action_for_scope(user, action, scope_ids)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -566,7 +575,7 @@ in a project, pools in an org, etc.). Returns <code class="inline">nil</code> wh
       <h1 class="signature" translate="no">to_view_model(arg1)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L215" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -575,7 +584,10 @@ in a project, pools in an org, etc.). Returns <code class="inline">nil</code> wh
 
   <section class="docstring">
 
-
+<p>The view model of a stored next action, or <code class="inline">nil</code>. A next action whose type
+this release doesn't have (stored by a later release, before a rollback or
+during a rolling deploy) is <code class="inline">nil</code> too, so lists leave it out instead of
+failing.</p>
   </section>
 </section>
 

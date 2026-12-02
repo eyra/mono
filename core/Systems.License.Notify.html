@@ -8,11 +8,11 @@
     <meta name="project" content="mica v0.1.0">
 
 
-    <title>Systems.Account.SettingsHTML — mica v0.1.0</title>
+    <title>Systems.License.Notify — mica v0.1.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -97,25 +97,30 @@ mica
 <div id="top-content">
   <div class="heading-with-actions top-heading">
     <h1>
-      <span translate="no">Systems.<wbr />Account.<wbr />SettingsHTML</span> 
+      <span translate="no">Systems.<wbr />License.<wbr />Notify</span> 
       <small class="app-vsn" translate="no">(mica v0.1.0)</small>
 
     </h1>
 
-<a href="Systems.Account.SettingsHTML.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+<a href="Systems.License.Notify.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
   <i class="ri-markdown-line" aria-hidden="true"></i>
   <span class="sr-only">Copy Markdown</span>
 </a>
 
 
 
-      <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_html.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_notify.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
 
   </div>
 
+
+    <section id="moduledoc">
+<p>The notifications about a user's license (<code class="inline">License.Public.tell_current/3</code>), each
+shown as a next action on the Actions channel (<code class="inline">:na</code>).</p>
+    </section>
 
 </div>
 
@@ -133,41 +138,12 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#auth_module/0" data-no-tooltip="" translate="no">auth_module()</a>
+        <a href="#notify_events/0" data-no-tooltip="" translate="no">notify_events()</a>
 
       </div>
 
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#edit/1" data-no-tooltip="" translate="no">edit(assigns)</a>
-
-      </div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#handle_info/2" data-no-tooltip="" translate="no">handle_info(arg1, socket)</a>
-
-      </div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#print_auth_roles/1" data-no-tooltip="" translate="no">print_auth_roles(term)</a>
-
-      </div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#version/0" data-no-tooltip="" translate="no">version()</a>
-
-      </div>
+        <div class="summary-synopsis"><p>Returns the list of <code class="inline">{event_type, opts}</code> declared in this module. Used
+by <a href="Systems.Notify.EventType.html"><code class="inline">Systems.Notify.EventType</code></a> to build the global registry.</p></div>
 
     </div>
 
@@ -185,17 +161,17 @@ mica
     </h2>
 
     <div class="functions-list">
-<section class="detail" id="auth_module/0">
+<section class="detail" id="notify_events/0">
 
   <div class="detail-header">
-    <a href="#auth_module/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#notify_events/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">auth_module()</h1>
+      <h1 class="signature" translate="no">notify_events()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_html.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_notify.ex#L1" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -204,95 +180,8 @@ mica
 
   <section class="docstring">
 
-
-  </section>
-</section>
-<section class="detail" id="edit/1">
-
-  <div class="detail-header">
-    <a href="#edit/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">edit(assigns)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_html.ex#L4" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-
-  </section>
-</section>
-<section class="detail" id="handle_info/2">
-
-  <div class="detail-header">
-    <a href="#handle_info/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">handle_info(arg1, socket)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_html.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-
-  </section>
-</section>
-<section class="detail" id="print_auth_roles/1">
-
-  <div class="detail-header">
-    <a href="#print_auth_roles/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">print_auth_roles(term)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_html.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-
-  </section>
-</section>
-<section class="detail" id="version/0">
-
-  <div class="detail-header">
-    <a href="#version/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">version()</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_html.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-
+<p>Returns the list of <code class="inline">{event_type, opts}</code> declared in this module. Used
+by <a href="Systems.Notify.EventType.html"><code class="inline">Systems.Notify.EventType</code></a> to build the global registry.</p>
   </section>
 </section>
 

@@ -17,10 +17,6 @@ Deliver OTP sign-in code to the given email address.
 
 Deliver instructions to reset a user password.
 
-# `deliver_update_email_instructions`
-
-Deliver instructions to update a user email.
-
 ---
 
 *Consult [api-reference.md](api-reference.md) for complete listing*

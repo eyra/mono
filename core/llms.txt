@@ -747,11 +747,12 @@ only the texts differ. Behind the `:probe` feature flag.
 - [Next.Systems.Student.UserForm](Next.Systems.Student.UserForm.md)
 - [Next.Systems.Student.Years](Next.Systems.Student.Years.md):   Defines student years supported by the studentpool app.
 
-- [Next.Systems.WellKnown.Controller](Next.Systems.WellKnown.Controller.md): Serves the apple-app-site-association file, so iOS opens invitation links
-(`/assignment/*`) in the Next app (UC-SENSE-03), and so the sign-in sheet may
-hand an identity-provider sign-in back to the app on this host
+- [Next.Systems.WellKnown.Controller](Next.Systems.WellKnown.Controller.md): Serves the apple-app-site-association file, so the sign-in sheet may hand an
+identity-provider sign-in back to the Next iOS app on this host
 (`webcredentials`, see `Next.Systems.Account.NativeHandoff`).
-- [Next.Systems.WellKnown.System](Next.Systems.WellKnown.System.md): The `/.well-known` files of Next's domains, such as the iOS app-site association.
+- [Next.Systems.WellKnown.System](Next.Systems.WellKnown.System.md): The `/.well-known` files of Next's domains: the iOS app-site association and
+the Android Digital Asset Links.
+
 - [Next.Systems.Zircon.Constants](Next.Systems.Zircon.Constants.md): This module contains the Zircon constants.
 
 - [Next.Systems.Zircon.HTML](Next.Systems.Zircon.HTML.md)
@@ -903,8 +904,6 @@ Used in both Account.Page (as a tab) and OnboardingPage (as a step).
 - [Systems.Account.ResetPasswordToken](Systems.Account.ResetPasswordToken.md): The password reset token.
 
 - [Systems.Account.ServiceLoginController](Systems.Account.ServiceLoginController.md)
-- [Systems.Account.SettingsController](Systems.Account.SettingsController.md)
-- [Systems.Account.SettingsHTML](Systems.Account.SettingsHTML.md)
 - [Systems.Account.SignInHandoff](Systems.Account.SignInHandoff.md): Takes over the end of an identity-provider sign-in, for example to hand it
 to a native app instead of continuing on the site. Systems list their
 handoffs in `c:Mica.System.sign_in_handoffs/0`.
@@ -944,6 +943,12 @@ current user reference for use by event handlers.
 - [Systems.Admin.ClientActivityViewBuilder](Systems.Admin.ClientActivityViewBuilder.md): ViewBuilder for the Admin ClientActivityView.
 - [Systems.Admin.ConfigPage](Systems.Admin.ConfigPage.md)
 - [Systems.Admin.ConfigPageBuilder](Systems.Admin.ConfigPageBuilder.md)
+- [Systems.Admin.LicensesModalView](Systems.Admin.LicensesModalView.md): The Licenses dialog of a researcher on Admin → Users: Publish and Pay-in,
+each switched on or off, with an end date picked from a period or a custom
+date. Saving goes through `License.Public.save/4`, which only system admins
+pass.
+
+- [Systems.Admin.LicensesModalViewBuilder](Systems.Admin.LicensesModalViewBuilder.md): ViewBuilder for the Licenses dialog (`Systems.Admin.LicensesModalView`).
 - [Systems.Admin.LoginPage](Systems.Admin.LoginPage.md)
 - [Systems.Admin.OrgPanel](Systems.Admin.OrgPanel.md)
 - [Systems.Admin.OrgView](Systems.Admin.OrgView.md)
@@ -1164,12 +1169,12 @@ Currently has no flags defined.
 
 - [Systems.BFF.Blocks](Systems.BFF.Blocks.md): The BFF blocks and pages, generated at compile time from the mica-bff spec.
 - [Systems.BFF.Blocks.Advert](Systems.BFF.Blocks.Advert.md): Block `advert`.
-- [Systems.BFF.Blocks.Background](Systems.BFF.Blocks.Background.md): Markup `background`.
-- [Systems.BFF.Blocks.Border](Systems.BFF.Blocks.Border.md): Markup `border`.
+- [Systems.BFF.Blocks.Background](Systems.BFF.Blocks.Background.md): Region `background`.
+- [Systems.BFF.Blocks.Border](Systems.BFF.Blocks.Border.md): Region `border`.
 - [Systems.BFF.Blocks.Filter](Systems.BFF.Blocks.Filter.md): Block `filter`.
 - [Systems.BFF.Blocks.FilterOption](Systems.BFF.Blocks.FilterOption.md): Type `filter_option`.
 - [Systems.BFF.Blocks.NextBestAction](Systems.BFF.Blocks.NextBestAction.md): Block `next_best_action`.
-- [Systems.BFF.Blocks.Part](Systems.BFF.Blocks.Part.md): Markup `part`.
+- [Systems.BFF.Blocks.Part](Systems.BFF.Blocks.Part.md): Region `part`.
 - [Systems.BFF.Blocks.Participation](Systems.BFF.Blocks.Participation.md): Block `participation`.
 - [Systems.BFF.Blocks.RewardAmount](Systems.BFF.Blocks.RewardAmount.md): Block `reward_amount`.
 - [Systems.BFF.Blocks.Search](Systems.BFF.Blocks.Search.md): Block `search`.
@@ -1424,6 +1429,53 @@ reload after webhook-driven state changes.
 - [Systems.Lab.ToolForm](Systems.Lab.ToolForm.md)
 - [Systems.Lab.ToolModel](Systems.Lab.ToolModel.md)
 - [Systems.Lab.VUDaySchedule](Systems.Lab.VUDaySchedule.md)
+- [Systems.License.Model](Systems.License.Model.md): A license support gave a user until an end date (`valid_until`, the last day
+it counts), with who gave it and when, and once switched off, who switched it
+off and when. The newest record of a user and license is that license's
+state; giving it again adds a record, so earlier ones stay as its history.
+`granted_by_system` marks a license given by no one (the transition, a seed):
+without it, an empty `granted_by` means the giver deleted their account.
+
+- [Systems.License.NextActions](Systems.License.NextActions.md): The To-dos that show the notifications about a user's license
+(`License.Notify`): `Given` when support gives it or gives it again,
+`SwitchedOff` when support switches it off, `Reminder` from 14 days before
+its end date, and `Ended` once its end date has passed. Their params are the
+notification's metadata (`"license"`, `"valid_until"`). A user has at most
+one of them per license: each new one marks the earlier ones seen
+(`License.Public.tell_current/3`). Clicking the button opens the notification, which
+marks it seen and clears the To-do (`Notify.Public.open_action/2`).
+
+- [Systems.License.NextActions.Ended](Systems.License.NextActions.Ended.md): The To-do once a license's end date has passed: which license ended and
+when, what is refused now, that running studies keep running, and that
+they can ask support through the helpdesk page. It replaces the reminder.
+
+- [Systems.License.NextActions.Given](Systems.License.NextActions.Given.md): The To-do that tells a user support gave them a license, and until when.
+- [Systems.License.NextActions.Reminder](Systems.License.NextActions.Reminder.md): The To-do from 14 days before a license's end date: which license ends and
+when, opening the helpdesk page to ask support to extend it. It goes away
+when support gives the license again.
+
+- [Systems.License.NextActions.SwitchedOff](Systems.License.NextActions.SwitchedOff.md): The To-do that tells a user support switched off one of their licenses:
+what is refused now, that running studies keep running, and that they can
+ask support through the helpdesk page.
+
+- [Systems.License.Notify](Systems.License.Notify.md): The notifications about a user's license (`License.Public.tell_current/3`), each
+shown as a next action on the Actions channel (`:na`).
+
+- [Systems.License.Public](Systems.License.Public.md): Licenses support gives a user, each until an end date: `:publish` and
+`:pay_in`. A license counts until the end of its end date in Amsterdam time,
+unless support switched it off; after that it is off until support gives it
+again. A license until 30 November is on through 30 November 23:59 and off
+from 1 December 00:00, Amsterdam time.
+- [Systems.License.ReminderWorker](Systems.License.ReminderWorker.md): Scheduled Oban worker that reminds users whose license ends within 14 days
+(`License.Public.remind/1`) and tells users whose license has passed its end
+date (`License.Public.tell_ended/1`). Runs daily (`License.System.oban_crons/0`).
+
+- [Systems.License.System](Systems.License.System.md)
+- [Systems.License.TellWorker](Systems.License.TellWorker.md): Tells a user how their license stands after support saved it
+(`License.Public.tell_current/3`). `License.Public.save/4` inserts the job in
+the same transaction as the change, so the tell is never lost after a save,
+nor done for a save that was rolled back. Running it again tells nothing new.
+
 - [Systems.Manual.Assembly](Systems.Manual.Assembly.md)
 - [Systems.Manual.Builder.ChapterForm](Systems.Manual.Builder.ChapterForm.md)
 - [Systems.Manual.Builder.ChapterListView](Systems.Manual.Builder.ChapterListView.md)
@@ -1478,6 +1530,13 @@ event, via the existing `Systems.NextAction` infrastructure.
 - [Systems.Notify.ChannelName](Systems.Notify.ChannelName.md): The channel of a `Systems.Notify.MessageModel`: a string column whose names
 are checked against `Mica.SaaS.notify_channels/0` at runtime, not at compile
 time.
+- [Systems.Notify.Controller](Systems.Notify.Controller.md): The button of a next action that a notification shows
+(`Notify.Public.open_action/2`) leads here. A click POSTs, with the page's
+CSRF token: the notification is marked seen, which clears its next action,
+then the user goes where the next action's button leads. A GET (the button
+opened in a new tab) only goes there and marks nothing seen. Where that is
+comes from the stored notification, never from the request.
+
 - [Systems.Notify.Dispatcher](Systems.Notify.Dispatcher.md): Event → Messages → Channel delivery.
 - [Systems.Notify.EventAttrs](Systems.Notify.EventAttrs.md): Input struct for `Systems.Notify.Public.record_event/1`. Keeps the
 contract explicit so callers get a `FunctionClauseError` on the wrong
@@ -1520,6 +1579,11 @@ there.
 - [Systems.Org.MemberFilters](Systems.Org.MemberFilters.md)
 - [Systems.Org.MemberView](Systems.Org.MemberView.md): Embedded LiveView for managing organisation members.
 - [Systems.Org.MemberViewBuilder](Systems.Org.MemberViewBuilder.md): ViewBuilder for Org.MemberView (members tab).
+- [Systems.Org.MembershipModel](Systems.Org.MembershipModel.md): Records who added a member to an organisation and when, and once the member is
+removed, who removed them and when. The `:member` role on the organisation's
+auth node is the membership itself; this record is its history. A member added
+again gets a new record.
+
 - [Systems.Org.NextActions.AddDomainMembers](Systems.Org.NextActions.AddDomainMembers.md)
 - [Systems.Org.NodeModel](Systems.Org.NodeModel.md)
 - [Systems.Org.NodeView](Systems.Org.NodeView.md)

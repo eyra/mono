@@ -3,8 +3,11 @@
 
 # `add_member`
 
-Assigns the :member role to a user for the given organisation.
-Auth roles are the source of truth for membership (Option C pattern).
+Assigns the :member role to a user for the given organisation and records
+who added them (`Org.MembershipModel`). Adding a member twice changes nothing.
+Auth roles are the source of truth for membership (Option C pattern): a
+membership record left open after the role was removed some other way (older
+code during a rolling deploy, a rollback) is closed before the new one starts.
 
 # `add_user`
 
@@ -71,12 +74,15 @@ Lists only archived organisation nodes.
 Lists all users with the :member role for the given organisation.
 Auth roles are the source of truth for membership (Option C pattern).
 
-# `list_members_with_added_at`
+# `list_memberships`
 
-Like `list_members/1` but returns `{user, added_at}` tuples where
-`added_at` is the timestamp at which the `:member` role was granted on
-the org's auth_node. Used by the Members tab to power the "Recent"
-filter.
+The members of the organisation as `%{user: user, added_at: added_at,
+added_by: user | nil}` maps, with their profiles preloaded.
+
+`added_at` is the moment the `:member` role was granted on the org's
+auth_node. `added_by` comes from the member's current
+`Org.MembershipModel`; it is `nil` for members added before memberships
+were recorded, or added by no one in particular (a seed, a script).
 
 # `list_nodes`
 
@@ -90,6 +96,18 @@ Lists all organisations where the user has the :owner role.
 
 Lists all users with the :owner role for the given organisation.
 
+# `list_research_institutes`
+
+The research institutes the user is a member of: organisations with the
+research-institute mark, not archived, on which the user has the `:member`
+role. Owners who aren't members aren't counted.
+
+# `mark_research_institute`
+
+Marks the organisation as a research institute, or removes the mark, and
+records who did it and when. Only system admins may; anyone else gets
+`{:error, :forbidden}`.
+
 # `member?`
 
 Checks if a user is a member of the given organisation.
@@ -102,7 +120,8 @@ Checks if the user owns any organisations.
 
 # `remove_member`
 
-Revokes the :member role from a user for the given organisation.
+Revokes the :member role from a user for the given organisation and records
+who removed them and when on the current `Org.MembershipModel`.
 Auth roles are the source of truth for membership (Option C pattern).
 
 # `restore`

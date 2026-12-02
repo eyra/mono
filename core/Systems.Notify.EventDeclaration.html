@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -125,7 +125,15 @@ convention. A system opts in by dropping a <code class="inline">_notify.ex</code
   </span><span class="n">event</span><span class="p" data-group-id="group-2">(</span><span class="ss">:contribution_accepted</span><span class="p">,</span><span class="w"> </span><span class="ss">channels</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">[</span><span class="ss">:email</span><span class="p">,</span><span class="w"> </span><span class="ss">:na</span><span class="p" data-group-id="group-3">]</span><span class="p" data-group-id="group-2">)</span><span class="w">
   </span><span class="n">event</span><span class="p" data-group-id="group-4">(</span><span class="ss">:contribution_declined</span><span class="p">,</span><span class="w"> </span><span class="ss">channels</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-5">[</span><span class="ss">:email</span><span class="p">,</span><span class="w"> </span><span class="ss">:na</span><span class="p" data-group-id="group-5">]</span><span class="p" data-group-id="group-4">)</span><span class="w">
 </span><span class="k" data-group-id="group-1">end</span></code></pre><p>Then list the notifier module in the system's <code class="inline">_system.ex</code> so
-<a href="Systems.Notify.EventType.html"><code class="inline">Systems.Notify.EventType</code></a> finds it:</p><pre><code class="makeup elixir" translate="no"><span class="kd">def</span><span class="w"> </span><span class="nf">notifiers</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">[</span><span class="nc">Systems.Assignment.Notify</span><span class="p" data-group-id="group-1">]</span></code></pre><p>Only systems that actually publish events need a <code class="inline">_notify.ex</code>.</p>
+<a href="Systems.Notify.EventType.html"><code class="inline">Systems.Notify.EventType</code></a> finds it:</p><pre><code class="makeup elixir" translate="no"><span class="kd">def</span><span class="w"> </span><span class="nf">notifiers</span><span class="p">,</span><span class="w"> </span><span class="ss">do</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">[</span><span class="nc">Systems.Assignment.Notify</span><span class="p" data-group-id="group-1">]</span></code></pre><p>Only systems that actually publish events need a <code class="inline">_notify.ex</code>.</p><p>An event on the <code class="inline">:na</code> (Actions) channel can name the next action it shows as
+(<a href="Systems.NextAction.ViewModel.html"><code class="inline">Systems.NextAction.ViewModel</code></a>) and its priority; the channel then builds
+that next action from the event itself, keyed by its <code class="inline">correlation_id</code>, with
+its <code class="inline">metadata</code> as params:</p><pre><code class="makeup elixir" translate="no"><span class="n">event</span><span class="p" data-group-id="group-1">(</span><span class="ss">:license_reminder</span><span class="p">,</span><span class="w">
+  </span><span class="ss">channels</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">[</span><span class="ss">:na</span><span class="p" data-group-id="group-2">]</span><span class="p">,</span><span class="w">
+  </span><span class="ss">next_action</span><span class="p">:</span><span class="w"> </span><span class="nc">Systems.License.NextActions.Reminder</span><span class="p">,</span><span class="w">
+  </span><span class="ss">priority</span><span class="p">:</span><span class="w"> </span><span class="ss">:high</span><span class="w">
+</span><span class="p" data-group-id="group-1">)</span></code></pre><p>Its button opens the notification through <a href="Systems.Notify.Public.html#open_action/2"><code class="inline">Systems.Notify.Public.open_action/2</code></a>,
+so a click marks it seen.</p>
     </section>
 
 </div>
@@ -176,7 +184,7 @@ convention. A system opts in by dropping a <code class="inline">_notify.ex</code
         <span class="note">(macro)</span>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/notify/event_declaration.ex#L29" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/notify/event_declaration.ex#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

@@ -8,11 +8,12 @@ Any system can emit telemetry events following the convention:
     :telemetry.execute([:system, :action, :stop], %{duration: d}, metadata)
     :telemetry.execute([:system, :action, :exception], %{duration: d}, metadata)
     :telemetry.execute([:system, :action, :rate_limited], %{count: 1}, metadata)
+    :telemetry.execute([:system, :action, :count], %{count: n}, metadata)
 
 This handler converts them to AppSignal metrics:
 
 Counters:
-- `system_action_count` — incremented on :stop
+- `system_action_count` — incremented on :stop, and by `count` on :count
 - `system_action_error_count` — incremented on :exception
 - `system_action_rate_limited_count` — incremented on :rate_limited
 

@@ -36,6 +36,13 @@ Looks for panel_info in multiple locations:
 
 # `map_item`
 
+# `participant_task`
+
+Identifies one participant's task: their crew task, which belongs to the assignment's
+own crew. It stays the same across reloads and tabs, and differs for another
+participant, another task and another assignment, a copy included. The Feldspar tool
+view gives a Tool a keyed hash of it, not the id.
+
 # `recovery_context`
 
 # `singleton?`

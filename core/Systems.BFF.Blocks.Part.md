@@ -1,7 +1,7 @@
 # `Systems.BFF.Blocks.Part`
 [🔗](https://github.com/eyra/mono/blob/main/mica/systems/bff/blocks.ex#L0)
 
-Markup `part`.
+Region `part`.
 
 # `t`
 

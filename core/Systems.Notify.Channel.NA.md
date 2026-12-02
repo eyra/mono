@@ -9,6 +9,11 @@ Payload shape: `%{"action_module" => module_string, "key" => string,
 `<action_module>.to_view_model/2` at request time — that keeps locale-live
 and lets the NBA update if the underlying data changes.
 
+# `target`
+
+Where the button of the next action in `payload` leads: `{:ok, path}` for a
+redirect, else `:error`.
+
 ---
 
 *Consult [api-reference.md](api-reference.md) for complete listing*

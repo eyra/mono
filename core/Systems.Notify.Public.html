@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -139,6 +139,18 @@ there.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#list_recorded/3" data-no-tooltip="" translate="no">list_recorded(type, correlation_id, subject_user_id \\ nil)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The events of <code class="inline">type</code> with <code class="inline">correlation_id</code> recorded so far, of all users or
+of the user with <code class="inline">subject_user_id</code>: <code class="inline">%{subject_user_id: id, metadata: map}</code>
+each, also those already seen.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#mark_seen/2" data-no-tooltip="" translate="no">mark_seen(map, opts)</a>
 
       </div>
@@ -146,6 +158,45 @@ there.</p>
         <div class="summary-synopsis"><p>Mark messages as seen by the user. Each channel adapter's <code class="inline">mark_seen/1</code>
 callback (if implemented) runs the side effect (e.g. NA clears the NBA);
 message status flips to <code class="inline">:seen</code> and <code class="inline">seen_at</code> stamped.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#message_target/2" data-no-tooltip="" translate="no">message_target(user, message_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Where the button of <code class="inline">user</code>'s notification message <code class="inline">message_id</code> on the <code class="inline">:na</code>
+channel leads, without marking it seen: <code class="inline">{:ok, to}</code>, or <code class="inline">:error</code> when <code class="inline">user</code>
+has no such message. For a GET of <code class="inline">/notify/open/:id</code>, such as the button
+opened in a new tab: only a click (the POST) marks it seen.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#open_action/2" data-no-tooltip="" translate="no">open_action(arg1, to)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The button of a next action that a notification on the <code class="inline">:na</code> (Actions)
+channel shows: it opens the notification (<a href="#open_message/2"><code class="inline">open_message/2</code></a>), which marks it
+seen and then leads to <code class="inline">to</code>. Without a notification in <code class="inline">params</code> (the next
+action wasn't delivered through Notify), it leads to <code class="inline">to</code> directly.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#open_message/2" data-no-tooltip="" translate="no">open_message(user, message_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Opens <code class="inline">user</code>'s notification message <code class="inline">message_id</code> on the <code class="inline">:na</code> channel: marks
+it seen, which clears its next action (<a href="#mark_seen/2"><code class="inline">mark_seen/2</code></a>), and returns
+<code class="inline">{:ok, to}</code> with where the next action's button leads. <code class="inline">:error</code> when <code class="inline">user</code>
+has no such message.</p></div>
 
     </div>
 
@@ -173,6 +224,32 @@ message status flips to <code class="inline">:seen</code> and <code class="inlin
     </h2>
 
     <div class="functions-list">
+<section class="detail" id="list_recorded/3">
+
+    <span id="list_recorded/2"></span>
+
+  <div class="detail-header">
+    <a href="#list_recorded/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">list_recorded(type, correlation_id, subject_user_id \\ nil)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/notify/_public.ex#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The events of <code class="inline">type</code> with <code class="inline">correlation_id</code> recorded so far, of all users or
+of the user with <code class="inline">subject_user_id</code>: <code class="inline">%{subject_user_id: id, metadata: map}</code>
+each, also those already seen.</p>
+  </section>
+</section>
 <section class="detail" id="mark_seen/2">
 
   <div class="detail-header">
@@ -183,7 +260,7 @@ message status flips to <code class="inline">:seen</code> and <code class="inlin
       <h1 class="signature" translate="no">mark_seen(map, opts)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/notify/_public.ex#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/notify/_public.ex#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -199,6 +276,84 @@ message status flips to <code class="inline">:seen</code> and <code class="inlin
 composition doesn't have is marked <code class="inline">:failed</code> instead and not counted.</p>
   </section>
 </section>
+<section class="detail" id="message_target/2">
+
+  <div class="detail-header">
+    <a href="#message_target/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">message_target(user, message_id)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/notify/_public.ex#L207" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Where the button of <code class="inline">user</code>'s notification message <code class="inline">message_id</code> on the <code class="inline">:na</code>
+channel leads, without marking it seen: <code class="inline">{:ok, to}</code>, or <code class="inline">:error</code> when <code class="inline">user</code>
+has no such message. For a GET of <code class="inline">/notify/open/:id</code>, such as the button
+opened in a new tab: only a click (the POST) marks it seen.</p>
+  </section>
+</section>
+<section class="detail" id="open_action/2">
+
+  <div class="detail-header">
+    <a href="#open_action/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">open_action(arg1, to)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/notify/_public.ex#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The button of a next action that a notification on the <code class="inline">:na</code> (Actions)
+channel shows: it opens the notification (<a href="#open_message/2"><code class="inline">open_message/2</code></a>), which marks it
+seen and then leads to <code class="inline">to</code>. Without a notification in <code class="inline">params</code> (the next
+action wasn't delivered through Notify), it leads to <code class="inline">to</code> directly.</p><p>Opening changes state, so it is a POST with the page's CSRF token
+(<code class="inline">POST /notify/open/:id</code>): another site can't open a user's notifications.
+The action also says where it leads (<code class="inline">destination</code>), for a client that
+can't send that POST, such as the app's Home (<code class="inline">Home.BFFPage</code>).</p>
+  </section>
+</section>
+<section class="detail" id="open_message/2">
+
+  <div class="detail-header">
+    <a href="#open_message/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">open_message(user, message_id)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/notify/_public.ex#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Opens <code class="inline">user</code>'s notification message <code class="inline">message_id</code> on the <code class="inline">:na</code> channel: marks
+it seen, which clears its next action (<a href="#mark_seen/2"><code class="inline">mark_seen/2</code></a>), and returns
+<code class="inline">{:ok, to}</code> with where the next action's button leads. <code class="inline">:error</code> when <code class="inline">user</code>
+has no such message.</p>
+  </section>
+</section>
 <section class="detail" id="record_event/1">
 
   <div class="detail-header">
@@ -209,7 +364,7 @@ composition doesn't have is marked <code class="inline">:failed</code> instead a
       <h1 class="signature" translate="no">record_event(attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/notify/_public.ex#L27" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/notify/_public.ex#L29" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

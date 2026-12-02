@@ -19,7 +19,6 @@ See `Systems.Account.Auth.Surfconext` and `Systems.Account.Auth.Google` for the 
   optional(:displayname) =&gt; String.t(),
   optional(:creator) =&gt; boolean(),
   optional(:confirmed_at) =&gt; NaiveDateTime.t(),
-  optional(:verified_at) =&gt; NaiveDateTime.t(),
   optional(:fullname) =&gt; String.t(),
   optional(:title) =&gt; String.t(),
   optional(:photo_url) =&gt; String.t()

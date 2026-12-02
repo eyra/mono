@@ -1,7 +1,7 @@
 # `Systems.BFF.Blocks.Background`
 [🔗](https://github.com/eyra/mono/blob/main/mica/systems/bff/blocks.ex#L0)
 
-Markup `background`.
+Region `background`.
 
 # `t`
 

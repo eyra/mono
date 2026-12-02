@@ -13,7 +13,8 @@ search words), `priority` (the priority chosen in the form) and
 `compose_notice` (`:already_published`, `:changed_since_loaded`,
 `:audience_changed` or `:no_recipients` after a refused save or publish).
 A published one has no audience to choose, only `published`: what saving it
-does, and the notice of a refused save.
+does, the notice of a refused save and the button to copy it as a new
+announcement.
 
 Only system admins with the `announcements` flag on (`allowed?`) get the
 audience or `published`.

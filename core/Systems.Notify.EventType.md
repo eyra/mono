@@ -11,6 +11,10 @@ declares its events via `use Systems.Notify.EventDeclaration`.
 
 # `known?`
 
+# `options_for`
+
+The options `type` is declared with (`Systems.Notify.EventDeclaration`), or `[]`.
+
 ---
 
 *Consult [api-reference.md](api-reference.md) for complete listing*

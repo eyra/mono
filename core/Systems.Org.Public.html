@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -133,12 +133,15 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#add_member/2" data-no-tooltip="" translate="no">add_member(org, user)</a>
+        <a href="#add_member/3" data-no-tooltip="" translate="no">add_member(org, user, added_by \\ nil)</a>
 
       </div>
 
-        <div class="summary-synopsis"><p>Assigns the :member role to a user for the given organisation.
-Auth roles are the source of truth for membership (Option C pattern).</p></div>
+        <div class="summary-synopsis"><p>Assigns the :member role to a user for the given organisation and records
+who added them (<code class="inline">Org.MembershipModel</code>). Adding a member twice changes nothing.
+Auth roles are the source of truth for membership (Option C pattern): a
+membership record left open after the role was removed some other way (older
+code during a rolling deploy, a rollback) is closed before the new one starts.</p></div>
 
     </div>
 
@@ -314,14 +317,11 @@ Auth roles are the source of truth for membership (Option C pattern).</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#list_members_with_added_at/1" data-no-tooltip="" translate="no">list_members_with_added_at(node_model)</a>
+        <a href="#list_memberships/1" data-no-tooltip="" translate="no">list_memberships(node_model)</a>
 
       </div>
 
-        <div class="summary-synopsis"><p>Like <a href="#list_members/1"><code class="inline">list_members/1</code></a> but returns <code class="inline">{user, added_at}</code> tuples where
-<code class="inline">added_at</code> is the timestamp at which the <code class="inline">:member</code> role was granted on
-the org's auth_node. Used by the Members tab to power the &quot;Recent&quot;
-filter.</p></div>
+        <div class="summary-synopsis"><p>The members of the organisation as <code class="inline">%{user: user, added_at: added_at, added_by: user | nil}</code> maps, with their profiles preloaded.</p></div>
 
     </div>
 
@@ -363,6 +363,30 @@ filter.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#list_research_institutes/2" data-no-tooltip="" translate="no">list_research_institutes(user, preload \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The research institutes the user is a member of: organisations with the
+research-institute mark, not archived, on which the user has the <code class="inline">:member</code>
+role. Owners who aren't members aren't counted.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#mark_research_institute/3" data-no-tooltip="" translate="no">mark_research_institute(org, research_institute?, by)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Marks the organisation as a research institute, or removes the mark, and
+records who did it and when. Only system admins may; anyone else gets
+<code class="inline">{:error, :forbidden}</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#member?/2" data-no-tooltip="" translate="no">member?(org, user)</a>
 
       </div>
@@ -391,11 +415,12 @@ filter.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#remove_member/2" data-no-tooltip="" translate="no">remove_member(org, user)</a>
+        <a href="#remove_member/3" data-no-tooltip="" translate="no">remove_member(org, user, removed_by \\ nil)</a>
 
       </div>
 
-        <div class="summary-synopsis"><p>Revokes the :member role from a user for the given organisation.
+        <div class="summary-synopsis"><p>Revokes the :member role from a user for the given organisation and records
+who removed them and when on the current <code class="inline">Org.MembershipModel</code>.
 Auth roles are the source of truth for membership (Option C pattern).</p></div>
 
     </div>
@@ -471,17 +496,19 @@ Finds orgs whose domains match the user's email and notifies their owners.</p></
     </h2>
 
     <div class="functions-list">
-<section class="detail" id="add_member/2">
+<section class="detail" id="add_member/3">
+
+    <span id="add_member/2"></span>
 
   <div class="detail-header">
-    <a href="#add_member/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#add_member/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">add_member(org, user)</h1>
+      <h1 class="signature" translate="no">add_member(org, user, added_by \\ nil)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L383" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L406" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -490,8 +517,11 @@ Finds orgs whose domains match the user's email and notifies their owners.</p></
 
   <section class="docstring">
 
-<p>Assigns the :member role to a user for the given organisation.
-Auth roles are the source of truth for membership (Option C pattern).</p>
+<p>Assigns the :member role to a user for the given organisation and records
+who added them (<code class="inline">Org.MembershipModel</code>). Adding a member twice changes nothing.
+Auth roles are the source of truth for membership (Option C pattern): a
+membership record left open after the role was removed some other way (older
+code during a rolling deploy, a rollback) is closed before the new one starts.</p>
   </section>
 </section>
 <section class="detail" id="add_user/2">
@@ -504,7 +534,7 @@ Auth roles are the source of truth for membership (Option C pattern).</p>
       <h1 class="signature" translate="no">add_user(identifier, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L103" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -526,7 +556,7 @@ Auth roles are the source of truth for membership (Option C pattern).</p>
       <h1 class="signature" translate="no">archive(node)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L204" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L205" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -548,7 +578,7 @@ Auth roles are the source of truth for membership (Option C pattern).</p>
       <h1 class="signature" translate="no">assign_owner(org, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L255" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L256" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -595,7 +625,7 @@ without waiting for a registration event.</p>
       <h1 class="signature" translate="no">can_manage?(org, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L501" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L613" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -621,7 +651,7 @@ sessions where a user's role was revoked while the page was still open.</p>
       <h1 class="signature" translate="no">clear_domain_match_next_action(org_id, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L450" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L564" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -645,7 +675,7 @@ immediately instead of lingering until the next sync pass.</p>
       <h1 class="signature" translate="no">create_link!(from, to)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L94" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L95" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -667,7 +697,7 @@ immediately instead of lingering until the next sync pass.</p>
       <h1 class="signature" translate="no">create_node(identifier, short_name, full_name)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L48" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -689,7 +719,7 @@ immediately instead of lingering until the next sync pass.</p>
       <h1 class="signature" translate="no">create_node!(attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L76" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L77" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -711,7 +741,7 @@ immediately instead of lingering until the next sync pass.</p>
       <h1 class="signature" translate="no">create_node!(identifier, short_name, full_name)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L40" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L41" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -733,7 +763,7 @@ immediately instead of lingering until the next sync pass.</p>
       <h1 class="signature" translate="no">delete_user(identifier, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L116" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L117" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -755,7 +785,7 @@ immediately instead of lingering until the next sync pass.</p>
       <h1 class="signature" translate="no">find_domain_matched_users(domains, current_members)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L321" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L322" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -780,7 +810,7 @@ Returns users that could be suggested for membership based on email domain match
       <h1 class="signature" translate="no">get_link(node_model1, node_model2, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L85" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L86" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -804,7 +834,7 @@ Returns users that could be suggested for membership based on email domain match
       <h1 class="signature" translate="no">get_node(identifier, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L17" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L18" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -828,7 +858,7 @@ Returns users that could be suggested for membership based on email domain match
       <h1 class="signature" translate="no">get_node!(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L25" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L26" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -850,7 +880,7 @@ Returns users that could be suggested for membership based on email domain match
       <h1 class="signature" translate="no">list_all_nodes(preload)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L150" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -872,7 +902,7 @@ Returns users that could be suggested for membership based on email domain match
       <h1 class="signature" translate="no">list_archived_nodes(preload)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L191" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L192" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -894,7 +924,7 @@ Returns users that could be suggested for membership based on email domain match
       <h1 class="signature" translate="no">list_members(org)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L341" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L346" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -907,17 +937,17 @@ Returns users that could be suggested for membership based on email domain match
 Auth roles are the source of truth for membership (Option C pattern).</p>
   </section>
 </section>
-<section class="detail" id="list_members_with_added_at/1">
+<section class="detail" id="list_memberships/1">
 
   <div class="detail-header">
-    <a href="#list_members_with_added_at/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#list_memberships/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">list_members_with_added_at(node_model)</h1>
+      <h1 class="signature" translate="no">list_memberships(node_model)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L356" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L364" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -926,10 +956,10 @@ Auth roles are the source of truth for membership (Option C pattern).</p>
 
   <section class="docstring">
 
-<p>Like <a href="#list_members/1"><code class="inline">list_members/1</code></a> but returns <code class="inline">{user, added_at}</code> tuples where
-<code class="inline">added_at</code> is the timestamp at which the <code class="inline">:member</code> role was granted on
-the org's auth_node. Used by the Members tab to power the &quot;Recent&quot;
-filter.</p>
+<p>The members of the organisation as <code class="inline">%{user: user, added_at: added_at, added_by: user | nil}</code> maps, with their profiles preloaded.</p><p><code class="inline">added_at</code> is the moment the <code class="inline">:member</code> role was granted on the org's
+auth_node. <code class="inline">added_by</code> comes from the member's current
+<code class="inline">Org.MembershipModel</code>; it is <code class="inline">nil</code> for members added before memberships
+were recorded, or added by no one in particular (a seed, a script).</p>
   </section>
 </section>
 <section class="detail" id="list_nodes/1">
@@ -942,7 +972,7 @@ filter.</p>
       <h1 class="signature" translate="no">list_nodes(preload)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L130" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -964,7 +994,7 @@ filter.</p>
       <h1 class="signature" translate="no">list_nodes(user, preload)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L136" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -988,7 +1018,7 @@ filter.</p>
       <h1 class="signature" translate="no">list_orgs(user, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L291" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L292" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1010,7 +1040,7 @@ filter.</p>
       <h1 class="signature" translate="no">list_owners(org)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L280" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1020,6 +1050,56 @@ filter.</p>
   <section class="docstring">
 
 <p>Lists all users with the :owner role for the given organisation.</p>
+  </section>
+</section>
+<section class="detail" id="list_research_institutes/2">
+
+    <span id="list_research_institutes/1"></span>
+
+  <div class="detail-header">
+    <a href="#list_research_institutes/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">list_research_institutes(user, preload \\ [])</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L505" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The research institutes the user is a member of: organisations with the
+research-institute mark, not archived, on which the user has the <code class="inline">:member</code>
+role. Owners who aren't members aren't counted.</p>
+  </section>
+</section>
+<section class="detail" id="mark_research_institute/3">
+
+  <div class="detail-header">
+    <a href="#mark_research_institute/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">mark_research_institute(org, research_institute?, by)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L475" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Marks the organisation as a research institute, or removes the mark, and
+records who did it and when. Only system admins may; anyone else gets
+<code class="inline">{:error, :forbidden}</code>.</p>
   </section>
 </section>
 <section class="detail" id="member?/2">
@@ -1032,7 +1112,7 @@ filter.</p>
       <h1 class="signature" translate="no">member?(org, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L398" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L463" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1054,7 +1134,7 @@ filter.</p>
       <h1 class="signature" translate="no">owns_any?(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L304" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L305" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1088,17 +1168,19 @@ filter.</p>
 
   </section>
 </section>
-<section class="detail" id="remove_member/2">
+<section class="detail" id="remove_member/3">
+
+    <span id="remove_member/2"></span>
 
   <div class="detail-header">
-    <a href="#remove_member/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#remove_member/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">remove_member(org, user)</h1>
+      <h1 class="signature" translate="no">remove_member(org, user, removed_by \\ nil)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L391" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L431" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1107,7 +1189,8 @@ filter.</p>
 
   <section class="docstring">
 
-<p>Revokes the :member role from a user for the given organisation.
+<p>Revokes the :member role from a user for the given organisation and records
+who removed them and when on the current <code class="inline">Org.MembershipModel</code>.
 Auth roles are the source of truth for membership (Option C pattern).</p>
   </section>
 </section>
@@ -1121,7 +1204,7 @@ Auth roles are the source of truth for membership (Option C pattern).</p>
       <h1 class="signature" translate="no">restore(node)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L227" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1143,7 +1226,7 @@ Auth roles are the source of truth for membership (Option C pattern).</p>
       <h1 class="signature" translate="no">revoke_owner(org, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L270" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L271" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1167,7 +1250,7 @@ are no longer responsible for adding domain-matched members here.</p>
       <h1 class="signature" translate="no">sync_all_domain_match_next_actions(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L513" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L625" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1194,7 +1277,7 @@ Used as a fallback when opening admin pages.</p>
       <h1 class="signature" translate="no">sync_domain_match_next_action(node, user, locale \\ :en)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L416" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L530" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1217,7 +1300,7 @@ Creates the action if domain-matched users exist, clears it otherwise.</p>
       <h1 class="signature" translate="no">sync_next_actions_for_new_user(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L462" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L576" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

@@ -8,11 +8,11 @@
     <meta name="project" content="mica v0.1.0">
 
 
-    <title>Systems.Account.SettingsController — mica v0.1.0</title>
+    <title>Systems.License.TellWorker — mica v0.1.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -97,25 +97,32 @@ mica
 <div id="top-content">
   <div class="heading-with-actions top-heading">
     <h1>
-      <span translate="no">Systems.<wbr />Account.<wbr />SettingsController</span> 
+      <span translate="no">Systems.<wbr />License.<wbr />TellWorker</span> 
       <small class="app-vsn" translate="no">(mica v0.1.0)</small>
 
     </h1>
 
-<a href="Systems.Account.SettingsController.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+<a href="Systems.License.TellWorker.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
   <i class="ri-markdown-line" aria-hidden="true"></i>
   <span class="sr-only">Copy Markdown</span>
 </a>
 
 
 
-      <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_controller.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/tell_worker.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
 
   </div>
 
+
+    <section id="moduledoc">
+<p>Tells a user how their license stands after support saved it
+(<code class="inline">License.Public.tell_current/3</code>). <code class="inline">License.Public.save/4</code> inserts the job in
+the same transaction as the change, so the tell is never lost after a save,
+nor done for a save that was rolled back. Running it again tells nothing new.</p>
+    </section>
 
 </div>
 
@@ -133,41 +140,11 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#activate_account/2" data-no-tooltip="" translate="no">activate_account(conn, map)</a>
+        <a href="#new_tell/3" data-no-tooltip="" translate="no">new_tell(user1, license, user2)</a>
 
       </div>
 
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#auth_module/0" data-no-tooltip="" translate="no">auth_module()</a>
-
-      </div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#edit/2" data-no-tooltip="" translate="no">edit(conn, params)</a>
-
-      </div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#print_auth_roles/1" data-no-tooltip="" translate="no">print_auth_roles(term)</a>
-
-      </div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#update/2" data-no-tooltip="" translate="no">update(conn, params)</a>
-
-      </div>
+        <div class="summary-synopsis"><p>The job that tells <code class="inline">user</code> about <code class="inline">license</code> after <code class="inline">by</code> saved it.</p></div>
 
     </div>
 
@@ -185,17 +162,17 @@ mica
     </h2>
 
     <div class="functions-list">
-<section class="detail" id="activate_account/2">
+<section class="detail" id="new_tell/3">
 
   <div class="detail-header">
-    <a href="#activate_account/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#new_tell/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">activate_account(conn, map)</h1>
+      <h1 class="signature" translate="no">new_tell(user1, license, user2)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_controller.ex#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/tell_worker.ex#L17" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -204,95 +181,7 @@ mica
 
   <section class="docstring">
 
-
-  </section>
-</section>
-<section class="detail" id="auth_module/0">
-
-  <div class="detail-header">
-    <a href="#auth_module/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">auth_module()</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_controller.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-
-  </section>
-</section>
-<section class="detail" id="edit/2">
-
-  <div class="detail-header">
-    <a href="#edit/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">edit(conn, params)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_controller.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-
-  </section>
-</section>
-<section class="detail" id="print_auth_roles/1">
-
-  <div class="detail-header">
-    <a href="#print_auth_roles/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">print_auth_roles(term)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_controller.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-
-  </section>
-</section>
-<section class="detail" id="update/2">
-
-  <div class="detail-header">
-    <a href="#update/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">update(conn, params)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/settings_controller.ex#L14" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-
+<p>The job that tells <code class="inline">user</code> about <code class="inline">license</code> after <code class="inline">by</code> saved it.</p>
   </section>
 </section>
 

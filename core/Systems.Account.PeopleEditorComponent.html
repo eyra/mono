@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -125,7 +125,10 @@ mica
   </span><span class="n">people</span><span class="o">=</span><span class="p" data-group-id="group-2">{</span><span class="na">@members</span><span class="p" data-group-id="group-2">}</span><span class="w">
   </span><span class="n">users</span><span class="o">=</span><span class="p" data-group-id="group-3">{</span><span class="na">@available_users</span><span class="p" data-group-id="group-3">}</span><span class="w">
   </span><span class="n">current_user</span><span class="o">=</span><span class="p" data-group-id="group-4">{</span><span class="na">@current_user</span><span class="p" data-group-id="group-4">}</span><span class="w">
-</span><span class="o">/</span><span class="o">&gt;</span></code></pre><h2 id="module-events-sent-to-parent" class="section-heading"><a href="#module-events-sent-to-parent" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Events sent to parent</span></h2><ul><li><code class="inline">{:add_user, %{user: user}}</code> - when a user is added</li><li><code class="inline">{:remove_user, %{user: user}}</code> - when a user is removed</li></ul>
+</span><span class="o">/</span><span class="o">&gt;</span></code></pre><h2 id="module-optional-assigns" class="section-heading"><a href="#module-optional-assigns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Optional assigns</span></h2><ul><li><code class="inline">info</code> - a map of user id to a short text shown next to that person</li><li><code class="inline">keep_last</code> - when true (the default), the last person can't be removed</li><li><code class="inline">show_match_profile</code> - when false, a person found by email shows only that
+email, without name or photo, until they're added (default true)</li></ul><h2 id="module-events-sent-to-parent" class="section-heading"><a href="#module-events-sent-to-parent" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Events sent to parent</span></h2><ul><li><code class="inline">{:add_user, %{user: user}}</code> - when a user is added; the parent saves it
+and passes the new <code class="inline">people</code> and <code class="inline">users</code></li><li><code class="inline">{:remove_user, %{user: user}}</code> - when a user is removed; the parent saves
+it and passes the new <code class="inline">people</code> and <code class="inline">users</code></li></ul>
     </section>
 
 </div>

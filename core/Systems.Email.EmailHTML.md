@@ -55,12 +55,6 @@
 
 # `reset_password_instructions_text`
 
-# `update_email_instructions`
-
-# `update_email_instructions_html`
-
-# `update_email_instructions_text`
-
 ---
 
 *Consult [api-reference.md](api-reference.md) for complete listing*

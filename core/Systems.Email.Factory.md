@@ -33,8 +33,6 @@ text emails. Use a string if you only want to render one type, e.g.
 
 # `reset_password_instructions`
 
-# `update_email_instructions`
-
 ---
 
 *Consult [api-reference.md](api-reference.md) for complete listing*

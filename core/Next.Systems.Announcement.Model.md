@@ -11,6 +11,11 @@ It can be long, so reads leave it out unless they select it.
 
 # `changeset`
 
+# `copy`
+
+A new, unsaved announcement with the kind, title, summary, body and priority
+of `announcement`, and nothing else: no author, audience or publication.
+
 # `fields`
 
 The fields a save can change.

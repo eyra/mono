@@ -11,7 +11,10 @@ published or cancelled, it goes back to the list.
 
 A published announcement opens with only its title, summary and body:
 saving shows the changes to its recipients without sending it again
-(`Next.Systems.Announcement.Public.update_announcement/2`).
+(`Next.Systems.Announcement.Public.update_announcement/2`). Copy as new
+announcement opens `/admin/announcement/new?copy=:id`: a new announcement
+with its kind, priority and text, for an audience chosen anew, such as after
+a test publication to the admin alone.
 
 Only system admins open it, and only while the `announcements` flag is on;
 every event checks both again.

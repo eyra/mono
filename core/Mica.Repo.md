@@ -1,6 +1,14 @@
 # `Mica.Repo`
 [🔗](https://github.com/eyra/mono/blob/main/mica/lib/mica/repo.ex#L1)
 
+# `after_commit`
+
+Runs `fun` once the outermost `commit/2` of this process has committed.
+
+Call it from a step of the Multi, so it is only registered when that step runs.
+A rollback drops it. A `commit/2` nested in another transaction hands its
+functions to the outer one, so they run only when the outer one commits too.
+
 # `aggregate`
 
 # `aggregate`
@@ -31,6 +39,9 @@ collected updates are cleared without being dispatched.
 This is useful when you have signal handlers that collect Observatory updates
 and you want to ensure they are only dispatched after the database changes
 are committed.
+
+Functions registered with `after_commit/1` during the transaction run the
+same way: after it commits, never after a rollback.
 
 ## Examples
 

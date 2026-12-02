@@ -7,6 +7,14 @@ The NextActions context.
 
 # `clear_next_action`
 
+Clears the next action of type `action` of the audience.
+
+Options:
+  * `:key` - the key it was created with
+  * `:params` - only a next action whose params hold these values, or don't
+    hold such a param at all (one stored before it was). Clears nothing that
+    was created again for something else in the meantime.
+
 # `count_next_actions`
 
 # `create_next_action`
@@ -55,6 +63,11 @@ in a project, pools in an org, etc.). Returns `nil` when nothing matches.
 # `print_auth_roles`
 
 # `to_view_model`
+
+The view model of a stored next action, or `nil`. A next action whose type
+this release doesn't have (stored by a later release, before a rollback or
+during a rolling deploy) is `nil` too, so lists leave it out instead of
+failing.
 
 ---
 

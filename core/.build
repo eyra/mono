@@ -618,8 +618,6 @@ Systems.Account.Queries.html
 Systems.Account.ResetPassword.html
 Systems.Account.ResetPasswordToken.html
 Systems.Account.ServiceLoginController.html
-Systems.Account.SettingsController.html
-Systems.Account.SettingsHTML.html
 Systems.Account.SignInHandoff.html
 Systems.Account.SignupPage.html
 Systems.Account.Switch.html
@@ -650,6 +648,8 @@ Systems.Admin.ClientActivityView.html
 Systems.Admin.ClientActivityViewBuilder.html
 Systems.Admin.ConfigPage.html
 Systems.Admin.ConfigPageBuilder.html
+Systems.Admin.LicensesModalView.html
+Systems.Admin.LicensesModalViewBuilder.html
 Systems.Admin.LoginPage.html
 Systems.Admin.OrgPanel.html
 Systems.Admin.OrgView.html
@@ -1026,6 +1026,17 @@ Systems.Lab.Tool.html
 Systems.Lab.ToolForm.html
 Systems.Lab.ToolModel.html
 Systems.Lab.VUDaySchedule.html
+Systems.License.Model.html
+Systems.License.NextActions.Ended.html
+Systems.License.NextActions.Given.html
+Systems.License.NextActions.Reminder.html
+Systems.License.NextActions.SwitchedOff.html
+Systems.License.NextActions.html
+Systems.License.Notify.html
+Systems.License.Public.html
+Systems.License.ReminderWorker.html
+Systems.License.System.html
+Systems.License.TellWorker.html
 Systems.Manual.Assembly.html
 Systems.Manual.Builder.ChapterForm.html
 Systems.Manual.Builder.ChapterListView.html
@@ -1071,6 +1082,7 @@ Systems.Notify.Channel.Email.html
 Systems.Notify.Channel.NA.html
 Systems.Notify.Channel.html
 Systems.Notify.ChannelName.html
+Systems.Notify.Controller.html
 Systems.Notify.Dispatcher.html
 Systems.Notify.EventAttrs.html
 Systems.Notify.EventDeclaration.html
@@ -1099,6 +1111,7 @@ Systems.Org.LinkModel.html
 Systems.Org.MemberFilters.html
 Systems.Org.MemberView.html
 Systems.Org.MemberViewBuilder.html
+Systems.Org.MembershipModel.html
 Systems.Org.NextActions.AddDomainMembers.html
 Systems.Org.NodeModel.html
 Systems.Org.NodeView.html
@@ -1329,8 +1342,8 @@ dist/lato-latin-700-normal-2XVSBPG4.woff2
 dist/lato-latin-ext-400-normal-N27NCBWW.woff2
 dist/lato-latin-ext-700-normal-Q2L5DVMW.woff2
 dist/remixicon-ZWU5GQ4X.woff2
-dist/search_data-2AA3F667.js
-dist/sidebar_items-26B149EA.js
+dist/search_data-10581797.js
+dist/sidebar_items-FA8B01A9.js
 index.html
 readme.html
 search.html

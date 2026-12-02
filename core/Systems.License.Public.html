@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="mica v0.1.0">
+
+
+    <title>Systems.License.Public — mica v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+        <a href="readme.html" class="sidebar-projectImage">
+          <img src="assets/logo.svg" alt="mica" />
+        </a>
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+mica
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of mica</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Systems.<wbr />License.<wbr />Public</span> 
+      <small class="app-vsn" translate="no">(mica v0.1.0)</small>
+
+    </h1>
+
+<a href="Systems.License.Public.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+  <i class="ri-markdown-line" aria-hidden="true"></i>
+  <span class="sr-only">Copy Markdown</span>
+</a>
+
+
+
+      <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Licenses support gives a user, each until an end date: <code class="inline">:publish</code> and
+<code class="inline">:pay_in</code>. A license counts until the end of its end date in Amsterdam time,
+unless support switched it off; after that it is off until support gives it
+again. A license until 30 November is on through 30 November 23:59 and off
+from 1 December 00:00, Amsterdam time.</p><p>Pay-in is behind the <code class="inline">:panl_post_launch</code> flag: without it, only Publish is
+shown, saved or told about.</p><p>The user is told about their licenses through notifications
+(<code class="inline">License.Notify</code>), shown as To-dos (<code class="inline">License.NextActions</code>): when support
+gives one or switches one off, from 14 days before its end date, and once its
+end date has passed.</p>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#active?/3" data-no-tooltip="" translate="no">active?(user, license, now \\ DateTime.utc_now())</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether <code class="inline">user</code> has <code class="inline">license</code> at <code class="inline">now</code>: given, not switched off, not past its end date.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#end_date/2" data-no-tooltip="" translate="no">end_date(period, today \\ today())</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The end date of a license given on <code class="inline">today</code> for <code class="inline">period</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#format_date/1" data-no-tooltip="" translate="no">format_date(date)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A license date as support and the user read it: <code class="inline">26 Nov 2026</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#get_current/3" data-no-tooltip="" translate="no">get_current(user, license, preload \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The newest record of <code class="inline">user</code>'s <code class="inline">license</code>, its current state, or <code class="inline">nil</code> when never given.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#grant/4" data-no-tooltip="" translate="no">grant(user, license, valid_until, granted_by \\ nil)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Gives <code class="inline">user</code> <code class="inline">license</code> until <code class="inline">valid_until</code>, recorded as given by <code class="inline">granted_by</code>
+(<code class="inline">nil</code>: given by no one, such as a seed or the transition). Doesn't check who
+gives it; support goes through <a href="#save/4"><code class="inline">save/4</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#licenses/0" data-no-tooltip="" translate="no">licenses()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The licenses support gives here: Publish, and Pay-in behind <code class="inline">:panl_post_launch</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#list_records/2" data-no-tooltip="" translate="no">list_records(user, preload \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Every record of <code class="inline">user</code>'s licenses, newest first.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#list_user_ids/2" data-no-tooltip="" translate="no">list_user_ids(license, now \\ DateTime.utc_now())</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The ids of the users who have <code class="inline">license</code> at <code class="inline">now</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#periods/0" data-no-tooltip="" translate="no">periods()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The periods support picks a license's end date from, besides a custom date.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#remind/1" data-no-tooltip="" translate="no">remind(now \\ DateTime.utc_now())</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Reminds each user whose license ends within 14 days, counted in Amsterdam
+at <code class="inline">now</code>, and who wasn't reminded of that end date yet: a To-do that opens
+the helpdesk page (<a href="#tell_if_current/4"><code class="inline">tell_if_current/4</code></a>). Every license counts, also one
+given by no one (the transition). Run daily by <code class="inline">License.ReminderWorker</code>;
+returns the number of users reminded.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#save/4" data-no-tooltip="" translate="no">save(by, user, changes, now \\ DateTime.utc_now())</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Saves the changes support made to <code class="inline">user</code>'s licenses in the Licenses dialog:
+<code class="inline">%{license =&gt; {:on, end_date} | :off}</code>. <code class="inline">{:on, end_date}</code> gives the license,
+or gives it again, until <code class="inline">end_date</code>, which must lie after today in
+Amsterdam; <code class="inline">:off</code> switches it off when it is on. Each change is recorded with <code class="inline">by</code> and the time.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tell_current/3" data-no-tooltip="" translate="no">tell_current(user, license, by \\ nil)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Tells <code class="inline">user</code> how their <code class="inline">license</code> stands now that <code class="inline">by</code> changed it: given
+until its end date, or switched off (<code class="inline">License.Notify</code>, shown as a To-do).
+Run by <code class="inline">License.TellWorker</code> after a save. The current record is read under
+the license's lock (<code class="inline">with_lock/3</code>), so of two saves at once the user is told
+the newest state; a record already told about isn't told again, so running
+it twice tells once.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tell_ended/1" data-no-tooltip="" translate="no">tell_ended(now \\ DateTime.utc_now())</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Tells each user whose license has passed its end date, counted in Amsterdam
+at <code class="inline">now</code>, and who wasn't told yet: a To-do that says which license ended and
+opens the helpdesk page. It replaces the reminder (<a href="#tell_if_current/4"><code class="inline">tell_if_current/4</code></a>). A
+license support switched off isn't told again. Run daily by
+<code class="inline">License.ReminderWorker</code>; returns the number of users told.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#tell_if_current/4" data-no-tooltip="" translate="no">tell_if_current(user, license, record_id, message)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The daily job's tell: tells <code class="inline">user</code> <code class="inline">message</code> (<code class="inline">{:reminder, end_date}</code> or
+<code class="inline">{:ended, end_date}</code>) about the record <code class="inline">record_id</code> it read, unless, under the
+license's lock, that record is no longer the license's current one, was
+switched off, or was told this already. So a license support gives again or
+switches off while the job runs keeps the To-do the save told. Returns
+<code class="inline">:told</code> or <code class="inline">:skipped</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#today/1" data-no-tooltip="" translate="no">today(now \\ DateTime.utc_now())</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The date in Amsterdam at <code class="inline">now</code>: the day end dates are counted in.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="active?/3">
+
+    <span id="active?/2"></span>
+
+  <div class="detail-header">
+    <a href="#active?/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">active?(user, license, now \\ DateTime.utc_now())</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L57" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Whether <code class="inline">user</code> has <code class="inline">license</code> at <code class="inline">now</code>: given, not switched off, not past its end date.</p>
+  </section>
+</section>
+<section class="detail" id="end_date/2">
+
+    <span id="end_date/1"></span>
+
+  <div class="detail-header">
+    <a href="#end_date/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">end_date(period, today \\ today())</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The end date of a license given on <code class="inline">today</code> for <code class="inline">period</code>.</p>
+  </section>
+</section>
+<section class="detail" id="format_date/1">
+
+  <div class="detail-header">
+    <a href="#format_date/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">format_date(date)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>A license date as support and the user read it: <code class="inline">26 Nov 2026</code>.</p>
+  </section>
+</section>
+<section class="detail" id="get_current/3">
+
+    <span id="get_current/2"></span>
+
+  <div class="detail-header">
+    <a href="#get_current/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">get_current(user, license, preload \\ [])</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L65" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The newest record of <code class="inline">user</code>'s <code class="inline">license</code>, its current state, or <code class="inline">nil</code> when never given.</p>
+  </section>
+</section>
+<section class="detail" id="grant/4">
+
+    <span id="grant/3"></span>
+
+  <div class="detail-header">
+    <a href="#grant/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">grant(user, license, valid_until, granted_by \\ nil)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Gives <code class="inline">user</code> <code class="inline">license</code> until <code class="inline">valid_until</code>, recorded as given by <code class="inline">granted_by</code>
+(<code class="inline">nil</code>: given by no one, such as a seed or the transition). Doesn't check who
+gives it; support goes through <a href="#save/4"><code class="inline">save/4</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="licenses/0">
+
+  <div class="detail-header">
+    <a href="#licenses/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">licenses()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L34" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The licenses support gives here: Publish, and Pay-in behind <code class="inline">:panl_post_launch</code>.</p>
+  </section>
+</section>
+<section class="detail" id="list_records/2">
+
+    <span id="list_records/1"></span>
+
+  <div class="detail-header">
+    <a href="#list_records/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">list_records(user, preload \\ [])</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L76" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Every record of <code class="inline">user</code>'s licenses, newest first.</p>
+  </section>
+</section>
+<section class="detail" id="list_user_ids/2">
+
+    <span id="list_user_ids/1"></span>
+
+  <div class="detail-header">
+    <a href="#list_user_ids/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">list_user_ids(license, now \\ DateTime.utc_now())</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L86" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The ids of the users who have <code class="inline">license</code> at <code class="inline">now</code>.</p>
+  </section>
+</section>
+<section class="detail" id="periods/0">
+
+  <div class="detail-header">
+    <a href="#periods/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">periods()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The periods support picks a license's end date from, besides a custom date.</p>
+  </section>
+</section>
+<section class="detail" id="remind/1">
+
+    <span id="remind/0"></span>
+
+  <div class="detail-header">
+    <a href="#remind/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">remind(now \\ DateTime.utc_now())</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L333" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Reminds each user whose license ends within 14 days, counted in Amsterdam
+at <code class="inline">now</code>, and who wasn't reminded of that end date yet: a To-do that opens
+the helpdesk page (<a href="#tell_if_current/4"><code class="inline">tell_if_current/4</code></a>). Every license counts, also one
+given by no one (the transition). Run daily by <code class="inline">License.ReminderWorker</code>;
+returns the number of users reminded.</p>
+  </section>
+</section>
+<section class="detail" id="save/4">
+
+    <span id="save/3"></span>
+
+  <div class="detail-header">
+    <a href="#save/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">save(by, user, changes, now \\ DateTime.utc_now())</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Saves the changes support made to <code class="inline">user</code>'s licenses in the Licenses dialog:
+<code class="inline">%{license =&gt; {:on, end_date} | :off}</code>. <code class="inline">{:on, end_date}</code> gives the license,
+or gives it again, until <code class="inline">end_date</code>, which must lie after today in
+Amsterdam; <code class="inline">:off</code> switches it off when it is on. Each change is recorded with <code class="inline">by</code> and the time.</p><p>Only system admins save licenses: anyone else gets <code class="inline">{:error, :forbidden}</code>
+and nothing changes. A license not in <a href="#licenses/0"><code class="inline">licenses/0</code></a> (Pay-in without
+<code class="inline">:panl_post_launch</code>) is <code class="inline">{:error, {:unknown_license, license}}</code>, an end date
+that isn't after today <code class="inline">{:error, {:end_date_not_in_future, license}}</code>.</p><p>Each license given or switched off is told to <code class="inline">user</code> by a job inserted in
+the same transaction (<code class="inline">License.TellWorker</code>, <a href="#tell_current/3"><code class="inline">tell_current/3</code></a>): it runs once
+the save is committed, and not at all when the save is rolled back.</p>
+  </section>
+</section>
+<section class="detail" id="tell_current/3">
+
+    <span id="tell_current/2"></span>
+
+  <div class="detail-header">
+    <a href="#tell_current/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tell_current(user, license, by \\ nil)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L213" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Tells <code class="inline">user</code> how their <code class="inline">license</code> stands now that <code class="inline">by</code> changed it: given
+until its end date, or switched off (<code class="inline">License.Notify</code>, shown as a To-do).
+Run by <code class="inline">License.TellWorker</code> after a save. The current record is read under
+the license's lock (<code class="inline">with_lock/3</code>), so of two saves at once the user is told
+the newest state; a record already told about isn't told again, so running
+it twice tells once.</p>
+  </section>
+</section>
+<section class="detail" id="tell_ended/1">
+
+    <span id="tell_ended/0"></span>
+
+  <div class="detail-header">
+    <a href="#tell_ended/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tell_ended(now \\ DateTime.utc_now())</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L349" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Tells each user whose license has passed its end date, counted in Amsterdam
+at <code class="inline">now</code>, and who wasn't told yet: a To-do that says which license ended and
+opens the helpdesk page. It replaces the reminder (<a href="#tell_if_current/4"><code class="inline">tell_if_current/4</code></a>). A
+license support switched off isn't told again. Run daily by
+<code class="inline">License.ReminderWorker</code>; returns the number of users told.</p>
+  </section>
+</section>
+<section class="detail" id="tell_if_current/4">
+
+  <div class="detail-header">
+    <a href="#tell_if_current/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">tell_if_current(user, license, record_id, message)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L251" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The daily job's tell: tells <code class="inline">user</code> <code class="inline">message</code> (<code class="inline">{:reminder, end_date}</code> or
+<code class="inline">{:ended, end_date}</code>) about the record <code class="inline">record_id</code> it read, unless, under the
+license's lock, that record is no longer the license's current one, was
+switched off, or was told this already. So a license support gives again or
+switches off while the job runs keeps the To-do the save told. Returns
+<code class="inline">:told</code> or <code class="inline">:skipped</code>.</p>
+  </section>
+</section>
+<section class="detail" id="today/1">
+
+    <span id="today/0"></span>
+
+  <div class="detail-header">
+    <a href="#today/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">today(now \\ DateTime.utc_now())</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L39" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The date in Amsterdam at <code class="inline">now</code>: the day end dates are counted in.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+              <a href="llms.txt" target="_blank">
+                View llms.txt
+              </a>
+
+
+              <a href="mica.epub">
+                Download ePub version
+              </a>
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+
+  </body>
+</html>

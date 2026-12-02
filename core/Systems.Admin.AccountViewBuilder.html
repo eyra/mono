@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -118,7 +118,7 @@ mica
 
 
     <section id="moduledoc">
-<p>ViewBuilder for the Admin AccountView.</p><p>Builds the view model for user account management including:</p><ul><li>User list with filtering and search</li><li>User action buttons (verify, activate, etc.)</li></ul><p>The user list is capped at @max_users; user_count reflects the
+<p>ViewBuilder for the Admin AccountView.</p><p>Builds the view model for user account management including:</p><ul><li>User list with filtering and search</li><li>User action buttons (licenses, activate, etc.)</li></ul><p>The user list is capped at @max_users; user_count reflects the
 unfiltered match count so admins can tell when results were trimmed.</p><p>The matching itself is <a href="Systems.Admin.Public.html#list_matching_users/2"><code class="inline">Systems.Admin.Public.list_matching_users/2</code></a>.</p>
     </section>
 
@@ -135,6 +135,16 @@ unfiltered match count so admins can tell when results were trimmed.</p><p>The m
   <h3>
     <a href="#functions">Functions</a>
   </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#build_licenses_modal/1" data-no-tooltip="" translate="no">build_licenses_modal(user_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The Licenses dialog of the user with <code class="inline">user_id</code>.</p></div>
+
+    </div>
 
     <div class="summary-row">
       <div class="summary-signature">
@@ -179,6 +189,28 @@ applied. Kept public to support direct testing of filter behaviour.</p></div>
     </h2>
 
     <div class="functions-list">
+<section class="detail" id="build_licenses_modal/1">
+
+  <div class="detail-header">
+    <a href="#build_licenses_modal/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">build_licenses_modal(user_id)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/account_view_builder.ex#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The Licenses dialog of the user with <code class="inline">user_id</code>.</p>
+  </section>
+</section>
 <section class="detail" id="build_user_item/1">
 
   <div class="detail-header">
@@ -189,7 +221,7 @@ applied. Kept public to support direct testing of filter behaviour.</p></div>
       <h1 class="signature" translate="no">build_user_item(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/account_view_builder.ex#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/account_view_builder.ex#L67" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -211,7 +243,7 @@ applied. Kept public to support direct testing of filter behaviour.</p></div>
       <h1 class="signature" translate="no">build_user_items(active_filters, query)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/account_view_builder.ex#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/account_view_builder.ex#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

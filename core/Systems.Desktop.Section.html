@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -143,7 +143,7 @@ shows the sections of each placement in <a href="Mica.SaaS.html#c:systems/0"><co
   </span><span class="na">@impl</span><span class="w"> </span><span class="no">true</span><span class="w">
   </span><span class="kd">def</span><span class="w"> </span><span class="nf">render</span><span class="p" data-group-id="group-9">(</span><span class="n">assigns</span><span class="p" data-group-id="group-9">)</span><span class="w"> </span><span class="k" data-group-id="group-10">do</span><span class="w">
     </span><span class="sx">~H&quot;&quot;&quot;</span><span class="w">
-    </span><span class="p" data-group-id="9961484583-out-1">&lt;</span><span class="nc">Notes.View</span><span class="o">.</span><span class="n">list</span><span class="w"> </span><span class="na">notes</span><span class="o">=</span><span class="p" data-group-id="9961484583-1">{</span><span class="na">@vm</span><span class="o">.</span><span class="n">notes</span><span class="p" data-group-id="9961484583-1">}</span><span class="s"> </span><span class="p" data-group-id="9961484583-out-1">/&gt;</span><span class="w">
+    </span><span class="p" data-group-id="8932231404-out-1">&lt;</span><span class="nc">Notes.View</span><span class="o">.</span><span class="n">list</span><span class="w"> </span><span class="na">notes</span><span class="o">=</span><span class="p" data-group-id="8932231404-1">{</span><span class="na">@vm</span><span class="o">.</span><span class="n">notes</span><span class="p" data-group-id="8932231404-1">}</span><span class="s"> </span><span class="p" data-group-id="8932231404-out-1">/&gt;</span><span class="w">
     </span><span class="sx">&quot;&quot;&quot;</span><span class="w">
   </span><span class="k" data-group-id="group-10">end</span><span class="w">
 </span><span class="k" data-group-id="group-1">end</span></code></pre><p>Sections are display-only: they render inside <a href="Systems.Desktop.View.html"><code class="inline">Systems.Desktop.View</code></a>, which
@@ -186,6 +186,17 @@ its own Switch that intercepts the signals of its data and calls
   <h3>
     <a href="#callbacks">Callbacks</a>
   </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:count/1" data-no-tooltip="" translate="no">count(vm)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The number shown behind the section's title, like the one behind Recent
+items. <code class="inline">nil</code>, the default, shows no number.</p></div>
+
+    </div>
 
     <div class="summary-row">
       <div class="summary-signature">
@@ -311,6 +322,35 @@ the page's <code class="inline">assigns</code>. <code class="inline">nil</code> 
     </h2>
 
     <div class="callbacks-list">
+<section class="detail" id="c:count/1">
+
+  <div class="detail-header">
+    <a href="#c:count/1" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">count(vm)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/desktop/section.ex#L77" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> count(vm :: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()) :: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">non_neg_integer</a>() | nil</pre>
+
+      </div>
+
+<p>The number shown behind the section's title, like the one behind Recent
+items. <code class="inline">nil</code>, the default, shows no number.</p>
+  </section>
+</section>
 <section class="detail" id="c:full_list/1">
 
   <div class="detail-header">
@@ -321,7 +361,7 @@ the page's <code class="inline">assigns</code>. <code class="inline">nil</code> 
       <h1 class="signature" translate="no">full_list(vm)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/desktop/section.ex#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/desktop/section.ex#L80" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -349,7 +389,7 @@ the page's <code class="inline">assigns</code>. <code class="inline">nil</code> 
       <h1 class="signature" translate="no">full_view_model(user, assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/desktop/section.ex#L77" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/desktop/section.ex#L83" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

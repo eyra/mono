@@ -48,9 +48,10 @@ and every word in `query` (in the email or full name, case-insensitive),
 sorted by label, with their profile preloaded. This is the matching of the
 Admin → Users tab.
 
-Filters combine with AND, so `:verified` together with `:unverified` matches
-nobody. A `nil` or empty query matches everyone. Affiliate and pool
-membership are looked up with one query per filter, not one per user.
+Filters combine with AND. `:publish` and `:pay_in` match the users who have
+that license today. A `nil` or empty query matches everyone. Licenses,
+affiliate and pool membership are looked up with one query per filter, not
+one per user.
 
 # `print_auth_roles`
 

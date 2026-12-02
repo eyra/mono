@@ -19,6 +19,8 @@
 
 # `get_item_by_tool_ref`
 
+# `get_tool_ref!`
+
 # `item_count`
 
 # `list_items`

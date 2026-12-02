@@ -40,12 +40,6 @@ Returns the given token with the given context.
 
 Gets all tokens for the given user for the given contexts.
 
-# `verify_change_email_token_query`
-
-Checks if the token is valid and returns its underlying lookup query.
-
-The query returns the user token record.
-
 # `verify_email_token_query`
 
 Checks if the token is valid and returns its underlying lookup query.

@@ -617,8 +617,6 @@ Systems.Account.Queries.md
 Systems.Account.ResetPassword.md
 Systems.Account.ResetPasswordToken.md
 Systems.Account.ServiceLoginController.md
-Systems.Account.SettingsController.md
-Systems.Account.SettingsHTML.md
 Systems.Account.SignInHandoff.md
 Systems.Account.SignupPage.md
 Systems.Account.Switch.md
@@ -649,6 +647,8 @@ Systems.Admin.ClientActivityView.md
 Systems.Admin.ClientActivityViewBuilder.md
 Systems.Admin.ConfigPage.md
 Systems.Admin.ConfigPageBuilder.md
+Systems.Admin.LicensesModalView.md
+Systems.Admin.LicensesModalViewBuilder.md
 Systems.Admin.LoginPage.md
 Systems.Admin.OrgPanel.md
 Systems.Admin.OrgView.md
@@ -1025,6 +1025,17 @@ Systems.Lab.Tool.md
 Systems.Lab.ToolForm.md
 Systems.Lab.ToolModel.md
 Systems.Lab.VUDaySchedule.md
+Systems.License.Model.md
+Systems.License.NextActions.Ended.md
+Systems.License.NextActions.Given.md
+Systems.License.NextActions.Reminder.md
+Systems.License.NextActions.SwitchedOff.md
+Systems.License.NextActions.md
+Systems.License.Notify.md
+Systems.License.Public.md
+Systems.License.ReminderWorker.md
+Systems.License.System.md
+Systems.License.TellWorker.md
 Systems.Manual.Assembly.md
 Systems.Manual.Builder.ChapterForm.md
 Systems.Manual.Builder.ChapterListView.md
@@ -1070,6 +1081,7 @@ Systems.Notify.Channel.Email.md
 Systems.Notify.Channel.NA.md
 Systems.Notify.Channel.md
 Systems.Notify.ChannelName.md
+Systems.Notify.Controller.md
 Systems.Notify.Dispatcher.md
 Systems.Notify.EventAttrs.md
 Systems.Notify.EventDeclaration.md
@@ -1098,6 +1110,7 @@ Systems.Org.LinkModel.md
 Systems.Org.MemberFilters.md
 Systems.Org.MemberView.md
 Systems.Org.MemberViewBuilder.md
+Systems.Org.MembershipModel.md
 Systems.Org.NextActions.AddDomainMembers.md
 Systems.Org.NodeModel.md
 Systems.Org.NodeView.md

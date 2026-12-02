@@ -14,8 +14,13 @@ Should be invoked from the release startup script after `migrate/0`.
 
 # `seed_test_user`
 
-Seeds a test creator account for Playwright tests.
+Seeds a test creator account for Playwright tests, with a Publish license.
+An existing test creator whose Publish license has ended gets a new one.
 Only use on dev/test environments, never on production.
+
+# `test_user_email`
+
+The email address of the test creator `seed_test_user/0` seeds.
 
 ---
 

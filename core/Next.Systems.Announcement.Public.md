@@ -9,8 +9,9 @@ row may open a published announcement (`get_received/2`).
 
 # `audience_filters`
 
-The filters that narrow the audience of an announcement. The audience is
-always creators; these come on top, combined with AND.
+The filters that narrow the audience of an announcement: one per license
+(`Systems.License.Public.licenses/0`, so Pay-in only behind its flag). The
+audience is always creators; these come on top, combined with AND.
 
 # `count_audiences`
 

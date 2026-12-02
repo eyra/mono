@@ -57,6 +57,15 @@ its own Switch that intercepts the signals of its data and calls
 @type placement() :: :before_recent_items | :after_recent_items
 ```
 
+# `count`
+
+```elixir
+@callback count(vm :: map()) :: non_neg_integer() | nil
+```
+
+The number shown behind the section's title, like the one behind Recent
+items. `nil`, the default, shows no number.
+
 # `full_list`
 
 ```elixir

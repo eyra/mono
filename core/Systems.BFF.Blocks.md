@@ -9,12 +9,13 @@ The BFF blocks and pages, generated at compile time from the mica-bff spec.
 @spec check([String.t() | nil], [map()]) :: :ok | {:error, String.t()}
 ```
 
-`:ok` when `markup` holds for the blocks with `ids`, in page order, or
-`{:error, reason}` for the first entry that doesn't: one whose `start` or `end`
-is no block's id or an id two blocks have, one that ends before it starts, or one
-that crosses an entry before it. Markup nests as in XML: two entries share no
-block, or one covers all of the other. Two blocks with one id are fine as long as
-no markup names that id.
+`:ok` when the regions in `markup` hold for the blocks with `ids`, in page order,
+or `{:error, reason}` for the first region that doesn't: one whose `start` or
+`end` is no block's id or an id two blocks have, one that ends before it starts,
+one that crosses a region before it, or one that would make regions nest deeper
+than 32. Regions nest as in XML: two regions
+share no block, or one covers all of the other. Two blocks with one id are fine as
+long as no region names that id.
 
 # `page_params`
 
@@ -43,14 +44,15 @@ The pages the BFF serves, in spec order: each is a GET at its path that returns 
 
 ```elixir
 @spec tree([String.t() | nil], [map()]) :: [
-  {:block, String.t() | nil} | {:markup, map(), list()}
+  {:block, String.t() | nil} | {:region, map(), list()}
 ]
 ```
 
 The nested tree a client renders for the blocks with `ids`, in page order, and
-their `markup`: `{:block, id}` and `{:markup, entry, children}`. Entries over the
-same stretch nest in list order, the first outermost. Like a client, it leaves out
-an entry that `check/2` refuses, and the blocks it covers still show.
+the regions in their `markup`: `{:block, id}` and `{:region, region, children}`.
+Regions over the same stretch nest in list order, the first outermost. Like a
+client, it leaves out a region that `check/2` refuses, and the blocks it covers
+still show.
 
 # `view_model`
 
@@ -59,8 +61,8 @@ an entry that `check/2` refuses, and the blocks it covers still show.
 ```
 
 The page as it goes on the wire, `%{"blocks" => [...], "markup" => [...]}`: the
-blocks in page order and the markup beside them. Raises `ArgumentError` when the
-markup is bad (`check/2`): the server never sends bad markup.
+blocks in page order and the regions beside them. Raises `ArgumentError` when a
+region is bad (`check/2`): the server never sends a bad region.
 
 ---
 

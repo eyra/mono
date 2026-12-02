@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -206,6 +206,19 @@ Each work_item is a tuple {workflow_item, task}.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#participant_task/1" data-no-tooltip="" translate="no">participant_task(task_model)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Identifies one participant's task: their crew task, which belongs to the assignment's
+own crew. It stays the same across reloads and tabs, and differs for another
+participant, another task and another assignment, a copy included. The Feldspar tool
+view gives a Tool a keyed hash of it, not the id.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#recovery_context/3" data-no-tooltip="" translate="no">recovery_context(assignment, user, arg3)</a>
 
       </div>
@@ -362,7 +375,7 @@ Each work_item is a tuple {workflow_item, task}.</p></div>
       <h1 class="signature" translate="no">build_work_items(assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/crew_task_helpers.ex#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/crew_task_helpers.ex#L99" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -385,7 +398,7 @@ Each work_item is a tuple {workflow_item, task}.</p>
       <h1 class="signature" translate="no">get_icon(work_item)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/crew_task_helpers.ex#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/crew_task_helpers.ex#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -407,7 +420,7 @@ Each work_item is a tuple {workflow_item, task}.</p>
       <h1 class="signature" translate="no">get_participant(crew, user, assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/crew_task_helpers.ex#L70" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/crew_task_helpers.ex#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -439,6 +452,31 @@ Each work_item is a tuple {workflow_item, task}.</p>
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="participant_task/1">
+
+  <div class="detail-header">
+    <a href="#participant_task/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">participant_task(task_model)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/crew_task_helpers.ex#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Identifies one participant's task: their crew task, which belongs to the assignment's
+own crew. It stays the same across reloads and tabs, and differs for another
+participant, another task and another assignment, a copy included. The Feldspar tool
+view gives a Tool a keyed hash of it, not the id.</p>
   </section>
 </section>
 <section class="detail" id="recovery_context/3">
@@ -473,7 +511,7 @@ Each work_item is a tuple {workflow_item, task}.</p>
       <h1 class="signature" translate="no">singleton?(map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/crew_task_helpers.ex#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/crew_task_helpers.ex#L67" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

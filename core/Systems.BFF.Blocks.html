@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -141,12 +141,13 @@ mica
 
       </div>
 
-        <div class="summary-synopsis"><p><code class="inline">:ok</code> when <code class="inline">markup</code> holds for the blocks with <code class="inline">ids</code>, in page order, or
-<code class="inline">{:error, reason}</code> for the first entry that doesn't: one whose <code class="inline">start</code> or <code class="inline">end</code>
-is no block's id or an id two blocks have, one that ends before it starts, or one
-that crosses an entry before it. Markup nests as in XML: two entries share no
-block, or one covers all of the other. Two blocks with one id are fine as long as
-no markup names that id.</p></div>
+        <div class="summary-synopsis"><p><code class="inline">:ok</code> when the regions in <code class="inline">markup</code> hold for the blocks with <code class="inline">ids</code>, in page order,
+or <code class="inline">{:error, reason}</code> for the first region that doesn't: one whose <code class="inline">start</code> or
+<code class="inline">end</code> is no block's id or an id two blocks have, one that ends before it starts,
+one that crosses a region before it, or one that would make regions nest deeper
+than 32. Regions nest as in XML: two regions
+share no block, or one covers all of the other. Two blocks with one id are fine as
+long as no region names that id.</p></div>
 
     </div>
 
@@ -180,9 +181,10 @@ absent: a stale link still opens the page.</p></div>
       </div>
 
         <div class="summary-synopsis"><p>The nested tree a client renders for the blocks with <code class="inline">ids</code>, in page order, and
-their <code class="inline">markup</code>: <code class="inline">{:block, id}</code> and <code class="inline">{:markup, entry, children}</code>. Entries over the
-same stretch nest in list order, the first outermost. Like a client, it leaves out
-an entry that <a href="#check/2"><code class="inline">check/2</code></a> refuses, and the blocks it covers still show.</p></div>
+the regions in their <code class="inline">markup</code>: <code class="inline">{:block, id}</code> and <code class="inline">{:region, region, children}</code>.
+Regions over the same stretch nest in list order, the first outermost. Like a
+client, it leaves out a region that <a href="#check/2"><code class="inline">check/2</code></a> refuses, and the blocks it covers
+still show.</p></div>
 
     </div>
 
@@ -193,8 +195,8 @@ an entry that <a href="#check/2"><code class="inline">check/2</code></a> refuses
       </div>
 
         <div class="summary-synopsis"><p>The page as it goes on the wire, <code class="inline">%{&quot;blocks&quot; =&gt; [...], &quot;markup&quot; =&gt; [...]}</code>: the
-blocks in page order and the markup beside them. Raises <a href="https://elixir.hexdocs.pm/ArgumentError.html"><code class="inline">ArgumentError</code></a> when the
-markup is bad (<a href="#check/2"><code class="inline">check/2</code></a>): the server never sends bad markup.</p></div>
+blocks in page order and the regions beside them. Raises <a href="https://elixir.hexdocs.pm/ArgumentError.html"><code class="inline">ArgumentError</code></a> when a
+region is bad (<a href="#check/2"><code class="inline">check/2</code></a>): the server never sends a bad region.</p></div>
 
     </div>
 
@@ -237,12 +239,13 @@ markup is bad (<a href="#check/2"><code class="inline">check/2</code></a>): the 
 
       </div>
 
-<p><code class="inline">:ok</code> when <code class="inline">markup</code> holds for the blocks with <code class="inline">ids</code>, in page order, or
-<code class="inline">{:error, reason}</code> for the first entry that doesn't: one whose <code class="inline">start</code> or <code class="inline">end</code>
-is no block's id or an id two blocks have, one that ends before it starts, or one
-that crosses an entry before it. Markup nests as in XML: two entries share no
-block, or one covers all of the other. Two blocks with one id are fine as long as
-no markup names that id.</p>
+<p><code class="inline">:ok</code> when the regions in <code class="inline">markup</code> hold for the blocks with <code class="inline">ids</code>, in page order,
+or <code class="inline">{:error, reason}</code> for the first region that doesn't: one whose <code class="inline">start</code> or
+<code class="inline">end</code> is no block's id or an id two blocks have, one that ends before it starts,
+one that crosses a region before it, or one that would make regions nest deeper
+than 32. Regions nest as in XML: two regions
+share no block, or one covers all of the other. Two blocks with one id are fine as
+long as no region names that id.</p>
   </section>
 </section>
 <section class="detail" id="page_params/2">
@@ -330,15 +333,16 @@ absent: a stale link still opens the page.</p>
       <div class="specs">
 
           <pre translate="no"><span class="attribute">@spec</span> tree([<a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>() | nil], [<a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()]) :: [
-  {:block, <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>() | nil} | {:markup, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>(), <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">list</a>()}
+  {:block, <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>() | nil} | {:region, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>(), <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">list</a>()}
 ]</pre>
 
       </div>
 
 <p>The nested tree a client renders for the blocks with <code class="inline">ids</code>, in page order, and
-their <code class="inline">markup</code>: <code class="inline">{:block, id}</code> and <code class="inline">{:markup, entry, children}</code>. Entries over the
-same stretch nest in list order, the first outermost. Like a client, it leaves out
-an entry that <a href="#check/2"><code class="inline">check/2</code></a> refuses, and the blocks it covers still show.</p>
+the regions in their <code class="inline">markup</code>: <code class="inline">{:block, id}</code> and <code class="inline">{:region, region, children}</code>.
+Regions over the same stretch nest in list order, the first outermost. Like a
+client, it leaves out a region that <a href="#check/2"><code class="inline">check/2</code></a> refuses, and the blocks it covers
+still show.</p>
   </section>
 </section>
 <section class="detail" id="view_model/2">
@@ -369,8 +373,8 @@ an entry that <a href="#check/2"><code class="inline">check/2</code></a> refuses
       </div>
 
 <p>The page as it goes on the wire, <code class="inline">%{&quot;blocks&quot; =&gt; [...], &quot;markup&quot; =&gt; [...]}</code>: the
-blocks in page order and the markup beside them. Raises <a href="https://elixir.hexdocs.pm/ArgumentError.html"><code class="inline">ArgumentError</code></a> when the
-markup is bad (<a href="#check/2"><code class="inline">check/2</code></a>): the server never sends bad markup.</p>
+blocks in page order and the regions beside them. Raises <a href="https://elixir.hexdocs.pm/ArgumentError.html"><code class="inline">ArgumentError</code></a> when a
+region is bad (<a href="#check/2"><code class="inline">check/2</code></a>): the server never sends a bad region.</p>
   </section>
 </section>
 

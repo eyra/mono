@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -118,13 +118,28 @@ mica
 
 
     <section id="moduledoc">
-<p>Serves the apple-app-site-association file, so iOS opens invitation links
-(<code class="inline">/assignment/*</code>) in the Next app (UC-SENSE-03), and so the sign-in sheet may
-hand an identity-provider sign-in back to the app on this host
-(<code class="inline">webcredentials</code>, see <a href="Next.Systems.Account.NativeHandoff.html"><code class="inline">Next.Systems.Account.NativeHandoff</code></a>).</p><p>Both app IDs are listed on every environment: iOS only links a domain to an
+<p>Serves the apple-app-site-association file, so the sign-in sheet may hand an
+identity-provider sign-in back to the Next iOS app on this host
+(<code class="inline">webcredentials</code>, see <a href="Next.Systems.Account.NativeHandoff.html"><code class="inline">Next.Systems.Account.NativeHandoff</code></a>).</p><p>It lists no app links. For now the native apps don't open pages from outside
+(sprint decision, 25 Nov): an invitation link (<code class="inline">/assignment/*</code>) opens in the
+browser, and the apps' home page lists the participant's assignments. Should
+app links come back, they must leave out a panel link's study
+(<code class="inline">/assignment/:id?via=affiliate</code>, where <a href="Systems.Affiliate.Controller.html"><code class="inline">Systems.Affiliate.Controller</code></a> sends a
+panel participant it signed in in the browser) and the page an external survey
+returns to (<code class="inline">/assignment/callback/:id</code>): in the app both would open as the app's
+own user.</p><p>Both app IDs are listed on every environment: iOS only links a domain to an
 app whose Associated Domains entitlement names that domain, so the Dev app
 (<code class="inline">co.eyra.next.dev</code>) never claims links on other environments. Local, Staging,
-and Prod builds share <code class="inline">co.eyra.next</code>.</p>
+and Prod builds share <code class="inline">co.eyra.next</code>.</p><p>Serves the Digital Asset Links file (<code class="inline">assetlinks.json</code>) too, so the Next
+Android app can take its identity-provider sign-in back from the browser once
+it claims that callback. Android verifies a host for an app by its package and
+signing certificate, and has no team ID, so each environment vouches only for
+its own app: <code class="inline">ANDROID_APP_CERT_FINGERPRINTS</code> lists
+<code class="inline">&lt;package&gt;=&lt;SHA-256 fingerprint&gt;</code> per certificate (<code class="inline">config/runtime.exs</code> refuses
+a malformed entry). Without one, the file is not found. The file vouches for
+every path (<code class="inline">handle_all_urls</code>); which ones open in the app is the manifest's
+choice. Set the fingerprints only once the Android build in use claims no
+<code class="inline">/assignment/</code> links (next-android#6).</p>
     </section>
 
 </div>
@@ -144,6 +159,14 @@ and Prod builds share <code class="inline">co.eyra.next</code>.</p>
     <div class="summary-row">
       <div class="summary-signature">
         <a href="#apple_app_site_association/2" data-no-tooltip="" translate="no">apple_app_site_association(conn, params)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#assetlinks/2" data-no-tooltip="" translate="no">assetlinks(conn, params)</a>
 
       </div>
 
@@ -189,7 +212,29 @@ and Prod builds share <code class="inline">co.eyra.next</code>.</p>
       <h1 class="signature" translate="no">apple_app_site_association(conn, params)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/well_known/controller.ex#L17" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/well_known/controller.ex#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+
+  </section>
+</section>
+<section class="detail" id="assetlinks/2">
+
+  <div class="detail-header">
+    <a href="#assetlinks/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">assetlinks(conn, params)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/well_known/controller.ex#L40" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -211,7 +256,7 @@ and Prod builds share <code class="inline">co.eyra.next</code>.</p>
       <h1 class="signature" translate="no">auth_module()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/well_known/controller.ex#L13" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/well_known/controller.ex#L32" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -233,7 +278,7 @@ and Prod builds share <code class="inline">co.eyra.next</code>.</p>
       <h1 class="signature" translate="no">print_auth_roles(term)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/well_known/controller.ex#L13" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/well_known/controller.ex#L32" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

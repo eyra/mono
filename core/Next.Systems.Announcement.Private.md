@@ -6,6 +6,10 @@
 The path of the page to compose a new announcement (`:new`) or to open one, a
 plain path like `page_path/1`.
 
+# `copy_path`
+
+The path of the page to compose a new announcement as a copy of another (`compose_path/1`).
+
 # `kind_label`
 
 # `list_path`

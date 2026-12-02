@@ -20,9 +20,17 @@ Features:
       current_user={@current_user}
     />
 
+## Optional assigns
+- `info` - a map of user id to a short text shown next to that person
+- `keep_last` - when true (the default), the last person can't be removed
+- `show_match_profile` - when false, a person found by email shows only that
+  email, without name or photo, until they're added (default true)
+
 ## Events sent to parent
-- `{:add_user, %{user: user}}` - when a user is added
-- `{:remove_user, %{user: user}}` - when a user is removed
+- `{:add_user, %{user: user}}` - when a user is added; the parent saves it
+  and passes the new `people` and `users`
+- `{:remove_user, %{user: user}}` - when a user is removed; the parent saves
+  it and passes the new `people` and `users`
 
 ---
 

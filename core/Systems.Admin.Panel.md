@@ -74,8 +74,8 @@ The tab id. The live view's element id is `admin_<id>_view`.
 @callback live_context(live_context()) :: live_context()
 ```
 
-The live context of the live view: the page's context (`current_user`,
-`locale`, `is_admin?`, `governable_orgs`), extended with what the view needs.
+The live context of the live view: the page's context (`current_user_id`,
+`locale`, `is_admin?`), extended with what the view needs.
 
 # `live_view`
 

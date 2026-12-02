@@ -12,6 +12,10 @@ is opened (`Systems.Desktop.Switch`) and on `{:announcement, :updated}`
 
 # `auth_module`
 
+# `count`
+
+Counts the cards shown, like Recent items does.
+
 # `handle_info`
 
 # `print_auth_roles`

@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-26B149EA.js"></script>
+    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -143,8 +143,9 @@ row may open a published announcement (<a href="#get_received/2"><code class="in
 
       </div>
 
-        <div class="summary-synopsis"><p>The filters that narrow the audience of an announcement. The audience is
-always creators; these come on top, combined with AND.</p></div>
+        <div class="summary-synopsis"><p>The filters that narrow the audience of an announcement: one per license
+(<a href="Systems.License.Public.html#licenses/0"><code class="inline">Systems.License.Public.licenses/0</code></a>, so Pay-in only behind its flag). The
+audience is always creators; these come on top, combined with AND.</p></div>
 
     </div>
 
@@ -329,8 +330,9 @@ their read status.</p></div>
 
   <section class="docstring">
 
-<p>The filters that narrow the audience of an announcement. The audience is
-always creators; these come on top, combined with AND.</p>
+<p>The filters that narrow the audience of an announcement: one per license
+(<a href="Systems.License.Public.html#licenses/0"><code class="inline">Systems.License.Public.licenses/0</code></a>, so Pay-in only behind its flag). The
+audience is always creators; these come on top, combined with AND.</p>
   </section>
 </section>
 <section class="detail" id="count_audiences/1">
@@ -343,7 +345,7 @@ always creators; these come on top, combined with AND.</p>
       <h1 class="signature" translate="no">count_audiences(announcements)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L252" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L253" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -366,7 +368,7 @@ a map from announcement id to count. Unpublished announcements count 0.</p>
       <h1 class="signature" translate="no">create_announcement(user, attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L23" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -388,7 +390,7 @@ a map from announcement id to count. Unpublished announcements count 0.</p>
       <h1 class="signature" translate="no">deliver_announcement(announcement_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L271" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L272" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -418,7 +420,7 @@ number of recipients added.</p>
       <h1 class="signature" translate="no">get_announcement(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L114" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L115" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -442,7 +444,7 @@ number of recipients added.</p>
       <h1 class="signature" translate="no">get_announcement!(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L109" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -464,7 +466,7 @@ number of recipients added.</p>
       <h1 class="signature" translate="no">get_received(user, announcement_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L139" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L140" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -490,7 +492,7 @@ is not published.</p>
       <h1 class="signature" translate="no">list_announcements(preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -540,7 +542,7 @@ and every word of the search, with the matching of Admin → Users
       <h1 class="signature" translate="no">list_received(user, opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L124" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L125" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -565,7 +567,7 @@ preloaded, newest publication first. <code class="inline">limit: n</code> return
       <h1 class="signature" translate="no">list_recipients(announcement, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L385" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L386" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -587,7 +589,7 @@ preloaded, newest publication first. <code class="inline">limit: n</code> return
       <h1 class="signature" translate="no">mark_read(recipient)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L355" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L356" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -612,7 +614,7 @@ the first opening goes too. Returns the recipient with <code class="inline">read
       <h1 class="signature" translate="no">publish_announcement(announcement, filters, query, shown_count)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L192" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L193" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -640,7 +642,7 @@ audience has changed since, nothing is published and the result is
       <h1 class="signature" translate="no">update_announcement(loaded, attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
