@@ -228,7 +228,6 @@ defmodule Systems.Pool.Public do
     cond do
       not can_manage?(pool, invited_by) -> {:error, :forbidden}
       not researcher_account?(user) -> {:error, :participant_account}
-      researcher?(pool, user) -> :ok
       true -> insert_researcher(pool, user, invited_by)
     end
   end
@@ -251,8 +250,8 @@ defmodule Systems.Pool.Public do
     end)
   end
 
-  # An add of the same researcher that committed first leaves nothing to insert:
-  # the researcher is on the list, so this add changes nothing.
+  # A researcher already on the list, also through an add of the same researcher
+  # that committed first, leaves nothing to insert: this add changes nothing.
   defp insert_researcher_role(pool, user) do
     auth_module().build_role_assignment(user, pool, :beneficiary)
     |> Repo.insert(on_conflict: :nothing)
