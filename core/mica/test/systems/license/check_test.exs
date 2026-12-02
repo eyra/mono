@@ -109,6 +109,58 @@ defmodule Systems.License.CheckTest do
     end
   end
 
+  describe "check/4 for :publish" do
+    test "passes a researcher with the Publish license, on that license",
+         %{admin: admin, researcher: researcher} do
+      {:ok, license} = License.Public.grant(researcher, :publish, ~D[2026-12-31], admin)
+
+      assert {:ok, %{license: %License.Model{id: license_id}}} =
+               License.Public.check(researcher, :publish, %{}, @now)
+
+      assert license_id == license.id
+    end
+
+    test "needs no research institute and no place on a pool's list",
+         %{admin: admin, researcher: researcher} do
+      {:ok, _} = License.Public.grant(researcher, :publish, ~D[2026-12-31], admin)
+
+      assert {:ok, _} = License.Public.check(researcher, :publish, @target, @now)
+    end
+
+    test "refuses a researcher without the Publish license", %{researcher: researcher} do
+      assert {:error, [{:no_license, :publish}]} =
+               License.Public.check(researcher, :publish, %{}, @now)
+    end
+
+    test "refuses a researcher with Pay-in alone",
+         %{admin: admin, researcher: researcher, institute: institute} do
+      :ok = Org.Public.add_member(institute, researcher, admin)
+      {:ok, _} = License.Public.grant(researcher, :pay_in, ~D[2026-12-31], admin)
+
+      assert {:error, [{:no_license, :publish}]} =
+               License.Public.check(researcher, :publish, %{}, @now)
+    end
+
+    test "refuses once the Publish license is switched off",
+         %{admin: admin, researcher: researcher} do
+      {:ok, license} = License.Public.grant(researcher, :publish, ~D[2026-12-31], admin)
+      {:ok, _} = license |> License.Model.revoke_changeset(admin) |> Repo.update()
+
+      assert {:error, [{:no_license, :publish}]} =
+               License.Public.check(researcher, :publish, %{}, @now)
+    end
+
+    test "refuses once the Publish license is past its end date in Amsterdam",
+         %{admin: admin, researcher: researcher} do
+      {:ok, _} = License.Public.grant(researcher, :publish, ~D[2026-11-26], admin)
+
+      assert {:ok, _} = License.Public.check(researcher, :publish, %{}, @now)
+
+      assert {:error, [{:license_ended, :publish}]} =
+               License.Public.check(researcher, :publish, %{}, ~U[2026-11-26 23:00:00Z])
+    end
+  end
+
   describe "check/4 guards" do
     @tag action: :unknown
     test "crashes on an action it doesn't know", %{researcher: researcher, action: action} do

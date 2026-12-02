@@ -6,7 +6,6 @@ defmodule Systems.Advert.ContentPageBuilder do
 
   alias Frameworks.Concept
 
-  alias Systems.Content
   alias Systems.Advert
   alias Systems.Pool
   alias Systems.Monitor
@@ -182,7 +181,7 @@ defmodule Systems.Advert.ContentPageBuilder do
           action: publish_action,
           face: %{type: :icon, icon: :publish, alt: dgettext("eyra-advert", "preview.button")}
         },
-        handle_click: &handle_publish/1
+        handle_click: &handle_publish(&1, :publish)
       },
       retract: %{
         label: %{
