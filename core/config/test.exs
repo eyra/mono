@@ -135,6 +135,9 @@ config :mica, :feldspar, backend: Systems.Feldspar.LocalFS
 # Systems.Account.Auth.SigningKey); a deployment sets SIGNING_KEY instead (config/runtime.exs).
 config :mica, Systems.Account.Auth.SigningKey, keys: :generated
 
+# A local survey host runs on http; a deployment registers https URLs only
+config :mica, Systems.Alliance.Model, allow_http: true
+
 config :mica, Systems.Storage.BuiltIn.LocalFS,
   root_path: Path.expand("../tmp/storage_test", __DIR__)
 

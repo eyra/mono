@@ -135,7 +135,7 @@ A JWT signed by Next with an asymmetric key (`ES256` or `RS256`). Its header car
 ### 3.3 What the survey host checks
 
 1. The header: `alg` is `ES256` or `RS256` — never `none` or an `HS*` algorithm, whatever the token says — and `typ` is `questionnaire-launch+jwt`. The host ignores any `jku`, `x5u`, `jwk` or `x5c` header: it takes keys only from Next's key set.
-2. The signature, against the key in Next's key set with the header's `kid`. The host fetches the key set from Next's issuer as configured at the host (`<issuer>/.well-known/jwks.json`), never from a URL built from the token's own `iss`; it caches the set and fetches it again for an unknown `kid`.
+2. The signature, against the key in Next's key set with the header's `kid`. The host fetches the key set from Next's issuer as configured at the host (`<issuer>/.well-known/jwks.json`), never from a URL built from the token's own `iss`; it caches the set and fetches it again for an unknown `kid`, at most once a minute, so tokens with made-up key IDs can't make it hammer Next.
 3. `iss` is Next's issuer and `aud` is the host's own audience.
 4. `exp` has not passed (allow at most 30 seconds of clock skew).
 5. `jti` has not been used before (keep used IDs until `exp` plus the 30 seconds of clock skew).
@@ -169,7 +169,7 @@ A JWT signed by the survey host with one of its result keys, using an asymmetric
 Next checks, in this order:
 
 1. The header, by the same rules as §3.3: `ES256` or `RS256`, `typ` `questionnaire-result+jwt`, no keys from the header.
-2. The signature, against the result keys of the host whose issuer is `iss`. Next keeps a published key set for 5 minutes; a `kid` it doesn't know makes it fetch the set again, at most once a minute per host.
+2. The signature, against the result keys of the host whose issuer is `iss`. Next keeps a published key set for 5 minutes; a `kid` it doesn't know makes it fetch the set again, at most once a minute per host. When a fetch fails, Next keeps using the set it last fetched, but for at most 15 minutes after that fetch: a key the host removed from its set stops being accepted within 15 minutes, also while Next can't reach the set. Results that arrive while Next has no usable set are refused; the host's webhook retries (§4.4) deliver them once the set can be fetched again.
 3. `aud` is Next's issuer and `exp` has not passed (30 seconds of clock skew).
 4. `launch` is a launch Next issued **to this host**, for this `sub` and this `questionnaire_id`. A result from another host for the same launch is rejected.
 5. A result Next already has for this `launch` and `status` is acknowledged as it is, without the next check.

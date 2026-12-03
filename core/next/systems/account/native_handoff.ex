@@ -51,7 +51,7 @@ defmodule Next.Systems.Account.NativeHandoff do
   def hand_off(conn, provider, user, first_time?) do
     case pending(conn, provider) do
       %{code_challenge: code_challenge, return_to: return_to} ->
-        token = issue(user, first_time?, code_challenge, return_to)
+        token = issue(user, first_time?, code_challenge, return_to, provider)
 
         # The sheet keeps no session: the app's web view gets one when it redeems.
         conn =
@@ -92,14 +92,20 @@ defmodule Next.Systems.Account.NativeHandoff do
     with {:ok, %{first_time?: first_time?, return_to: return_to} = payload} <- decrypt(token),
          {:ok, user} <- take(payload),
          :ok <- verify(payload, code_verifier) do
-      {:ok, user, first_time?, return_to}
+      {:ok, user, first_time?, return_to, sign_in_method(payload)}
     end
   end
 
-  defp issue(user, first_time?, code_challenge, return_to) do
+  # The provider the sheet signed in through, for the app session (a token from before it
+  # was recorded has none).
+  defp sign_in_method(%{sign_in_method: provider}) when is_atom(provider), do: provider
+  defp sign_in_method(_payload), do: nil
+
+  defp issue(user, first_time?, code_challenge, return_to, provider) do
     Phoenix.Token.encrypt(Endpoint, @token_salt, %{
       token: Account.Public.generate_one_time_token(user, @token_context),
       first_time?: first_time?,
+      sign_in_method: provider,
       code_challenge: code_challenge,
       return_to: return_to
     })
