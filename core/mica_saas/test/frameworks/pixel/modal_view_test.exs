@@ -62,6 +62,12 @@ defmodule MicaSaas.Frameworks.Pixel.ModalViewTest do
     assert [] == Floki.find(html, ".modal-max .flex-grow > *")
   end
 
+  test "max: no title above the body when the title is blank" do
+    html = render_modal(:max, title: "")
+
+    assert [] == Floki.find(html, ".modal-max .flex-grow > *")
+  end
+
   test "max: the title above the body when there is one" do
     html = render_modal(:max, title: "Data donation")
 
@@ -71,11 +77,22 @@ defmodule MicaSaas.Frameworks.Pixel.ModalViewTest do
   test "full: the toolbar has no padding of its own" do
     [toolbar] = render_modal(:full) |> Floki.find("[data-testid='toolbar'] > div")
 
-    assert [] ==
-             toolbar
-             |> Floki.attribute("class")
-             |> hd()
-             |> String.split()
-             |> Enum.filter(&String.match?(&1, ~r/^(\w+:)?p[xy]?-/))
+    assert [] == padding_classes(toolbar)
+  end
+
+  test "a toolbar outside a modal keeps its own padding" do
+    [toolbar] =
+      render_component(Frameworks.Pixel.Toolbar, id: "toolbar", buttons: [])
+      |> Floki.parse_fragment!()
+      |> Floki.find("[data-testid='toolbar'] > div")
+
+    assert ["px-4", "sm:px-8"] == padding_classes(toolbar)
+  end
+
+  defp padding_classes(element) do
+    element
+    |> Floki.attribute("class")
+    |> Enum.flat_map(&String.split/1)
+    |> Enum.filter(&String.match?(&1, ~r/^(\w+:)?p[xy]?-/))
   end
 end

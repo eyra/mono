@@ -314,7 +314,7 @@ defmodule Frameworks.Pixel.ModalView do
           <div class="shrink-0">
             <div class="flex flex-row">
               <div class="flex-grow">
-                <.title3 :if={Keyword.get(@modal.element.options, :title)} modal={@modal} />
+                <.title3 :if={title?(@modal)} modal={@modal} />
               </div>
               <Button.dynamic {close_icon_button(@modal)} />
             </div>
@@ -355,7 +355,7 @@ defmodule Frameworks.Pixel.ModalView do
             <.live_component
               module={Toolbar}
               id="modal_toolbar"
-              padding=""
+              padded={false}
               close_button={close_icon_label_button(@modal)}
               mobile_close_button={close_icon_button(@modal)}
               buttons={@toolbar_buttons}
@@ -451,6 +451,10 @@ defmodule Frameworks.Pixel.ModalView do
       </Text.title2>
     """
   end
+
+  # A blank title would still take the title's margin
+  defp title?(%LiveNest.Modal{element: %{options: options}}),
+    do: Keyword.get(options, :title) not in [nil, ""]
 
   attr(:modal, :map, required: true)
 
