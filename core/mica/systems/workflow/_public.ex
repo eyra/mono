@@ -24,35 +24,34 @@ defmodule Systems.Workflow.Public do
   def list_items(workflow_id, preload) do
     from(item in Workflow.ItemModel,
       where: item.workflow_id == ^workflow_id,
-      order_by: {:asc, :position},
-      preload: ^preload
+      order_by: {:asc, :position}
     )
     |> Repo.all()
+    |> Repo.preload(preload)
   end
 
   def get!(id, preload \\ []) do
-    from(item in Workflow.Model, preload: ^preload)
-    |> Repo.get!(id)
+    Repo.get!(Workflow.Model, id)
+    |> Repo.preload(preload)
   end
 
   def get_tool_ref!(id, preload \\ []) do
-    from(tool_ref in Workflow.ToolRefModel, preload: ^preload)
-    |> Repo.get!(id)
+    Repo.get!(Workflow.ToolRefModel, id)
+    |> Repo.preload(preload)
   end
 
   def get_item(id, preload \\ []) do
-    from(item in Workflow.ItemModel, preload: ^preload)
-    |> Repo.get(id)
+    Repo.get(Workflow.ItemModel, id)
+    |> Repo.preload(preload)
   end
 
   def get_item!(id, preload \\ []) do
-    from(item in Workflow.ItemModel, preload: ^preload)
-    |> Repo.get!(id)
+    Repo.get!(Workflow.ItemModel, id)
+    |> Repo.preload(preload)
   end
 
   def get_item_by_tool(%{id: id} = tool, preload \\ []) do
-    field = Workflow.ToolRefModel.tool_id_field(tool)
-    get_item_by_tool!(field, id, preload)
+    get_item_by_tool!(Mica.Tools.type_of(tool), id, preload)
   end
 
   def get_item_by_tool_ref(tool_ref, preload \\ [])
@@ -63,31 +62,22 @@ defmodule Systems.Workflow.Public do
 
   def get_item_by_tool_ref(tool_ref_id, preload) do
     from(item in Workflow.ItemModel,
-      where: item.tool_ref_id == ^tool_ref_id,
-      preload: ^preload
+      where: item.tool_ref_id == ^tool_ref_id
     )
     |> Repo.one()
+    |> Repo.preload(preload)
   end
 
-  def get_item_by_tool!(field, tool_id, preload \\ [])
-
-  def get_item_by_tool!(field, tool_id, preload) when is_atom(field) do
-    get_item_by_tool!([field], tool_id, preload)
-  end
-
-  def get_item_by_tool!([hd | tl] = _keys, tool_id, preload) when is_integer(tool_id) do
-    query =
-      from(item in Workflow.ItemModel,
-        inner_join: tool_ref in Workflow.ToolRefModel,
-        on: tool_ref.id == item.tool_ref_id,
-        where: field(tool_ref, ^hd) == ^tool_id,
-        preload: ^preload
-      )
-
-    Enum.reduce(tl, query, fn key, query ->
-      query |> or_where([tool_ref], field(tool_ref, ^key) == ^tool_id)
-    end)
+  @doc "The workflow item that holds the tool of `type` (a `Mica.Tool` type) and `tool_id`."
+  def get_item_by_tool!(type, tool_id, preload \\ [])
+      when is_atom(type) and is_integer(tool_id) do
+    from(item in Workflow.ItemModel,
+      inner_join: tool_ref in Workflow.ToolRefModel,
+      on: tool_ref.id == item.tool_ref_id,
+      where: tool_ref.tool_type == ^type and tool_ref.tool_id == ^tool_id
+    )
     |> Repo.one!()
+    |> Repo.preload(preload)
   end
 
   def add_item(workflow_id, %{} = item, director, user) when is_integer(workflow_id) do

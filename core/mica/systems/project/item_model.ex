@@ -23,9 +23,11 @@ defmodule Systems.Project.ItemModel do
     field(:name, :string)
     field(:project_path, {:array, :integer})
     # code-registry: the registered `Mica.ProjectItem` type and the target's id, kept
-    # equal to the per-type column below by the `registry_sync` trigger. Read from release 2 on.
-    field(:item_type, Mica.ProjectItem.Type)
-    field(:item_id, :id)
+    # equal to the per-type column below by the `registry_sync` trigger. Read back
+    # after every write, because the trigger, not the changeset, sets them while the
+    # per-type columns are still written.
+    field(:item_type, Mica.ProjectItem.Type, read_after_writes: true)
+    field(:item_id, :id, read_after_writes: true)
     belongs_to(:node, Project.NodeModel)
     belongs_to(:storage_endpoint, Storage.EndpointModel)
     belongs_to(:assignment, Assignment.Model)

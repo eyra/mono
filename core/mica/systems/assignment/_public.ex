@@ -30,13 +30,13 @@ defmodule Systems.Assignment.Public do
   @min_expiration_timeout 30
 
   def get!(id, preload \\ []) do
-    from(a in Assignment.Model, preload: ^preload)
-    |> Repo.get!(id)
+    Repo.get!(Assignment.Model, id)
+    |> Repo.preload(preload)
   end
 
   def get(id, preload \\ []) do
-    from(a in Assignment.Model, preload: ^preload)
-    |> Repo.get(id)
+    Repo.get(Assignment.Model, id)
+    |> Repo.preload(preload)
   end
 
   def get_by_content_page(%Content.PageModel{} = page, preload \\ []) do
@@ -55,8 +55,8 @@ defmodule Systems.Assignment.Public do
   def funded?(%Assignment.Model{}), do: false
 
   def get_workflow!(id, preload \\ []) do
-    from(a in Workflow.Model, preload: ^preload)
-    |> Repo.get!(id)
+    Repo.get!(Workflow.Model, id)
+    |> Repo.preload(preload)
   end
 
   def list_by_crew(crew, preload \\ [])
@@ -64,8 +64,9 @@ defmodule Systems.Assignment.Public do
   def list_by_crew(%{id: crew_id}, preload), do: list_by_crew(crew_id, preload)
 
   def list_by_crew(crew_id, preload) when is_number(crew_id) do
-    from(a in Assignment.Model, where: a.crew_id == ^crew_id, preload: ^preload)
+    from(a in Assignment.Model, where: a.crew_id == ^crew_id)
     |> Repo.all()
+    |> Repo.preload(preload)
   end
 
   # A participant who is also a tester of the crew has two role rows: one assignment.
@@ -111,20 +112,20 @@ defmodule Systems.Assignment.Public do
   def get_by_tool_ref(%Workflow.ToolRefModel{id: id}, preload), do: get_by_tool_ref(id, preload)
 
   def get_by_tool_ref(tool_ref_id, preload) do
-    query_by_tool_ref(tool_ref_id, preload)
+    query_by_tool_ref(tool_ref_id)
     |> Repo.one()
+    |> Repo.preload(preload)
   end
 
   def get_by_tool(tool, preload \\ [])
 
   def get_by_tool(%{id: id} = tool, preload) do
-    field_name = Workflow.ToolRefModel.tool_id_field(tool)
-
-    query_by_tool(field_name, id, preload)
+    query_by_tool(Mica.Tools.type_of(tool), id)
     |> Repo.one()
+    |> Repo.preload(preload)
   end
 
-  def query_by_tool(field_name, id, preload) do
+  def query_by_tool(type, id) do
     from(assignment in Assignment.Model,
       join: workflow in Workflow.Model,
       on: workflow.id == assignment.workflow_id,
@@ -132,20 +133,18 @@ defmodule Systems.Assignment.Public do
       on: workflow_item.workflow_id == workflow.id,
       join: tool_ref in Workflow.ToolRefModel,
       on: tool_ref.id == workflow_item.tool_ref_id,
-      where: field(tool_ref, ^field_name) == ^id,
-      preload: ^preload
+      where: tool_ref.tool_type == ^type and tool_ref.tool_id == ^id
     )
   end
 
-  def query_by_tool_ref(tool_ref_id, preload) do
+  def query_by_tool_ref(tool_ref_id) do
     from(assignment in Assignment.Model,
       join: workflow in Workflow.Model,
       on: workflow.id == assignment.workflow_id,
       join: workflow_item in Workflow.ItemModel,
       on: workflow_item.workflow_id == workflow.id,
       join: tool_ref in Workflow.ToolRefModel,
-      on: tool_ref.id == ^tool_ref_id,
-      preload: ^preload
+      on: tool_ref.id == ^tool_ref_id
     )
   end
 
