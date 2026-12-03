@@ -74,9 +74,9 @@ defmodule Frameworks.Pixel.ModalView do
   @allowed_styles [:max, :full, :page, :compact]
 
   # Modal presets - common aspect combinations
-  # Note: :max and :full both use full width but different padding/controls
-  # :max = minimal padding (p-4 lg:p-8), close button only
-  # :full = large padding (p-4 xl:p-20), toolbar
+  # Note: :max and :full both use full width and padding, but different controls
+  # :max = close button only
+  # :full = toolbar
   @presets %{
     max: [controls: :close, width: :max, height: :full],
     full: [controls: :tools, width: :full, height: :full],
@@ -129,8 +129,7 @@ defmodule Frameworks.Pixel.ModalView do
   }
 
   # Width classes
-  # :max = truly full width with minimal padding (p-4 lg:p-8)
-  # :full = full width with larger padding (p-4 xl:p-20)
+  # :max and :full = full width, with a small margin to the screen edge up to 2xl
   # others = max-width with full width fallback for small screens
   @width_classes %{
     narrow: "w-full max-w-[500px]",
@@ -155,12 +154,11 @@ defmodule Frameworks.Pixel.ModalView do
   }
 
   # Padding classes per width type
-  # :max = minimal padding for maximum content area
-  # :full = larger padding for comfortable viewing
+  # :max and :full = small margin up to very large screens (2xl), the large one from there
   # others = standard padding
   @padding_classes %{
-    max: "p-4 lg:p-8",
-    full: "p-4 xl:p-20",
+    max: "p-4 2xl:p-20",
+    full: "p-4 2xl:p-20",
     wide: "p-4 sm:px-10 sm:py-20",
     medium: "p-4 sm:px-10 sm:py-20",
     narrow: "px-4 sm:px-10"
@@ -244,7 +242,7 @@ defmodule Frameworks.Pixel.ModalView do
       <div class={"relative flex flex-col w-full bg-white rounded shadow-floating #{@frame.inner_height_class} pt-8 pb-8"}>
         <.header {@frame.header} modal={@modal} />
 
-        <div class={"flex-1 px-8 #{if @frame.scrollable do "overflow-y-scroll" else "" end}"}>
+        <div class={"flex-1 px-8 #{if @frame.scrollable do "overflow-y-auto" else "" end}"}>
           <.element {Map.from_struct(@modal.element)} socket={@socket} />
         </div>
 
@@ -310,19 +308,19 @@ defmodule Frameworks.Pixel.ModalView do
   def max(assigns) do
     ~H"""
     <div class="flex flex-row items-center justify-center w-full h-full">
-      <div class={"modal-max p-4 lg:p-8 w-full h-full"}>
-        <div class={"relative flex flex-col w-full bg-white rounded shadow-floating h-full pt-8 sm:pb-8"}>
+      <div class={"modal-max p-4 2xl:p-20 w-full h-full"}>
+        <div class={"relative flex flex-col w-full bg-white rounded shadow-floating h-full p-4 2xl:p-8"}>
           <%!-- HEADER --%>
-          <div class="shrink-0 px-8">
+          <div class="shrink-0">
             <div class="flex flex-row">
               <div class="flex-grow">
-                <.title3 modal={@modal} />
+                <.title3 :if={Keyword.get(@modal.element.options, :title)} modal={@modal} />
               </div>
               <Button.dynamic {close_icon_button(@modal)} />
             </div>
           </div>
           <%!-- BODY --%>
-          <div class="h-ftesull overflow-y-scroll scrollbar-hidden px-8">
+          <div data-testid="modal-body" class="flex-1 min-h-0 overflow-y-auto scrollbar-hidden">
             <.element {Map.from_struct(@modal.element)} socket={@socket} />
           </div>
         </div>
@@ -338,18 +336,18 @@ defmodule Frameworks.Pixel.ModalView do
   def full(assigns) do
     ~H"""
     <div class="flex flex-row items-center justify-center w-full h-full">
-    <div class={"modal-full p-4 xl:p-20 w-full h-full"}>
-      <div class={"relative flex flex-col w-full bg-white rounded shadow-floating h-full pt-4 sm:pt-8 overflow-hidden"}>
+    <div class={"modal-full p-4 2xl:p-20 w-full h-full"}>
+      <div class={"relative flex flex-col w-full bg-white rounded shadow-floating h-full p-4 2xl:p-8 overflow-hidden"}>
           <%!-- HEADER --%>
           <%!-- OPTIONAL LIGHT GREY TITLE THAT DESCRIBES THE CONTEXT OF THE MODAL --%>
-          <div :if={Keyword.get(@modal.element.options, :header)} class="px-4 sm:px-8">
+          <div :if={Keyword.get(@modal.element.options, :header)}>
             <Text.title6 color="text-grey2">
               <%= Keyword.get(@modal.element.options, :header) %>
             </Text.title6>
             <.spacing value="XS" />
           </div>
           <%!-- BODY --%>
-          <div class="relative flex-1 overflow-y-scroll px-4 sm:px-8 overscroll-contain overflow-visible">
+          <div data-testid="modal-body" class="relative flex-1 min-h-0 overflow-y-auto overscroll-contain">
             <.element {Map.from_struct(@modal.element)} socket={@socket} />
           </div>
           <%!-- TOOLBAR --%>
@@ -357,6 +355,7 @@ defmodule Frameworks.Pixel.ModalView do
             <.live_component
               module={Toolbar}
               id="modal_toolbar"
+              padding=""
               close_button={close_icon_label_button(@modal)}
               mobile_close_button={close_icon_button(@modal)}
               buttons={@toolbar_buttons}
@@ -377,7 +376,7 @@ defmodule Frameworks.Pixel.ModalView do
       <div class={"modal-page w-[960px] p-4 sm:px-10 sm:py-20 h-full"}>
         <div class={"flex flex-col w-full bg-white rounded shadow-floating h-full pt-4 sm:pt-8"}>
           <%!-- BODY --%>
-          <div class="h-full overflow-y-scroll px-8">
+          <div class="h-full overflow-y-auto px-8">
             <.element {Map.from_struct(@modal.element)} socket={@socket} />
           </div>
            <%!-- TOOLBAR --%>
@@ -414,7 +413,7 @@ defmodule Frameworks.Pixel.ModalView do
             <Button.dynamic {close_icon_button(@modal)} />
           </div>
           <%!-- BODY --%>
-          <div class="h-full overflow-y-scroll px-8">
+          <div class="h-full overflow-y-auto px-8">
             <.element {Map.from_struct(@modal.element)} socket={@socket} />
           </div>
         </div>

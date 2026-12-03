@@ -12,6 +12,8 @@ defmodule Frameworks.Pixel.Toolbar do
   def update(%{id: id, buttons: buttons} = assigns, socket) do
     close_button = Map.get(assigns, :close_button)
     mobile_close_button = Map.get(assigns, :mobile_close_button)
+    # A host that pads its content itself, such as a modal, passes ""
+    padding = Map.get(assigns, :padding, "px-4 sm:px-8")
 
     {
       :ok,
@@ -20,7 +22,8 @@ defmodule Frameworks.Pixel.Toolbar do
         id: id,
         buttons: buttons,
         close_button: close_button,
-        mobile_close_button: mobile_close_button
+        mobile_close_button: mobile_close_button,
+        padding: padding
       )
       |> update_toolbar_buttons()
     }
@@ -66,7 +69,7 @@ defmodule Frameworks.Pixel.Toolbar do
   def render(assigns) do
     ~H"""
     <div data-testid="toolbar" class="w-full h-full bg-white">
-      <div class="px-4 sm:px-8">
+      <div class={@padding}>
         <.line />
         <div class="flex flex-row w-full h-[56px] gap-4 sm:gap-8">
           <.close_button

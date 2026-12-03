@@ -42,10 +42,14 @@ defmodule Systems.Assignment.ToolViewFactory do
     LiveNest.Modal.prepare_live_view(
       modal_id,
       view_module,
-      style: :full,
+      style: modal_style(tool),
       session: [live_context: task_context]
     )
   end
+
+  # A Feldspar app fills the modal and lays itself out: only a close button, no toolbar
+  defp modal_style(%Systems.Feldspar.ToolModel{}), do: :max
+  defp modal_style(_tool), do: :full
 
   # Naming convention: Replace "ToolModel" suffix with "ToolView"
   defp tool_model_to_view_module(tool_module) do
