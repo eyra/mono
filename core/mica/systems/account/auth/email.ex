@@ -27,6 +27,7 @@ defmodule Systems.Account.Auth.Email do
   alias Ecto.Multi
   alias Frameworks.UserCheck
   alias Frameworks.Signal
+  alias Systems.Fund
 
   @doc """
   Registers a user via email-first signup.
@@ -93,11 +94,18 @@ defmodule Systems.Account.Auth.Email do
   end
 
   @doc """
-  Hard-deletes the user. Cascade deletes the satellite row.
+  Hard-deletes the user. The database deletes the rows that belong to the user
+  (such as this satellite) and detaches their financial records (pay-ins,
+  payouts, donations), which the bookkeeping keeps. Refuses while a payout or
+  donation is still in flight, as finishing it needs the user.
   Use for GDPR opt-out requests.
   """
   def opt_out(%User{} = user) do
-    Repo.delete(user)
+    if Fund.Public.money_in_flight?(user) do
+      {:error, :money_in_flight}
+    else
+      Repo.delete(user)
+    end
   end
 
   defp validate_format(email) do

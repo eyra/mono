@@ -998,6 +998,19 @@ defmodule Systems.Fund.Public do
     end
   end
 
+  @doc """
+  Whether the user has money on the move: an unresolved payout, or a donation
+  whose charge is still pending. Their records need the user until it settles.
+  """
+  def money_in_flight?(%Account.User{id: user_id}) do
+    find_unresolved_payout(user_id) != nil or pending_donation?(user_id)
+  end
+
+  defp pending_donation?(user_id) do
+    from(d in Fund.DonationModel, where: d.user_id == ^user_id and d.status == :pending)
+    |> Repo.exists?()
+  end
+
   # A :failed payout is still unresolved only if its funds moved; without a
   # commit it reverted its own lock and its rewards are back in :approved.
   defp find_unresolved_payout(user_id) do
