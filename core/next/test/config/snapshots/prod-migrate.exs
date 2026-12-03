@@ -46,6 +46,7 @@
      [
        adapter: Bamboo.SesAdapter,
        default_from_email: {"APP_NAME", "no-reply@APP_MAIL_DOMAIN"},
+       deliver_later_strategy: Systems.Email.TaskStrategy,
        domain: "APP_DOMAIN"
      ]},
     {Systems.Payment.Provider.OPP,

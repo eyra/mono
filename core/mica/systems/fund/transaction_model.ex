@@ -5,6 +5,8 @@ defmodule Systems.Fund.TransactionModel do
 
   alias Systems.Account
   alias Systems.Fund
+  alias Systems.License
+  alias Systems.Org
 
   @statuses [:pending, :completed, :failed]
 
@@ -18,6 +20,9 @@ defmodule Systems.Fund.TransactionModel do
 
     belongs_to(:user, Account.User)
     belongs_to(:target_fund, Fund.Model)
+    # What the pay-in rests on (`License.Public.check/4`).
+    belongs_to(:license, License.Model)
+    belongs_to(:org_membership, Org.MembershipModel)
 
     timestamps()
   end

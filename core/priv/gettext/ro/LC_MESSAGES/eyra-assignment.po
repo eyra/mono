@@ -829,3 +829,11 @@ msgstr "Sarcina %{index} din %{count}"
 #, elixir-autogen, elixir-format
 msgid "task_steps.start.button"
 msgstr "Începe"
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.body"
+msgstr "Dacă aveți întrebări, contactați cercetătorul care v-a invitat."
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.title"
+msgstr "Această sarcină nu mai este disponibilă pentru dumneavoastră"
