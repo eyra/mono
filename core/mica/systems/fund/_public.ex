@@ -414,6 +414,7 @@ defmodule Systems.Fund.Public do
 
   def approve_reward(%Multi{} = multi, %Fund.RewardModel{status: :rejected} = reward) do
     multi
+    |> Multi.run(:approve_user, fn repo, _ -> lock_reward_user(repo, reward) end)
     |> Multi.run(:approve_guard, fn repo, _ ->
       %{fund: fund, amount: amount} = Repo.preload(reward, fund: [:currency, :available])
       check_available_balance(repo, fund, amount)
@@ -427,6 +428,19 @@ defmodule Systems.Fund.Public do
     multi
     |> approve_payment_step(reward)
     |> cas_approve_step(reward, [:reserved, :pending_approval], [])
+  end
+
+  # Reopening a rejected reward writes no row that refers to its user, so unlike
+  # starting a reward, payout or donation it doesn't hold a deletion of that user
+  # off by itself. This lock does: an opt-out (`Account.Auth.Email.opt_out/1`)
+  # waits for it and then sees the reward approved, or deleted the user first.
+  defp lock_reward_user(repo, %Fund.RewardModel{user_id: user_id}) do
+    from(user in Account.User, where: user.id == ^user_id, lock: "FOR KEY SHARE")
+    |> repo.one()
+    |> case do
+      nil -> {:error, :user_not_found}
+      user -> {:ok, user}
+    end
   end
 
   defp check_available_balance(repo, %Fund.Model{currency: %{type: :legal}} = fund, amount) do
