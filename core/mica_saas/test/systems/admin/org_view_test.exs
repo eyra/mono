@@ -132,6 +132,25 @@ defmodule MicaSaas.Systems.Admin.OrgViewTest do
       refute render(view) =~ "Manage members"
     end
 
+    test "the yellow New members banner has a black Manage members button",
+         %{conn: conn, user: user, org: org, context: context} do
+      Systems.NextAction.Public.create_next_action(
+        user,
+        Systems.Org.NextActions.AddDomainMembers,
+        key: "org:#{org.id}",
+        params: %{org_id: org.id, org_name: "Test Org", domains: "test-domain.test"}
+      )
+
+      {:ok, view, _html} =
+        live_isolated(conn, Admin.OrgView, session: %{"live_context" => context})
+
+      assert has_element?(
+               view,
+               ".bg-tertiary .prism-button.prism-button--primary.prism-button--neutral",
+               "Manage members"
+             )
+    end
+
     test "shows the research-institute tag", %{
       conn: conn,
       user: admin,
