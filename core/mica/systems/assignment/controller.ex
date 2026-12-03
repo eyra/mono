@@ -8,6 +8,7 @@ defmodule Systems.Assignment.Controller do
 
   alias MicaWeb.UI.Timestamp
   alias Frameworks.Concept
+  alias Frameworks.Utility.ZipDownload
   alias Systems.Assignment
   alias Systems.Crew
   alias Systems.Workflow
@@ -29,16 +30,19 @@ defmodule Systems.Assignment.Controller do
     %{id: id, crew: crew} =
       assignment = Assignment.Public.get_by(:workflow_id, workflow_id, [:crew])
 
-    Crew.Public.get_member(crew, user)
-    |> then(&task_identifier(assignment, item, &1))
-    |> then(&Crew.Public.get_task(crew, &1))
-    |> Crew.Public.complete_task!()
+    with %Crew.MemberModel{} = member <- Crew.Public.get_member(crew, user),
+         identifier = task_identifier(assignment, item, member),
+         %Crew.TaskModel{} = task <- Crew.Public.get_task(crew, identifier) do
+      Crew.Public.complete_task!(task)
 
-    # Small delay to allow modal to close before redirect completes
-    Process.sleep(100)
+      # Small delay to allow modal to close before redirect completes
+      Process.sleep(100)
 
-    conn
-    |> redirect(to: ~m"/assignment/#{id}")
+      conn
+      |> redirect(to: ~m"/assignment/#{id}")
+    else
+      nil -> Assignment.ErrorHTML.participant_task_unavailable(conn)
+    end
   end
 
   def invite(conn, %{"id" => id}), do: participate(conn, id)
@@ -82,7 +86,7 @@ defmodule Systems.Assignment.Controller do
   defp export_setup(conn, assignment, branch_name, folder) do
     case Assignment.SetupExporter.stream(assignment, branch_name, folder) do
       {:ok, stream} ->
-        Packmatic.Conn.send_chunked(stream, conn, "#{export_name(branch_name)}.zip")
+        ZipDownload.send_chunked(stream, conn, "#{export_name(branch_name)}.zip")
 
       {:error, :invalid_manifest} ->
         service_unavailable(conn)

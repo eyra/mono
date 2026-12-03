@@ -1,5 +1,7 @@
 defmodule Systems.Assignment.CrewPage do
   use MicaWeb, :routed_live_view
+  # Before the composer's hooks build the view model, which passes it to the task views
+  on_mount({MicaWeb.Live.Hook.Platform, __MODULE__})
   use MicaWeb.Layouts.Stripped.Composer
 
   import LiveNest.HTML

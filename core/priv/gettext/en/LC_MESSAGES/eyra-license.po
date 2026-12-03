@@ -22,3 +22,11 @@ msgstr "You don't have the %{license} license. Ask support for it through the he
 #, elixir-autogen, elixir-format
 msgid "reason.no_research_institute"
 msgstr "You're not a member of a research institute. Ask support through the helpdesk to add you."
+
+#, elixir-autogen, elixir-format
+msgid "refusal.title.pay_in"
+msgstr "You can't pay in yet"
+
+#, elixir-autogen, elixir-format
+msgid "refusal.title.publish"
+msgstr "You can't publish this now"

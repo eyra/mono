@@ -127,6 +127,10 @@ config :mica, Mica.ImageCatalog.Unsplash,
 
 config :mica, image_catalog: Mica.ImageCatalog.Unsplash
 
+# One random signing key per run, for tokens handed to other parties (see
+# Systems.Account.Auth.SigningKey); a deployment sets SIGNING_KEY instead (config/runtime.exs).
+config :mica, Systems.Account.Auth.SigningKey, keys: :generated
+
 config :mica, Systems.Email.Mailer,
   adapter: Bamboo.LocalAdapter,
   default_from_email: "no-reply@example.com"

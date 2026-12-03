@@ -817,3 +817,11 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "task_steps.start.button"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.body"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.title"
+msgstr ""

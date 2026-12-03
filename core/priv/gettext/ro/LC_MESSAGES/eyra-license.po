@@ -22,3 +22,11 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "reason.no_research_institute"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "refusal.title.pay_in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "refusal.title.publish"
+msgstr ""
