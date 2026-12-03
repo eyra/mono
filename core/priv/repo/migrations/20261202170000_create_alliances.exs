@@ -31,6 +31,9 @@ defmodule Mica.Repo.Migrations.CreateAlliances do
       add(:jti, :string, null: false)
       add(:alliance_id, references(:alliances, on_delete: :delete_all), null: false)
       add(:task_id, references(:crew_tasks, on_delete: :delete_all), null: false)
+      # The participant: a launch names them by the Alliance's `sub`, so it goes, with its
+      # results, when their account goes
+      add(:user_id, references(:users, on_delete: :delete_all), null: false)
       add(:sub, :string, null: false)
       add(:questionnaire_id, :string, null: false)
       add(:expires_at, :utc_datetime, null: false)
@@ -39,6 +42,7 @@ defmodule Mica.Repo.Migrations.CreateAlliances do
 
     create(unique_index(:alliance_launches, [:jti]))
     create(index(:alliance_launches, [:task_id]))
+    create(index(:alliance_launches, [:user_id]))
     create(index(:alliance_launches, [:alliance_id]))
 
     create table(:alliance_results) do

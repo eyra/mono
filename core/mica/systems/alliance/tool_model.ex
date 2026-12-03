@@ -80,11 +80,13 @@ defmodule Systems.Alliance.ToolModel do
     tool
     |> cast(params, [:director, :alliance_id, :questionnaire_id])
     |> cast(params, @fields)
+    |> validate_length(:questionnaire_id, max: 255)
   end
 
   def changeset(tool, params) do
     tool
     |> cast(params, @fields ++ [:questionnaire_id])
+    |> validate_length(:questionnaire_id, max: 255)
   end
 
   def validate(changeset) do

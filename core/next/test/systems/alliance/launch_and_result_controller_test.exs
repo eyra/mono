@@ -72,7 +72,12 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
     claims
   end
 
-  defp result_token(%SigningKey{kid: kid, private_key_pem: pem}, launch_claims, status) do
+  defp result_token(
+         %SigningKey{kid: kid, private_key_pem: pem},
+         launch_claims,
+         status,
+         extra \\ %{}
+       ) do
     %{"jti" => launch, "sub" => sub, "questionnaire_id" => questionnaire_id} = launch_claims
     now = System.os_time(:second)
     header = %{"alg" => "ES256", "kid" => kid, "typ" => "questionnaire-result+jwt"}
@@ -88,6 +93,8 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
       "iat" => now,
       "exp" => now + 300
     }
+
+    claims = Map.merge(claims, extra)
 
     input = b64(Jason.encode!(header)) <> "." <> b64(Jason.encode!(claims))
     [entry] = :public_key.pem_decode(pem)
@@ -105,6 +112,21 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
   defp task(%Crew.TaskModel{id: id}), do: Repo.get!(Crew.TaskModel, id)
 
   describe "GET /alliance/launch/:tool_id" do
+    test "doesn't launch while the assignment is offline", %{
+      conn: conn,
+      tool: %{id: tool_id},
+      task: task,
+      assignment: assignment
+    } do
+      assignment |> Ecto.Changeset.change(status: :offline) |> Repo.update!()
+
+      assert conn |> get("/alliance/launch/#{tool_id}") |> html_response(200) =~
+               "no longer available"
+
+      assert Repo.all(Alliance.LaunchModel) == []
+      assert task(task).started_at == nil
+    end
+
     test "redirects to the Alliance with a launch token for the participant", %{
       conn: conn,
       tool: tool
@@ -191,6 +213,26 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
   end
 
   describe "POST /api/alliance/results" do
+    test "answers 400, not 500, to a jti too long to store", %{
+      conn: conn,
+      tool: tool,
+      task: task,
+      host_key: host_key
+    } do
+      claims = launch_claims(conn, tool)
+
+      token =
+        result_token(host_key, claims, "completed", %{"jti" => String.duplicate("j", 3_200)})
+
+      conn =
+        NextWeb.ConnCase.build_conn()
+        |> put_req_header("content-type", "application/jwt")
+        |> post("/api/alliance/results", token)
+
+      assert conn.status == 400
+      assert task(task).status == :pending
+    end
+
     test "records a result posted as application/jwt and answers 204", %{
       conn: conn,
       tool: tool,

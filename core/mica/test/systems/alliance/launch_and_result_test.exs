@@ -4,6 +4,7 @@ defmodule Systems.Alliance.LaunchAndResultTest do
   alias Assent.JWTAdapter.AssentJWT
   alias Mica.Factories
   alias Mica.Repo
+  alias Systems.Account
   alias Systems.Account.Auth.Centerdata
   alias Systems.Account.Auth.SigningKey
   alias Systems.Alliance
@@ -220,6 +221,23 @@ defmodule Systems.Alliance.LaunchAndResultTest do
       assert {:error, :task_ended} = Alliance.Public.launch(ctx.tool, task, ctx.user, @context)
     end
 
+    test "marks the task started", ctx do
+      launch!(ctx)
+
+      assert %Crew.TaskModel{started_at: %NaiveDateTime{}} = Repo.reload!(ctx.task)
+    end
+
+    test "refuses a task that a result ended after it was read, and leaves it as it ended",
+         ctx do
+      ended = Crew.Public.complete_task!(ctx.task)
+
+      assert {:error, :task_ended} =
+               Alliance.Public.launch(ctx.tool, ctx.task, ctx.user, @context)
+
+      assert Repo.reload!(ctx.task).started_at == ended.started_at
+      assert Repo.aggregate(Alliance.LaunchModel, :count) == 0
+    end
+
     test "returns no_signing_key when Next has no key", ctx do
       Mica.Env.put(SigningKey, keys: [])
 
@@ -382,6 +400,53 @@ defmodule Systems.Alliance.LaunchAndResultTest do
       assert {:ok, %{status: :completed}} = Alliance.Public.record_result(token, @issuer)
     end
 
+    test "refuses a jti longer than 1024 bytes without raising", ctx do
+      token = result_token(ctx.host_key, launch!(ctx), %{"jti" => String.duplicate("j", 3_200)})
+
+      assert {:error, :malformed} = Alliance.Public.record_result(token, @issuer)
+      assert task_status(ctx.task) == :pending
+    end
+
+    test "accepts aud as a list that holds Next's issuer", ctx do
+      token = result_token(ctx.host_key, launch!(ctx), %{"aud" => [@issuer]})
+
+      assert {:ok, %{status: :completed}} = Alliance.Public.record_result(token, @issuer)
+    end
+
+    test "refuses aud as a list without Next's issuer", ctx do
+      token = result_token(ctx.host_key, launch!(ctx), %{"aud" => ["https://other.example"]})
+
+      assert {:error, :audience} = Alliance.Public.record_result(token, @issuer)
+    end
+
+    test "accepts exp as a number with a fraction", ctx do
+      exp = System.os_time(:second) + 300.5
+      token = result_token(ctx.host_key, launch!(ctx), %{"exp" => exp})
+
+      assert {:ok, %{status: :completed}} = Alliance.Public.record_result(token, @issuer)
+    end
+
+    test "emits the Monitor's telemetry of the task's completion once it committed", ctx do
+      test = self()
+      handler = "alliance-monitor-#{System.unique_integer([:positive])}"
+
+      :telemetry.attach(
+        handler,
+        [:monitor, :event, :count],
+        fn _name, _value, meta, _ ->
+          send(test, {:monitor, meta})
+        end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler) end)
+
+      {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, launch!(ctx)), @issuer)
+
+      assert_received {:monitor, %{"topic" => "finished", "workflow_item" => _}}
+      assert_received {:monitor, %{"topic" => "finished", "assignment" => _}}
+    end
+
     test "of two final results for two launches of one task, the first ends it", ctx do
       first = launch!(ctx)
       second = launch!(ctx)
@@ -479,6 +544,20 @@ defmodule Systems.Alliance.LaunchAndResultTest do
 
     test "refuses text that isn't a token" do
       assert {:error, :malformed} = Alliance.Public.record_result("not.a.token", @issuer)
+    end
+  end
+
+  describe "deleting the participant's account" do
+    test "deletes their launches and results, with the Alliance's sub", ctx do
+      {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, launch!(ctx)), @issuer)
+
+      # Account.Auth.Email.opt_out/1 can't delete a user with a features row yet (a bug on
+      # develop of its own), so the test removes it first
+      Repo.delete_all(from(f in Account.FeaturesModel, where: f.user_id == ^ctx.user.id))
+      {:ok, _} = Account.Auth.Email.opt_out(ctx.user)
+
+      assert Repo.aggregate(Alliance.LaunchModel, :count) == 0
+      assert Repo.aggregate(Alliance.ResultModel, :count) == 0
     end
   end
 end

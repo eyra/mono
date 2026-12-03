@@ -17,4 +17,6 @@ defmodule Systems.Alliance.System do
   end
 
   def signal_handlers, do: [Systems.Alliance.Switch]
+
+  def children, do: [Systems.Alliance.KeySet.Fetcher]
 end

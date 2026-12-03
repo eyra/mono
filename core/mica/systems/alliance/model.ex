@@ -6,6 +6,8 @@ defmodule Systems.Alliance.Model do
 
   - `identity_provider`: the sign-in method (`Systems.Account.Auth.Methods`) whose `sub` the
     platform knows its members by; Next launches only participants who signed in with it.
+    It must be a configured provider with a satellite (a `sub` of its own); that it is the
+    platform's own sign-in is up to whoever registers the Alliance.
   - `launch_url`: where Next sends a participant, one for all of the platform's questionnaires.
   - `audience`: the `aud` of a launch token, chosen by the platform.
   - `issuer`: the `iss` of the platform's result tokens.
@@ -17,6 +19,7 @@ defmodule Systems.Alliance.Model do
   use Ecto.Schema
   import Ecto.Changeset
 
+  alias Systems.Account
   alias Systems.Org
 
   @type t :: %__MODULE__{}
@@ -36,16 +39,28 @@ defmodule Systems.Alliance.Model do
 
   @fields ~w(name identity_provider launch_url audience issuer result_jwks_url result_jwks)a
   @required_fields ~w(name identity_provider launch_url audience issuer)a
+  @string_fields ~w(name identity_provider launch_url audience issuer result_jwks_url)a
 
   def changeset(alliance, attrs) do
     alliance
     |> cast(attrs, @fields)
     |> validate_required(@required_fields)
+    |> validate_lengths()
+    |> validate_identity_provider()
     |> validate_url(:launch_url)
     |> validate_url(:result_jwks_url)
     |> validate_result_keys()
     |> unique_constraint(:issuer)
     |> unique_constraint(:audience)
+  end
+
+  defp validate_lengths(changeset) do
+    Enum.reduce(@string_fields, changeset, &validate_length(&2, &1, max: 255))
+  end
+
+  defp validate_identity_provider(changeset) do
+    providers = Enum.map(Account.Auth.Methods.satellite_providers(), &Atom.to_string/1)
+    validate_inclusion(changeset, :identity_provider, providers)
   end
 
   defp validate_url(changeset, field) do
@@ -55,6 +70,9 @@ defmodule Systems.Alliance.Model do
       if allowed_url?(url, schemes), do: [], else: [{field, "must be an https URL"}]
     end)
   end
+
+  @doc "Whether `url` may be one of an Alliance's URLs: https, and http only where allowed."
+  def allowed_url?(url) when is_binary(url), do: allowed_url?(url, schemes())
 
   defp allowed_url?(url, schemes) do
     case URI.new(url) do

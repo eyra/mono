@@ -3,10 +3,14 @@ defmodule Systems.Alliance.KeySet do
   The public keys that verify an Alliance's result tokens: the JWK Set Eyra stored for it,
   or the one it publishes at `result_jwks_url`.
 
-  A published set is fetched once and kept for 5 minutes. An unknown `kid` fetches it
-  again, so a rotated key works at once. Fetches are limited to one at a time and at most
-  one a minute per Alliance on each node, however many tokens arrive at once, and a failed
-  fetch keeps the last good keys.
+  A published set is fetched once and kept for 5 minutes. A key in it is used at once,
+  also once the set is older: that only starts a refresh in the background, so a result
+  never waits for a fetch of a set that has its key. An unknown `kid` fetches the set again
+  and waits for that fetch, so a rotated key works at once. Fetches are limited to one at a
+  time and at most one a minute per Alliance on each node, however many tokens arrive at
+  once (`KeySet.Fetcher`); everyone waiting for a fetch gets its outcome as soon as it
+  ends. A failed fetch keeps the last good keys. The fetch follows up to 3 redirects, each
+  to a URL an Alliance may have (https outside development and tests).
   """
 
   alias Systems.Alliance
@@ -14,6 +18,8 @@ defmodule Systems.Alliance.KeySet do
   @max_age_seconds 300
   @retry_after_seconds 60
   @timeout_ms 5_000
+  @max_redirects 3
+  @redirects [301, 302, 303, 307, 308]
 
   @doc "The JWK with `kid` for `alliance`, or `:error`."
   @spec key(Alliance.Model.t() | map(), String.t()) :: {:ok, map()} | :error
@@ -22,9 +28,25 @@ defmodule Systems.Alliance.KeySet do
 
   def key(%Alliance.Model{id: id, result_jwks_url: url}, kid)
       when is_binary(url) and is_binary(kid) do
-    with :error <- find(current_keys(id, url), kid) do
-      find(refresh(id, url), kid)
+    case cached_key(id, url, kid) do
+      {:ok, jwk} -> {:ok, jwk}
+      :error -> find(Alliance.KeySet.Fetcher.refresh(id, url), kid)
     end
+  end
+
+  # A key in the kept set is used at once; a set older than 5 minutes is refreshed meanwhile
+  defp cached_key(id, url, kid) do
+    with %{keys: keys, fetched_at: fetched_at} when is_integer(fetched_at) <- cached(id, url),
+         {:ok, jwk} <- find(keys, kid) do
+      refresh_when_old(id, url, fetched_at)
+      {:ok, jwk}
+    else
+      _ -> :error
+    end
+  end
+
+  defp refresh_when_old(id, url, fetched_at) do
+    if age(fetched_at) >= @max_age_seconds, do: Alliance.KeySet.Fetcher.refresh_later(id, url)
   end
 
   defp find(keys, kid) do
@@ -34,23 +56,10 @@ defmodule Systems.Alliance.KeySet do
     end
   end
 
-  defp current_keys(id, url) do
-    case cached(id, url) do
-      %{keys: keys, fetched_at: fetched_at} when is_integer(fetched_at) ->
-        if age(fetched_at) < @max_age_seconds, do: keys, else: refresh(id, url)
-
-      _ ->
-        refresh(id, url)
-    end
-  end
-
-  # One refresh at a time per Alliance on this node; a request that waited for another
-  # refresh uses its outcome, since that attempt is less than a minute old.
-  defp refresh(id, url) do
-    :global.trans({{__MODULE__, id, url}, self()}, fn -> refresh_unlocked(id, url) end, [node()])
-  end
-
-  defp refresh_unlocked(id, url) do
+  @doc false
+  # The keys after a refresh: a fetch, unless the last attempt is less than a minute old.
+  # `KeySet.Fetcher` runs it, one at a time per Alliance.
+  def refresh(id, url) do
     case cached(id, url) do
       %{keys: keys, attempted_at: attempted_at} ->
         if age(attempted_at) < @retry_after_seconds, do: keys, else: fetch_and_keep(id, url)
@@ -60,12 +69,21 @@ defmodule Systems.Alliance.KeySet do
     end
   end
 
+  @doc false
+  # The keys as they are, for a caller that couldn't wait for a refresh
+  def cached_keys(id, url) do
+    case cached(id, url) do
+      %{keys: keys} -> keys
+      nil -> []
+    end
+  end
+
   defp fetch_and_keep(id, url) do
     now = System.monotonic_time(:second)
     previous = cached(id, url) || %{keys: [], fetched_at: nil}
 
     entry =
-      case fetch(url) do
+      case fetch(url, @max_redirects) do
         {:ok, keys} -> %{keys: keys, fetched_at: now, attempted_at: now}
         :error -> Map.put(previous, :attempted_at, now)
       end
@@ -74,14 +92,38 @@ defmodule Systems.Alliance.KeySet do
     entry.keys
   end
 
-  defp fetch(url) do
-    with {:ok, %HTTPoison.Response{status_code: 200, body: body}} <-
-           HTTPoison.get(url, [{"accept", "application/json"}],
-             timeout: @timeout_ms,
-             recv_timeout: @timeout_ms
-           ),
-         {:ok, %{"keys" => keys}} when is_list(keys) <- Jason.decode(body) do
-      {:ok, keys}
+  defp fetch(url, redirects) do
+    case HTTPoison.get(url, [{"accept", "application/json"}],
+           timeout: @timeout_ms,
+           recv_timeout: @timeout_ms
+         ) do
+      {:ok, %HTTPoison.Response{status_code: 200, body: body}} ->
+        decode(body)
+
+      {:ok, %HTTPoison.Response{status_code: status, headers: headers}}
+      when status in @redirects and redirects > 0 ->
+        with {:ok, next} <- redirect_url(url, headers) do
+          fetch(next, redirects - 1)
+        end
+
+      _ ->
+        :error
+    end
+  end
+
+  defp decode(body) do
+    case Jason.decode(body) do
+      {:ok, %{"keys" => keys}} when is_list(keys) -> {:ok, keys}
+      _ -> :error
+    end
+  end
+
+  defp redirect_url(url, headers) do
+    with {_name, location} <-
+           Enum.find(headers, fn {name, _value} -> String.downcase(name) == "location" end),
+         next = url |> URI.merge(location) |> URI.to_string(),
+         true <- Alliance.Model.allowed_url?(next) do
+      {:ok, next}
     else
       _ -> :error
     end
@@ -94,4 +136,90 @@ defmodule Systems.Alliance.KeySet do
   def cache_key(id, url), do: {__MODULE__, id, url}
 
   defp age(at), do: System.monotonic_time(:second) - at
+end
+
+defmodule Systems.Alliance.KeySet.Fetcher do
+  @moduledoc """
+  Runs `KeySet.refresh/2` one at a time per Alliance on this node. A caller asks for a
+  refresh and waits for it; one that asks while that Alliance's refresh runs waits for the
+  same one, and every waiting caller gets its keys the moment it ends.
+  """
+  use GenServer
+
+  alias Systems.Alliance.KeySet
+
+  # A fetch takes at most a few timeouts of 5 seconds; a caller that waited this long gets
+  # the keys as they are
+  @wait_ms 20_000
+
+  def start_link(_opts), do: GenServer.start_link(__MODULE__, %{}, name: __MODULE__)
+
+  @doc "The keys after a refresh of `url`'s set, once it ends."
+  def refresh(id, url) do
+    GenServer.call(__MODULE__, {:refresh, id, url}, @wait_ms)
+  catch
+    :exit, _reason -> KeySet.cached_keys(id, url)
+  end
+
+  @doc "Starts a refresh of `url`'s set, unless one runs, without waiting for it."
+  def refresh_later(id, url), do: GenServer.cast(__MODULE__, {:refresh, id, url})
+
+  @impl true
+  def init(refreshes), do: {:ok, refreshes}
+
+  @impl true
+  def handle_call({:refresh, id, url}, from, refreshes),
+    do: {:noreply, refresh(refreshes, {id, url}, [from])}
+
+  @impl true
+  def handle_cast({:refresh, id, url}, refreshes),
+    do: {:noreply, refresh(refreshes, {id, url}, [])}
+
+  # The refresh ends with its keys, or, when it crashed, with the keys as they are
+  @impl true
+  def handle_info({:refreshed, key, keys}, refreshes), do: {:noreply, reply(refreshes, key, keys)}
+
+  def handle_info({:DOWN, _monitor, :process, _pid, :normal}, refreshes),
+    do: {:noreply, refreshes}
+
+  def handle_info({:DOWN, monitor, :process, _pid, _reason}, refreshes) do
+    case Enum.find(refreshes, fn {_key, {running, _waiting}} -> running == monitor end) do
+      {{id, url} = key, _refresh} ->
+        {:noreply, reply(refreshes, key, KeySet.cached_keys(id, url))}
+
+      nil ->
+        {:noreply, refreshes}
+    end
+  end
+
+  defp refresh(refreshes, key, callers) do
+    case Map.fetch(refreshes, key) do
+      {:ok, {monitor, waiting}} ->
+        Map.put(refreshes, key, {monitor, callers ++ waiting})
+
+      :error ->
+        Map.put(refreshes, key, {start(key), callers})
+    end
+  end
+
+  defp start({id, url} = key) do
+    server = self()
+
+    {_pid, monitor} =
+      spawn_monitor(fn -> send(server, {:refreshed, key, KeySet.refresh(id, url)}) end)
+
+    monitor
+  end
+
+  defp reply(refreshes, key, keys) do
+    case Map.pop(refreshes, key) do
+      {{monitor, waiting}, refreshes} ->
+        Process.demonitor(monitor, [:flush])
+        Enum.each(waiting, &GenServer.reply(&1, keys))
+        refreshes
+
+      {nil, refreshes} ->
+        refreshes
+    end
+  end
 end

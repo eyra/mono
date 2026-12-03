@@ -15,8 +15,24 @@ defmodule Systems.Alliance.ModelTest do
 
   setup do
     configured = Mica.Env.get(Alliance.Model)
-    on_exit(fn -> Mica.Env.put(Alliance.Model, configured) end)
+    account = Application.get_env(:mica, :account)
+
+    on_exit(fn ->
+      Mica.Env.put(Alliance.Model, configured)
+
+      if account,
+        do: Application.put_env(:mica, :account, account),
+        else: Application.delete_env(:mica, :account)
+    end)
+
     Mica.Env.put(Alliance.Model, allow_http: false)
+
+    Application.put_env(:mica, :account,
+      auth_methods: %{
+        centerdata: %{provider: true, satellite: true},
+        email: %{provider: false, satellite: true}
+      }
+    )
   end
 
   defp errors(attrs) do
@@ -42,5 +58,18 @@ defmodule Systems.Alliance.ModelTest do
     Mica.Env.put(Alliance.Model, allow_http: true)
 
     assert errors(%{launch_url: "http://localhost:4100/launch"}) == []
+  end
+
+  test "refuses an identity provider that isn't configured" do
+    assert :identity_provider in errors(%{identity_provider: "centredata"})
+  end
+
+  test "refuses a sign-in method that isn't a provider" do
+    assert :identity_provider in errors(%{identity_provider: "email"})
+  end
+
+  test "refuses a launch URL longer than its column" do
+    long = "https://quest.example.org/" <> String.duplicate("a", 250)
+    assert :launch_url in errors(%{launch_url: long})
   end
 end

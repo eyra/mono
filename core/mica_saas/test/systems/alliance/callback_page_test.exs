@@ -56,8 +56,8 @@ defmodule MicaSaas.Systems.Alliance.CallbackPageTest do
     org = Factories.insert!(:org_node, %{identifier: ["alliance", "callback"]})
 
     alliance =
-      %Alliance.Model{org: org}
-      |> Alliance.Model.changeset(%{
+      Repo.insert!(%Alliance.Model{
+        org: org,
         name: "Quest",
         identity_provider: "centerdata",
         launch_url: "https://quest.example.org/launch",
@@ -65,7 +65,6 @@ defmodule MicaSaas.Systems.Alliance.CallbackPageTest do
         issuer: "https://quest.example.org",
         result_jwks_url: "https://quest.example.org/.well-known/jwks.json"
       })
-      |> Repo.insert!()
 
     tool = tool |> Ecto.Changeset.change(alliance_id: alliance.id) |> Repo.update!()
     member = Factories.insert!(:crew_member, %{crew: crew, user: user})
