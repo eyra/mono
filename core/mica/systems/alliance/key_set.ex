@@ -93,9 +93,12 @@ defmodule Systems.Alliance.KeySet do
   end
 
   defp fetch(url, redirects) do
+    # A set is fetched at most once a minute per Alliance: a fresh connection each time, so
+    # no pooled one outlives the server it was opened to
     case HTTPoison.get(url, [{"accept", "application/json"}],
            timeout: @timeout_ms,
-           recv_timeout: @timeout_ms
+           recv_timeout: @timeout_ms,
+           hackney: [pool: false]
          ) do
       {:ok, %HTTPoison.Response{status_code: 200, body: body}} ->
         decode(body)
