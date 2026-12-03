@@ -172,6 +172,40 @@ defmodule Next.Systems.Account.NativeHandoffTest do
       assert_mobile_session(redeem_conn, user_id)
     end
 
+    test "Centerdata: the app session records that Centerdata started it", %{conn: conn} do
+      with_oidc(Account.Auth.Centerdata,
+        base_url: "https://messpanel.test.centerdata.nl",
+        userinfo: %{
+          "sub" => "native-2",
+          "email" => unique_email("panel"),
+          "email_verified" => true
+        }
+      )
+
+      conn = start(conn, "centerdata")
+      conn = conn |> recycle() |> get("/auth/centerdata")
+      callback_conn = conn |> recycle() |> get("/auth/centerdata/callback?code=test")
+      redeem_conn = callback_conn |> assert_app_callback(:token) |> redeem(@code_verifier)
+
+      assert Account.Public.session_sign_in_method(get_session(redeem_conn, :user_token)) ==
+               "centerdata"
+    end
+
+    test "Centerdata in the browser: the session records that Centerdata started it", %{
+      conn: conn
+    } do
+      with_oidc(Account.Auth.Centerdata,
+        base_url: "https://messpanel.test.centerdata.nl",
+        userinfo: %{"sub" => "web-1", "email" => unique_email("panel"), "email_verified" => true}
+      )
+
+      conn = get(conn, "/auth/centerdata")
+      callback_conn = conn |> recycle() |> get("/auth/centerdata/callback?code=test")
+
+      assert Account.Public.session_sign_in_method(get_session(callback_conn, :user_token)) ==
+               "centerdata"
+    end
+
     test "an account moved to the provider is handed over after the user confirms", %{
       conn: conn
     } do

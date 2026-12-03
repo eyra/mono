@@ -9,6 +9,7 @@ defmodule Systems.Assignment.ToolViewFactory do
   """
 
   use Gettext, backend: MicaWeb.Gettext
+  use MicaWeb, :verified_routes
 
   alias Frameworks.Concept.LiveContext
   alias Systems.Workflow
@@ -57,6 +58,19 @@ defmodule Systems.Assignment.ToolViewFactory do
     |> Module.split()
     |> List.update_at(-1, fn name -> String.replace(name, "ToolModel", "ToolView") end)
     |> Module.concat()
+  end
+
+  # Alliance tool with an Alliance: Start goes to Next's launch route, which signs the launch
+  # at the moment of the click and redirects to the Alliance (Systems.Alliance.LaunchController)
+  defp extend_context_for_tool(
+         %Systems.Alliance.ToolModel{id: id, alliance_id: alliance_id},
+         _tool_ref,
+         context
+       )
+       when not is_nil(alliance_id) do
+    description = dgettext("eyra-alliance", "tool.description")
+
+    LiveContext.extend(context, %{url: ~m"/alliance/launch/#{id}", description: description})
   end
 
   # Alliance tool: add url (with participant) and description

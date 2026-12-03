@@ -14,7 +14,7 @@ Outside parties bring participants and questionnaires to Next assignments, on th
 - a **panel** owns a pool of research participants (its **members**);
 - a **survey host** runs the questionnaire software a member fills in.
 
-A survey host in this contract is always also the panel of the members it serves: it identifies them by the `sub` of its own sign-in, which only it knows. Centerdata is both, with the LISS panel and its survey software Quest. In Next's code a survey host is an **Alliance** (`Systems.Alliance`): an external platform Next sends participants to and gets them back from. Survey tools without their own sign-in, such as Qualtrics, are Alliances of the plain kind: an unsigned link, outside this contract.
+A survey host in this contract is always also the panel of the members it serves: it identifies them by the `sub` of its own sign-in, which only it knows. Centerdata is both, with the LISS panel and its survey software Quest. In Next's code a survey host is an **Alliance** (`Systems.Alliance`): an external platform Next sends participants to and gets them back from. Survey tools that aren't a panel, such as Qualtrics, have no members of their own: they are Alliances of the plain kind, an unsigned link, outside this contract.
 
 Next defines one contract for each role, and every partner implements the same contract. How a partner implements its side — which systems, which internal APIs — is its own business; Next only sees the interfaces below.
 
@@ -135,7 +135,7 @@ A JWT signed by Next with an asymmetric key (`ES256` or `RS256`). Its header car
 ### 3.3 What the survey host checks
 
 1. The header: `alg` is `ES256` or `RS256` — never `none` or an `HS*` algorithm, whatever the token says — and `typ` is `questionnaire-launch+jwt`. The host ignores any `jku`, `x5u`, `jwk` or `x5c` header: it takes keys only from Next's key set.
-2. The signature, against the key in Next's key set with the header's `kid`. The host fetches the key set from Next's issuer as configured at the host (`<issuer>/.well-known/jwks.json`), never from a URL built from the token's own `iss`; it caches the set and fetches it again for an unknown `kid`.
+2. The signature, against the key in Next's key set with the header's `kid`. The host fetches the key set from Next's issuer as configured at the host (`<issuer>/.well-known/jwks.json`), never from a URL built from the token's own `iss`; it caches the set and fetches it again for an unknown `kid`, at most once a minute, so tokens with made-up key IDs can't make it hammer Next. The host keeps Next's set for at most 5 minutes before fetching it again, and uses a set it fetched more than 15 minutes ago for nothing, also while fetching fails: a key Next removed from its set stops working at the host within 15 minutes (the same limits Next applies to the host's keys, §4.1).
 3. `iss` is Next's issuer and `aud` is the host's own audience.
 4. `exp` has not passed (allow at most 30 seconds of clock skew).
 5. `jti` has not been used before (keep used IDs until `exp` plus the 30 seconds of clock skew).
@@ -169,7 +169,7 @@ A JWT signed by the survey host with one of its result keys, using an asymmetric
 Next checks, in this order:
 
 1. The header, by the same rules as §3.3: `ES256` or `RS256`, `typ` `questionnaire-result+jwt`, no keys from the header.
-2. The signature, against the result keys of the host whose issuer is `iss`. Next keeps a published key set for 5 minutes; a `kid` it doesn't know makes it fetch the set again, at most once a minute per host.
+2. The signature, against the result keys of the host whose issuer is `iss`. Next keeps a published key set for 5 minutes; a `kid` it doesn't know makes it fetch the set again, at most once a minute per host. When a fetch fails, Next keeps using the set it last fetched, but for at most 15 minutes after that fetch: a key the host removed from its set stops being accepted within 15 minutes, also while Next can't reach the set. Results that arrive while Next has no usable set are refused; the host's webhook retries (§4.4) deliver them once the set can be fetched again.
 3. `aud` is Next's issuer and `exp` has not passed (30 seconds of clock skew).
 4. `launch` is a launch Next issued **to this host**, for this `sub` and this `questionnaire_id`. A result from another host for the same launch is rejected.
 5. A result Next already has for this `launch` and `status` is acknowledged as it is, without the next check.
@@ -225,9 +225,9 @@ A per-host setting under which Next posts `launch_token` to the launch URL from 
 
 ## Reference survey host
 
-Next provides a reference survey host: a minimal questionnaire, with a test sign-in of its own, that implements interfaces 2 to 4 — it signs participants in, verifies the launch token, shows a few questions, and returns a signed result by redirect and webhook. It is the counterpart of Next's conformance tests, a demonstration, and a working example for makers of survey software.
+Next provides a reference survey host: a minimal questionnaire, with a test sign-in of its own, that implements interfaces 2 to 4 — it signs participants in, verifies the launch token, shows a few questions, and returns a signed result by redirect and webhook. It is the counterpart of Next's conformance tests, a demonstration, and a working example for makers of survey software. Its code and a table of which part of this contract each module shows are in [`next/test/support/reference_survey_host`](../../../next/test/support/reference_survey_host/README.md).
 
-Survey tools without their own sign-in, or that can't implement interfaces 3 and 4, are linked through Next's plain questionnaire task (a URL with Next's participant ID and a callback), without the guarantees of this contract.
+Survey tools that aren't a panel, and survey hosts that can't implement interfaces 3 and 4, are linked through Next's plain questionnaire task (a URL with Next's participant ID and a callback), without the guarantees of this contract.
 
 ## What a panel implements
 

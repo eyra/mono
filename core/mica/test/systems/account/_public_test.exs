@@ -294,6 +294,38 @@ defmodule Systems.Account.PublicTest do
     end
   end
 
+  describe "session_sign_in_method/1" do
+    setup do
+      %{user: Factories.insert!(:member)}
+    end
+
+    test "is the provider that started a browser session", %{user: user} do
+      token = Account.Public.generate_user_session_token(user, :browser, "centerdata")
+
+      assert Account.Public.session_sign_in_method(token) == "centerdata"
+    end
+
+    test "is the provider that started a mobile session", %{user: user} do
+      token = Account.Public.generate_user_session_token(user, :mobile, "centerdata")
+
+      assert Account.Public.session_sign_in_method(token) == "centerdata"
+    end
+
+    test "is nil for a session started another way", %{user: user} do
+      token = Account.Public.generate_user_session_token(user)
+
+      assert Account.Public.session_sign_in_method(token) == nil
+    end
+
+    test "is nil for an unknown token" do
+      assert Account.Public.session_sign_in_method(:crypto.strong_rand_bytes(32)) == nil
+    end
+
+    test "is nil without a token" do
+      assert Account.Public.session_sign_in_method(nil) == nil
+    end
+  end
+
   describe "get_user_by_session_token/1" do
     setup do
       user = Factories.insert!(:member)

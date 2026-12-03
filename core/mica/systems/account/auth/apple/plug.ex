@@ -53,6 +53,9 @@ defmodule Systems.Account.Auth.Apple.CallbackPlug do
 
   defp log_in_user(config, conn, user, first_time?) do
     log_in_user = Keyword.get(config, :log_in_user, &Systems.Account.UserAuth.log_in_user/3)
-    log_in_user.(conn, user, first_time?)
+
+    conn
+    |> Systems.Account.SignInHandoff.put_sign_in_method(:apple)
+    |> log_in_user.(user, first_time?)
   end
 end

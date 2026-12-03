@@ -131,6 +131,9 @@ config :mica, image_catalog: Mica.ImageCatalog.Unsplash
 # Systems.Account.Auth.SigningKey); a deployment sets SIGNING_KEY instead (config/runtime.exs).
 config :mica, Systems.Account.Auth.SigningKey, keys: :generated
 
+# A local survey host runs on http; a deployment registers https URLs only
+config :mica, Systems.Alliance.Model, allow_http: true
+
 config :mica, Systems.Email.Mailer,
   adapter: Bamboo.LocalAdapter,
   default_from_email: "no-reply@example.com"

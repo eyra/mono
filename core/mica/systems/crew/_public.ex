@@ -155,7 +155,27 @@ defmodule Systems.Crew.Public do
     update_task(task, %{started_at: Timestamp.naive_now()}, :started)
   end
 
-  def complete_task(%Crew.TaskModel{status: status, started_at: started_at} = task) do
+  @doc """
+  Completes a pending task, for every participant-driven completion: a tool that reports
+  it done, a callback page, a click. A task at an Alliance is refused
+  (`{:error, :signed_result_required}`): only the result the Alliance signed completes it,
+  through `complete_task(task, :signed_result)` from `Systems.Alliance.Public.record_result/2`.
+  Every way to complete a task comes through here, so no page or event can complete such a
+  task without a verified result.
+  """
+  def complete_task(%Crew.TaskModel{} = task) do
+    if Systems.Alliance.Public.signed_result_required?(task),
+      do: {:error, :signed_result_required},
+      else: complete_task(task, :signed_result)
+  end
+
+  @doc false
+  # The completion itself: from `complete_task/1`, or for a result an Alliance signed and
+  # Next verified (`Systems.Alliance.Public.record_result/2`)
+  def complete_task(
+        %Crew.TaskModel{status: status, started_at: started_at} = task,
+        :signed_result
+      ) do
     timestamp = Timestamp.naive_now()
 
     case status do
@@ -181,6 +201,15 @@ defmodule Systems.Crew.Public do
         {:ok, %{crew_task: task}}
     end
   end
+
+  @doc """
+  Ends a pending task without completing it: the participant can't start it again, and it
+  doesn't count as finished. A task that isn't pending stays as it is.
+  """
+  def make_task_unavailable(%Crew.TaskModel{status: :pending} = task),
+    do: update_task(task, %{status: :unavailable}, :unavailable)
+
+  def make_task_unavailable(%Crew.TaskModel{} = task), do: {:ok, %{crew_task: task}}
 
   def complete_task!(%Crew.TaskModel{} = task) do
     case Crew.Public.complete_task(task) do
