@@ -225,7 +225,7 @@ A per-host setting under which Next posts `launch_token` to the launch URL from 
 
 ## Reference survey host
 
-Next provides a reference survey host: a minimal questionnaire, with a test sign-in of its own, that implements interfaces 2 to 4 — it signs participants in, verifies the launch token, shows a few questions, and returns a signed result by redirect and webhook. It is the counterpart of Next's conformance tests, a demonstration, and a working example for makers of survey software.
+Next provides a reference survey host: a minimal questionnaire, with a test sign-in of its own, that implements interfaces 2 to 4 — it signs participants in, verifies the launch token, shows a few questions, and returns a signed result by redirect and webhook. It is the counterpart of Next's conformance tests, a demonstration, and a working example for makers of survey software. Its code and a table of which part of this contract each module shows are in [`next/test/support/reference_survey_host`](../../../next/test/support/reference_survey_host/README.md).
 
 Survey tools without their own sign-in, or that can't implement interfaces 3 and 4, are linked through Next's plain questionnaire task (a URL with Next's participant ID and a callback), without the guarantees of this contract.
 
