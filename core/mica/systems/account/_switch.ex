@@ -3,7 +3,6 @@ defmodule Systems.Account.Switch do
   import Ecto.Changeset
 
   alias Systems.{
-    Email,
     NextAction,
     Org
   }
@@ -51,14 +50,17 @@ defmodule Systems.Account.Switch do
 
   @impl true
   def intercept({:user, :created}, %{user: user}) do
-    Email.Factory.account_created(user)
-    |> Email.Public.deliver_later()
+    Account.UserNotifier.deliver_account_created(user)
 
     # Sync NextActions for org owners whose domains match this new user
     Org.Public.sync_next_actions_for_new_user(user)
 
     :ok
   end
+
+  # For a SaaS to act on (such as giving a profile); Mica itself does nothing with it.
+  @impl true
+  def intercept({:user, :provider_signed_in}, _message), do: :ok
 
   # An OPP bank-account/merchant webhook reports a KYC change. Re-render the
   # participant's "Uitbetalingen" tab so the status badge flips without a reload.

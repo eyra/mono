@@ -1,0 +1,32 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, elixir-autogen, elixir-format
+msgid "reason.license_ended"
+msgstr "Je licentie %{license} is afgelopen. Vraag support via de helpdesk om hem te verlengen."
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_license"
+msgstr "Je hebt de licentie %{license} niet. Vraag hem aan bij support via de helpdesk."
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_research_institute"
+msgstr "Je bent geen lid van een onderzoeksinstituut. Vraag support via de helpdesk om je toe te voegen."
+
+#, elixir-autogen, elixir-format
+msgid "refusal.title.pay_in"
+msgstr "Je kunt nog geen pay-in doen"
+
+#, elixir-autogen, elixir-format
+msgid "refusal.title.publish"
+msgstr "Je kunt dit nu niet publiceren"

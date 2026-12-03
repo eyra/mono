@@ -78,7 +78,8 @@ defmodule Mica.RuntimeConfig do
 
   @doc """
   Mailer options: Mailgun when `MAILGUN_API_KEY` is set, otherwise Amazon SES
-  (with the keys and region from `s3/1`).
+  (with the keys and region from `s3/1`). Both send `deliver_later` emails
+  through `Systems.Email.TaskStrategy`.
 
   Options: `:name` and `:domain` of the app, `:mail_domain` to send from and
   `:mailgun_base_uri`.
@@ -92,7 +93,8 @@ defmodule Mica.RuntimeConfig do
         [
           adapter: Bamboo.SesAdapter,
           domain: Keyword.fetch!(opts, :domain),
-          default_from_email: {name, noreply}
+          default_from_email: {name, noreply},
+          deliver_later_strategy: Systems.Email.TaskStrategy
         ]
 
       api_key ->
@@ -102,7 +104,8 @@ defmodule Mica.RuntimeConfig do
           api_key: api_key,
           domain: Keyword.fetch!(opts, :mail_domain),
           default_from_email: "#{name} <#{noreply}>",
-          hackney_opts: [recv_timeout: :timer.minutes(1)]
+          hackney_opts: [recv_timeout: :timer.minutes(1)],
+          deliver_later_strategy: Systems.Email.TaskStrategy
         ]
     end
   end

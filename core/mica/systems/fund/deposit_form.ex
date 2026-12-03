@@ -12,14 +12,15 @@ defmodule Systems.Fund.DepositForm do
 
   # Initial update
   @impl true
-  def update(%{id: id, fund: fund, target: target}, socket) do
+  def update(%{id: id, fund: fund, user: user}, socket) do
     {
       :ok,
       socket
       |> assign(
         id: id,
         fund: fund,
-        target: target
+        user: user,
+        error: nil
       )
       |> init_changeset()
       |> init_buttons()
@@ -72,11 +73,14 @@ defmodule Systems.Fund.DepositForm do
     end
   end
 
-  defp make_deposit(%{assigns: %{fund: fund}} = socket, deposit) do
-    case Fund.Public.make_test_deposit(fund, deposit) do
+  defp make_deposit(%{assigns: %{fund: fund, user: user}} = socket, deposit) do
+    case Fund.Public.make_test_deposit(fund, deposit, user) do
       {:ok, _} ->
         socket |> send_event(:parent, "deposit_saved")
         socket
+
+      {:error, :no_bank_account} ->
+        socket |> assign(error: dgettext("eyra-fund", "deposit.error.no_bank_account"))
 
       {:error, error} ->
         socket |> assign(error: error)
@@ -88,7 +92,7 @@ defmodule Systems.Fund.DepositForm do
   # data(error, :any, default: nil)
 
   attr(:fund, :map, required: true)
-  attr(:target, :any)
+  attr(:user, :map, required: true)
 
   @impl true
   def render(assigns) do

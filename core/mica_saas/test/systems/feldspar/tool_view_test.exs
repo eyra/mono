@@ -1,11 +1,13 @@
 defmodule MicaSaas.Systems.Feldspar.ToolViewTest do
   use MicaSaasWeb.ConnCase, async: false
   import Phoenix.LiveViewTest
+  import ExUnit.CaptureLog
   import Frameworks.Signal.TestHelper
 
-  alias Mica.Repo
   alias Frameworks.Concept.LiveContext
-  alias Systems.{Feldspar, Workflow}
+  alias Mica.Repo
+  alias Systems.{Assignment, Crew, Feldspar, Monitor, Workflow}
+  alias Systems.Assignment.CrewPageToolViewHelper
 
   setup %{conn: conn} = test_context do
     isolate_signals()
@@ -173,6 +175,126 @@ defmodule MicaSaas.Systems.Feldspar.ToolViewTest do
     render_hook(view, "start", %{attempt_id: Ecto.UUID.generate()})
 
     refute has_element?(view, "iframe")
+  end
+
+  describe "when the app ends" do
+    @iphone "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 NextApp/1.4.0 iOS"
+
+    setup %{context: context} do
+      # The test config logs errors only
+      level = Logger.level()
+      Logger.configure(level: :warning)
+      on_exit(fn -> Logger.configure(level: level) end)
+
+      assignment = Assignment.Factories.create_assignment(31, 0, :online)
+
+      item =
+        Factories.insert!(:workflow_item, %{workflow: assignment.workflow, title: "Donate"})
+
+      %{current_user: user} = context.data
+      Assignment.Public.add_participant!(assignment, user)
+      {:ok, public_id} = Assignment.Public.participant_id(assignment, user)
+
+      context =
+        LiveContext.extend(context, %{
+          assignment_id: assignment.id,
+          workflow_item_id: item.id,
+          participant: public_id,
+          platform: :ios
+        })
+
+      %{
+        context: context,
+        assignment: assignment,
+        item: item,
+        user: user
+      }
+    end
+
+    test "without a donation, logs a warning that names no participant", %{
+      conn: conn,
+      context: context,
+      assignment: assignment,
+      item: item,
+      user: user
+    } do
+      for _ <- 1..2, do: Monitor.Public.log({item, :started, user})
+      Monitor.Public.log({item, :started, Factories.insert!(:member)})
+      view = conn |> mount_tool_view(context) |> tap(&start/1)
+
+      log = capture_log(fn -> exit_app(view, 0) end)
+
+      # The whole line, so nothing else (no participant, user or crew task) is in it
+      assert Regex.scan(~r/\[Feldspar\.NoDonation\][^\n]*/, log) == [
+               [
+                 "[Feldspar.NoDonation] Task ended without a donation, " <>
+                   "assignment_id=#{assignment.id} task=#{item.id} platform=ios started_24h=2"
+               ]
+             ]
+    end
+
+    # Only the crew page, the root view, can read the user agent; the tool view is nested in it
+    test "on the crew page, the tool view gets the platform from the request", %{
+      conn: conn,
+      context: context,
+      user: user
+    } do
+      conn = Plug.Conn.put_req_header(conn, "user-agent", @iphone)
+      {:ok, conn: conn, user: user} = login(user, %{conn: conn})
+      assignment = CrewPageToolViewHelper.create_assignment(context.data.tool_ref, user)
+      {:ok, crew_page, _html} = live(conn, ~m"/assignment/#{assignment.id}")
+      tool_view = find_tool_view(crew_page)
+      start(tool_view)
+
+      assert capture_log(fn -> exit_app(tool_view, 0) end) =~ "platform=ios"
+    end
+
+    test "after a donation, logs nothing", %{conn: conn, context: context, item: item, user: user} do
+      Feldspar.Public.log_donated(item, user)
+      view = conn |> mount_tool_view(context) |> tap(&start/1)
+
+      refute capture_log(fn -> exit_app(view, 0) end) =~ "Feldspar.NoDonation"
+    end
+
+    test "a donation from another participant doesn't count", %{
+      conn: conn,
+      context: context,
+      item: item
+    } do
+      Feldspar.Public.log_donated(item, Factories.insert!(:member))
+      view = conn |> mount_tool_view(context) |> tap(&start/1)
+
+      assert capture_log(fn -> exit_app(view, 0) end) =~ "Feldspar.NoDonation"
+    end
+
+    test "with a non-zero exit code, logs nothing", %{conn: conn, context: context} do
+      view = conn |> mount_tool_view(context) |> tap(&start/1)
+
+      refute capture_log(fn -> exit_app(view, 1) end) =~ "Feldspar.NoDonation"
+    end
+
+    test "for a tester, logs nothing", %{
+      conn: conn,
+      context: context,
+      assignment: assignment,
+      user: user
+    } do
+      Crew.Public.apply_member_with_role(assignment.crew, user, :tester)
+      view = conn |> mount_tool_view(context) |> tap(&start/1)
+
+      refute capture_log(fn -> exit_app(view, 0) end) =~ "Feldspar.NoDonation"
+    end
+  end
+
+  defp find_tool_view(view) do
+    Enum.find_value(live_children(view), fn
+      %{module: Feldspar.ToolView} = child -> child
+      child -> find_tool_view(child)
+    end)
+  end
+
+  defp exit_app(view, code) do
+    render_hook(view, "feldspar_event", %{__type__: "CommandSystemExit", code: code, info: ""})
   end
 
   defp mount_tool_view(conn, context) do

@@ -53,6 +53,13 @@ defmodule Systems.Monitor.Queries do
     |> Repo.one()
   end
 
+  def unique_since([_ | _] = event_template, %NaiveDateTime{} = since) do
+    event_query(event_template)
+    |> where([event: event], event.inserted_at >= ^since)
+    |> select([event: event], count(event.identifier, :distinct))
+    |> Repo.one()
+  end
+
   def sum([_ | _] = event_template) do
     result =
       event_query(event_template)

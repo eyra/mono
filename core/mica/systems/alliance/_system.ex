@@ -12,7 +12,7 @@ defmodule Systems.Alliance.System do
 
   def grants do
     [
-      {Systems.Alliance.CallbackPage, [:owner]}
+      {Systems.Alliance.CallbackPage, [:member]}
     ]
   end
 

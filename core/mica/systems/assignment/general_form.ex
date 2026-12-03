@@ -79,13 +79,21 @@ defmodule Systems.Assignment.GeneralForm do
 
   # Only the fields this form shows; other info fields have their own forms.
   @impl true
-  def handle_event("save", %{"info_model" => attrs}, %{assigns: %{entity: entity}} = socket) do
+  def handle_event(
+        "save",
+        %{"info_model" => attrs},
+        %{assigns: %{entity: entity, content_flags: content_flags}} = socket
+      ) do
     {
       :noreply,
       socket
-      |> save(entity, :auto_save, Map.take(attrs, ["subject_count", "language"]))
+      |> save(entity, :auto_save, Map.take(attrs, editable_fields(content_flags)))
     }
   end
+
+  # With paid slots, the participant count only grows through a pay-in.
+  defp editable_fields(%{paid_slots: true}), do: ["language"]
+  defp editable_fields(_content_flags), do: ["subject_count", "language"]
 
   # Saving
 
