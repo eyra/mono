@@ -12,11 +12,20 @@ defmodule Systems.Alliance.KeySetTest do
       result_jwks_url: "http://localhost:#{bypass.port}/jwks.json"
     }
 
-  defp serve(bypass, keys, counter) do
+  defp serve(bypass, keys, counter, opts \\ []) do
     Bypass.expect(bypass, "GET", "/jwks.json", fn conn ->
+      Process.sleep(Keyword.get(opts, :delay, 0))
       Agent.update(counter, &(&1 + 1))
       Plug.Conn.resp(conn, 200, Jason.encode!(%{"keys" => keys}))
     end)
+  end
+
+  # A background refresh ends after the call that started it
+  defp await_fetches(counter, count, waits \\ 50) do
+    if Agent.get(counter, & &1) < count and waits > 0 do
+      Process.sleep(50)
+      await_fetches(counter, count, waits - 1)
+    end
   end
 
   setup do
@@ -82,10 +91,74 @@ defmodule Systems.Alliance.KeySetTest do
   test "keeps the last good keys when a refresh fails", %{bypass: bypass} do
     %{"kid" => kid} = jwk = jwk()
     alliance = alliance(bypass)
-    cache_aged(alliance, [jwk], 400)
-    Bypass.expect(bypass, "GET", "/jwks.json", &Plug.Conn.resp(&1, 500, ""))
+    cache_aged(alliance, [jwk], 120)
+    Bypass.expect_once(bypass, "GET", "/jwks.json", &Plug.Conn.resp(&1, 500, ""))
 
+    assert :error = Alliance.KeySet.key(alliance, "unknown")
     assert {:ok, ^jwk} = Alliance.KeySet.key(alliance, kid)
+  end
+
+  test "uses a known key at once while it refreshes an expired set", %{
+    bypass: bypass,
+    counter: counter
+  } do
+    %{"kid" => kid} = jwk = jwk()
+    alliance = alliance(bypass)
+    cache_aged(alliance, [jwk], 400)
+    serve(bypass, [jwk], counter, delay: 1_000)
+
+    {elapsed_us, result} = :timer.tc(fn -> Alliance.KeySet.key(alliance, kid) end)
+
+    assert {:ok, ^jwk} = result
+    assert elapsed_us < 500_000
+    await_fetches(counter, 1)
+  end
+
+  test "gives everyone waiting for an unknown kid the fetch's outcome as soon as it ends", %{
+    bypass: bypass,
+    counter: counter
+  } do
+    %{"kid" => kid} = jwk = jwk()
+    alliance = alliance(bypass)
+    cache_aged(alliance, [jwk()], 120)
+    serve(bypass, [jwk], counter, delay: 1_000)
+
+    waits =
+      1..10
+      |> Enum.map(fn _ ->
+        Process.sleep(20)
+        Task.async(fn -> :timer.tc(fn -> Alliance.KeySet.key(alliance, kid) end) end)
+      end)
+      |> Task.await_many(5_000)
+
+    assert Enum.all?(waits, &match?({_elapsed_us, {:ok, ^jwk}}, &1))
+    assert Enum.all?(waits, fn {elapsed_us, _result} -> elapsed_us < 1_400_000 end)
+    assert Agent.get(counter, & &1) == 1
+  end
+
+  test "follows a redirect to the set", %{bypass: bypass, counter: counter} do
+    %{"kid" => kid} = jwk = jwk()
+
+    Bypass.expect_once(bypass, "GET", "/jwks.json", fn conn ->
+      conn |> Plug.Conn.put_resp_header("location", "/keys/jwks.json") |> Plug.Conn.resp(302, "")
+    end)
+
+    Bypass.expect_once(bypass, "GET", "/keys/jwks.json", fn conn ->
+      Agent.update(counter, &(&1 + 1))
+      Plug.Conn.resp(conn, 200, Jason.encode!(%{"keys" => [jwk]}))
+    end)
+
+    assert {:ok, ^jwk} = Alliance.KeySet.key(alliance(bypass), kid)
+  end
+
+  test "doesn't follow a redirect to a URL an Alliance may not have", %{bypass: bypass} do
+    Bypass.expect_once(bypass, "GET", "/jwks.json", fn conn ->
+      conn
+      |> Plug.Conn.put_resp_header("location", "ftp://keys.example.org/jwks.json")
+      |> Plug.Conn.resp(302, "")
+    end)
+
+    assert :error = Alliance.KeySet.key(alliance(bypass), "any")
   end
 
   test "many tokens with an unknown kid at once fetch the set once", %{

@@ -135,7 +135,7 @@ defmodule Systems.Alliance.Public do
       when is_binary(questionnaire_id) do
     with {:ok, sub} <- sub(user, alliance),
          {:ok, token} <-
-           record_and_sign(alliance, task, sub, questionnaire_id, issuer, return_url) do
+           record_and_sign(alliance, task, user, sub, questionnaire_id, issuer, return_url) do
       {:ok, launch_url(alliance, token)}
     end
   end
@@ -166,24 +166,37 @@ defmodule Systems.Alliance.Public do
     end
   end
 
-  # No launch is kept that wasn't signed
-  defp record_and_sign(alliance, task, sub, questionnaire_id, issuer, return_url) do
-    # A function transaction, for the row lock and the rollback; nothing in it needs
-    # Observatory updates of its own (Repo.commit/2 takes a Multi)
-    # credo:disable-for-next-line Credo.Check.Warning.NoRepoTransaction
-    Repo.transaction(fn ->
-      with {:ok, launch} <- insert_launch(alliance, task, sub, questionnaire_id),
-           {:ok, token} <- sign_launch(launch, alliance, issuer, return_url) do
-        token
-      else
-        {:error, reason} -> Repo.rollback(reason)
-      end
+  # One transaction, with the task locked as `record/1` locks it: a task that a result
+  # ended meanwhile gets no launch, and a launch is kept, and the task marked started, only
+  # when it was signed. Repo.commit/2 runs the after-commit work of the started event.
+  defp record_and_sign(alliance, task, user, sub, questionnaire_id, issuer, return_url) do
+    Multi.new()
+    |> Multi.run(:task, fn _repo, _changes -> pending_task(task) end)
+    |> Multi.run(:launch, fn _repo, %{task: task} ->
+      insert_launch(alliance, task, user, sub, questionnaire_id)
     end)
+    |> Multi.run(:token, fn _repo, %{launch: launch} ->
+      sign_launch(launch, alliance, issuer, return_url)
+    end)
+    |> Multi.run(:started, fn _repo, %{task: task} -> Crew.Public.start_task(task) end)
+    |> Repo.commit()
+    |> case do
+      {:ok, %{token: token}} -> {:ok, token}
+      {:error, _step, reason, _changes} -> {:error, reason}
+    end
+  end
+
+  defp pending_task(%Crew.TaskModel{id: task_id}) do
+    case lock_task(task_id) do
+      %Crew.TaskModel{status: :pending} = task -> {:ok, task}
+      %Crew.TaskModel{} -> {:error, :task_ended}
+    end
   end
 
   defp insert_launch(
          %Alliance.Model{} = alliance,
          %Crew.TaskModel{} = task,
+         %Account.User{} = user,
          sub,
          questionnaire_id
        ) do
@@ -196,6 +209,7 @@ defmodule Systems.Alliance.Public do
     })
     |> Ecto.Changeset.put_assoc(:alliance, alliance)
     |> Ecto.Changeset.put_assoc(:task, task)
+    |> Ecto.Changeset.put_assoc(:user, user)
     |> Repo.insert()
   end
 
@@ -252,22 +266,20 @@ defmodule Systems.Alliance.Public do
 
   # One transaction, with the task locked: the result and its effect on the task are
   # recorded together, and two results for one task are applied one after the other.
+  # Repo.commit/2 runs the after-commit work of the task's completion, such as the
+  # Monitor's telemetry, once the result is committed.
   defp record(
          %{launch: %Alliance.LaunchModel{task_id: task_id} = launch, status: status} = result
        ) do
-    # A function transaction, for the row lock and the rollback (Repo.commit/2 takes a
-    # Multi); the task update inside commits its own Observatory updates
-    # credo:disable-for-next-line Credo.Check.Warning.NoRepoTransaction
-    Repo.transaction(fn ->
-      task = lock_task(task_id)
-
-      with :ok <- new_result(result),
-           {:ok, task} <- apply_status(task, status) do
-        %{launch: launch, status: status, task: task}
-      else
-        {:error, reason} -> Repo.rollback(reason)
-      end
-    end)
+    Multi.new()
+    |> Multi.run(:task, fn _repo, _changes -> {:ok, lock_task(task_id)} end)
+    |> Multi.run(:result, fn _repo, _changes -> new_result(result) end)
+    |> Multi.run(:applied, fn _repo, %{task: task} -> apply_status(task, status) end)
+    |> Repo.commit()
+    |> case do
+      {:ok, %{applied: task}} -> {:ok, %{launch: launch, status: status, task: task}}
+      {:error, _step, reason, _changes} -> {:error, reason}
+    end
   end
 
   defp lock_task(task_id),
@@ -279,7 +291,7 @@ defmodule Systems.Alliance.Public do
          %{launch: %Alliance.LaunchModel{id: launch_id}, status: status, jti: jti} = result
        ) do
     cond do
-      Repo.get_by(Alliance.ResultModel, launch_id: launch_id, status: status) -> :ok
+      Repo.get_by(Alliance.ResultModel, launch_id: launch_id, status: status) -> {:ok, :known}
       Repo.get_by(Alliance.ResultModel, jti: jti) -> {:error, :replayed}
       true -> insert_result(result)
     end
@@ -302,7 +314,7 @@ defmodule Systems.Alliance.Public do
     |> Ecto.Changeset.put_assoc(:launch, launch)
     |> Repo.insert()
     |> case do
-      {:ok, _result} -> :ok
+      {:ok, result} -> {:ok, result}
       {:error, %Ecto.Changeset{}} -> {:error, :invalid_result}
     end
   end

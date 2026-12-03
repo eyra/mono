@@ -18,6 +18,7 @@ defmodule Systems.Assignment.Public do
   alias Frameworks.Signal
 
   alias Systems.Affiliate
+  alias Systems.Alliance
   alias Systems.Assignment
   alias Systems.Account
   alias Systems.Content
@@ -892,6 +893,23 @@ defmodule Systems.Assignment.Public do
   def complete_task(%Crew.Model{} = crew, [_ | _] = identifier) do
     Crew.Public.get_task(crew, identifier)
     |> Crew.Public.complete_task!()
+  end
+
+  # A task at an Alliance completes only on a result the Alliance signed
+  # (`Alliance.Public.record_result/2`), never because someone opened a page
+  def complete_task(%Alliance.ToolModel{alliance_id: alliance_id}, %User{})
+      when not is_nil(alliance_id),
+      do: {:error, :signed_result_required}
+
+  def complete_task(tool, %User{} = user) do
+    %{crew: crew} = assignment = get_by_tool(tool, [:crew])
+    item = Workflow.Public.get_item_by_tool(tool)
+
+    with %Crew.MemberModel{} = member <- Crew.Public.get_member(crew, user),
+         identifier = Assignment.Private.task_identifier(assignment, item, member),
+         %Crew.TaskModel{status: :pending} = task <- Crew.Public.get_task(crew, identifier) do
+      Crew.Public.complete_task!(task)
+    end
   end
 
   @doc """

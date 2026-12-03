@@ -20,6 +20,8 @@ defmodule Systems.Alliance.ResultToken do
   @algorithms ["ES256", "RS256"]
   @typ "questionnaire-result+jwt"
   @skew_seconds 30
+  # Far above any generated ID, and below what the unique index on `jti` can hold
+  @max_jti_bytes 1024
 
   def skew_seconds, do: @skew_seconds
 
@@ -103,17 +105,21 @@ defmodule Systems.Alliance.ResultToken do
     end
   end
 
-  defp check_audience_and_expiry(%{"aud" => issuer, "exp" => exp}, issuer)
-       when is_integer(exp) do
-    if exp + @skew_seconds > System.os_time(:second),
-      do: {:ok, DateTime.from_unix!(exp)},
-      else: {:error, :expired}
+  # `aud` is a string or a list of strings, and `exp` any number (RFC 7519 §4.1.3, §2)
+  defp check_audience_and_expiry(%{"aud" => audience, "exp" => exp}, issuer)
+       when is_number(exp) do
+    cond do
+      not audience?(audience, issuer) -> {:error, :audience}
+      exp + @skew_seconds > System.os_time(:second) -> {:ok, DateTime.from_unix!(trunc(exp))}
+      true -> {:error, :expired}
+    end
   end
 
-  defp check_audience_and_expiry(%{"aud" => _other, "exp" => _exp}, _issuer),
-    do: {:error, :audience}
-
   defp check_audience_and_expiry(_claims, _issuer), do: {:error, :malformed}
+
+  defp audience?(issuer, issuer), do: true
+  defp audience?(audience, issuer) when is_list(audience), do: issuer in audience
+  defp audience?(_audience, _issuer), do: false
 
   defp launch(
          %{"launch" => jti, "sub" => sub, "questionnaire_id" => questionnaire_id},
@@ -145,7 +151,10 @@ defmodule Systems.Alliance.ResultToken do
 
   defp status(_claims), do: {:error, :status}
 
-  defp jti(%{"jti" => jti}) when is_binary(jti) and jti != "", do: {:ok, jti}
+  defp jti(%{"jti" => jti})
+       when is_binary(jti) and jti != "" and byte_size(jti) <= @max_jti_bytes,
+       do: {:ok, jti}
+
   defp jti(_claims), do: {:error, :malformed}
 
   defp reason(%{"reason" => reason}) when is_binary(reason), do: reason

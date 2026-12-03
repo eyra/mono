@@ -6,7 +6,6 @@ defmodule Systems.Alliance.CallbackPage do
 
   alias Frameworks.Pixel.Text
   alias Frameworks.Pixel.Button
-  alias Frameworks.Concept.Directable
 
   alias Systems.{
     Assignment,
@@ -14,17 +13,23 @@ defmodule Systems.Alliance.CallbackPage do
   }
 
   @impl true
-  def get_authorization_context(%{"id" => id}, _session, %{assigns: %{current_user: user}}) do
-    tool = Alliance.Public.get_tool!(id)
-    Directable.director(tool).authorization_context(tool, user)
-  end
-
-  @impl true
   def get_model(%{"id" => id}, _session, _socket) do
     Alliance.Public.get_tool!(id)
   end
 
+  # A task at an Alliance comes back through `/alliance/return` with a signed result; this
+  # page of the plain questionnaire link doesn't apply to it and only shows the assignment
   @impl true
+  def mount(
+        _params,
+        _session,
+        %{assigns: %{model: %Alliance.ToolModel{alliance_id: alliance_id} = tool}} = socket
+      )
+      when not is_nil(alliance_id) do
+    %Assignment.Model{id: id} = Assignment.Public.get_by_tool(tool)
+    {:ok, push_navigate(socket, to: ~m"/assignment/#{id}")}
+  end
+
   def mount(_params, _session, socket) do
     {
       :ok,
@@ -62,8 +67,10 @@ defmodule Systems.Alliance.CallbackPage do
     <.live_workspace title={@vm.hero_title} menus={@menus} modal={@modal} socket={@socket}>
       <Area.content>
         <Margin.y id={:page_top} />
-        <Text.title1><%= @vm.title %></Text.title1>
-        <.spacing value="M" />
+        <%= if @vm.title do %>
+          <Text.title1><%= @vm.title %></Text.title1>
+          <.spacing value="M" />
+        <% end %>
         <%= if @vm.state == :expired do %>
           <div>
             <Text.title3><%= dgettext("eyra-crew", "task.expired.subtitle") %></Text.title3>
