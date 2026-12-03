@@ -1,20 +1,6 @@
 defmodule Systems.Content.PageBuilder do
-  alias Systems.Content
-
   @callback set_status(socket :: Phoenix.LiveView.Socket.t(), status :: atom()) ::
               Phoenix.LiveView.Socket.t()
-
-  @doc "Shows the dialog that lists every reason publishing was refused, each with who can help."
-  def handle_publish_blocked(%{assigns: %{fabric: fabric}} = socket, reasons) do
-    child =
-      Fabric.prepare_child(fabric, :publish_blocked_view, Content.PublishBlockedView, %{
-        reasons: reasons
-      })
-
-    socket
-    |> Fabric.add_child(child)
-    |> Fabric.ModalController.show_modal(:publish_blocked_view, :compact)
-  end
 
   defmacro __using__(_) do
     quote do
@@ -28,7 +14,7 @@ defmodule Systems.Content.PageBuilder do
       def handle_publish(%{assigns: %{current_user: user}} = socket, action, target \\ %{}) do
         case Systems.License.Public.check(user, action, target) do
           {:ok, _grounds} -> set_status(socket, :online)
-          {:error, reasons} -> Content.PageBuilder.handle_publish_blocked(socket, reasons)
+          {:error, reasons} -> Systems.License.RefusalView.show(socket, action, reasons)
         end
       end
 

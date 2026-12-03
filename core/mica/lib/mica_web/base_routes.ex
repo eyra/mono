@@ -59,7 +59,7 @@ defmodule MicaWeb.BaseRoutes do
 
       scope "/", MicaWeb do
         pipe_through([:browser_base])
-        get("/.status/health", HealthController, :get)
+        get("/.status/health", HealthController, :get, log: false)
         get("/.status/wakeup", WakeupController, :get)
         get("/.status/features", FeaturesController, :get)
       end
