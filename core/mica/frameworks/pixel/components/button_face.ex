@@ -119,6 +119,7 @@ defmodule Frameworks.Pixel.Button.Face do
   attr(:label, :string, required: true)
   attr(:bg_color, :string, default: nil)
   attr(:text_color, :string, default: nil)
+  attr(:tone, :atom, default: :accent)
   attr(:loading, :boolean, default: false)
   attr(:full_width, :boolean, default: false)
 
@@ -127,6 +128,7 @@ defmodule Frameworks.Pixel.Button.Face do
     <Pixel.button
       as="div"
       variant={:primary}
+      tone={@tone}
       loading={@loading}
       class={[@full_width && "w-full", @bg_color, @text_color]}
     >
