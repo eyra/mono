@@ -112,6 +112,38 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
   defp task(%Crew.TaskModel{id: id}), do: Repo.get!(Crew.TaskModel, id)
 
   describe "GET /alliance/launch/:tool_id" do
+    test "doesn't launch a participant who hasn't signed the assignment's consent", %{
+      conn: conn,
+      tool: %{id: tool_id},
+      task: task,
+      assignment: assignment,
+      user: user
+    } do
+      Assignment.Factories.switch_consent(assignment, :on)
+      join_after_consent_switched_on(assignment, user)
+
+      assert conn |> get("/alliance/launch/#{tool_id}") |> html_response(200) =~
+               "no longer available"
+
+      assert Repo.all(Alliance.LaunchModel) == []
+      assert task(task).started_at == nil
+    end
+
+    test "fails loudly, with a 503 and a log line, when Next has no signing key", %{
+      conn: conn,
+      tool: %{id: tool_id}
+    } do
+      Mica.Env.put(SigningKey, keys: [])
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert_error_sent(503, fn -> get(conn, "/alliance/launch/#{tool_id}") end)
+        end)
+
+      assert log =~ "SIGNING_KEY is not set"
+      assert Repo.all(Alliance.LaunchModel) == []
+    end
+
     test "doesn't launch while the assignment is offline", %{
       conn: conn,
       tool: %{id: tool_id},
@@ -178,7 +210,7 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
     end
 
     test "shows the task as unavailable once it ended", %{conn: conn, tool: tool, task: task} do
-      Crew.Public.complete_task!(task)
+      {:ok, _} = Crew.Public.complete_task(task, :signed_result)
 
       assert conn |> get("/alliance/launch/#{tool.id}") |> html_response(200) =~
                "no longer available"
@@ -291,6 +323,61 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
 
       assert conn.status == 400
       assert task(task).status == :pending
+    end
+  end
+
+  # As if the member joined once consent was on, so they still have to sign it
+  defp join_after_consent_switched_on(%{crew: crew}, user) do
+    joined_at =
+      NaiveDateTime.utc_now() |> NaiveDateTime.add(60) |> NaiveDateTime.truncate(:second)
+
+    crew
+    |> Crew.Public.get_member(user)
+    |> Ecto.Changeset.change(inserted_at: joined_at)
+    |> Repo.update!()
+  end
+
+  describe "GET /assignment/callback/:workflow_item_id" do
+    # The plain questionnaire link's other return route
+    test "leaves a task at an Alliance open, without a result", %{
+      conn: conn,
+      task: task,
+      assignment: %{workflow: %{items: [item]}}
+    } do
+      get(conn, "/assignment/callback/#{item.id}")
+
+      assert task(task).status == :pending
+      assert Repo.all(Alliance.ResultModel) == []
+    end
+  end
+
+  describe "the single task view's complete_task event" do
+    # The view the crew page shows for an assignment with one task, pushed the event a
+    # client can send
+    test "leaves a task at an Alliance open, without a result", %{
+      conn: conn,
+      user: user,
+      task: task,
+      assignment: %{id: assignment_id}
+    } do
+      context =
+        Frameworks.Concept.LiveContext.new(%{
+          assignment_id: assignment_id,
+          current_user: user,
+          panel_info: nil
+        })
+
+      {:ok, view, _html} =
+        live_isolated(
+          Map.put(conn, :request_path, "/assignment/#{assignment_id}"),
+          Assignment.CrewTaskSingleView,
+          session: %{"live_context" => context}
+        )
+
+      render_hook(view, "complete_task", %{})
+
+      assert task(task).status == :pending
+      assert Repo.all(Alliance.ResultModel) == []
     end
   end
 

@@ -17,19 +17,7 @@ defmodule Systems.Alliance.CallbackPage do
     Alliance.Public.get_tool!(id)
   end
 
-  # A task at an Alliance comes back through `/alliance/return` with a signed result; this
-  # page of the plain questionnaire link doesn't apply to it and only shows the assignment
   @impl true
-  def mount(
-        _params,
-        _session,
-        %{assigns: %{model: %Alliance.ToolModel{alliance_id: alliance_id} = tool}} = socket
-      )
-      when not is_nil(alliance_id) do
-    %Assignment.Model{id: id} = Assignment.Public.get_by_tool(tool)
-    {:ok, push_navigate(socket, to: ~m"/assignment/#{id}")}
-  end
-
   def mount(_params, _session, socket) do
     {
       :ok,
@@ -39,14 +27,23 @@ defmodule Systems.Alliance.CallbackPage do
     }
   end
 
+  # A task at an Alliance comes back through `/alliance/return` with a signed result: this
+  # page of the plain questionnaire link can't complete it and shows the assignment instead
   defp activate_participant_task(
          %{assigns: %{vm: %{state: :participant}, model: model, current_user: user}} = socket
        ) do
-    Assignment.Public.complete_task(model, user)
-    socket
+    case Assignment.Public.complete_task(model, user) do
+      {:error, :signed_result_required} -> to_assignment(socket, model)
+      _ -> socket
+    end
   end
 
   defp activate_participant_task(socket), do: socket
+
+  defp to_assignment(socket, tool) do
+    %Assignment.Model{id: id} = Assignment.Public.get_by_tool(tool)
+    push_navigate(socket, to: ~m"/assignment/#{id}")
+  end
 
   @impl true
   def handle_event(

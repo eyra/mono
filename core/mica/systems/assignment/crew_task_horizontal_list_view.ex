@@ -120,11 +120,10 @@ defmodule Systems.Assignment.CrewTaskHorizontalListView do
   end
 
   defp complete_task(socket, task) do
-    {:ok, _} = Crew.Public.complete_task(task)
-
-    socket
-    |> update_view_model()
-    |> handle_view_model_updated()
+    case Crew.Public.complete_task(task) do
+      {:ok, _} -> socket |> update_view_model() |> handle_view_model_updated()
+      {:error, :signed_result_required} -> socket
+    end
   end
 
   defp close_tool_modal(%{assigns: %{tool_modal: tool_modal}} = socket)

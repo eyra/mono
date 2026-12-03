@@ -1,5 +1,6 @@
 defmodule Systems.Alliance.KeySetTest do
-  use ExUnit.Case, async: true
+  # Not async: a test changes the fetch's deadline
+  use ExUnit.Case, async: false
 
   alias Systems.Account.Auth.SigningKey
   alias Systems.Alliance
@@ -180,5 +181,64 @@ defmodule Systems.Alliance.KeySetTest do
     Bypass.expect(bypass, "GET", "/jwks.json", &Plug.Conn.resp(&1, 500, ""))
 
     assert :error = Alliance.KeySet.key(alliance(bypass), "any")
+  end
+
+  test "still uses a kept set within its 10 minutes of grace while fetches fail", %{
+    bypass: bypass
+  } do
+    %{"kid" => kid} = jwk = jwk()
+    alliance = alliance(bypass)
+    cache_aged(alliance, [jwk], 120)
+    Bypass.stub(bypass, "GET", "/jwks.json", &Plug.Conn.resp(&1, 500, ""))
+
+    assert {:ok, ^jwk} = Alliance.KeySet.key(alliance, kid)
+  end
+
+  test "stops using a set fetched more than 15 minutes ago, however the fetches fail", %{
+    bypass: bypass
+  } do
+    %{"kid" => kid} = jwk = jwk()
+    alliance = alliance(bypass)
+    cache_aged(alliance, [jwk], 15 * 60 + 1)
+    Bypass.stub(bypass, "GET", "/jwks.json", &Plug.Conn.resp(&1, 500, ""))
+
+    assert :error = Alliance.KeySet.key(alliance, kid)
+  end
+
+  test "gives up on a fetch that takes longer than its deadline in all" do
+    on_exit(fn -> Application.delete_env(:mica, Alliance.KeySet) end)
+    Mica.Env.put(Alliance.KeySet, deadline_ms: 300)
+    port = dripping_server()
+
+    alliance = %Alliance.Model{
+      id: System.unique_integer([:positive]),
+      result_jwks_url: "http://localhost:#{port}/jwks.json"
+    }
+
+    {elapsed_us, result} = :timer.tc(fn -> Alliance.KeySet.key(alliance, "any") end)
+
+    assert result == :error
+    assert elapsed_us < 2_000_000
+  end
+
+  # A server that sends its headers and then one byte of its body every 100 ms: each wait
+  # for data is short, so only a deadline on the whole fetch ends it
+  defp dripping_server do
+    {:ok, listen} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
+    {:ok, port} = :inet.port(listen)
+
+    spawn_link(fn ->
+      {:ok, socket} = :gen_tcp.accept(listen)
+      {:ok, _request} = :gen_tcp.recv(socket, 0)
+      :gen_tcp.send(socket, "HTTP/1.1 200 OK\r\ncontent-length: 100000\r\n\r\n")
+      drip(socket)
+    end)
+
+    port
+  end
+
+  defp drip(socket) do
+    Process.sleep(100)
+    if :gen_tcp.send(socket, "{") == :ok, do: drip(socket)
   end
 end
