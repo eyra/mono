@@ -14,7 +14,7 @@ Outside parties bring participants and questionnaires to Next assignments, on th
 - a **panel** owns a pool of research participants (its **members**);
 - a **survey host** runs the questionnaire software a member fills in.
 
-A survey host in this contract is always also the panel of the members it serves: it identifies them by the `sub` of its own sign-in, which only it knows. Centerdata is both, with the LISS panel and its survey software Quest. In Next's code a survey host is an **Alliance** (`Systems.Alliance`): an external platform Next sends participants to and gets them back from. Survey tools without their own sign-in, such as Qualtrics, are Alliances of the plain kind: an unsigned link, outside this contract.
+A survey host in this contract is always also the panel of the members it serves: it identifies them by the `sub` of its own sign-in, which only it knows. Centerdata is both, with the LISS panel and its survey software Quest. In Next's code a survey host is an **Alliance** (`Systems.Alliance`): an external platform Next sends participants to and gets them back from. Survey tools that aren't a panel, such as Qualtrics, have no members of their own: they are Alliances of the plain kind, an unsigned link, outside this contract.
 
 Next defines one contract for each role, and every partner implements the same contract. How a partner implements its side — which systems, which internal APIs — is its own business; Next only sees the interfaces below.
 
@@ -227,7 +227,7 @@ A per-host setting under which Next posts `launch_token` to the launch URL from 
 
 Next provides a reference survey host: a minimal questionnaire, with a test sign-in of its own, that implements interfaces 2 to 4 — it signs participants in, verifies the launch token, shows a few questions, and returns a signed result by redirect and webhook. It is the counterpart of Next's conformance tests, a demonstration, and a working example for makers of survey software. Its code and a table of which part of this contract each module shows are in [`next/test/support/reference_survey_host`](../../../next/test/support/reference_survey_host/README.md).
 
-Survey tools without their own sign-in, or that can't implement interfaces 3 and 4, are linked through Next's plain questionnaire task (a URL with Next's participant ID and a callback), without the guarantees of this contract.
+Survey tools that aren't a panel, and survey hosts that can't implement interfaces 3 and 4, are linked through Next's plain questionnaire task (a URL with Next's participant ID and a callback), without the guarantees of this contract.
 
 ## What a panel implements
 
