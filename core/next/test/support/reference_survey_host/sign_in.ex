@@ -134,13 +134,28 @@ defmodule Next.ReferenceSurveyHost.SignIn do
          client_id: id,
          client_secret: secret
        }) do
-    credentials =
-      case get_req_header(conn, "authorization") do
-        ["Basic " <> basic] -> basic |> Base.decode64!() |> String.split(":", parts: 2)
-        _ -> [params["client_id"], params["client_secret"]]
-      end
+    case credentials(conn, params) do
+      [^id, given] when is_binary(given) ->
+        if Plug.Crypto.secure_compare(given, secret), do: :ok, else: {:error, :invalid_client}
 
-    if credentials == [id, secret], do: :ok, else: {:error, :invalid_client}
+      _ ->
+        {:error, :invalid_client}
+    end
+  end
+
+  # From an `Authorization: Basic` header, or else from the form (client_secret_post); a
+  # malformed header gives no credentials
+  defp credentials(conn, params) do
+    case get_req_header(conn, "authorization") do
+      ["Basic " <> basic] ->
+        case Base.decode64(basic) do
+          {:ok, decoded} -> String.split(decoded, ":", parts: 2)
+          :error -> []
+        end
+
+      _ ->
+        [params["client_id"], params["client_secret"]]
+    end
   end
 
   defp pkce_challenge(verifier),

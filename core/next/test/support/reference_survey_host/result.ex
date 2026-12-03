@@ -11,8 +11,7 @@ defmodule Next.ReferenceSurveyHost.Result do
 
   @typ "questionnaire-result+jwt"
   @lifetime 5 * 60
-  @first_retry 1
-  @longest_retry 60 * 60
+  @longest_retry_ms 60 * 60 * 1_000
 
   @doc """
   Sends the result to Next's webhook, and keeps retrying in the background with backoff
@@ -31,16 +30,17 @@ defmodule Next.ReferenceSurveyHost.Result do
 
   defp retry(host, launch, status, reason) do
     deadline = System.os_time(:second) + host.retry_for
-    Task.start(fn -> retry_loop(host, launch, status, reason, @first_retry, deadline) end)
+    first = host.first_retry_ms
+    Task.start(fn -> retry_loop(host, launch, status, reason, first, deadline) end)
     :error
   end
 
   defp retry_loop(host, launch, status, reason, delay, deadline) do
-    Process.sleep(delay * 1_000)
+    Process.sleep(delay)
 
     with :error <- post(host, launch, status, reason),
          true <- System.os_time(:second) < deadline do
-      retry_loop(host, launch, status, reason, min(delay * 2, @longest_retry), deadline)
+      retry_loop(host, launch, status, reason, min(delay * 2, @longest_retry_ms), deadline)
     end
   end
 

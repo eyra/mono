@@ -26,6 +26,8 @@ defmodule Next.ReferenceSurveyHost do
     * `:closed` — questionnaire IDs that are closed: a launch returns `unavailable`
     * `:retry_for` — how long a failed webhook is retried, in seconds (default 24 hours,
       as the contract asks); `0` sends it once
+    * `:first_retry_ms` — the wait before the first retry, doubled for each next one up to
+      an hour (default 1 second)
   """
 
   alias Next.ReferenceSurveyHost.JWT
@@ -43,7 +45,8 @@ defmodule Next.ReferenceSurveyHost do
     :table,
     :ref,
     closed: [],
-    retry_for: 24 * 60 * 60
+    retry_for: 24 * 60 * 60,
+    first_retry_ms: 1_000
   ]
 
   @doc "Starts a host on `:port` and returns it, with its `url`."
@@ -66,6 +69,7 @@ defmodule Next.ReferenceSurveyHost do
       redirect_uri: Keyword.fetch!(opts, :redirect_uri),
       closed: Keyword.get(opts, :closed, []),
       retry_for: Keyword.get(opts, :retry_for, 24 * 60 * 60),
+      first_retry_ms: Keyword.get(opts, :first_retry_ms, 1_000),
       key: JWT.generate_key(),
       table: table,
       ref: ref

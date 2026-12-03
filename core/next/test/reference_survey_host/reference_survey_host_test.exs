@@ -21,13 +21,18 @@ defmodule Next.ReferenceSurveyHostTest do
     next = Bypass.open()
     next_issuer = "http://localhost:#{next.port}"
     {:ok, key_set_fetches} = Agent.start_link(fn -> 0 end)
+    {:ok, key_set_down} = Agent.start_link(fn -> false end)
 
     Bypass.stub(next, "GET", "/.well-known/jwks.json", fn conn ->
       Agent.update(key_set_fetches, &(&1 + 1))
 
-      conn
-      |> Plug.Conn.put_resp_content_type("application/json")
-      |> Plug.Conn.send_resp(200, Jason.encode!(SigningKey.key_set()))
+      if Agent.get(key_set_down, & &1) do
+        Plug.Conn.send_resp(conn, 500, "")
+      else
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, Jason.encode!(SigningKey.key_set()))
+      end
     end)
 
     {:ok, host} =
@@ -42,7 +47,12 @@ defmodule Next.ReferenceSurveyHostTest do
 
     on_exit(fn -> ReferenceSurveyHost.stop(host) end)
 
-    {:ok, host: host, next: next, next_issuer: next_issuer, key_set_fetches: key_set_fetches}
+    {:ok,
+     host: host,
+     next: next,
+     next_issuer: next_issuer,
+     key_set_fetches: key_set_fetches,
+     key_set_down: key_set_down}
   end
 
   defp launch_claims(%{url: audience, next_issuer: next_issuer}, overrides \\ %{}) do
@@ -71,18 +81,19 @@ defmodule Next.ReferenceSurveyHostTest do
   defp launch(%{url: url}, token),
     do: get(url <> "/launch?" <> URI.encode_query(%{"launch_token" => token}))
 
-  defp get(url) do
+  defp get(url, headers \\ []) do
     {:ok, {{_, status, _}, headers, body}} =
-      :httpc.request(:get, {String.to_charlist(url), []}, [autoredirect: false],
+      :httpc.request(:get, {String.to_charlist(url), headers}, [autoredirect: false],
         body_format: :binary
       )
 
     {status, Map.new(headers, fn {k, v} -> {to_string(k), to_string(v)} end), body}
   end
 
-  defp post_form(url, form) do
+  defp post_form(url, form, headers \\ []) do
     request =
-      {String.to_charlist(url), [], ~c"application/x-www-form-urlencoded", URI.encode_query(form)}
+      {String.to_charlist(url), headers, ~c"application/x-www-form-urlencoded",
+       URI.encode_query(form)}
 
     {:ok, {{_, status, _}, headers, body}} =
       :httpc.request(:post, request, [autoredirect: false], body_format: :binary)
@@ -92,13 +103,109 @@ defmodule Next.ReferenceSurveyHostTest do
 
   defp key_set_fetches(agent), do: Agent.get(agent, & &1)
 
+  # The questionnaire's cookie from a launch's response, as the browser sends it back
+  defp cookie(%{"set-cookie" => set_cookie}) do
+    [pair | _attributes] = String.split(set_cookie, ";")
+    [{~c"cookie", String.to_charlist(pair)}]
+  end
+
+  # Opens a launched questionnaire and answers it, as the launching browser
+  defp answer(%{url: url}, launch_response, action) do
+    {303, %{"location" => location} = headers, _} = launch_response
+    post_form(url <> location, %{"action" => action}, cookie(headers))
+  end
+
   describe "a launch" do
     test "with a valid token opens the questionnaire without the token in the URL", %{host: host} do
-      assert {303, %{"location" => "/questionnaire/" <> _ = location}, _} =
+      assert {303, %{"location" => "/questionnaire/" <> _ = location} = headers, _} =
                launch(host, launch_token(host))
 
-      assert {200, %{"referrer-policy" => "no-referrer"}, body} = get(host.url <> location)
+      assert {200, %{"referrer-policy" => "no-referrer"}, body} =
+               get(host.url <> location, cookie(headers))
+
       assert body =~ "host-questionnaire"
+    end
+
+    test "binds the questionnaire to the launching browser with an HttpOnly, SameSite cookie",
+         %{host: host} do
+      assert {303, %{"location" => location, "set-cookie" => set_cookie}, _} =
+               launch(host, launch_token(host))
+
+      assert set_cookie =~ "path=#{location}"
+      assert set_cookie =~ "HttpOnly"
+      assert set_cookie =~ "SameSite=Lax"
+    end
+
+    test "refuses to show or answer the questionnaire without the launching browser's cookie",
+         %{host: host, next: next} do
+      Bypass.stub(next, "POST", "/api/alliance/results", &Plug.Conn.send_resp(&1, 204, ""))
+      {303, %{"location" => location} = headers, _} = response = launch(host, launch_token(host))
+
+      assert {403, _, _} = get(host.url <> location)
+
+      for action <- ["complete", "stop", "screenout"] do
+        assert {403, _, _} = post_form(host.url <> location, %{"action" => action})
+      end
+
+      assert {403, _, _} =
+               post_form(host.url <> location, %{"action" => "complete"}, [
+                 {~c"cookie", ~c"questionnaire_session=someone-elses"}
+               ])
+
+      assert {303, %{"location" => _return}, _} = answer(host, response, "complete")
+      assert {404, _, _} = get(host.url <> location, cookie(headers))
+    end
+
+    test "of ten at once fetch Next's key set once, and all go through", %{
+      host: host,
+      key_set_fetches: fetches
+    } do
+      responses =
+        1..10
+        |> Enum.map(fn _ -> launch_token(host) end)
+        |> Task.async_stream(&launch(host, &1), max_concurrency: 10)
+        |> Enum.map(fn {:ok, response} -> response end)
+
+      assert Enum.all?(responses, &match?({303, _, _}, &1))
+      assert key_set_fetches(fetches) == 1
+    end
+
+    test "uses Next's keys within 15 minutes of their last fetch while it fails", %{
+      host: host,
+      key_set_down: down
+    } do
+      assert {303, _, _} = launch(host, launch_token(host))
+      age_next_keys(host, 6 * 60)
+      Agent.update(down, fn _ -> true end)
+
+      assert {303, _, _} = launch(host, launch_token(host))
+    end
+
+    test "stops using Next's keys 15 minutes after their last fetch while it fails", %{
+      host: host,
+      key_set_down: down
+    } do
+      assert {303, _, _} = launch(host, launch_token(host))
+      age_next_keys(host, 15 * 60 + 1)
+      Agent.update(down, fn _ -> true end)
+
+      assert {400, _, _} = launch(host, launch_token(host))
+    end
+
+    test "of a questionnaire the member already finished here returns completed at once", %{
+      host: host,
+      next: next,
+      next_issuer: next_issuer
+    } do
+      Bypass.stub(next, "POST", "/api/alliance/results", &Plug.Conn.send_resp(&1, 204, ""))
+      {303, _, _} = answer(host, launch(host, launch_token(host)), "complete")
+
+      assert {303, %{"location" => location}, _} = launch(host, launch_token(host))
+      assert String.starts_with?(location, next_issuer <> "/alliance/return?result=")
+
+      %{"result" => result} = location |> URI.parse() |> Map.get(:query) |> URI.decode_query()
+      [jwk] = ReferenceSurveyHost.key_set(host)["keys"]
+      assert {:ok, %{"status" => "completed"}} = JWT.verify(result, jwk)
     end
 
     test "with a token used before is refused", %{host: host} do
@@ -287,4 +394,90 @@ defmodule Next.ReferenceSurveyHostTest do
   end
 
   defp b64(binary), do: Base.url_encode64(binary, padding: false)
+
+  # As if Next's keys were fetched `seconds` ago, and the last fetch claimed long before
+  defp age_next_keys(%{table: table}, seconds) do
+    [{:next_keys, keys, _fetched_at}] = :ets.lookup(table, :next_keys)
+    now = System.os_time(:second)
+    :ets.insert(table, {:next_keys, keys, now - seconds})
+    :ets.insert(table, {:next_keys_claim, now - seconds, :done})
+  end
+
+  describe "the webhook" do
+    test "retries with a new token for every attempt until Next answers 204, then stops", %{
+      host: %{url: url},
+      next: next,
+      next_issuer: next_issuer
+    } do
+      {:ok, posted} = Agent.start_link(fn -> [] end)
+
+      Bypass.stub(next, "POST", "/api/alliance/results", fn conn ->
+        {:ok, token, conn} = Plug.Conn.read_body(conn)
+        count = Agent.get_and_update(posted, &{length(&1) + 1, &1 ++ [token]})
+        Plug.Conn.send_resp(conn, if(count < 3, do: 500, else: 204), "")
+      end)
+
+      {:ok, host} =
+        ReferenceSurveyHost.start(
+          next_issuer: next_issuer,
+          client_id: "next",
+          client_secret: "secret",
+          redirect_uri: next_issuer <> "/auth/callback",
+          closed: ["closed"],
+          retry_for: 60,
+          first_retry_ms: 50
+        )
+
+      on_exit(fn -> ReferenceSurveyHost.stop(host) end)
+      refute url == host.url
+
+      assert {303, _, _} = launch(host, launch_token(host, %{"questionnaire_id" => "closed"}))
+      await(fn -> length(Agent.get(posted, & &1)) == 3 end)
+      Process.sleep(400)
+
+      tokens = Agent.get(posted, & &1)
+      assert length(tokens) == 3
+      assert tokens |> Enum.uniq() |> length() == 3
+
+      assert [%{response: 500}, %{response: 500}, %{response: 204}] =
+               ReferenceSurveyHost.deliveries(host)
+    end
+  end
+
+  defp await(done?, waits \\ 100) do
+    if not done?.() and waits > 0 do
+      Process.sleep(20)
+      await(done?, waits - 1)
+    end
+  end
+
+  describe "the sign-in's client authentication" do
+    test "refuses a malformed Basic header with 401", %{host: host} do
+      request =
+        {String.to_charlist(host.url <> "/token"), [{~c"authorization", ~c"Basic not*base64"}],
+         ~c"application/x-www-form-urlencoded", "grant_type=authorization_code&code=x"}
+
+      assert {:ok, {{_, 401, _}, _, _}} =
+               :httpc.request(:post, request, [autoredirect: false], body_format: :binary)
+    end
+
+    test "accepts the client's credentials in a Basic header", %{host: host} do
+      verifier = JWT.random_id()
+      basic = Base.encode64("next:secret")
+
+      request =
+        {String.to_charlist(host.url <> "/token"),
+         [{~c"authorization", String.to_charlist("Basic " <> basic)}],
+         ~c"application/x-www-form-urlencoded",
+         URI.encode_query(%{
+           "grant_type" => "authorization_code",
+           "code" => code(host, verifier),
+           "redirect_uri" => host.redirect_uri,
+           "code_verifier" => verifier
+         })}
+
+      assert {:ok, {{_, 200, _}, _, _}} =
+               :httpc.request(:post, request, [autoredirect: false], body_format: :binary)
+    end
+  end
 end

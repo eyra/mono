@@ -135,7 +135,7 @@ A JWT signed by Next with an asymmetric key (`ES256` or `RS256`). Its header car
 ### 3.3 What the survey host checks
 
 1. The header: `alg` is `ES256` or `RS256` — never `none` or an `HS*` algorithm, whatever the token says — and `typ` is `questionnaire-launch+jwt`. The host ignores any `jku`, `x5u`, `jwk` or `x5c` header: it takes keys only from Next's key set.
-2. The signature, against the key in Next's key set with the header's `kid`. The host fetches the key set from Next's issuer as configured at the host (`<issuer>/.well-known/jwks.json`), never from a URL built from the token's own `iss`; it caches the set and fetches it again for an unknown `kid`, at most once a minute, so tokens with made-up key IDs can't make it hammer Next.
+2. The signature, against the key in Next's key set with the header's `kid`. The host fetches the key set from Next's issuer as configured at the host (`<issuer>/.well-known/jwks.json`), never from a URL built from the token's own `iss`; it caches the set and fetches it again for an unknown `kid`, at most once a minute, so tokens with made-up key IDs can't make it hammer Next. The host keeps Next's set for at most 5 minutes before fetching it again, and uses a set it fetched more than 15 minutes ago for nothing, also while fetching fails: a key Next removed from its set stops working at the host within 15 minutes (the same limits Next applies to the host's keys, §4.1).
 3. `iss` is Next's issuer and `aud` is the host's own audience.
 4. `exp` has not passed (allow at most 30 seconds of clock skew).
 5. `jti` has not been used before (keep used IDs until `exp` plus the 30 seconds of clock skew).
