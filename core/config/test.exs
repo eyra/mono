@@ -131,6 +131,10 @@ config :mica, :content, backend: Systems.Content.LocalFS
 
 config :mica, :feldspar, backend: Systems.Feldspar.LocalFS
 
+# One random signing key per run, for tokens handed to other parties (see
+# Systems.Account.Auth.SigningKey); a deployment sets SIGNING_KEY instead (config/runtime.exs).
+config :mica, Systems.Account.Auth.SigningKey, keys: :generated
+
 config :mica, Systems.Storage.BuiltIn.LocalFS,
   root_path: Path.expand("../tmp/storage_test", __DIR__)
 

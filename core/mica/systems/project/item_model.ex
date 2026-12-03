@@ -170,7 +170,7 @@ defmodule Systems.Project.ItemModel do
     end
 
     defp image_info(%Assignment.Model{info: %{image_id: image_id}}) do
-      image_info(image_id)
+      ImageHelpers.get_image_info(image_id, 400, 200)
     end
 
     defp image_info(struct) when is_struct(struct) do

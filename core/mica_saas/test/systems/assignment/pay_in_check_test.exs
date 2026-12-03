@@ -3,8 +3,7 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
   The pay-in check on the assignment's Participants tab (UC-LINK-03): adding
   participants, confirming a pay-in and resuming a payment each go ahead only
   for a researcher who is a member of a research institute and has the Pay-in
-  license. Otherwise the paid-slots block shows every reason and nothing is
-  charged.
+  license. Otherwise a dialog shows every reason and nothing is charged.
   """
 
   use MicaSaasWeb.ConnCase, async: false
@@ -26,7 +25,9 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
   @add_button "[data-testid='pay-add-participants-button']"
   @resume_button "[data-testid='resume-payment-button']"
   @confirm_form "form[phx-submit='confirm']"
-  @reason "[data-testid='pay-in-reason']"
+  @dialog "[data-testid='pay-in-blocked']"
+  @reason "[data-testid='pay-in-blocked-reason']"
+  @inline_reasons "[data-testid='pay-in-reasons']"
   @helpdesk_button "[data-testid='pay-in-helpdesk-button']"
   @request %{
     "aim_of_study" => "Ten-participant test with a valid aim-of-study text.",
@@ -77,6 +78,8 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
 
       view |> element(@add_button) |> render_click()
 
+      refute has_element?(view, @dialog)
+
       assert {:error, {:redirect, %{to: "/payment/local/" <> _}}} =
                view |> form(@confirm_form, pay_in_request: @request) |> render_submit()
     end
@@ -106,11 +109,13 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
   end
 
   describe "a researcher who misses a condition" do
-    test "sees every reason and no pay-in form when missing several",
+    test "sees every reason in a dialog and no pay-in form when missing several",
          %{conn: conn, researcher: researcher, assignment_id: assignment_id} do
       view = open_participants(conn, researcher, assignment_id)
 
       view |> element(@add_button) |> render_click()
+
+      assert has_element?(view, @dialog)
 
       assert reasons(view) == [
                License.Reason.text(:no_research_institute),
@@ -118,7 +123,22 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
              ]
 
       assert has_element?(view, @helpdesk_button)
+      refute has_element?(view, @inline_reasons)
       refute has_element?(view, @confirm_form)
+    end
+
+    test "can tap the button again and sees the dialog again",
+         %{conn: conn, researcher: researcher, assignment_id: assignment_id} do
+      view = open_participants(conn, researcher, assignment_id)
+
+      view |> element(@add_button) |> render_click()
+      close_dialog(view)
+      refute has_element?(view, @dialog)
+
+      view |> element(@add_button) |> render_click()
+
+      assert has_element?(view, @dialog)
+      assert length(reasons(view)) == 2
     end
 
     test "sees the one reason when only the Pay-in license is missing",
@@ -155,6 +175,7 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
       view |> form(@confirm_form, pay_in_request: @request) |> render_submit()
       render(view)
 
+      assert has_element?(view, @dialog)
       assert reasons(view) == [License.Reason.text({:no_license, :pay_in})]
       refute has_element?(view, @confirm_form)
       assert [] = Repo.all(Fund.TransactionModel)
@@ -173,6 +194,7 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
 
       render(view)
 
+      assert has_element?(view, @dialog)
       assert reasons(view) == [License.Reason.text(:no_research_institute)]
       assert [] = Repo.all(Fund.TransactionModel)
       assert %{info: %{subject_count: 0}} = assignment(assignment_id)
@@ -195,6 +217,7 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
 
       view |> element(@resume_button) |> render_click()
 
+      assert has_element?(view, @dialog)
       assert reasons(view) == [License.Reason.text({:no_license, :pay_in})]
     end
   end
@@ -249,6 +272,12 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
     |> Floki.parse_document!()
     |> Floki.find(@reason)
     |> Enum.map(&(&1 |> Floki.text() |> String.trim()))
+  end
+
+  defp close_dialog(view) do
+    view
+    |> element("[phx-click='close_modal'][phx-value-item^='license_refusal']")
+    |> render_click()
   end
 
   defp switch_off(license, admin) do
