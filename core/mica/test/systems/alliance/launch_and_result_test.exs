@@ -579,10 +579,10 @@ defmodule Systems.Alliance.LaunchAndResultTest do
     test "deletes their launches and results, with the Alliance's sub", ctx do
       {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, launch!(ctx)), @issuer)
 
-      # Account.Auth.Email.opt_out/1 can't delete a user with a features row yet (a bug on
-      # develop of its own), so the test removes it first
+      # An opt-out deletes the user's row by hand (mono#2158); the features row, which has
+      # no cascade, goes first
       Repo.delete_all(from(f in Account.FeaturesModel, where: f.user_id == ^ctx.user.id))
-      {:ok, _} = Account.Auth.Email.opt_out(ctx.user)
+      Repo.delete!(ctx.user)
 
       assert Repo.aggregate(Alliance.LaunchModel, :count) == 0
       assert Repo.aggregate(Alliance.ResultModel, :count) == 0
