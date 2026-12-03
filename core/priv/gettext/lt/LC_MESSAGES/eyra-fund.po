@@ -250,3 +250,7 @@ msgstr "Vis dar patvirtiname jūsų auką. Bandyti dar kartą nereikia."
 #, elixir-autogen, elixir-format
 msgid "deposit.error.no_bank_account"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "fund.currency.error.no_bank_account"
+msgstr ""
