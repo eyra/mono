@@ -13,7 +13,7 @@ defmodule NextWeb.Features.ProbeTaskListTest do
 
   @begin "[data-testid='task-intro-start']"
   @running_app "[data-testid='feldspar-tool-view'] [data-testid='app-container'].block"
-  @close_modal "[data-testid='toolbar'] [phx-click='close_modal']"
+  @close_modal ".modal-max [phx-click='close_modal']"
 
   setup do
     upload_path = Application.get_env(:mica, :upload_path)
