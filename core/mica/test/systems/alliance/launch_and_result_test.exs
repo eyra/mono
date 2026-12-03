@@ -139,12 +139,34 @@ defmodule Systems.Alliance.LaunchAndResultTest do
 
   defp task_status(%Crew.TaskModel{id: id}), do: Repo.get!(Crew.TaskModel, id).status
 
-  describe "Assignment.Public.complete_task/2" do
-    test "leaves a task at an Alliance open: only a signed result completes it", ctx do
-      assert {:error, :signed_result_required} =
-               Assignment.Public.complete_task(ctx.tool, ctx.user)
+  # As a verified `completed` result ends it
+  defp end_task(task) do
+    {:ok, %{crew_task: task}} = Crew.Public.complete_task(task, :signed_result)
+    task
+  end
+
+  describe "completing a task at an Alliance without a result" do
+    test "Crew.Public.complete_task/1 refuses it", ctx do
+      assert {:error, :signed_result_required} = Crew.Public.complete_task(ctx.task)
+      assert task_status(ctx.task) == :pending
+    end
+
+    test "Crew.Public.complete_task!/1 leaves it pending", ctx do
+      assert Crew.Public.complete_task!(ctx.task) == nil
+      assert task_status(ctx.task) == :pending
+    end
+
+    test "Assignment.Public.complete_task/2 leaves it pending", ctx do
+      Assignment.Public.complete_task(ctx.tool, ctx.user)
 
       assert task_status(ctx.task) == :pending
+    end
+
+    test "is refused only for a task at an Alliance: a questionnaire link's task completes",
+         ctx do
+      ctx.tool |> Ecto.Changeset.change(alliance_id: nil) |> Repo.update!()
+
+      assert {:ok, %{crew_task: %{status: :completed}}} = Crew.Public.complete_task(ctx.task)
     end
   end
 
@@ -210,7 +232,7 @@ defmodule Systems.Alliance.LaunchAndResultTest do
     end
 
     test "refuses a completed task", ctx do
-      task = Crew.Public.complete_task!(ctx.task)
+      task = end_task(ctx.task)
 
       assert {:error, :task_ended} = Alliance.Public.launch(ctx.tool, task, ctx.user, @context)
     end
@@ -229,7 +251,7 @@ defmodule Systems.Alliance.LaunchAndResultTest do
 
     test "refuses a task that a result ended after it was read, and leaves it as it ended",
          ctx do
-      ended = Crew.Public.complete_task!(ctx.task)
+      ended = end_task(ctx.task)
 
       assert {:error, :task_ended} =
                Alliance.Public.launch(ctx.tool, ctx.task, ctx.user, @context)
@@ -417,6 +439,12 @@ defmodule Systems.Alliance.LaunchAndResultTest do
       token = result_token(ctx.host_key, launch!(ctx), %{"aud" => ["https://other.example"]})
 
       assert {:error, :audience} = Alliance.Public.record_result(token, @issuer)
+    end
+
+    test "refuses an exp past the year 9999 without raising", ctx do
+      token = result_token(ctx.host_key, launch!(ctx), %{"exp" => 253_402_300_800})
+
+      assert {:error, :malformed} = Alliance.Public.record_result(token, @issuer)
     end
 
     test "accepts exp as a number with a fraction", ctx do

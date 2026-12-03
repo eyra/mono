@@ -42,7 +42,9 @@ defmodule Systems.Alliance.Public do
   }
 
   alias Systems.Account
+  alias Systems.Assignment
   alias Systems.Crew
+  alias Systems.Workflow
 
   @doc """
   Returns the list of alliance_tools.
@@ -253,6 +255,30 @@ defmodule Systems.Alliance.Public do
   end
 
   @doc """
+  Whether `task` is a task at an Alliance: one that only a result the Alliance signed may
+  complete (`Crew.Public.complete_task/1` asks).
+  """
+  def signed_result_required?(%Crew.TaskModel{} = task) do
+    with item_id when is_binary(item_id) <- Assignment.Private.workflow_item_id(task),
+         {item_id, ""} <- Integer.parse(item_id) do
+      at_alliance?(item_id)
+    else
+      _ -> false
+    end
+  end
+
+  defp at_alliance?(item_id) do
+    from(item in Workflow.ItemModel,
+      join: tool_ref in Workflow.ToolRefModel,
+      on: tool_ref.id == item.tool_ref_id,
+      join: tool in Alliance.ToolModel,
+      on: tool.id == tool_ref.alliance_tool_id,
+      where: item.id == ^item_id and not is_nil(tool.alliance_id)
+    )
+    |> Repo.exists?()
+  end
+
+  @doc """
   Records a result token an Alliance sent, by return or by webhook, and applies it to the
   task (contract §4.5): `completed` and `unavailable` are final and the first one ends the
   task; `incomplete` leaves it open. A result Next already has for that launch and status
@@ -321,7 +347,7 @@ defmodule Systems.Alliance.Public do
 
   # `completed` and `unavailable` end a pending task; nothing changes a task that ended
   defp apply_status(%Crew.TaskModel{status: :pending} = task, :completed) do
-    case Crew.Public.complete_task(task) do
+    case Crew.Public.complete_task(task, :signed_result) do
       {:ok, %{crew_task: task}} -> {:ok, task}
       _error -> {:error, :task_not_updated}
     end

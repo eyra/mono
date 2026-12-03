@@ -9,15 +9,26 @@ defmodule Systems.Alliance.KeySet do
   and waits for that fetch, so a rotated key works at once. Fetches are limited to one at a
   time and at most one a minute per Alliance on each node, however many tokens arrive at
   once (`KeySet.Fetcher`); everyone waiting for a fetch gets its outcome as soon as it
-  ends. A failed fetch keeps the last good keys. The fetch follows up to 3 redirects, each
-  to a URL an Alliance may have (https outside development and tests).
+  ends.
+
+  A failed fetch keeps the last good keys, for a grace of 10 minutes past the 5: a set
+  last fetched more than 15 minutes ago is no longer used, however the fetches fail. So a
+  key the Alliance removed from its set stops working within 15 minutes, also while Next
+  can't reach the set; until a fetch succeeds again, results wait (the Alliance's webhook
+  retries them).
+
+  A fetch follows up to 3 redirects, each to a URL an Alliance may have (https outside
+  development and tests), and gives up after 10 seconds in all, however slowly a server
+  sends.
   """
 
   alias Systems.Alliance
 
   @max_age_seconds 300
+  @max_usable_seconds 900
   @retry_after_seconds 60
   @timeout_ms 5_000
+  @deadline_ms 10_000
   @max_redirects 3
   @redirects [301, 302, 303, 307, 308]
 
@@ -36,8 +47,8 @@ defmodule Systems.Alliance.KeySet do
 
   # A key in the kept set is used at once; a set older than 5 minutes is refreshed meanwhile
   defp cached_key(id, url, kid) do
-    with %{keys: keys, fetched_at: fetched_at} when is_integer(fetched_at) <- cached(id, url),
-         {:ok, jwk} <- find(keys, kid) do
+    with %{fetched_at: fetched_at} = entry when is_integer(fetched_at) <- cached(id, url),
+         {:ok, jwk} <- find(usable_keys(entry), kid) do
       refresh_when_old(id, url, fetched_at)
       {:ok, jwk}
     else
@@ -61,8 +72,10 @@ defmodule Systems.Alliance.KeySet do
   # `KeySet.Fetcher` runs it, one at a time per Alliance.
   def refresh(id, url) do
     case cached(id, url) do
-      %{keys: keys, attempted_at: attempted_at} ->
-        if age(attempted_at) < @retry_after_seconds, do: keys, else: fetch_and_keep(id, url)
+      %{attempted_at: attempted_at} = entry ->
+        if age(attempted_at) < @retry_after_seconds,
+          do: usable_keys(entry),
+          else: fetch_and_keep(id, url)
 
       nil ->
         fetch_and_keep(id, url)
@@ -71,26 +84,40 @@ defmodule Systems.Alliance.KeySet do
 
   @doc false
   # The keys as they are, for a caller that couldn't wait for a refresh
-  def cached_keys(id, url) do
-    case cached(id, url) do
-      %{keys: keys} -> keys
-      nil -> []
-    end
+  def cached_keys(id, url), do: usable_keys(cached(id, url))
+
+  # The keys of a set fetched less than 15 minutes ago; none of an older one
+  defp usable_keys(%{keys: keys, fetched_at: fetched_at}) when is_integer(fetched_at) do
+    if age(fetched_at) < @max_usable_seconds, do: keys, else: []
   end
+
+  defp usable_keys(_entry), do: []
 
   defp fetch_and_keep(id, url) do
     now = System.monotonic_time(:second)
     previous = cached(id, url) || %{keys: [], fetched_at: nil}
 
     entry =
-      case fetch(url, @max_redirects) do
+      case fetch_within_deadline(url) do
         {:ok, keys} -> %{keys: keys, fetched_at: now, attempted_at: now}
         :error -> Map.put(previous, :attempted_at, now)
       end
 
     :persistent_term.put(cache_key(id, url), entry)
-    entry.keys
+    usable_keys(entry)
   end
+
+  # The timeouts bound the connect and each wait for data, not the whole fetch
+  defp fetch_within_deadline(url) do
+    task = Task.async(fn -> fetch(url, @max_redirects) end)
+
+    case Task.yield(task, deadline_ms()) || Task.shutdown(task, :brutal_kill) do
+      {:ok, result} -> result
+      _ -> :error
+    end
+  end
+
+  defp deadline_ms, do: Keyword.get(Mica.Env.get(__MODULE__) || [], :deadline_ms, @deadline_ms)
 
   defp fetch(url, redirects) do
     # A set is fetched at most once a minute per Alliance: a fresh connection each time, so
@@ -151,9 +178,8 @@ defmodule Systems.Alliance.KeySet.Fetcher do
 
   alias Systems.Alliance.KeySet
 
-  # A fetch takes at most a few timeouts of 5 seconds; a caller that waited this long gets
-  # the keys as they are
-  @wait_ms 20_000
+  # A fetch gives up after 10 seconds (`KeySet`), so a caller always gets its outcome
+  @wait_ms 15_000
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, %{}, name: __MODULE__)
 

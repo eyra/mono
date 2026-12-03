@@ -58,10 +58,10 @@ defmodule Systems.Assignment.CrewTaskSingleView do
 
   defp complete_task(%{assigns: %{work_item: {_workflow_item, task}}} = socket)
        when not is_nil(task) do
-    {:ok, _} = Crew.Public.complete_task(task)
-
-    socket
-    |> publish_event(:work_done)
+    case Crew.Public.complete_task(task) do
+      {:ok, _} -> publish_event(socket, :work_done)
+      {:error, :signed_result_required} -> socket
+    end
   end
 
   defp complete_task(socket), do: socket

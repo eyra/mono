@@ -110,12 +110,20 @@ defmodule Systems.Alliance.ResultToken do
        when is_number(exp) do
     cond do
       not audience?(audience, issuer) -> {:error, :audience}
-      exp + @skew_seconds > System.os_time(:second) -> {:ok, DateTime.from_unix!(trunc(exp))}
+      exp + @skew_seconds > System.os_time(:second) -> expires_at(exp)
       true -> {:error, :expired}
     end
   end
 
   defp check_audience_and_expiry(_claims, _issuer), do: {:error, :malformed}
+
+  # An `exp` past what a DateTime holds (the year 9999) is no expiry Next can store
+  defp expires_at(exp) do
+    case DateTime.from_unix(trunc(exp)) do
+      {:ok, expires_at} -> {:ok, expires_at}
+      {:error, _reason} -> {:error, :malformed}
+    end
+  end
 
   defp audience?(issuer, issuer), do: true
   defp audience?(audience, issuer) when is_list(audience), do: issuer in audience

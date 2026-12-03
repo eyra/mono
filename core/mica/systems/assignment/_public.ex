@@ -18,7 +18,6 @@ defmodule Systems.Assignment.Public do
   alias Frameworks.Signal
 
   alias Systems.Affiliate
-  alias Systems.Alliance
   alias Systems.Assignment
   alias Systems.Account
   alias Systems.Content
@@ -717,6 +716,37 @@ defmodule Systems.Assignment.Public do
     Crew.Public.count_participants_finished(crew)
   end
 
+  @doc """
+  Whether `user` may start work on `assignment`, by the crew page's rules: the assignment
+  is online (or the user is a tester), the user signed its consent, and their account is
+  activated (not needed for a tester). Needs the assignment's crew, consent agreement and
+  consent periods.
+  """
+  def ready_for_work?(%Assignment.Model{status: status} = assignment, %User{id: user_id} = user) do
+    tester? = tester?(assignment, user)
+
+    (tester? or status == :online) and consent_signed?(assignment, user, tester?) and
+      (tester? or Account.Public.activated?(user_id))
+  end
+
+  @doc """
+  Whether `user` signed `assignment`'s consent. A tester previews it: they signed when their
+  signature is on the latest version.
+  """
+  def consent_signed?(assignment, %User{id: user_id}, false),
+    do: not Assignment.Private.no_consent?(assignment, user_id)
+
+  def consent_signed?(%{consent_agreement: consent_agreement} = assignment, user, true) do
+    if Assignment.Model.consent_on?(assignment) do
+      revision = Consent.Public.latest_revision(consent_agreement, [:signatures])
+      signature = Consent.Public.get_signature(consent_agreement, user)
+
+      match?({%{id: id}, %{revision_id: id}}, {revision, signature})
+    else
+      true
+    end
+  end
+
   def tester?(%{crew: crew}, user_ref) do
     user_id = User.user_id(user_ref)
     auth_module().user_has_role?(user_id, crew, :tester)
@@ -895,12 +925,6 @@ defmodule Systems.Assignment.Public do
     |> Crew.Public.complete_task!()
   end
 
-  # A task at an Alliance completes only on a result the Alliance signed
-  # (`Alliance.Public.record_result/2`), never because someone opened a page
-  def complete_task(%Alliance.ToolModel{alliance_id: alliance_id}, %User{})
-      when not is_nil(alliance_id),
-      do: {:error, :signed_result_required}
-
   def complete_task(tool, %User{} = user) do
     %{crew: crew} = assignment = get_by_tool(tool, [:crew])
     item = Workflow.Public.get_item_by_tool(tool)
@@ -908,7 +932,7 @@ defmodule Systems.Assignment.Public do
     with %Crew.MemberModel{} = member <- Crew.Public.get_member(crew, user),
          identifier = Assignment.Private.task_identifier(assignment, item, member),
          %Crew.TaskModel{status: :pending} = task <- Crew.Public.get_task(crew, identifier) do
-      Crew.Public.complete_task!(task)
+      Crew.Public.complete_task(task)
     end
   end
 

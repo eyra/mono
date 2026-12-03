@@ -4,12 +4,15 @@ defmodule Systems.Alliance.LaunchController do
   click and redirects the browser to the Alliance's launch URL with it (contract §3).
 
   A session that the Alliance's own sign-in didn't start goes to that sign-in first and
-  comes back here. A task that already ended, an assignment that isn't online (except for
-  a tester), or a user who isn't a participant of the task's assignment, gets the "task
-  unavailable" page.
+  comes back here. Like the crew page, it starts work only while the assignment is online
+  (or for a tester), with its consent signed and an activated account. A task that already
+  ended, or a user who isn't ready for work or isn't a participant of the task's
+  assignment, gets the "task unavailable" page.
   """
   use MicaWeb,
       {:controller, [formats: [:html], layouts: [html: MicaWeb.Layouts], namespace: MicaWeb]}
+
+  require Logger
 
   alias Mica.Repo
   alias Systems.Account
@@ -27,18 +30,24 @@ defmodule Systems.Alliance.LaunchController do
       redirect(conn, external: url)
     else
       {:sign_in, provider} -> sign_in(conn, provider)
+      {:error, :no_signing_key} -> no_signing_key!()
       _ -> Assignment.ErrorHTML.task_unavailable(conn)
     end
   end
 
-  # As on the crew page: work starts only while the assignment is online, or for a tester
-  defp open(tool, user) do
-    case Assignment.Public.get_by_tool(tool, [:crew]) do
-      %Assignment.Model{status: :online} ->
-        :ok
+  # A deployment without a signing key can't launch anyone: an error for the operator (log
+  # and AppSignal), not a participant state
+  @spec no_signing_key!() :: no_return()
+  defp no_signing_key! do
+    Logger.error("[Alliance] can't launch: " <> Alliance.NoSigningKeyError.message())
+    raise Alliance.NoSigningKeyError
+  end
 
+  # By the crew page's rules: online (or a tester), consent signed, account activated
+  defp open(tool, user) do
+    case Assignment.Public.get_by_tool(tool, [:crew, :consent_agreement]) do
       %Assignment.Model{} = assignment ->
-        if Assignment.Public.tester?(assignment, user), do: :ok, else: :closed
+        if Assignment.Public.ready_for_work?(assignment, user), do: :ok, else: :closed
 
       nil ->
         :closed
@@ -73,4 +82,13 @@ defmodule Systems.Alliance.LaunchController do
     issuer = Mica.SaaS.endpoint().url()
     %{issuer: issuer, return_url: issuer <> ~m"/alliance/return"}
   end
+end
+
+defmodule Systems.Alliance.NoSigningKeyError do
+  @message "SIGNING_KEY is not set, so Next can't sign the launch token an Alliance needs " <>
+             "(Systems.Account.Auth.SigningKey); set it on this deployment"
+
+  defexception message: @message, plug_status: 503
+
+  def message, do: @message
 end
