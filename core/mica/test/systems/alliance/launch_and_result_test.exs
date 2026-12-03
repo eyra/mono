@@ -138,6 +138,15 @@ defmodule Systems.Alliance.LaunchAndResultTest do
 
   defp task_status(%Crew.TaskModel{id: id}), do: Repo.get!(Crew.TaskModel, id).status
 
+  describe "Assignment.Public.complete_task/2" do
+    test "leaves a task at an Alliance open: only a signed result completes it", ctx do
+      assert {:error, :signed_result_required} =
+               Assignment.Public.complete_task(ctx.tool, ctx.user)
+
+      assert task_status(ctx.task) == :pending
+    end
+  end
+
   describe "launch/4" do
     test "redirects to the Alliance's launch URL, keeping its query", ctx do
       {:ok, url} = Alliance.Public.launch(ctx.tool, ctx.task, ctx.user, @context)

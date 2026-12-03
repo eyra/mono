@@ -2,6 +2,8 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
   # Not async: the tests change the app's signing keys.
   use NextWeb.ConnCase, async: false
 
+  import Phoenix.LiveViewTest
+
   alias Mica.Factories
   alias Mica.Repo
   alias Systems.Account
@@ -247,6 +249,22 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
 
       assert conn.status == 400
       assert task(task).status == :pending
+    end
+  end
+
+  describe "GET /alliance/:id/callback" do
+    # The plain questionnaire link's return page (mono#2139) completes the visitor's task;
+    # for a task at an Alliance, only a signed result does
+    test "leaves a task at an Alliance open, without a result", %{
+      conn: conn,
+      tool: tool,
+      task: task,
+      assignment: %{id: assignment_id}
+    } do
+      assert {:error, {:live_redirect, %{to: to}}} = live(conn, "/alliance/#{tool.id}/callback")
+      assert to == "/assignment/#{assignment_id}"
+      assert task(task).status == :pending
+      assert Repo.all(Alliance.ResultModel) == []
     end
   end
 end

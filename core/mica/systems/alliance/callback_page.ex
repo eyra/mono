@@ -17,7 +17,19 @@ defmodule Systems.Alliance.CallbackPage do
     Alliance.Public.get_tool!(id)
   end
 
+  # A task at an Alliance comes back through `/alliance/return` with a signed result; this
+  # page of the plain questionnaire link doesn't apply to it and only shows the assignment
   @impl true
+  def mount(
+        _params,
+        _session,
+        %{assigns: %{model: %Alliance.ToolModel{alliance_id: alliance_id} = tool}} = socket
+      )
+      when not is_nil(alliance_id) do
+    %Assignment.Model{id: id} = Assignment.Public.get_by_tool(tool)
+    {:ok, push_navigate(socket, to: ~m"/assignment/#{id}")}
+  end
+
   def mount(_params, _session, socket) do
     {
       :ok,
