@@ -174,3 +174,15 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "license.ended.title"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "pool.create_studies.cta"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "pool.create_studies.description"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "pool.create_studies.title"
+msgstr ""

@@ -2,7 +2,8 @@ defmodule Systems.Assignment.ErrorHTML do
   @moduledoc """
   Renders the pages shown when a participant follows a link that leads nowhere:
   the assignment has no budget capacity left, the assignment is not published,
-  or an external survey returns to a task the researcher has removed.
+  or an external survey returns to a task the researcher has removed or that
+  the participant no longer has (no member, an expired member or no task).
 
   It lives in the Assignment system rather than the generic `MicaWeb.ErrorHTML`
   because both the copy and the meaning are assignment-specific; it reuses the
@@ -31,6 +32,12 @@ defmodule Systems.Assignment.ErrorHTML do
     |> Phoenix.Controller.render(:assignment_task_unavailable)
   end
 
+  def participant_task_unavailable(conn) do
+    conn
+    |> Phoenix.Controller.put_view(html: __MODULE__)
+    |> Phoenix.Controller.render(:assignment_participant_task_unavailable)
+  end
+
   def render("assignment_full.html", assigns) do
     page(assigns, %{
       title: dgettext("eyra-assignment", "assignment_full.title"),
@@ -55,6 +62,15 @@ defmodule Systems.Assignment.ErrorHTML do
       body: dgettext("eyra-assignment", "task_unavailable.body"),
       image: "/images/illustrations/404.svg",
       error_code: "task_unavailable"
+    })
+  end
+
+  def render("assignment_participant_task_unavailable.html", assigns) do
+    page(assigns, %{
+      title: dgettext("eyra-assignment", "participant_task_unavailable.title"),
+      body: dgettext("eyra-assignment", "participant_task_unavailable.body"),
+      image: "/images/illustrations/404.svg",
+      error_code: "participant_task_unavailable"
     })
   end
 

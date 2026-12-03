@@ -9,7 +9,6 @@ defmodule Systems.Assignment.ContentPageBuilder do
   alias Frameworks.Concept
   alias Next.Systems.Annotation
   alias Systems.Assignment
-  alias Systems.Content
   alias Systems.Monitor
   alias Systems.Pool
   alias Systems.Project
@@ -93,7 +92,7 @@ defmodule Systems.Assignment.ContentPageBuilder do
           face: %{type: :icon, icon: :publish, alt: dgettext("eyra-assignment", "preview.button")},
           testid: "publish-button"
         },
-        handle_click: &handle_publish/1
+        handle_click: &handle_publish(&1, :publish)
       },
       retract: %{
         label: %{

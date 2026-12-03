@@ -16,10 +16,11 @@ defmodule Systems.Storage.Delivery do
   alias Frameworks.Signal
 
   @impl Oban.Worker
-  def perform(%Oban.Job{args: args}) do
+  def perform(%Oban.Job{args: args} = job) do
     case deliver_from_file(args) do
       {:error, error} ->
         Logger.error("[Storage.Delivery] delivery error: #{inspect(error)}")
+        if last_attempt?(job), do: log_gave_up(job, "delivery error")
         {:error, error}
 
       :ok ->
@@ -29,16 +30,42 @@ defmodule Systems.Storage.Delivery do
 
       {:discard, reason} ->
         Logger.warning("[Storage.Delivery] discarding job: #{reason}")
+        log_gave_up(job, "file not found")
         {:discard, reason}
     end
+  catch
+    kind, reason ->
+      if last_attempt?(job), do: log_gave_up(job, cause(kind, reason))
+      :erlang.raise(kind, reason, __STACKTRACE__)
   end
+
+  defp last_attempt?(%Oban.Job{attempt: attempt, max_attempts: max_attempts}),
+    do: attempt >= max_attempts
+
+  # The line names neither the reason nor the exception message: both can hold the
+  # endpoint's credentials. Support finds the study through the storage endpoint.
+  defp log_gave_up(%Oban.Job{id: job_id, attempt: attempt, args: args}, cause) do
+    Logger.error(
+      "[Storage.Delivery] gave up after #{attempts(attempt)}: #{cause} " <>
+        "(job #{job_id}, storage endpoint #{args["endpoint_id"]})"
+    )
+  end
+
+  defp attempts(1), do: "1 attempt"
+  defp attempts(count), do: "#{count} attempts"
+
+  defp cause(:error, reason),
+    do: "exception #{inspect(Exception.normalize(:error, reason).__struct__)}"
+
+  defp cause(kind, _reason), do: "#{kind}"
 
   # Read data from filesystem using file_id
   defp deliver_from_file(%{"file_id" => file_id} = args) do
     case temp_file_store().read(file_id) do
       {:error, :not_found} ->
-        # File already deleted (duplicate delivery?) - discard job
-        {:discard, "File #{file_id} not found - already processed or expired"}
+        # Delivery keeps the file and every job has its own file, so a missing file means
+        # the donation is lost (removed after the retention period, or lost with the node's disk).
+        {:discard, "File #{file_id} not found"}
 
       {:ok, data} ->
         # Deliver the data, cleanup worker handles file deletion

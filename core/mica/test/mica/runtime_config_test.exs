@@ -155,7 +155,8 @@ defmodule Mica.RuntimeConfigTest do
                api_key: "key",
                domain: "mail.example.org",
                default_from_email: "App <no-reply@mail.example.org>",
-               hackney_opts: [recv_timeout: 60_000]
+               hackney_opts: [recv_timeout: 60_000],
+               deliver_later_strategy: Systems.Email.TaskStrategy
              ]
     end
 
@@ -163,7 +164,8 @@ defmodule Mica.RuntimeConfigTest do
       assert RuntimeConfig.mailer(%{}, @opts) == [
                adapter: Bamboo.SesAdapter,
                domain: "app.example.org",
-               default_from_email: {"App", "no-reply@mail.example.org"}
+               default_from_email: {"App", "no-reply@mail.example.org"},
+               deliver_later_strategy: Systems.Email.TaskStrategy
              ]
     end
   end

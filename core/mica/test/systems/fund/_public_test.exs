@@ -2143,6 +2143,50 @@ defmodule Systems.Fund.PublicTest do
     end
   end
 
+  describe "make_test_deposit/3" do
+    setup %{currency: currency, fund: fund} do
+      Fund.Factories.create_bank_account("test_bank", {:static, "bank"}, currency)
+
+      fund =
+        Mica.Repo.preload(fund, [:available, currency: Fund.CurrencyModel.preload_graph(:full)],
+          force: true
+        )
+
+      deposit = %Fund.DepositModel{amount: "2500", reference: "test-deposit"}
+
+      {:ok, fund: fund, deposit: deposit}
+    end
+
+    test "a creator's deposit changes nothing", %{fund: fund, deposit: deposit} do
+      creator = Factories.insert!(:creator)
+      %{available: %{balance_credit: credit_before}} = fund
+
+      assert {:error, :forbidden} = Fund.Public.make_test_deposit(fund, deposit, creator)
+
+      assert %{balance_credit: ^credit_before} = Mica.Repo.reload!(fund.available)
+    end
+
+    test "a system admin's deposit credits the fund", %{fund: fund, deposit: deposit} do
+      admin = Factories.insert!(:admin)
+      %{available: %{balance_credit: credit_before}} = fund
+
+      assert {:ok, _} = Fund.Public.make_test_deposit(fund, deposit, admin)
+
+      credit_after = credit_before + 2500
+      assert %{balance_credit: ^credit_after} = Mica.Repo.reload!(fund.available)
+    end
+  end
+
+  test "make_test_deposit/3 refuses a currency without a bank account", %{fund: fund} do
+    fund =
+      Mica.Repo.preload(fund, [:available, currency: Fund.CurrencyModel.preload_graph(:full)])
+
+    deposit = %Fund.DepositModel{amount: "2500", reference: "no-bank"}
+
+    assert {:error, :no_bank_account} =
+             Fund.Public.make_test_deposit(fund, deposit, Factories.insert!(:admin))
+  end
+
   describe "request_donation/2" do
     setup do
       # No merchant_uid: a donation needs neither a merchant nor KYC.

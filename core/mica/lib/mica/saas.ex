@@ -599,10 +599,17 @@ defmodule Mica.SaaS do
 
   @doc false
   def collect_bff_pages(systems) do
-    for system <- systems, {name, module} <- system.bff_pages(), reduce: %{} do
+    Map.merge(
+      unique_bff_pages(systems, :bff_pages, "served"),
+      unique_bff_pages(systems, :override_bff_pages, "replaced")
+    )
+  end
+
+  defp unique_bff_pages(systems, callback, verb) do
+    for system <- systems, {name, module} <- apply(system, callback, []), reduce: %{} do
       pages ->
         if Map.has_key?(pages, name) do
-          raise ArgumentError, "BFF page #{inspect(name)} is served by more than one system"
+          raise ArgumentError, "BFF page #{inspect(name)} is #{verb} by more than one system"
         end
 
         Map.put(pages, name, module)

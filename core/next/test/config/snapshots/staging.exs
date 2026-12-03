@@ -64,6 +64,7 @@
        api_key: "MAILGUN_API_KEY",
        base_uri: "https://api.eu.mailgun.net/v2",
        default_from_email: "Next [staging] <no-reply@APP_MAIL_DOMAIN>",
+       deliver_later_strategy: Systems.Email.TaskStrategy,
        domain: "APP_MAIL_DOMAIN",
        hackney_opts: [recv_timeout: 60000]
      ]},

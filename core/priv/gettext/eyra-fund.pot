@@ -245,3 +245,7 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.donate.pending"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "deposit.error.no_bank_account"
+msgstr ""

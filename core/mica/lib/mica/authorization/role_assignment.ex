@@ -12,7 +12,7 @@ defmodule Mica.Authorization.RoleAssignment do
 
     field(:role, Ecto.Enum,
       primary_key: true,
-      values: [:owner, :member, :creator, :participant, :tester]
+      values: [:owner, :member, :creator, :participant, :tester, :beneficiary]
     )
 
     timestamps()

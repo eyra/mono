@@ -64,6 +64,37 @@ defmodule Systems.Org.MemberViewBuilderTest do
       assert vm.info[member.id] =~ "Added by #{Account.User.label(support)}"
     end
 
+    test "puts the comma right after a name that is only a first name",
+         %{org: org, assigns: assigns} do
+      owner =
+        Factories.insert!(:creator, %{
+          displayname: "test",
+          profile: %Account.UserProfileModel{fullname: "test "}
+        })
+
+      member = Factories.insert!(:creator, %{email: "first-name@builder-test.org"})
+      :ok = Org.Public.add_member(org, member, owner)
+
+      vm = Org.MemberViewBuilder.view_model(org, assigns)
+
+      assert vm.info[member.id] =~ ~r/^Added by test, /
+    end
+
+    test "puts the comma right after a full name", %{org: org, assigns: assigns} do
+      owner =
+        Factories.insert!(:creator, %{
+          displayname: "Iris",
+          profile: %Account.UserProfileModel{fullname: "Iris van der Veen"}
+        })
+
+      member = Factories.insert!(:creator, %{email: "full-name@builder-test.org"})
+      :ok = Org.Public.add_member(org, member, owner)
+
+      vm = Org.MemberViewBuilder.view_model(org, assigns)
+
+      assert vm.info[member.id] =~ ~r/^Added by Iris van der Veen, /
+    end
+
     test "shows when a member was added in Amsterdam time", %{org: org, assigns: assigns} do
       member = Factories.insert!(:creator, %{email: "late@builder-test.org"})
       :ok = Org.Public.add_member(org, member)
