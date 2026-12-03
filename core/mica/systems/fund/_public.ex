@@ -999,15 +999,31 @@ defmodule Systems.Fund.Public do
   end
 
   @doc """
-  Whether the user has money on the move: an unresolved payout, or a donation
-  whose charge is still pending. Their records need the user until it settles.
+  Why the user can't be deleted yet, or nil when they can.
+
+  * `:money_in_flight` — an unresolved payout, or a donation whose charge is
+    still pending. Settling it needs the user.
+  * `:open_rewards` — a reward that is reserved, pending approval or approved
+    still holds a fund's money. Deleting it with the user would strand that
+    money; it has to be paid out or rejected first.
   """
-  def money_in_flight?(%Account.User{id: user_id}) do
-    find_unresolved_payout(user_id) != nil or pending_donation?(user_id)
+  def deletion_blocker(%Account.User{id: user_id}) do
+    cond do
+      find_unresolved_payout(user_id) != nil or pending_donation?(user_id) -> :money_in_flight
+      open_reward?(user_id) -> :open_rewards
+      true -> nil
+    end
   end
 
   defp pending_donation?(user_id) do
     from(d in Fund.DonationModel, where: d.user_id == ^user_id and d.status == :pending)
+    |> Repo.exists?()
+  end
+
+  defp open_reward?(user_id) do
+    from(r in Fund.RewardModel,
+      where: r.user_id == ^user_id and r.status in [:reserved, :pending_approval, :approved]
+    )
     |> Repo.exists?()
   end
 

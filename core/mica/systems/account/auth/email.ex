@@ -22,6 +22,8 @@ defmodule Systems.Account.Auth.Email do
 
   require Logger
 
+  import Ecto.Query, only: [from: 2]
+
   alias Systems.Account.User
   alias Mica.Repo
   alias Ecto.Multi
@@ -96,15 +98,30 @@ defmodule Systems.Account.Auth.Email do
   @doc """
   Hard-deletes the user. The database deletes the rows that belong to the user
   (such as this satellite) and detaches their financial records (pay-ins,
-  payouts, donations), which the bookkeeping keeps. Refuses while a payout or
-  donation is still in flight, as finishing it needs the user.
-  Use for GDPR opt-out requests.
+  payouts, donations) and consent signatures, which stay. Use for GDPR opt-out
+  requests.
+
+  Refuses with `{:error, :money_in_flight}` or `{:error, :open_rewards}` while
+  deleting the user would strand money (`Fund.Public.deletion_blocker/1`). The
+  user row stays locked from the check to the delete, so no payout, donation or
+  reward can start for them in between.
   """
-  def opt_out(%User{} = user) do
-    if Fund.Public.money_in_flight?(user) do
-      {:error, :money_in_flight}
-    else
-      Repo.delete(user)
+  def opt_out(%User{id: user_id} = user) do
+    Multi.new()
+    |> Multi.one(:locked_user, from(u in User, where: u.id == ^user_id, lock: "FOR UPDATE"))
+    |> Multi.run(:deletable, fn _, _ -> deletable(user) end)
+    |> Multi.delete(:user, user)
+    |> Repo.commit()
+    |> case do
+      {:ok, %{user: user}} -> {:ok, user}
+      {:error, _step, reason, _changes} -> {:error, reason}
+    end
+  end
+
+  defp deletable(%User{} = user) do
+    case Fund.Public.deletion_blocker(user) do
+      nil -> {:ok, user}
+      reason -> {:error, reason}
     end
   end
 

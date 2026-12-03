@@ -7,6 +7,7 @@ defmodule Systems.Account.Auth.EmailOptOutTest do
   alias Mica.Repo
   alias Systems.Account
   alias Systems.Account.Auth.Email
+  alias Systems.Bookkeeping
   alias Systems.Consent
   alias Systems.Fund
   alias Systems.Lab
@@ -56,15 +57,6 @@ defmodule Systems.Account.Auth.EmailOptOutTest do
       assert_opted_out(user)
       assert count("org_users", :user_id, user.id) == 0
       assert Repo.get(Org.NodeModel, org.id)
-    end
-
-    test "consent_signatures" do
-      user = insert_user()
-      signature = Factories.insert!(:consent_signature, %{user: user})
-
-      assert_opted_out(user)
-      assert count("consent_signatures", :user_id, user.id) == 0
-      assert Repo.get(Consent.RevisionModel, signature.revision_id)
     end
 
     test "data_donation_user_data" do
@@ -173,5 +165,66 @@ defmodule Systems.Account.Auth.EmailOptOutTest do
       assert {:error, :money_in_flight} = Email.opt_out(user)
       assert Repo.get(Account.User, user.id)
     end
+  end
+
+  describe "opt_out/1 keeps consent signatures" do
+    setup do
+      user = insert_user()
+      signature = Factories.insert!(:consent_signature, %{user: user})
+      %{user: user, signature: signature}
+    end
+
+    test "detaches the signature", %{user: user, signature: signature} do
+      assert_opted_out(user)
+      assert %{user_id: nil} = Repo.get(Consent.SignatureModel, signature.id)
+    end
+
+    test "the signed revision stays locked", %{user: user, signature: signature} do
+      assert_opted_out(user)
+
+      revision = Repo.get!(Consent.RevisionModel, signature.revision_id)
+      changeset = Consent.RevisionModel.changeset(revision, %{source: "rewritten"})
+
+      assert {:error, :validate, :locked, _} = Consent.Public.update_revision(changeset)
+    end
+  end
+
+  describe "opt_out/1 refuses while a reward holds a fund's money" do
+    setup {Systems.Assignment.TestHelper, :completable_participation}
+
+    test "a reserved reward, leaving the fund's reserve as it was", %{
+      user: user,
+      assignment: %{fund: %{id: fund_id}}
+    } do
+      reserve_before = reserve(fund_id)
+
+      assert {:error, :open_rewards} = Email.opt_out(user)
+      assert Repo.get(Account.User, user.id)
+      assert count(Fund.RewardModel, :user_id, user.id) == 1
+      assert reserve(fund_id) == reserve_before
+    end
+
+    test "a reward pending approval", %{user: user, idempotence_key: key} do
+      {:ok, %{status: :pending_approval}} = Fund.TestHelper.mark_pending_approval(key)
+
+      assert {:error, :open_rewards} = Email.opt_out(user)
+    end
+
+    test "an approved reward", %{user: user, idempotence_key: key} do
+      {:ok, %{status: :approved}} = Fund.TestHelper.approve_reward(key)
+
+      assert {:error, :open_rewards} = Email.opt_out(user)
+    end
+
+    test "not a rejected reward", %{user: user, idempotence_key: key} do
+      {:ok, %{status: :rejected}} = Fund.TestHelper.reject_reward(key)
+
+      assert_opted_out(user)
+    end
+  end
+
+  defp reserve(fund_id) do
+    %{pending: pending} = Fund.Public.get!(fund_id)
+    Bookkeeping.AccountModel.balance(pending)
   end
 end
