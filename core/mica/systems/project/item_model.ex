@@ -142,7 +142,7 @@ defmodule Systems.Project.ItemModel do
         id: id,
         title: name,
         path: "/#{Concept.Leaf.resource_id(item)}/content",
-        illustration: "data_card_#{if has_data, do: "has_data", else: "no_data"}.png",
+        illustration: "data_card_#{if has_data, do: "has_data", else: "no_data"}.svg",
         label: nil,
         tags: [Concept.Leaf.tag(item)],
         info:

@@ -40,11 +40,11 @@ defmodule MicaSaas.Systems.Project.CardViewTest do
 
   test "a data card shows the illustration and no label" do
     data =
-      %{card([], []) | type: :data, label: nil} |> Map.put(:illustration, "data_card_no_data.png")
+      %{card([], []) | type: :data, label: nil} |> Map.put(:illustration, "data_card_no_data.svg")
 
     html = render_component(&Project.CardView.dynamic/1, card: data)
 
-    assert html =~ "data_card_no_data.png"
+    assert html =~ "data_card_no_data.svg"
     assert html =~ "0 files"
   end
 end

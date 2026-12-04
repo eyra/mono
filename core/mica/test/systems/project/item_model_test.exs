@@ -52,7 +52,7 @@ defmodule Systems.Project.ItemModelTest do
     assert %{
              type: :data,
              label: nil,
-             illustration: "data_card_no_data.png",
+             illustration: "data_card_no_data.svg",
              info: ["No data"]
            } = item_card(item)
   end
@@ -68,7 +68,7 @@ defmodule Systems.Project.ItemModelTest do
     assert %{
              type: :data,
              label: nil,
-             illustration: "data_card_has_data.png",
+             illustration: "data_card_has_data.svg",
              info: ["1 file"]
            } = item_card(item)
   end
