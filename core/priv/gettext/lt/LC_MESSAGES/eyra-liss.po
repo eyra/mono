@@ -1,0 +1,84 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: lt\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100 != 11 ? 0 : n%10>=2 && (n%100<10||n%100>=20) ? 1 : 2);\n"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.body"
+msgstr "Kyla klausimų apie LISS panelę ar sunkumų pildant klausimynus?"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.hours.body"
+msgstr "Pirmadienis–penktadienis\n09:00 – 12:00\n13:00 – 17:00\n19:00 – 21:00"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.hours.title"
+msgstr "Darbo laikas"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.link"
+msgstr "Pagalba"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.phone.free"
+msgstr "(nemokamai)"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.title"
+msgstr "Susisiekti su pagalbos tarnyba"
+
+#, elixir-autogen, elixir-format
+msgid "home.contribute.title"
+msgstr "Prisidėkite prie tyrimų"
+
+#, elixir-autogen, elixir-format
+msgid "home.not_yet.body"
+msgstr "Kol kas programėlė naudojama tik LISS panelės tyrimams. Be LISS paskyros dalyvauti dar negalima."
+
+#, elixir-autogen, elixir-format
+msgid "home.not_yet.title"
+msgstr "Dar šiek tiek kantrybės"
+
+#, elixir-autogen, elixir-format
+msgid "home.welcome.body"
+msgstr "Su šia programėle prisidedate prie mokslinių tyrimų. Tai galima daryti įvairiai, pavyzdžiui, atsakant į klausimus, atliekant užduotis ar dalijantis duomenimis."
+
+#, elixir-autogen, elixir-format
+msgid "home.welcome.title"
+msgstr "Sveiki atvykę"
+
+#, elixir-autogen, elixir-format
+msgid "panel.available.title"
+msgstr "Galimi"
+
+#, elixir-autogen, elixir-format
+msgid "panel.finished.none"
+msgstr "Užbaigtų tyrimų dar nėra."
+
+#, elixir-autogen, elixir-format
+msgid "panel.finished.title"
+msgstr "Užbaigti"
+
+#, elixir-autogen, elixir-format
+msgid "panel.title"
+msgstr "LISS panelė"
+
+#, elixir-autogen, elixir-format
+msgid "questionnaire.untitled"
+msgstr "Klausimynas"
+
+#, elixir-autogen, elixir-format
+msgid "questionnaires.none"
+msgstr "Šiuo metu paruoštų tyrimų nėra."
+
+#, elixir-autogen, elixir-format
+msgid "questionnaires.ready"
+msgstr "Šie tyrimai jau paruošti."

@@ -61,8 +61,13 @@ defmodule Next.Systems.Account.NativeSigninController do
   def redeem(conn, %{"token" => token, "code_verifier" => code_verifier})
       when is_binary(token) and is_binary(code_verifier) do
     case NativeHandoff.redeem(token, code_verifier) do
-      {:ok, user, first_time?, return_to} -> start_session(conn, user, first_time?, return_to)
-      {:error, reason} -> error(conn, :unprocessable_entity, Atom.to_string(reason))
+      {:ok, user, first_time?, return_to, sign_in_method} ->
+        conn
+        |> put_sign_in_method(sign_in_method)
+        |> start_session(user, first_time?, return_to)
+
+      {:error, reason} ->
+        error(conn, :unprocessable_entity, Atom.to_string(reason))
     end
   end
 
@@ -94,6 +99,11 @@ defmodule Next.Systems.Account.NativeSigninController do
       {:error, _changeset} -> error(conn, :unprocessable_entity, "invalid_email")
     end
   end
+
+  defp put_sign_in_method(conn, nil), do: conn
+
+  defp put_sign_in_method(conn, provider),
+    do: Account.SignInHandoff.put_sign_in_method(conn, provider)
 
   defp start_session(conn, user, first_time?, return_to) do
     conn

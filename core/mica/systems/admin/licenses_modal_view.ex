@@ -39,15 +39,11 @@ defmodule Systems.Admin.LicensesModalView do
   end
 
   @impl true
-  def handle_event("toggle_periods", %{"license" => license}, socket) do
-    {:noreply,
-     update_draft(socket, license, &Map.update(&1, :open?, true, fn open? -> not open? end))}
-  end
-
-  @impl true
   def handle_event("pick_period", %{"license" => license, "period" => period}, socket) do
-    period = Enum.find(License.Public.periods() ++ [:custom], &(to_string(&1) == period))
-    {:noreply, update_draft(socket, license, &Map.merge(&1, %{period: period, open?: false}))}
+    period =
+      Enum.find([:keep | License.Public.periods()] ++ [:custom], &(to_string(&1) == period))
+
+    {:noreply, update_draft(socket, license, &Map.put(&1, :period, period))}
   end
 
   @impl true
@@ -163,28 +159,23 @@ defmodule Systems.Admin.LicensesModalView do
         <% end %>
       <% end %>
 
-      <%= if @item.select do %>
-        <Pixel.field invalid={@item.error != nil}>
-          <:label><%= @item.select.label %></:label>
-          <%!-- The field is the select's own button, so a click on it reaches the select.
-               It keeps white space (pre-wrap), so the value has none around it. --%>
-          <Pixel.select
-            phx-no-format
-            invalid={@item.error != nil}
-            phx-click="toggle_periods"
-            phx-click-away={@item.select.open? && "toggle_periods"}
-            phx-value-license={@item.id}
-            data-testid={"license-#{@item.id}-select"}
-          ><span class={["block text-left", @item.select.placeholder? && "text-grey2"]}><%= @item.select.value %></span><:option
-              :for={option <- if(@item.select.open?, do: @item.select.options, else: [])}
-              selected={option.selected?}
-              phx-click="pick_period"
-              phx-value-license={@item.id}
-              phx-value-period={option.id}
-              data-testid={"license-#{@item.id}-period-#{option.id}"}
-            ><%= option.label %></:option><:icon><img src={~m"/images/icons/dropdown.svg"} alt="" /></:icon></Pixel.select>
-          <:error_message :if={@item.error && not @item.custom?}><%= @item.error %></:error_message>
-        </Pixel.field>
+      <%= if @item.periods do %>
+        <form phx-change="pick_period" data-testid={"license-#{@item.id}-periods"}>
+          <input type="hidden" name="license" value={@item.id} />
+          <Pixel.field invalid={@item.error != nil}>
+            <:label id={"license-#{@item.id}-periods-label"}><%= @item.periods.label %></:label>
+            <Pixel.radio_group class="flex-col gap-4" aria-labelledby={"license-#{@item.id}-periods-label"}>
+              <Pixel.radio
+                :for={option <- @item.periods.options}
+                name="period"
+                value={option.id}
+                checked={option.checked?}
+                data-testid={"license-#{@item.id}-period-#{option.id}"}
+              ><%= option.label %></Pixel.radio>
+            </Pixel.radio_group>
+            <:error_message :if={@item.error && not @item.custom?}><%= @item.error %></:error_message>
+          </Pixel.field>
+        </form>
       <% end %>
 
       <%= if @item.custom? do %>

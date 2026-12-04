@@ -130,6 +130,21 @@ defmodule Systems.Account.Public do
     |> Repo.commit()
   end
 
+  ## Profiles
+
+  @doc """
+  Gives the user the profile `name`, a name the SaaS chooses. A user keeps a profile,
+  and giving one they have changes nothing.
+  """
+  def add_profile(%User{id: user_id}, name) when is_binary(name) do
+    from(u in User, where: u.id == ^user_id and fragment("NOT (? = ANY(?))", ^name, u.profiles))
+    |> Repo.update_all(push: [profiles: name])
+
+    :ok
+  end
+
+  def has_profile?(%User{profiles: profiles}, name) when is_binary(name), do: name in profiles
+
   ## Affiliate
 
   def affiliate?(%User{id: user_id}) do
@@ -356,11 +371,26 @@ defmodule Systems.Account.Public do
   @doc """
   Generates a session token.
   """
-  def generate_user_session_token(user, type \\ :browser) do
-    {token, user_token} = Account.UserTokenModel.build_session_token(user, type)
+  def generate_user_session_token(user, type \\ :browser, sign_in_method \\ nil) do
+    {token, user_token} = Account.UserTokenModel.build_session_token(user, type, sign_in_method)
     Repo.insert!(user_token)
     token
   end
+
+  @doc """
+  The identity provider that started the session of `token` (such as `"centerdata"`), or
+  nil for a session started another way, or an unknown token.
+  """
+  def session_sign_in_method(token) when is_binary(token) do
+    {:ok, query} = Account.UserTokenModel.verify_session_token_query(token)
+
+    query
+    |> Ecto.Query.exclude(:select)
+    |> Ecto.Query.select([token], token.sign_in_method)
+    |> Repo.one()
+  end
+
+  def session_sign_in_method(_token), do: nil
 
   @doc """
   Gets the user with the given signed token.

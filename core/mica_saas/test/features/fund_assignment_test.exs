@@ -18,6 +18,8 @@ defmodule MicaSaasWeb.Features.FundAssignmentTest do
 
   import Mox
 
+  alias Systems.License
+  alias Systems.Org
   alias Systems.Payment.ProviderMock
 
   setup :set_mox_global
@@ -66,6 +68,8 @@ defmodule MicaSaasWeb.Features.FundAssignmentTest do
         merchant_uid: "merchant-1"
       })
 
+    give_pay_in_grounds(researcher)
+
     session
     |> visit("/user/signin?tab=creator")
     |> fill_in(Query.css("[data-testid='signin-email-input']"), with: researcher.email)
@@ -94,5 +98,17 @@ defmodule MicaSaasWeb.Features.FundAssignmentTest do
     |> assert_has(Query.css("[data-testid='local-payment-complete-button']"))
     |> click(Query.css("[data-testid='local-payment-complete-button']"))
     |> assert_has(Query.css("[data-testid='transaction-card-completed']"))
+  end
+
+  # A member of a research institute with the Pay-in license, so the pay-in
+  # check (`License.Public.check/4`) lets the pay-in go ahead.
+  defp give_pay_in_grounds(researcher) do
+    admin = Factories.insert!(:admin, %{email: "admin1@example.org"})
+    institute = Factories.insert!(:org_node, %{identifier: ["fund_assignment_institute"]})
+    {:ok, institute} = Org.Public.mark_research_institute(institute, true, admin)
+    :ok = Org.Public.add_member(institute, researcher, admin)
+
+    {:ok, _} =
+      License.Public.grant(researcher, :pay_in, Date.add(Date.utc_today(), 30), admin)
   end
 end

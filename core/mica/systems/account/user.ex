@@ -24,6 +24,8 @@ defmodule Systems.Account.User do
     field(:creator, :boolean)
     field(:merchant_uid, :string)
     field(:phone, :string)
+    # Profile names the SaaS adds and reads (`Account.Public.add_profile/2`).
+    field(:profiles, {:array, :string}, default: [])
 
     has_one(:profile, Systems.Account.UserProfileModel)
     has_one(:features, Systems.Account.FeaturesModel)
@@ -43,6 +45,7 @@ defmodule Systems.Account.User do
           creator: boolean() | nil,
           merchant_uid: String.t() | nil,
           phone: String.t() | nil,
+          profiles: list(String.t()),
           profile: Systems.Account.UserProfileModel.t() | Ecto.Association.NotLoaded.t() | nil,
           features: Systems.Account.FeaturesModel.t() | Ecto.Association.NotLoaded.t() | nil,
           inserted_at: NaiveDateTime.t(),
@@ -290,14 +293,25 @@ defmodule Systems.Account.User do
   def get_gender(%{features: nil}), do: nil
   def get_gender(%{features: %{gender: gender}}), do: gender
 
-  def label(%{profile: %{fullname: fullname}}) when is_binary(fullname) and fullname != "",
-    do: fullname
+  def label(user) do
+    Enum.find_value([fullname(user), Map.get(user, :displayname)], &non_blank/1) ||
+      email_label(user)
+  end
 
-  def label(%{displayname: displayname}) when is_binary(displayname) and displayname != "",
-    do: displayname
+  defp fullname(%{profile: %{fullname: fullname}}), do: fullname
+  defp fullname(_user), do: nil
 
-  def label(%{email: nil}), do: "?"
-  def label(%{email: email}), do: String.split(email, "@") |> List.first()
+  defp non_blank(text) when is_binary(text) do
+    case String.trim(text) do
+      "" -> nil
+      trimmed -> trimmed
+    end
+  end
+
+  defp non_blank(_text), do: nil
+
+  defp email_label(%{email: nil}), do: "?"
+  defp email_label(%{email: email}), do: String.split(email, "@") |> List.first()
 
   def user_id(%{assigns: assigns}), do: user_id(assigns)
   def user_id(%{current_user: user}), do: user_id(user)
@@ -309,13 +323,6 @@ defmodule Systems.Account.User do
   def user_id(_), do: nil
 
   defimpl Mica.Authentication.Subject do
-    def name(%{profile: %{fullname: fullname}}) when is_binary(fullname) and fullname != "",
-      do: fullname
-
-    def name(%{displayname: displayname}) when is_binary(displayname) and displayname != "",
-      do: displayname
-
-    def name(%{email: nil}), do: "?"
-    def name(%{email: email}), do: String.split(email, "@") |> List.first()
+    def name(user), do: @for.label(user)
   end
 end

@@ -8,6 +8,23 @@ defmodule Systems.Account.PublicTest do
   alias Systems.Account.User
   alias Systems.Account.UserTokenModel
 
+  describe "add_profile/2" do
+    test "gives profiles once each, which the user keeps" do
+      user = Factories.insert!(:member)
+      other = Factories.insert!(:member)
+
+      assert :ok = Account.Public.add_profile(user, "panel_a")
+      assert :ok = Account.Public.add_profile(user, "panel_a")
+      assert :ok = Account.Public.add_profile(user, "panel_b")
+
+      reloaded = Account.Public.get_user!(user.id)
+      assert reloaded.profiles == ["panel_a", "panel_b"]
+      assert Account.Public.has_profile?(reloaded, "panel_a")
+      refute Account.Public.has_profile?(reloaded, "panel_c")
+      assert Account.Public.get_user!(other.id).profiles == []
+    end
+  end
+
   describe "get_user_by_email/1" do
     test "does not return the user if the email does not exist" do
       refute Account.Public.get_user_by_email("unknown@example.com")
@@ -274,6 +291,38 @@ defmodule Systems.Account.PublicTest do
 
       assert %UserTokenModel{context: "mobile_session", last_used_at: %NaiveDateTime{}} =
                Repo.get_by(UserTokenModel, token: token)
+    end
+  end
+
+  describe "session_sign_in_method/1" do
+    setup do
+      %{user: Factories.insert!(:member)}
+    end
+
+    test "is the provider that started a browser session", %{user: user} do
+      token = Account.Public.generate_user_session_token(user, :browser, "centerdata")
+
+      assert Account.Public.session_sign_in_method(token) == "centerdata"
+    end
+
+    test "is the provider that started a mobile session", %{user: user} do
+      token = Account.Public.generate_user_session_token(user, :mobile, "centerdata")
+
+      assert Account.Public.session_sign_in_method(token) == "centerdata"
+    end
+
+    test "is nil for a session started another way", %{user: user} do
+      token = Account.Public.generate_user_session_token(user)
+
+      assert Account.Public.session_sign_in_method(token) == nil
+    end
+
+    test "is nil for an unknown token" do
+      assert Account.Public.session_sign_in_method(:crypto.strong_rand_bytes(32)) == nil
+    end
+
+    test "is nil without a token" do
+      assert Account.Public.session_sign_in_method(nil) == nil
     end
   end
 

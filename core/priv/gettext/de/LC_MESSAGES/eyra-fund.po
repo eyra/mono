@@ -246,3 +246,11 @@ msgstr "An Eyra gespendet"
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.donate.pending"
 msgstr "Wir bestätigen Ihre Spende noch. Sie müssen es nicht erneut versuchen."
+
+#, elixir-autogen, elixir-format
+msgid "deposit.error.no_bank_account"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "fund.currency.error.no_bank_account"
+msgstr ""

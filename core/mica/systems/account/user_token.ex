@@ -18,6 +18,8 @@ defmodule Systems.Account.UserTokenModel do
     field(:token, :binary)
     field(:context, :string)
     field(:sent_to, :string)
+    # The identity provider that started a session, or nil (see `build_session_token/3`)
+    field(:sign_in_method, :string)
     belongs_to(:user, Systems.Account.User)
 
     field(:last_used_at, :naive_datetime)
@@ -29,7 +31,9 @@ defmodule Systems.Account.UserTokenModel do
   such as session or cookie. As they are signed, those
   tokens do not need to be hashed.
   """
-  def build_session_token(user, :mobile) do
+  def build_session_token(user, type, sign_in_method \\ nil)
+
+  def build_session_token(user, :mobile, sign_in_method) do
     token = :crypto.strong_rand_bytes(@rand_size)
 
     {token,
@@ -37,18 +41,24 @@ defmodule Systems.Account.UserTokenModel do
        token: token,
        context: @mobile_session_context,
        user_id: user.id,
+       sign_in_method: sign_in_method,
        last_used_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
      }}
   end
 
-  def build_session_token(user, :browser), do: build_session_token(user)
-
-  def build_session_token(user) do
+  def build_session_token(user, :browser, sign_in_method) do
     token = :crypto.strong_rand_bytes(@rand_size)
 
     {token,
-     %Systems.Account.UserTokenModel{token: token, context: @session_context, user_id: user.id}}
+     %Systems.Account.UserTokenModel{
+       token: token,
+       context: @session_context,
+       user_id: user.id,
+       sign_in_method: sign_in_method
+     }}
   end
+
+  def build_session_token(user), do: build_session_token(user, :browser)
 
   @doc """
   Checks if the token is valid and returns its underlying lookup query.

@@ -51,7 +51,12 @@ defmodule Systems.Account.UserAuth do
   remember-me cookie the same way.
   """
   def log_in_user_without_redirect(conn, user, params \\ %{}) do
-    token = Account.Public.generate_user_session_token(user, session_type(params))
+    token =
+      Account.Public.generate_user_session_token(
+        user,
+        session_type(params),
+        conn.private[:sign_in_method]
+      )
 
     conn
     |> renew_session()
