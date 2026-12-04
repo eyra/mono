@@ -152,6 +152,16 @@ defmodule Systems.Alliance.KeySetTest do
     assert {:ok, ^jwk} = Alliance.KeySet.key(alliance(bypass), kid)
   end
 
+  test "doesn't follow a redirect to another host", %{bypass: bypass} do
+    Bypass.expect_once(bypass, "GET", "/jwks.json", fn conn ->
+      conn
+      |> Plug.Conn.put_resp_header("location", "http://127.0.0.1:#{bypass.port}/keys/jwks.json")
+      |> Plug.Conn.resp(302, "")
+    end)
+
+    assert :error = Alliance.KeySet.key(alliance(bypass), "any")
+  end
+
   test "doesn't follow a redirect to a URL an Alliance may not have", %{bypass: bypass} do
     Bypass.expect_once(bypass, "GET", "/jwks.json", fn conn ->
       conn

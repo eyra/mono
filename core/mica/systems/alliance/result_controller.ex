@@ -10,20 +10,25 @@ defmodule Systems.Alliance.ResultController do
 
   require Logger
 
+  alias Systems.Account
   alias Systems.Alliance
   alias Systems.Assignment
   alias Systems.Crew
 
-  @doc "The return: records the result, then redirects to the assignment without the token."
+  @doc """
+  The return: records the result, then redirects to the assignment, so the token leaves
+  the address bar. A refused result redirects to this route without it and shows the
+  error there: the token names the member's `sub`, and shouldn't stay in the browser's
+  history either.
+  """
   def return(conn, %{"result" => token}) when is_binary(token) do
     case Alliance.Public.record_result(token, issuer()) do
       {:ok, %{task: %Crew.TaskModel{crew_id: crew_id}}} ->
-        %Assignment.Model{id: id} = Assignment.Public.get_by(%Crew.Model{id: crew_id})
-        redirect(conn, to: ~m"/assignment/#{id}")
+        redirect(conn, to: after_return(conn, Assignment.Public.get_by(%Crew.Model{id: crew_id})))
 
       {:error, reason} ->
         Logger.warning("[Alliance] refused a returned result: #{reason}")
-        refuse(conn)
+        redirect(conn, to: ~m"/alliance/return")
     end
   end
 
@@ -43,6 +48,12 @@ defmodule Systems.Alliance.ResultController do
         send_resp(conn, 400, "")
     end
   end
+
+  # The task's assignment; the start page for a task whose crew has none any more
+  defp after_return(_conn, %Assignment.Model{id: id}), do: ~m"/assignment/#{id}"
+
+  defp after_return(conn, nil),
+    do: Account.Public.start_page_path(conn.assigns[:current_user])
 
   defp refuse(conn) do
     conn
