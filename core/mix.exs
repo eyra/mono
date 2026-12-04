@@ -102,7 +102,7 @@ defmodule Mica.MixProject do
        github: "eyra/bamboo_phoenix", ref: "014b4d8cef46ddd9dad4c2f7103659aa46764e25"},
       {:bamboo_ses, github: "eyra/bamboo_ses", ref: "04627cf1264291bbe2512420acd07f2f972d5585"},
       {:bamboo, "== 2.5.1"},
-      {:bcrypt_elixir, "3.3.2"},
+      {:bcrypt_elixir, "== 4.0.0"},
       {:cldr_utils, "== 2.29.7", override: true},
       {:csv, "3.2.2"},
       {:ecto_sql, "== 3.14.0"},
