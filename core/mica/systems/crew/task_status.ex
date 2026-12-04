@@ -6,4 +6,8 @@ defmodule Systems.Crew.TaskStatus do
   # it), so it is not finished: a required task in that state never completes a
   # participation, and so earns no reward.
   def finished_states, do: [:completed, :accepted, :rejected]
+
+  # The states in which a task is over: finished, or ended without completion. The
+  # participant can't do anything more with it.
+  def ended_states, do: [:unavailable | finished_states()]
 end
