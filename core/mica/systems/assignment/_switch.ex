@@ -325,6 +325,9 @@ defmodule Systems.Assignment.Switch do
 
           finish_member_if_required_tasks_finished(assignment, crew_task, message)
 
+        :unavailable ->
+          {:ok, _} = Assignment.Public.release_member_after_unavailable(assignment, crew_task)
+
         _ ->
           :ok
       end
