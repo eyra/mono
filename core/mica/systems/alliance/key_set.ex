@@ -1,6 +1,6 @@
 defmodule Systems.Alliance.KeySet do
   @moduledoc """
-  The public keys that verify an Alliance's result tokens: the JWK Set Eyra stored for it,
+  The public keys that verify an Alliance's result tokens: the JWK Set stored for it at registration,
   or the one it publishes at `result_jwks_url`.
 
   A published set is fetched once and kept for 5 minutes. A key in it is used at once,
@@ -18,8 +18,8 @@ defmodule Systems.Alliance.KeySet do
   retries them).
 
   A fetch follows up to 3 redirects, each to a URL an Alliance may have (https outside
-  development and tests), and gives up after 10 seconds in all, however slowly a server
-  sends.
+  development and tests) on the same host as the registered URL, and gives up after 10
+  seconds in all, however slowly a server sends.
   """
 
   alias Systems.Alliance
@@ -109,7 +109,8 @@ defmodule Systems.Alliance.KeySet do
 
   # The timeouts bound the connect and each wait for data, not the whole fetch
   defp fetch_within_deadline(url) do
-    task = Task.async(fn -> fetch(url, @max_redirects) end)
+    %URI{host: host} = URI.parse(url)
+    task = Task.async(fn -> fetch(url, host, @max_redirects) end)
 
     case Task.yield(task, deadline_ms()) || Task.shutdown(task, :brutal_kill) do
       {:ok, result} -> result
@@ -119,7 +120,7 @@ defmodule Systems.Alliance.KeySet do
 
   defp deadline_ms, do: Keyword.get(Mica.Env.get(__MODULE__) || [], :deadline_ms, @deadline_ms)
 
-  defp fetch(url, redirects) do
+  defp fetch(url, host, redirects) do
     # A set is fetched at most once a minute per Alliance: a fresh connection each time, so
     # no pooled one outlives the server it was opened to
     case HTTPoison.get(url, [{"accept", "application/json"}],
@@ -132,8 +133,8 @@ defmodule Systems.Alliance.KeySet do
 
       {:ok, %HTTPoison.Response{status_code: status, headers: headers}}
       when status in @redirects and redirects > 0 ->
-        with {:ok, next} <- redirect_url(url, headers) do
-          fetch(next, redirects - 1)
+        with {:ok, next} <- redirect_url(url, host, headers) do
+          fetch(next, host, redirects - 1)
         end
 
       _ ->
@@ -148,11 +149,14 @@ defmodule Systems.Alliance.KeySet do
     end
   end
 
-  defp redirect_url(url, headers) do
+  # Only to the registered URL's own host, so a redirect can't make Next fetch from
+  # another server, such as one inside its own network
+  defp redirect_url(url, host, headers) do
     with {_name, location} <-
            Enum.find(headers, fn {name, _value} -> String.downcase(name) == "location" end),
          next = url |> URI.merge(location) |> URI.to_string(),
-         true <- Alliance.Model.allowed_url?(next) do
+         true <- Alliance.Model.allowed_url?(next),
+         %URI{host: ^host} <- URI.parse(next) do
       {:ok, next}
     else
       _ -> :error

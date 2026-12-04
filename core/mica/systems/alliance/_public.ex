@@ -282,7 +282,7 @@ defmodule Systems.Alliance.Public do
   Records a result token an Alliance sent, by return or by webhook, and applies it to the
   task (contract §4.5): `completed` and `unavailable` are final and the first one ends the
   task; `incomplete` leaves it open. A result Next already has for that launch and status
-  is acknowledged as it is; a reused `jti` is refused.
+  is acknowledged as it is; a `jti` the Alliance used before is refused.
   """
   def record_result(token, issuer) when is_binary(token) and is_binary(issuer) do
     with {:ok, result} <- Alliance.ResultToken.verify(token, issuer) do
@@ -312,13 +312,17 @@ defmodule Systems.Alliance.Public do
     do: Repo.one!(from(task in Crew.TaskModel, where: task.id == ^task_id, lock: "FOR UPDATE"))
 
   # A result Next already has for this launch and status is applied as it is (applying
-  # it again changes nothing); another result reusing a `jti` is refused.
+  # it again changes nothing); another result of the same Alliance reusing a `jti` is refused.
   defp new_result(
-         %{launch: %Alliance.LaunchModel{id: launch_id}, status: status, jti: jti} = result
+         %{
+           launch: %Alliance.LaunchModel{id: launch_id, alliance_id: alliance_id},
+           status: status,
+           jti: jti
+         } = result
        ) do
     cond do
       Repo.get_by(Alliance.ResultModel, launch_id: launch_id, status: status) -> {:ok, :known}
-      Repo.get_by(Alliance.ResultModel, jti: jti) -> {:error, :replayed}
+      Repo.get_by(Alliance.ResultModel, alliance_id: alliance_id, jti: jti) -> {:error, :replayed}
       true -> insert_result(result)
     end
   end
@@ -338,6 +342,7 @@ defmodule Systems.Alliance.Public do
       expires_at: expires_at
     })
     |> Ecto.Changeset.put_assoc(:launch, launch)
+    |> Ecto.Changeset.put_change(:alliance_id, launch.alliance_id)
     |> Repo.insert()
     |> case do
       {:ok, result} -> {:ok, result}

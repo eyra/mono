@@ -112,6 +112,22 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
   defp task(%Crew.TaskModel{id: id}), do: Repo.get!(Crew.TaskModel, id)
 
   describe "GET /alliance/launch/:tool_id" do
+    test "doesn't launch a signed-in member who isn't a participant", %{
+      tool: %{id: tool_id},
+      task: task
+    } do
+      other = Factories.insert!(:member)
+      Repo.insert!(%Centerdata.UserModel{user: other, sub: "other-sub", email: other.email})
+      {:ok, conn: conn, user: _other} = login(other, %{conn: NextWeb.ConnCase.build_conn()})
+      conn = signed_in_through_centerdata(conn, other)
+
+      assert conn |> get("/alliance/launch/#{tool_id}") |> html_response(200) =~
+               "no longer available"
+
+      assert Repo.all(Alliance.LaunchModel) == []
+      assert task(task).started_at == nil
+    end
+
     test "doesn't launch a participant who hasn't signed the assignment's consent", %{
       conn: conn,
       tool: %{id: tool_id},
@@ -232,11 +248,31 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
       assert task(task).status == :completed
     end
 
-    test "refuses a token that doesn't check out", %{conn: conn, task: task} do
+    test "refuses a token that doesn't check out, without it in the address bar", %{
+      conn: conn,
+      task: task
+    } do
       conn = get(conn, "/alliance/return", %{"result" => "not.a.token"})
 
-      assert conn.status == 400
+      assert redirected_to(conn) == "/alliance/return"
+      assert conn |> recycle() |> get("/alliance/return") |> Map.get(:status) == 400
       assert task(task).status == :pending
+    end
+
+    test "records the result and goes to the start page when the crew has no assignment", %{
+      conn: conn,
+      tool: tool,
+      task: task,
+      host_key: host_key,
+      assignment: assignment
+    } do
+      token = result_token(host_key, launch_claims(conn, tool), "completed")
+      assignment |> Ecto.Changeset.change(crew_id: Factories.insert!(:crew).id) |> Repo.update!()
+
+      conn = get(conn, "/alliance/return", %{"result" => token})
+
+      assert redirected_to(conn) == Account.Public.start_page_path(conn.assigns.current_user)
+      assert task(task).status == :completed
     end
 
     test "refuses a return without a result", %{conn: conn} do
