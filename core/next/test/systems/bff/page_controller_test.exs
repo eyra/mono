@@ -92,42 +92,71 @@ defmodule Next.Systems.BFF.PageControllerTest do
 
   defp types(%{"blocks" => blocks}), do: Enum.map(blocks, & &1["type"])
 
+  # Mica's Home BFF page, which mirrors the web Home. Next's app serves the LISS Home at
+  # /bff/page/home instead (Next.Systems.Liss), so it is read as the controller would send it.
+  defp mica_home(user) do
+    {blocks, markup} = Systems.Home.BFFPage.view_model(user, %{})
+    Systems.BFF.Blocks.view_model(blocks, markup) |> JSON.encode!() |> JSON.decode!()
+  end
+
   describe "signed in" do
     setup :login_as_member
 
     test "home shows what the web home shows: next action, rewards, marketplace, history",
-         %{conn: conn, user: user} do
+         %{user: user} do
       {_panl, %Assignment.Model{id: assignment_id}} = home_with_everything(user)
 
-      page = conn |> get("/bff/page/home") |> json_response(200)
+      page = mica_home(user)
 
       assert types(page) == [
                "next_best_action",
-               "section_begin",
                "section",
                "reward_amount",
                "reward_amount",
                "reward_amount",
-               "section_end",
-               "section_begin",
                "section",
                "advert",
                "section",
-               "section_end",
-               "section_begin",
                "section",
-               "participation",
-               "section_end"
+               "participation"
              ]
 
-      %{"blocks" => blocks} = page
+      %{"blocks" => blocks, "markup" => markup} = page
+      participation_id = "participation/assignment/#{assignment_id}"
 
-      {groups, content} =
-        Enum.split_with(blocks, &(&1["type"] in ["section_begin", "section_end"]))
+      assert [
+               "next-best-action",
+               "rewards",
+               "rewards-pending",
+               "rewards-approved",
+               "rewards-rejected",
+               "marketplace",
+               "advert/promotion/" <> _,
+               "marketplace-see-all",
+               "history",
+               ^participation_id
+             ] = Enum.map(blocks, & &1["id"])
 
-      assert Enum.uniq(groups) == [
-               %{"type" => "section_begin", "props" => %{"border" => true}},
-               %{"type" => "section_end", "props" => %{}}
+      # As on the web home, the rewards, the marketplace and the history each sit in a box.
+      assert markup == [
+               %{
+                 "kind" => "border",
+                 "start" => "rewards",
+                 "end" => "rewards-rejected",
+                 "props" => %{}
+               },
+               %{
+                 "kind" => "border",
+                 "start" => "marketplace",
+                 "end" => "marketplace-see-all",
+                 "props" => %{}
+               },
+               %{
+                 "kind" => "border",
+                 "start" => "history",
+                 "end" => participation_id,
+                 "props" => %{}
+               }
              ]
 
       assert [
@@ -156,7 +185,7 @@ defmodule Next.Systems.BFF.PageControllerTest do
                %{"props" => %{"title" => "See all", "to" => "/bff/page/marketplace"}},
                %{"props" => %{"title" => "History", "count" => 1}},
                %{"props" => %{"reward" => "Reward: " <> _, "to" => participation_to}}
-             ] = content
+             ] = blocks
 
       assert {pending, approved, rejected} == {"€2.50", "€12.00", "€3.00"}
       assert participation_to == "/assignment/#{assignment_id}"
@@ -171,7 +200,7 @@ defmodule Next.Systems.BFF.PageControllerTest do
         Assignment.Public.add_participant!(Assignment.Factories.create_assignment(31, 1), user)
       end
 
-      home = conn |> get("/bff/page/home") |> json_response(200)
+      home = mica_home(user)
 
       assert Enum.frequencies(types(home)) |> Map.take(["advert", "participation"]) ==
                %{"advert" => 3, "participation" => 3}
@@ -242,7 +271,11 @@ defmodule Next.Systems.BFF.PageControllerTest do
       assert [%{"props" => %{"count" => 0}}, _filter, _search, no_studies] =
                marketplace.("?year=2025&query=sleep")
 
-      assert no_studies == %{"type" => "section", "props" => %{"body" => "No studies found."}}
+      assert no_studies == %{
+               "id" => "marketplace-none",
+               "type" => "section",
+               "props" => %{"body" => "No studies found."}
+             }
 
       # A year the marketplace doesn't have, or one that isn't a year, counts as All.
       for query <- ["?year=1999", "?year=next", "?year=&query="] do
@@ -261,7 +294,7 @@ defmodule Next.Systems.BFF.PageControllerTest do
       {panl, _assignment} = home_with_everything(user)
       for _ <- 1..3, do: create_untitled_panl_advert(panl)
 
-      home = conn |> get("/bff/page/home") |> json_response(200)
+      home = mica_home(user)
       marketplace = conn |> get("/bff/page/marketplace") |> json_response(200)
 
       titles = fn %{"blocks" => blocks} ->
@@ -277,21 +310,33 @@ defmodule Next.Systems.BFF.PageControllerTest do
       assert Enum.reject(titles.(home), &is_binary/1) == []
     end
 
+    # Opening a study's content page makes its participant a tester too: two role rows.
+    test "a study the user takes part in and tests shows once on home and the history",
+         %{conn: conn, user: user} do
+      {_panl, assignment} = home_with_everything(user)
+      Assignment.Public.ensure_tester(assignment, user)
+
+      for page <- [mica_home(user), conn |> get("/bff/page/history") |> json_response(200)] do
+        assert page |> types() |> Enum.count(&(&1 == "participation")) == 1
+      end
+    end
+
     test "without panl_post_launch home shows only the next action, history and marketplace nothing",
          %{conn: conn, user: user} do
       home_with_everything(user)
       set_feature_flag(:panl_post_launch, false)
 
       assert %{"blocks" => [%{"type" => "next_best_action", "props" => %{"title" => "first"}}]} =
-               conn |> get("/bff/page/home") |> json_response(200)
+               mica_home(user)
 
       for page <- ["history", "marketplace"] do
-        assert %{"blocks" => []} = conn |> get("/bff/page/#{page}") |> json_response(200)
+        assert %{"blocks" => [], "markup" => []} =
+                 conn |> get("/bff/page/#{page}") |> json_response(200)
       end
     end
 
-    test "home leaves out what the user doesn't have", %{conn: conn} do
-      assert %{"blocks" => []} = conn |> get("/bff/page/home") |> json_response(200)
+    test "home leaves out what the user doesn't have", %{user: user} do
+      assert %{"blocks" => [], "markup" => []} = mica_home(user)
     end
 
     test "a page the spec doesn't list is not found", %{conn: conn} do

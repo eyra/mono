@@ -9,7 +9,8 @@ defmodule MicaSaas.Systems.Account.Auth.EmailTest do
       assert user.email == "valid@example.com"
       assert user.hashed_password == "no-password-set"
       assert user.creator == false
-      assert user.verified_at != nil
+      refute Systems.License.Public.active?(user, :publish)
+      refute Systems.License.Public.active?(user, :pay_in)
 
       satellite = Systems.Account.Auth.Email.get_by_user(user)
       assert satellite != nil
@@ -152,18 +153,6 @@ defmodule MicaSaas.Systems.Account.Auth.EmailTest do
         })
 
       assert Systems.Account.Auth.Email.get_by_user(user) == nil
-    end
-  end
-
-  describe "opt_out/1" do
-    test "deletes user and cascade deletes satellite" do
-      assert {:ok, user} = Systems.Account.Auth.Email.register("optout@example.com")
-      user_id = user.id
-
-      assert {:ok, _} = Systems.Account.Auth.Email.opt_out(user)
-
-      assert Repo.get(User, user_id) == nil
-      assert Repo.get_by(Systems.Account.Auth.Email.UserModel, user_id: user_id) == nil
     end
   end
 end

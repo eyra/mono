@@ -673,6 +673,41 @@ defmodule Systems.Crew.PublicTest do
               }} = Crew.Public.create_task(crew, user2, ["task1"], nil)
     end
 
+    test "make_task_unavailable/1 ends a pending task as unavailable, not finished" do
+      user = Factories.insert!(:member)
+      crew = Factories.insert!(:crew)
+      _member = Factories.insert!(:crew_member, %{crew: crew, user: user})
+
+      task =
+        Factories.insert!(:crew_task, %{
+          identifier: ["task1"],
+          crew: crew,
+          auth_node: auth_node_with_owner(user),
+          status: :pending
+        })
+
+      assert {:ok, %{crew_task: %{status: :unavailable}}} =
+               Crew.Public.make_task_unavailable(task)
+
+      refute :unavailable in Crew.TaskStatus.finished_states()
+    end
+
+    test "make_task_unavailable/1 leaves a completed task completed" do
+      user = Factories.insert!(:member)
+      crew = Factories.insert!(:crew)
+      _member = Factories.insert!(:crew_member, %{crew: crew, user: user})
+
+      task =
+        Factories.insert!(:crew_task, %{
+          identifier: ["task1"],
+          crew: crew,
+          auth_node: auth_node_with_owner(user),
+          status: :completed
+        })
+
+      assert {:ok, %{crew_task: %{status: :completed}}} = Crew.Public.make_task_unavailable(task)
+    end
+
     test "complete_task!/1 marks a pending task completed" do
       user = Factories.insert!(:member)
       auth_node = auth_node_with_owner(user)

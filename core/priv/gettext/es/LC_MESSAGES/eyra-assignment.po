@@ -818,3 +818,11 @@ msgstr "Tarea %{index} de %{count}"
 #, elixir-autogen, elixir-format
 msgid "task_steps.start.button"
 msgstr "Empezar"
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.body"
+msgstr "Si tienes preguntas, ponte en contacto con el investigador que te invitó."
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.title"
+msgstr "Esta tarea ya no está disponible para ti"

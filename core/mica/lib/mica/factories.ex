@@ -26,6 +26,7 @@ defmodule Mica.Factories do
   alias Systems.Feldspar
   alias Next.Systems.Graphite
   alias Systems.Lab
+  alias Systems.License
   alias Systems.Manual
   alias Systems.Monitor
   alias Next.Systems.Ontology
@@ -38,6 +39,8 @@ defmodule Mica.Factories do
   alias Systems.Version
   alias Systems.Workflow
   alias Next.Systems.Zircon
+
+  @tool_ref_tools ~w(alliance_tool document_tool feldspar_tool graphite_tool instruction_tool lab_tool manual_tool zircon_screening_tool)a
 
   def valid_user_password, do: Faker.Util.format("%5d%5a%5A#")
 
@@ -473,6 +476,17 @@ defmodule Mica.Factories do
     |> struct!(attributes)
   end
 
+  # A Publish license for a year, given by no one (`granted_by_system`); pass `user:`.
+  def build(:license, %{} = attributes) do
+    %License.Model{
+      license: :publish,
+      granted_by_system: true,
+      valid_until: Date.add(Date.utc_today(), 365),
+      granted_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    }
+    |> struct!(attributes)
+  end
+
   def build(:org_node, %{} = attributes) do
     {auth_node, attributes} = Map.pop(attributes, :auth_node, build(:auth_node))
     {short_name_bundle, attributes} = Map.pop(attributes, :short_name_bundle, build(:text_bundle))
@@ -574,6 +588,13 @@ defmodule Mica.Factories do
   end
 
   def build(:tool_ref, %{} = attributes) do
+    # A tool ref always references a tool (`tool_refs_tool_required`): a document
+    # tool unless the test names one.
+    attributes =
+      if Enum.any?(Map.keys(attributes), &(&1 in @tool_ref_tools)),
+        do: attributes,
+        else: Map.put(attributes, :document_tool, build(:document_tool))
+
     {alliance_tool, attributes} = get_optional(:alliance_tool, attributes)
     {feldspar_tool, attributes} = get_optional(:feldspar_tool, attributes)
     {document_tool, attributes} = get_optional(:document_tool, attributes)

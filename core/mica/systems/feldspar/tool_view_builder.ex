@@ -1,6 +1,8 @@
 defmodule Systems.Feldspar.ToolViewBuilder do
   use Gettext, backend: MicaWeb.Gettext
 
+  @participant_task_salt "feldspar participant_task"
+
   @doc """
   Builds view model for Feldspar tool view.
 
@@ -19,7 +21,8 @@ defmodule Systems.Feldspar.ToolViewBuilder do
           recovery: %{scope: scope, on_entry: on_entry, support_url: support_url}
         } = assigns
       ) do
-    {app_view, error} = build_app_view(tool, assigns)
+    fill? = in_modal?(assigns)
+    {app_view, error} = build_app_view(tool, fill?, assigns)
     loading = Map.get(assigns, :loading, false) or Map.get(assigns, :preparing, false)
 
     unfinished_attempt? = Map.get(assigns, :unfinished_attempt?, false)
@@ -37,6 +40,7 @@ defmodule Systems.Feldspar.ToolViewBuilder do
       button: build_button(loading, assigns),
       app_view: app_view,
       autostart?: autostart?(assigns) and not unfinished_attempt?,
+      fill?: fill?,
       error: error
     }
   end
@@ -44,6 +48,31 @@ defmodule Systems.Feldspar.ToolViewBuilder do
   # Optional, so not a dependency of the view: hosts that don't set it get the start screen
   defp autostart?(%{live_context: %{data: %{autostart: true}}}), do: true
   defp autostart?(_assigns), do: false
+
+  # In a modal the app fills the modal body and lays itself out
+  defp in_modal?(%{live_nest: %{modal: %{}}}), do: true
+  defp in_modal?(_assigns), do: false
+
+  # Optional too: a host without one sends no participant_task in live-init
+  defp participant_task(%{live_context: %{data: %{participant_task: task}}}) when is_binary(task),
+    do: opaque_participant_task(task)
+
+  defp participant_task(_assigns), do: nil
+
+  # Every Tool shares the origin a Tool saves its state on, so it gets a keyed hash of the
+  # host's id: the same for the same id on every node and after a deploy, and no id to read
+  defp opaque_participant_task(task) do
+    key =
+      Plug.Crypto.KeyGenerator.generate(secret_key_base(), @participant_task_salt,
+        cache: Plug.Crypto.Keys
+      )
+
+    :crypto.mac(:hmac, :sha256, key, task)
+    |> binary_part(0, 16)
+    |> Base.url_encode64(padding: false)
+  end
+
+  defp secret_key_base, do: Mica.SaaS.endpoint().config(:secret_key_base)
 
   defp build_recovery(true, support_url) do
     %{
@@ -65,11 +94,11 @@ defmodule Systems.Feldspar.ToolViewBuilder do
     }
   end
 
-  defp build_app_view(%{archive_ref: nil}, _assigns) do
+  defp build_app_view(%{archive_ref: nil}, _fill?, _assigns) do
     {nil, dgettext("eyra-feldspar", "tool.archive.not.configured")}
   end
 
-  defp build_app_view(%{id: id, archive_ref: archive_ref}, assigns) do
+  defp build_app_view(%{id: id, archive_ref: archive_ref}, fill?, assigns) do
     {LiveNest.Element.prepare_live_component(
        "feldspar_app_view_#{id}",
        Systems.Feldspar.AppView,
@@ -77,7 +106,9 @@ defmodule Systems.Feldspar.ToolViewBuilder do
        url: archive_ref <> "/index.html",
        locale: Gettext.get_locale(MicaWeb.Gettext),
        attempt_id: Map.get(assigns, :attempt_id),
-       upload_context: build_upload_context(assigns)
+       participant_task: participant_task(assigns),
+       upload_context: build_upload_context(assigns),
+       fill: fill?
      ), nil}
   end
 

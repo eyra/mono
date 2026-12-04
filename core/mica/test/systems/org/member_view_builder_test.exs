@@ -8,6 +8,7 @@ defmodule Systems.Org.MemberViewBuilderTest do
   use Mica.DataCase
 
   alias Mica.Factories
+  alias Systems.Account
   alias Systems.Org
 
   setup do
@@ -49,6 +50,70 @@ defmodule Systems.Org.MemberViewBuilderTest do
       user_ids = Enum.map(vm.users, & &1.id)
       assert participant.id in user_ids
       assert creator.id in user_ids
+    end
+  end
+
+  describe "view_model/2 info" do
+    test "shows who added each member", %{org: org, assigns: assigns} do
+      support = Factories.insert!(:creator)
+      member = Factories.insert!(:creator, %{email: "researcher@builder-test.org"})
+      :ok = Org.Public.add_member(org, member, support)
+
+      vm = Org.MemberViewBuilder.view_model(org, assigns)
+
+      assert vm.info[member.id] =~ "Added by #{Account.User.label(support)}"
+    end
+
+    test "puts the comma right after a name that is only a first name",
+         %{org: org, assigns: assigns} do
+      owner =
+        Factories.insert!(:creator, %{
+          displayname: "test",
+          profile: %Account.UserProfileModel{fullname: "test "}
+        })
+
+      member = Factories.insert!(:creator, %{email: "first-name@builder-test.org"})
+      :ok = Org.Public.add_member(org, member, owner)
+
+      vm = Org.MemberViewBuilder.view_model(org, assigns)
+
+      assert vm.info[member.id] =~ ~r/^Added by test, /
+    end
+
+    test "puts the comma right after a full name", %{org: org, assigns: assigns} do
+      owner =
+        Factories.insert!(:creator, %{
+          displayname: "Iris",
+          profile: %Account.UserProfileModel{fullname: "Iris van der Veen"}
+        })
+
+      member = Factories.insert!(:creator, %{email: "full-name@builder-test.org"})
+      :ok = Org.Public.add_member(org, member, owner)
+
+      vm = Org.MemberViewBuilder.view_model(org, assigns)
+
+      assert vm.info[member.id] =~ ~r/^Added by Iris van der Veen, /
+    end
+
+    test "shows when a member was added in Amsterdam time", %{org: org, assigns: assigns} do
+      member = Factories.insert!(:creator, %{email: "late@builder-test.org"})
+      :ok = Org.Public.add_member(org, member)
+      # 23:30 UTC on a winter Thursday is 00:30 on Friday in Amsterdam.
+      backdate_role_assignment!(org, member, ~N[2026-01-15 23:30:00])
+
+      vm = Org.MemberViewBuilder.view_model(org, assigns)
+
+      assert vm.info[member.id] =~ "Friday, January 16"
+    end
+
+    test "shows only when a member was added if nobody is recorded", %{org: org, assigns: assigns} do
+      member = Factories.insert!(:creator, %{email: "seeded@builder-test.org"})
+      :ok = Org.Public.add_member(org, member)
+
+      vm = Org.MemberViewBuilder.view_model(org, assigns)
+
+      assert vm.info[member.id] =~ "Added"
+      refute vm.info[member.id] =~ "Added by"
     end
   end
 

@@ -66,6 +66,7 @@
      [
        adapter: Bamboo.SesAdapter,
        default_from_email: {"APP_NAME", "no-reply@APP_MAIL_DOMAIN"},
+       deliver_later_strategy: Systems.Email.TaskStrategy,
        domain: "APP_DOMAIN"
      ]},
     {Systems.Payment.Provider.OPP,
@@ -112,7 +113,9 @@
          "pay_in_expiration",
          "payment_reconciliation",
          "auth_code_cleanup",
-         "auto_approve"
+         "auto_approve",
+         "license_reminder",
+         "registry_integrity"
        ],
        schedule_overrides: []
      ]},

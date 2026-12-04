@@ -49,7 +49,7 @@ defmodule Systems.Project.AssemblyTest do
              name: ^item_name,
              project_path: [^root_id],
              assignment: %Systems.Assignment.Model{
-               info: %Systems.Assignment.InfoModel{},
+               info: %Systems.Assignment.InfoModel{language: :en},
                workflow: %Systems.Workflow.Model{
                  items: []
                },

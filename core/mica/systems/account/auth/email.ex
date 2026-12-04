@@ -92,14 +92,6 @@ defmodule Systems.Account.Auth.Email do
     Repo.get_by(Systems.Account.Auth.Email.UserModel, user_id: user_id)
   end
 
-  @doc """
-  Hard-deletes the user. Cascade deletes the satellite row.
-  Use for GDPR opt-out requests.
-  """
-  def opt_out(%User{} = user) do
-    Repo.delete(user)
-  end
-
   defp validate_format(email) do
     if User.valid_email?(email), do: :ok, else: {:error, :invalid_format}
   end
@@ -164,14 +156,7 @@ defmodule Systems.Account.Auth.Email do
   end
 
   defp create_user_with_satellite(email, validation_attrs) do
-    now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
-
-    user_changeset =
-      User.sso_changeset(%User{}, %{
-        email: email,
-        creator: false,
-        verified_at: now
-      })
+    user_changeset = User.sso_changeset(%User{}, %{email: email, creator: false})
 
     Multi.new()
     |> Multi.insert(:user, user_changeset)

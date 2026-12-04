@@ -1,0 +1,84 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.body"
+msgstr "Hai domande sul panel LISS o problemi nella compilazione dei questionari?"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.hours.body"
+msgstr "Dal lunedì al venerdì\n09:00 – 12:00\n13:00 – 17:00\n19:00 – 21:00"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.hours.title"
+msgstr "Orari di apertura"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.link"
+msgstr "Assistenza"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.phone.free"
+msgstr "(gratuito)"
+
+#, elixir-autogen, elixir-format
+msgid "helpdesk.title"
+msgstr "Contatta l'assistenza"
+
+#, elixir-autogen, elixir-format
+msgid "home.contribute.title"
+msgstr "Contribuisci alla ricerca"
+
+#, elixir-autogen, elixir-format
+msgid "home.not_yet.body"
+msgstr "Per ora l'app è usata solo per la ricerca del panel LISS. Senza un account LISS non puoi ancora partecipare."
+
+#, elixir-autogen, elixir-format
+msgid "home.not_yet.title"
+msgstr "Ancora un po' di pazienza"
+
+#, elixir-autogen, elixir-format
+msgid "home.welcome.body"
+msgstr "Con questa app contribuisci alla ricerca. Puoi farlo in diversi modi, ad esempio rispondendo a domande, svolgendo attività o condividendo dati."
+
+#, elixir-autogen, elixir-format
+msgid "home.welcome.title"
+msgstr "Ti diamo il benvenuto"
+
+#, elixir-autogen, elixir-format
+msgid "panel.available.title"
+msgstr "Disponibili"
+
+#, elixir-autogen, elixir-format
+msgid "panel.finished.none"
+msgstr "Non hai ancora completato nessuno studio."
+
+#, elixir-autogen, elixir-format
+msgid "panel.finished.title"
+msgstr "Completati"
+
+#, elixir-autogen, elixir-format
+msgid "panel.title"
+msgstr "Panel LISS"
+
+#, elixir-autogen, elixir-format
+msgid "questionnaire.untitled"
+msgstr "Questionario"
+
+#, elixir-autogen, elixir-format
+msgid "questionnaires.none"
+msgstr "Al momento non ci sono studi pronti per te."
+
+#, elixir-autogen, elixir-format
+msgid "questionnaires.ready"
+msgstr "Questi studi sono pronti per te."

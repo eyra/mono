@@ -9,7 +9,6 @@ defmodule Systems.Assignment.ContentPageBuilder do
   alias Frameworks.Concept
   alias Next.Systems.Annotation
   alias Systems.Assignment
-  alias Systems.Content
   alias Systems.Monitor
   alias Systems.Pool
   alias Systems.Project
@@ -93,7 +92,7 @@ defmodule Systems.Assignment.ContentPageBuilder do
           face: %{type: :icon, icon: :publish, alt: dgettext("eyra-assignment", "preview.button")},
           testid: "publish-button"
         },
-        handle_click: &handle_publish/1
+        handle_click: &handle_publish(&1, :publish)
       },
       retract: %{
         label: %{
@@ -326,12 +325,11 @@ defmodule Systems.Assignment.ContentPageBuilder do
          {title, _content_flags},
          _workflow_config,
          show_errors,
-         %{current_user: user}
+         _assigns
        ) do
     element =
       MicaWeb.Live.Element.prepare_live_view(:import, Zircon.Screening.ImportView,
         tool: zircon_screening_tool,
-        user: user,
         title: title
       )
 
@@ -360,7 +358,7 @@ defmodule Systems.Assignment.ContentPageBuilder do
          {title, _content_flags},
          _workflow_config,
          show_errors,
-         %{current_user: user}
+         _assigns
        ) do
     zircon_screening_tool =
       Repo.preload(zircon_screening_tool, annotations: Annotation.Model.preload_graph(:down))
@@ -368,7 +366,6 @@ defmodule Systems.Assignment.ContentPageBuilder do
     element =
       MicaWeb.Live.Element.prepare_live_view(:criteria, Zircon.Screening.CriteriaView,
         tool: zircon_screening_tool,
-        user: user,
         title: title
       )
 

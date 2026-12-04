@@ -25,6 +25,14 @@ defmodule Systems.Assignment.TemplateExtension do
   """
   @callback tool_description(special :: atom()) :: binary() | nil
 
+  @doc """
+  The language a new assignment from this template starts with. Without it the
+  assignment starts with `Systems.Assignment.Languages.default/0`.
+  """
+  @callback default_language() :: atom()
+
+  @optional_callbacks default_language: 0
+
   def all, do: Mica.SaaS.assignment_templates()
 
   def enabled, do: Enum.filter(all(), & &1.enabled?())
@@ -39,6 +47,15 @@ defmodule Systems.Assignment.TemplateExtension do
   end
 
   def title(id), do: id |> template!() |> Assignment.Template.title()
+
+  def default_language(id) do
+    with module when not is_nil(module) <- get(id),
+         true <- function_exported?(module, :default_language, 0) do
+      module.default_language()
+    else
+      _ -> nil
+    end
+  end
 
   def tool_description(special) do
     Enum.find_value(all(), & &1.tool_description(special))

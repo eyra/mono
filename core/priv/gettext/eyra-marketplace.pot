@@ -27,6 +27,14 @@ msgid "assignment.status.rejected.label"
 msgstr ""
 
 #, elixir-autogen, elixir-format
+msgid "assignment.status.unavailable.label"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "assignment.status.unavailable.subtitle"
+msgstr ""
+
+#, elixir-autogen, elixir-format
 msgid "assignment.status.completed.subtitle"
 msgstr ""
 

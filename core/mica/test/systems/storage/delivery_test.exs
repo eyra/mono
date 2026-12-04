@@ -161,6 +161,122 @@ defmodule Systems.Storage.DeliveryTest do
     end
   end
 
+  describe "perform/1 giving up" do
+    import ExUnit.CaptureLog
+
+    @secret "endpoint-secret"
+
+    setup do
+      file_id = "participant=4_key=gave-up.json"
+      {:ok, %{id: ^file_id}} = DataDonationFolder.store("donation data", file_id)
+
+      args = %{
+        "file_id" => file_id,
+        "endpoint_id" => 42,
+        "backend" => "Elixir.Systems.Storage.BuiltIn.Backend",
+        "special" => %{"key" => "assignment=1", "secret_access_key" => @secret},
+        "meta_data" => %{"identifier" => [[:participant, 4]]}
+      }
+
+      %{args: args}
+    end
+
+    defp job(args, id, opts \\ []), do: %{build_job(Delivery, args, opts) | id: id}
+
+    defp gave_up_lines(log) do
+      log
+      |> String.split("\n")
+      |> Enum.filter(&String.contains?(&1, "[Storage.Delivery] gave up"))
+    end
+
+    test "logs once at error level when the last attempt fails", %{args: args} do
+      expect(MockSpecial, :store, fn _folder, _filename, _data ->
+        {:error, "denied with #{@secret}"}
+      end)
+
+      log =
+        capture_log([level: :error], fn ->
+          assert {:error, _} = perform_job(job(args, 812, attempt: 3))
+        end)
+
+      assert [line] = gave_up_lines(log)
+      assert line =~ "[error]"
+
+      assert line =~
+               "[Storage.Delivery] gave up after 3 attempts: delivery error (job 812, storage endpoint 42)"
+
+      refute line =~ @secret
+    end
+
+    test "logs once at error level when the last attempt raises", %{args: args} do
+      expect(MockSpecial, :store, fn _folder, _filename, _data ->
+        raise "denied with #{@secret}"
+      end)
+
+      log =
+        capture_log([level: :error], fn ->
+          assert_raise RuntimeError, fn ->
+            perform_job(job(args, 813, attempt: 3))
+          end
+        end)
+
+      assert [line] = gave_up_lines(log)
+      assert line =~ "[error]"
+
+      assert line =~
+               "[Storage.Delivery] gave up after 3 attempts: exception RuntimeError (job 813, storage endpoint 42)"
+
+      refute line =~ @secret
+    end
+
+    test "logs once when the file is not found", %{args: args} do
+      args = Map.put(args, "file_id", "nonexistent_file_id")
+
+      log =
+        capture_log([level: :error], fn ->
+          assert {:discard, _} = perform_job(job(args, 814))
+        end)
+
+      assert [line] = gave_up_lines(log)
+
+      assert line =~
+               "[Storage.Delivery] gave up after 1 attempt: file not found (job 814, storage endpoint 42)"
+    end
+
+    test "does not log when an earlier attempt fails", %{args: args} do
+      expect(MockSpecial, :store, 2, fn _folder, _filename, _data ->
+        {:error, "unavailable"}
+      end)
+
+      log =
+        capture_log(fn ->
+          assert {:error, _} = perform_job(Delivery, args, attempt: 1)
+          assert {:error, _} = perform_job(Delivery, args, attempt: 2)
+        end)
+
+      assert [] = gave_up_lines(log)
+    end
+
+    test "does not log when an earlier attempt raises", %{args: args} do
+      expect(MockSpecial, :store, fn _folder, _filename, _data -> raise "unavailable" end)
+
+      log =
+        capture_log(fn ->
+          assert_raise RuntimeError, fn -> perform_job(Delivery, args, attempt: 2) end
+        end)
+
+      assert [] = gave_up_lines(log)
+    end
+
+    test "does not log when the last attempt succeeds", %{args: args} do
+      expect(MockSpecial, :store, fn _folder, _filename, _data -> :ok end)
+
+      log = capture_log(fn -> assert :ok = perform_job(Delivery, args, attempt: 3) end)
+
+      assert [] = gave_up_lines(log)
+    end
+  end
+
   describe "perform/1 with legacy data field" do
     test "supports legacy jobs with data directly in args" do
       data = "legacy donation data"

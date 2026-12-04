@@ -8,6 +8,23 @@ defmodule Systems.Account.PublicTest do
   alias Systems.Account.User
   alias Systems.Account.UserTokenModel
 
+  describe "add_profile/2" do
+    test "gives profiles once each, which the user keeps" do
+      user = Factories.insert!(:member)
+      other = Factories.insert!(:member)
+
+      assert :ok = Account.Public.add_profile(user, "panel_a")
+      assert :ok = Account.Public.add_profile(user, "panel_a")
+      assert :ok = Account.Public.add_profile(user, "panel_b")
+
+      reloaded = Account.Public.get_user!(user.id)
+      assert reloaded.profiles == ["panel_a", "panel_b"]
+      assert Account.Public.has_profile?(reloaded, "panel_a")
+      refute Account.Public.has_profile?(reloaded, "panel_c")
+      assert Account.Public.get_user!(other.id).profiles == []
+    end
+  end
+
   describe "get_user_by_email/1" do
     test "does not return the user if the email does not exist" do
       refute Account.Public.get_user_by_email("unknown@example.com")
@@ -142,10 +159,11 @@ defmodule Systems.Account.PublicTest do
       refute Account.Public.activated?(user)
     end
 
-    test "marks email as verified (OTP code proved possession)" do
+    test "gives neither license" do
       {:ok, user} = Account.Public.register_user_with_email(Faker.Internet.email())
 
-      assert %NaiveDateTime{} = user.verified_at
+      refute Systems.License.Public.active?(user, :publish)
+      refute Systems.License.Public.active?(user, :pay_in)
     end
 
     test "validates email format" do
@@ -174,8 +192,7 @@ defmodule Systems.Account.PublicTest do
         email: existing_email,
         displayname: "Test User",
         profile: %{fullname: "Test User"},
-        creator: true,
-        verified_at: NaiveDateTime.utc_now()
+        creator: true
       }
 
       changeset = User.sso_changeset(%User{}, sso_attrs)
@@ -193,8 +210,7 @@ defmodule Systems.Account.PublicTest do
         email: Faker.Internet.email(),
         displayname: "SSO Test User",
         profile: %{fullname: "SSO Test User"},
-        creator: true,
-        verified_at: NaiveDateTime.utc_now()
+        creator: true
       }
 
       changeset = User.sso_changeset(%User{}, sso_attrs)
@@ -230,68 +246,6 @@ defmodule Systems.Account.PublicTest do
     end
   end
 
-  describe "change_user_email/2" do
-    test "returns a user changeset" do
-      assert %Ecto.Changeset{} = changeset = Account.Public.change_user_email(%User{})
-      assert changeset.required == [:email]
-    end
-  end
-
-  describe "apply_user_email/3" do
-    setup do
-      password = Factories.valid_user_password()
-      %{user: Factories.insert!(:member, %{password: password}), password: password}
-    end
-
-    test "requires email to change", %{user: user} do
-      {:error, changeset} =
-        Account.Public.apply_user_email(user, Factories.valid_user_password(), %{})
-
-      assert %{email: ["did not change"]} = errors_on(changeset)
-    end
-
-    test "validates email", %{user: user} do
-      {:error, changeset} =
-        Account.Public.apply_user_email(user, Factories.valid_user_password(), %{
-          email: "not valid"
-        })
-
-      assert %{email: ["must have the @ sign and no spaces"]} = errors_on(changeset)
-    end
-
-    test "validates maximum value for email for security", %{user: user} do
-      too_long = String.duplicate("db", 100)
-
-      {:error, changeset} =
-        Account.Public.apply_user_email(user, Factories.valid_user_password(), %{email: too_long})
-
-      assert "should be at most 160 character(s)" in errors_on(changeset).email
-    end
-
-    test "validates email uniqueness", %{user: user} do
-      %{email: email} = Factories.insert!(:member)
-
-      {:error, changeset} =
-        Account.Public.apply_user_email(user, Factories.valid_user_password(), %{email: email})
-
-      assert "has already been taken" in errors_on(changeset).email
-    end
-
-    test "validates current password", %{user: user} do
-      {:error, changeset} =
-        Account.Public.apply_user_email(user, "invalid", %{email: Faker.Internet.email()})
-
-      assert %{current_password: ["is not valid"]} = errors_on(changeset)
-    end
-
-    test "applies the email without persisting it", %{user: user, password: password} do
-      email = Faker.Internet.email()
-      {:ok, user} = Account.Public.apply_user_email(user, password, %{email: email})
-      assert user.email == email
-      assert Account.Public.get_user!(user.id).email != email
-    end
-  end
-
   describe "change_user_password/2" do
     test "returns a user changeset" do
       assert %Ecto.Changeset{} = changeset = Account.Public.change_user_password(%User{})
@@ -309,73 +263,6 @@ defmodule Systems.Account.PublicTest do
       assert changeset.valid?
       assert get_change(changeset, :password) == password
       assert is_nil(get_change(changeset, :hashed_password))
-    end
-  end
-
-  describe "update_user_password/3" do
-    setup do
-      password = Factories.valid_user_password()
-      %{user: Factories.insert!(:member, %{password: password}), password: password}
-    end
-
-    test "validates password", %{user: user} do
-      {:error, changeset} =
-        Systems.Account.Public.update_user_password(user, Factories.valid_user_password(), %{
-          password: "not valid",
-          password_confirmation: "another"
-        })
-
-      assert %{
-               password: [
-                 "at least one digit or punctuation character",
-                 "at least one upper case character",
-                 "should be at least 12 character(s)"
-               ],
-               password_confirmation: ["does not match password"]
-             } = errors_on(changeset)
-    end
-
-    test "validates maximum values for password for security", %{user: user} do
-      too_long = Factories.valid_user_password() <> String.duplicate("_too_long_", 50)
-
-      {:error, changeset} =
-        Systems.Account.Public.update_user_password(user, Factories.valid_user_password(), %{
-          password: too_long
-        })
-
-      assert "should be at most 80 character(s)" in errors_on(changeset).password
-    end
-
-    test "validates current password", %{user: user} do
-      {:error, changeset} =
-        Systems.Account.Public.update_user_password(user, "invalid", %{
-          password: Factories.valid_user_password()
-        })
-
-      assert %{current_password: ["is not valid"]} = errors_on(changeset)
-    end
-
-    test "updates the password", %{user: user, password: password} do
-      new_password = Factories.valid_user_password()
-
-      {:ok, user} =
-        Systems.Account.Public.update_user_password(user, password, %{
-          password: new_password
-        })
-
-      assert is_nil(user.password)
-      assert Account.Public.get_user_by_email_and_password(user.email, new_password)
-    end
-
-    test "deletes all tokens for the given user", %{user: user, password: password} do
-      _ = Account.Public.generate_user_session_token(user)
-
-      {:ok, _} =
-        Systems.Account.Public.update_user_password(user, password, %{
-          password: Factories.valid_user_password()
-        })
-
-      refute Repo.get_by(UserTokenModel, user_id: user.id)
     end
   end
 
@@ -404,6 +291,38 @@ defmodule Systems.Account.PublicTest do
 
       assert %UserTokenModel{context: "mobile_session", last_used_at: %NaiveDateTime{}} =
                Repo.get_by(UserTokenModel, token: token)
+    end
+  end
+
+  describe "session_sign_in_method/1" do
+    setup do
+      %{user: Factories.insert!(:member)}
+    end
+
+    test "is the provider that started a browser session", %{user: user} do
+      token = Account.Public.generate_user_session_token(user, :browser, "centerdata")
+
+      assert Account.Public.session_sign_in_method(token) == "centerdata"
+    end
+
+    test "is the provider that started a mobile session", %{user: user} do
+      token = Account.Public.generate_user_session_token(user, :mobile, "centerdata")
+
+      assert Account.Public.session_sign_in_method(token) == "centerdata"
+    end
+
+    test "is nil for a session started another way", %{user: user} do
+      token = Account.Public.generate_user_session_token(user)
+
+      assert Account.Public.session_sign_in_method(token) == nil
+    end
+
+    test "is nil for an unknown token" do
+      assert Account.Public.session_sign_in_method(:crypto.strong_rand_bytes(32)) == nil
+    end
+
+    test "is nil without a token" do
+      assert Account.Public.session_sign_in_method(nil) == nil
     end
   end
 

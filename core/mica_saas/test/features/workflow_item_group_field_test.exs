@@ -51,7 +51,6 @@ defmodule MicaSaasWeb.Features.WorkflowItemGroupFieldTest do
       Factories.insert!(:member, %{
         password: password,
         confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second),
-        verified_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second),
         creator: true
       })
 

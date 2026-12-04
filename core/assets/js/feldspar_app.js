@@ -20,6 +20,8 @@ export const FeldsparApp = {
     this.recoveryScope = this.recoveryRoot?.dataset.recoveryScope;
     this.attemptId = this.el.dataset.attemptId;
     const iframe = this.getIframe();
+    // A filling iframe takes its container's height, not the app's
+    const fill = this.el.hasAttribute("data-fill");
 
     iframe.setAttribute("src", this.el.dataset.src);
 
@@ -27,7 +29,7 @@ export const FeldsparApp = {
     this.messageListener = function (event) {
       if (event.source !== iframe.contentWindow || !event.data) return;
       const { action } = event.data;
-      if (action === "resize") {
+      if (action === "resize" && !fill) {
         iframe.setAttribute("style", `height:${event.data.height}px`);
       }
       // Apps send app-loaded (since 2025-04-24) or, older ones, resize only once
@@ -78,11 +80,20 @@ export const FeldsparApp = {
     if (!iframe?.contentWindow) return;
     if (!this.setupChannel()) return;
 
-    iframe.contentWindow.postMessage(
-      { action: "live-init", locale: this.el.dataset.locale },
-      "*",
-      [this.channel.port2]
-    );
+    iframe.contentWindow.postMessage(this.liveInitMessage(), "*", [
+      this.channel.port2,
+    ]);
+  },
+
+  // participant_task is the same for one participant in one task, and differs
+  // for another participant, task or assignment. Left out when the host has none.
+  liveInitMessage() {
+    const { locale, participantTask } = this.el.dataset;
+    const message = { action: "live-init", locale };
+    if (participantTask) {
+      message.participant_task = participantTask;
+    }
+    return message;
   },
 
   async handleMessage(e) {

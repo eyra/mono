@@ -112,8 +112,13 @@ defmodule Systems.Assignment.CrewTaskListView do
   end
 
   defp complete_task(%{assigns: %{model: assignment}} = socket, task) do
-    {:ok, _} = Crew.Public.complete_task(task)
+    case Crew.Public.complete_task(task) do
+      {:ok, _} -> task_completed(socket, assignment, task)
+      {:error, :signed_result_required} -> socket
+    end
+  end
 
+  defp task_completed(socket, assignment, task) do
     if Assignment.Public.required_tasks_finished_by?(assignment, task) do
       publish_event(socket, :work_done)
     else

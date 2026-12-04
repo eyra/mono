@@ -130,6 +130,21 @@ defmodule Systems.Account.Public do
     |> Repo.commit()
   end
 
+  ## Profiles
+
+  @doc """
+  Gives the user the profile `name`, a name the SaaS chooses. A user keeps a profile,
+  and giving one they have changes nothing.
+  """
+  def add_profile(%User{id: user_id}, name) when is_binary(name) do
+    from(u in User, where: u.id == ^user_id and fragment("NOT (? = ANY(?))", ^name, u.profiles))
+    |> Repo.update_all(push: [profiles: name])
+
+    :ok
+  end
+
+  def has_profile?(%User{profiles: profiles}, name) when is_binary(name), do: name in profiles
+
   ## Affiliate
 
   def affiliate?(%User{id: user_id}) do
@@ -283,8 +298,8 @@ defmodule Systems.Account.Public do
   @doc """
   Registers a new user from an SSO-provided attrs map. The IdP (SURFconext,
   Google, …) has already proven email ownership, so the account is created
-  with `confirmed_at`/`verified_at` set by the caller's attrs and is
-  immediately usable. Dispatches `{:user, :created}`.
+  with `confirmed_at` set by the caller's attrs and is immediately usable.
+  Dispatches `{:user, :created}`. It gives no licenses (`Systems.License`).
 
   `attrs` is the flat normalized map produced by a `Systems.Account.Auth.Provider`'s
   `user_attrs/1` callback — the User vs Profile schema split is an internal
@@ -310,17 +325,15 @@ defmodule Systems.Account.Public do
 
   @doc """
   Registers a new user from just an email (OTP-only auth flow). Creates a
-  passwordless account (`hashed_password: "no-password-set"`) with email
-  ownership marked as verified (the OTP code itself proves possession of
-  the inbox). The account stays unconfirmed until the user accepts terms
-  & privacy in the onboarding step.
+  passwordless account (`hashed_password: "no-password-set"`); the OTP code
+  itself proves possession of the inbox. The account stays unconfirmed until
+  the user accepts terms & privacy in the onboarding step. It gives no
+  licenses (`Systems.License`).
   """
   def register_user_with_email(email, creator? \\ true)
       when is_binary(email) and is_boolean(creator?) do
-    now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
-
     %User{}
-    |> User.sso_changeset(%{email: email, creator: creator?, verified_at: now})
+    |> User.sso_changeset(%{email: email, creator: creator?})
     |> User.validate_email()
     |> Repo.insert()
   end
@@ -341,90 +354,6 @@ defmodule Systems.Account.Public do
   ## Settings
 
   @doc """
-  Returns an `%Ecto.Changeset{}` for changing the user email.
-
-  ## Examples
-
-      iex> change_user_email(user)
-      %Ecto.Changeset{data: %User{}}
-
-  """
-  def change_user_email(user, attrs \\ %{}) do
-    User.email_changeset(user, attrs)
-  end
-
-  @doc """
-  Emulates that the email will change without actually changing
-  it in the database.
-
-  ## Examples
-
-      iex> apply_user_email(user, "valid password", %{email: ...})
-      {:ok, %User{}}
-
-      iex> apply_user_email(user, "invalid password", %{email: ...})
-      {:error, %Ecto.Changeset{}}
-
-  """
-  def apply_user_email(user, password, attrs) do
-    user
-    |> User.email_changeset(attrs)
-    |> User.validate_current_password(password)
-    |> Ecto.Changeset.apply_action(:update)
-  end
-
-  @doc """
-  Updates the user email using the given token.
-
-  If the token matches, the user email is updated and the token is deleted.
-  The confirmed_at date is also updated to the current time.
-  """
-  def update_user_email(user, token) do
-    context = "change:#{user.email}"
-
-    with {:ok, query} <- Account.UserTokenModel.verify_change_email_token_query(token, context),
-         %Account.UserTokenModel{sent_to: email} <- Repo.one(query),
-         {:ok, _} <- Repo.commit(user_email_multi(user, email, context)) do
-      :ok
-    else
-      _ -> :error
-    end
-  end
-
-  defp user_email_multi(user, email, context) do
-    changeset = user |> User.email_changeset(%{email: email}) |> User.confirm_changeset()
-
-    Ecto.Multi.new()
-    |> Ecto.Multi.update(:user, changeset)
-    |> Ecto.Multi.delete_all(
-      :tokens,
-      Account.UserTokenModel.user_and_contexts_query(user, [context])
-    )
-  end
-
-  @doc """
-  Delivers the update email instructions to the given user.
-
-  ## Examples
-
-      iex> deliver_update_email_instructions(user, current_email, &url(conn, ~m"/user/update-email/\#{&1}"
-      {:ok, %{to: ..., body: ...}}
-
-  """
-  def deliver_update_email_instructions(%User{} = user, current_email, update_email_url_fun)
-      when is_function(update_email_url_fun, 1) do
-    {encoded_token, user_token} =
-      Account.UserTokenModel.build_email_token(user, "change:#{current_email}")
-
-    Repo.insert!(user_token)
-
-    Account.UserNotifier.deliver_update_email_instructions(
-      user,
-      update_email_url_fun.(encoded_token)
-    )
-  end
-
-  @doc """
   Returns an `%Ecto.Changeset{}` for changing the user password.
 
   ## Examples
@@ -437,44 +366,31 @@ defmodule Systems.Account.Public do
     User.password_changeset(user, attrs, hash_password: false)
   end
 
-  @doc """
-  Updates the user password.
-
-  ## Examples
-
-      iex> update_user_password(user, "valid password", %{password: ...})
-      {:ok, %User{}}
-
-      iex> update_user_password(user, "invalid password", %{password: ...})
-      {:error, %Ecto.Changeset{}}
-
-  """
-  def update_user_password(user, password, attrs) do
-    changeset =
-      user
-      |> User.password_changeset(attrs)
-      |> User.validate_current_password(password)
-
-    Ecto.Multi.new()
-    |> Ecto.Multi.update(:user, changeset)
-    |> Ecto.Multi.delete_all(:tokens, Account.UserTokenModel.user_and_contexts_query(user, :all))
-    |> Repo.commit()
-    |> case do
-      {:ok, %{user: user}} -> {:ok, user}
-      {:error, :user, changeset, _} -> {:error, changeset}
-    end
-  end
-
   ## Session
 
   @doc """
   Generates a session token.
   """
-  def generate_user_session_token(user, type \\ :browser) do
-    {token, user_token} = Account.UserTokenModel.build_session_token(user, type)
+  def generate_user_session_token(user, type \\ :browser, sign_in_method \\ nil) do
+    {token, user_token} = Account.UserTokenModel.build_session_token(user, type, sign_in_method)
     Repo.insert!(user_token)
     token
   end
+
+  @doc """
+  The identity provider that started the session of `token` (such as `"centerdata"`), or
+  nil for a session started another way, or an unknown token.
+  """
+  def session_sign_in_method(token) when is_binary(token) do
+    {:ok, query} = Account.UserTokenModel.verify_session_token_query(token)
+
+    query
+    |> Ecto.Query.exclude(:select)
+    |> Ecto.Query.select([token], token.sign_in_method)
+    |> Repo.one()
+  end
+
+  def session_sign_in_method(_token), do: nil
 
   @doc """
   Gets the user with the given signed token.
@@ -637,10 +553,10 @@ defmodule Systems.Account.Public do
 
   ## Examples
 
-      iex> deliver_user_confirmation_instructions(user, &url(conn, ~m"/user/settings/activate-account/\#{&1}"))
+      iex> deliver_user_confirmation_instructions(user, &url(conn, ~m"/user/onboarding/confirm/\#{&1}"))
       {:ok, %{to: ..., body: ...}}
 
-      iex> deliver_user_confirmation_instructions(confirmed_user, &url(conn, ~m"/user/settings/activate-account/\#{&1}"))
+      iex> deliver_user_confirmation_instructions(confirmed_user, &url(conn, ~m"/user/onboarding/confirm/\#{&1}"))
       {:error, :already_confirmed}
 
   """

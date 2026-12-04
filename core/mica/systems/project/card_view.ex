@@ -20,7 +20,7 @@ defmodule Systems.Project.CardView do
       })
 
     ~H"""
-    <div class="h-full">
+    <div class={subgrid_rows()}>
       <.function_component
         function={@function}
         props={%{
@@ -83,13 +83,13 @@ defmodule Systems.Project.CardView do
 
   def basic(assigns) do
     ~H"""
-    <div class="h-full">
+    <div class={subgrid_rows()}>
       <.clickable_card
         bg_color={@bg_color}
         id={@id}
         left_actions={@left_actions}
         right_actions={@right_actions}
-        reserve_actions_space={true}
+        subgrid
       >
         <:top>
           <div class="relative">

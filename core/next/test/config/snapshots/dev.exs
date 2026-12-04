@@ -64,6 +64,7 @@
        api_key: "MAILGUN_API_KEY",
        base_uri: "https://api.eu.mailgun.net/v2",
        default_from_email: "Next [dev] <no-reply@APP_MAIL_DOMAIN>",
+       deliver_later_strategy: Systems.Email.TaskStrategy,
        domain: "APP_MAIL_DOMAIN",
        hackney_opts: [recv_timeout: 60000]
      ]},
@@ -121,7 +122,8 @@
          "pay_in_expiration",
          "payment_reconciliation",
          "auth_code_cleanup",
-         "auto_approve"
+         "auto_approve",
+         "license_reminder"
        ],
        schedule_overrides: [data_donation_cleanup: "FELDSPAR_CLEANUP_SCHEDULE"]
      ]},

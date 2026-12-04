@@ -68,8 +68,10 @@ defmodule Systems.Assignment.Public do
     |> Repo.all()
   end
 
+  # A participant who is also a tester of the crew has two role rows: one assignment.
   def list_by_participant(%Account.User{} = user, preload \\ []) do
     assignment_query(user, :participant)
+    |> distinct(true)
     |> Repo.all()
     |> Repo.preload(preload)
   end
@@ -120,6 +122,21 @@ defmodule Systems.Assignment.Public do
 
     query_by_tool(field_name, id, preload)
     |> Repo.one()
+  end
+
+  @doc """
+  The task of `user` for the workflow item of `tool`, in the tool's assignment; nil when
+  the user isn't a member there or the item has no task for them.
+  """
+  def participant_task(%{id: _id} = tool, %User{} = user) do
+    with %Assignment.Model{crew: crew} = assignment <- get_by_tool(tool, [:crew]),
+         %{tool_ref: %{workflow_item: %Workflow.ItemModel{} = item}} <-
+           Repo.preload(tool, tool_ref: :workflow_item),
+         %Crew.MemberModel{} = member <- Crew.Public.get_member(crew, user) do
+      Crew.Public.get_task(crew, Assignment.Private.task_identifier(assignment, item, member))
+    else
+      _ -> nil
+    end
   end
 
   def query_by_tool(field_name, id, preload) do
@@ -670,6 +687,8 @@ defmodule Systems.Assignment.Public do
     cond do
       Enum.member?(statuses, :rejected) -> :rejected
       Enum.member?(statuses, :pending) -> :pending
+      # Ended without completion (an Alliance couldn't take the participant): no reward
+      Enum.member?(statuses, :unavailable) -> :unavailable
       Enum.member?(statuses, :completed) -> :completed
       true -> :accepted
     end
@@ -695,6 +714,37 @@ defmodule Systems.Assignment.Public do
 
   def count_participants_finished(%{crew: crew} = _assignment) do
     Crew.Public.count_participants_finished(crew)
+  end
+
+  @doc """
+  Whether `user` may start work on `assignment`, by the crew page's rules: the assignment
+  is online (or the user is a tester), the user signed its consent, and their account is
+  activated (not needed for a tester). Needs the assignment's crew, consent agreement and
+  consent periods.
+  """
+  def ready_for_work?(%Assignment.Model{status: status} = assignment, %User{id: user_id} = user) do
+    tester? = tester?(assignment, user)
+
+    (tester? or status == :online) and consent_signed?(assignment, user, tester?) and
+      (tester? or Account.Public.activated?(user_id))
+  end
+
+  @doc """
+  Whether `user` signed `assignment`'s consent. A tester previews it: they signed when their
+  signature is on the latest version.
+  """
+  def consent_signed?(assignment, %User{id: user_id}, false),
+    do: not Assignment.Private.no_consent?(assignment, user_id)
+
+  def consent_signed?(%{consent_agreement: consent_agreement} = assignment, user, true) do
+    if Assignment.Model.consent_on?(assignment) do
+      revision = Consent.Public.latest_revision(consent_agreement, [:signatures])
+      signature = Consent.Public.get_signature(consent_agreement, user)
+
+      match?({%{id: id}, %{revision_id: id}}, {revision, signature})
+    else
+      true
+    end
   end
 
   def tester?(%{crew: crew}, user_ref) do
@@ -873,6 +923,17 @@ defmodule Systems.Assignment.Public do
   def complete_task(%Crew.Model{} = crew, [_ | _] = identifier) do
     Crew.Public.get_task(crew, identifier)
     |> Crew.Public.complete_task!()
+  end
+
+  def complete_task(tool, %User{} = user) do
+    %{crew: crew} = assignment = get_by_tool(tool, [:crew])
+    item = Workflow.Public.get_item_by_tool(tool)
+
+    with %Crew.MemberModel{} = member <- Crew.Public.get_member(crew, user),
+         identifier = Assignment.Private.task_identifier(assignment, item, member),
+         %Crew.TaskModel{status: :pending} = task <- Crew.Public.get_task(crew, identifier) do
+      Crew.Public.complete_task(task)
+    end
   end
 
   @doc """

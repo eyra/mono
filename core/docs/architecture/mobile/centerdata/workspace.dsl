@@ -1,4 +1,4 @@
-workspace "Next ↔ Centerdata integration" "OIDC sign-in and external questionnaire launch — covering web and the hybrid Next mobile app." {
+workspace "Next ↔ Centerdata integration" "Centerdata as the first panel and survey host on Next's integration contract — web and the hybrid Next mobile app." {
 
   model {
     participant = person "LISS Participant" "Signs in via Centerdata; completes Centerdata-hosted questionnaires"
@@ -6,7 +6,7 @@ workspace "Next ↔ Centerdata integration" "OIDC sign-in and external questionn
     eyraOps     = person "Eyra Operator" "Configures the Centerdata OIDC integration"
 
     next       = softwareSystem "Eyra Next"  "Research platform — web + hybrid mobile app, LiveView-based"
-    centerdata = softwareSystem "Centerdata" "Operates the LISS panel; exposes OIDC and questionnaire endpoints to Next (internal architecture opaque)" "External"
+    centerdata = softwareSystem "Centerdata" "Operates the LISS panel and the survey software Quest; implements both roles of the contract (internal architecture opaque)" "External"
 
     eyraOps -> next       "Configures IdPs and clients"
     cdOps   -> centerdata "Operates"
@@ -20,8 +20,8 @@ workspace "Next ↔ Centerdata integration" "OIDC sign-in and external questionn
     next       -> centerdata "OIDC sign-in (Authorization Code + PKCE)" "OIDC / HTTPS"
     centerdata -> next       "ID token + access token"                  "OIDC / HTTPS"
 
-    next       -> centerdata "Questionnaire launch (signed JWT URL)"                       "HTTPS"
-    centerdata -> next       "Questionnaire completion (signed payload — redirect + webhook)" "HTTPS"
+    next       -> centerdata "Questionnaire launch (launch token signed by Next)"          "HTTPS"
+    centerdata -> next       "Questionnaire result (result token signed by Centerdata — redirect + webhook)" "HTTPS"
 
     cdOps -> next "Uploads CSV via Next CMS to enroll participants on an assignment" "HTTPS"
   }
@@ -31,29 +31,26 @@ workspace "Next ↔ Centerdata integration" "OIDC sign-in and external questionn
       include *
       autolayout lr
     }
-
-    dynamic * "SignIn" "Interface 2 — A LISS participant signs in via OIDC. Identical for web and mobile." {
-      participant -> next        "Clicks 'Log in with LISS'"
+    dynamic * "SignIn" "Interface 2 of the contract — a LISS participant signs in via OIDC. Identical for web and mobile." {
+      participant -> next        "Clicks 'Sign in with LISS'"
       next        -> participant "302 Redirect to Centerdata /authorize (code + PKCE)"
       participant -> centerdata  "Follows redirect; authenticates"
-      centerdata  -> participant "302 Redirect to /auth/liss/callback with code"
-      participant -> next        "GET /auth/liss/callback?code=..."
-      next        -> centerdata  "POST /token (code + PKCE verifier)"
-      centerdata  -> next        "id_token + access_token"
+      centerdata  -> participant "302 Redirect to /auth/centerdata/callback with code"
+      participant -> next        "GET /auth/centerdata/callback?code=..."
+      next        -> centerdata  "POST /token (code + PKCE verifier)" "OIDC / HTTPS"
+      centerdata  -> next        "id_token + access_token" "OIDC / HTTPS"
       next        -> participant "Session established; redirect to LiveView"
       autolayout tb
     }
-
-    dynamic * "QuestionnaireLaunch" "Interface 3 — A signed-in participant launches an external Centerdata-hosted questionnaire." {
-      participant -> next        "Taps 'Start' on questionnaire assignment"
-      next        -> participant "302 Redirect to questionnaire launch URL (signed JWT)"
-      participant -> centerdata  "Follows redirect; completes questionnaire"
-      centerdata  -> participant "302 Redirect to return_url (signed completion)"
-      participant -> next        "GET return_url"
-      centerdata  -> next        "Webhook: POST /questionnaire/completion (signed)"
+    dynamic * "QuestionnaireLaunch" "Interfaces 3 and 4 of the contract — a signed-in participant starts a Quest questionnaire." {
+      participant -> next        "Taps 'Start' on a questionnaire task"
+      next        -> participant "302 Redirect to the launch URL with launch_token (signed by Next)"
+      participant -> centerdata  "Follows redirect; Centerdata verifies the token against Next's JWKS; participant completes the questionnaire"
+      centerdata  -> participant "302 Redirect to return_url with result (signed by Centerdata)"
+      participant -> next        "GET return_url?result=...; Next verifies against Centerdata's result keys" "HTTPS"
+      centerdata  -> next        "Webhook: POST result token (signed by Centerdata)" "HTTPS"
       autolayout tb
     }
-
     styles {
       element "Person" {
         background "#FF5E5E"
@@ -69,7 +66,5 @@ workspace "Next ↔ Centerdata integration" "OIDC sign-in and external questionn
         color "#222222"
       }
     }
-
-    theme default
   }
 }

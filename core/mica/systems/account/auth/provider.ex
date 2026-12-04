@@ -26,7 +26,6 @@ defmodule Systems.Account.Auth.Provider do
           optional(:displayname) => String.t(),
           optional(:creator) => boolean(),
           optional(:confirmed_at) => NaiveDateTime.t(),
-          optional(:verified_at) => NaiveDateTime.t(),
           optional(:fullname) => String.t(),
           optional(:title) => String.t(),
           optional(:photo_url) => String.t()
@@ -44,4 +43,12 @@ defmodule Systems.Account.Auth.Provider do
 
   @doc "Refresh the satellite row for `user` with the latest `userinfo`. The row MUST exist."
   @callback refresh(user :: User.t(), userinfo :: map()) :: struct()
+
+  @doc """
+  The user whose satellite row has `sub`, or `nil`: how a panel's sign-in finds its member
+  (`Systems.Account.Auth.authenticate_member/2`).
+  """
+  @callback get_user_by_sub(sub :: String.t()) :: User.t() | nil
+
+  @optional_callbacks get_user_by_sub: 1
 end

@@ -6,6 +6,7 @@ defmodule Systems.Storage.Controller do
        [formats: [:html, :json], layouts: [html: MicaWeb.Layouts], namespace: MicaWeb]}
 
   alias Frameworks.Concept
+  alias Frameworks.Utility.ZipDownload
 
   alias Systems.Storage
   alias Systems.Rate
@@ -48,7 +49,7 @@ defmodule Systems.Storage.Controller do
       ]
     end)
     |> Packmatic.build_stream()
-    |> Packmatic.Conn.send_chunked(conn, "#{export_name}.zip")
+    |> ZipDownload.send_chunked(conn, "#{export_name}.zip")
   end
 
   def export(conn, _, _) do

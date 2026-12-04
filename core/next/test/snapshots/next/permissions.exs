@@ -27,7 +27,7 @@
   {"access/systems/admin/login_page", [:member, :visitor]},
   {"access/systems/advert/content_page", [:owner]},
   {"access/systems/advert/model", [:member, :visitor]},
-  {"access/systems/alliance/callback_page", [:owner]},
+  {"access/systems/alliance/callback_page", [:member]},
   {"access/systems/assignment/content_page", [:owner]},
   {"access/systems/assignment/crew_page", [:participant, :tester]},
   {"access/systems/assignment/landing_page", [:participant, :tester]},

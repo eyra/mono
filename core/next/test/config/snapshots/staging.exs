@@ -64,6 +64,7 @@
        api_key: "MAILGUN_API_KEY",
        base_uri: "https://api.eu.mailgun.net/v2",
        default_from_email: "Next [staging] <no-reply@APP_MAIL_DOMAIN>",
+       deliver_later_strategy: Systems.Email.TaskStrategy,
        domain: "APP_MAIL_DOMAIN",
        hackney_opts: [recv_timeout: 60000]
      ]},
@@ -111,7 +112,8 @@
     {:feldspar_data_donation, [path: "/app/data/datadonation", retention_hours: 336]},
     {:gettext_fallback_locale, nil},
     {:name, "Next [staging]"},
-    {:oban_plugins, [enabled: ["pruner", "lifeline"], schedule_overrides: []]},
+    {:oban_plugins,
+     [enabled: ["pruner", "lifeline", "license_reminder"], schedule_overrides: []]},
     {:paper,
      [
        import_batch_size: 100,
