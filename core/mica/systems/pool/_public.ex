@@ -455,7 +455,7 @@ defmodule Systems.Pool.Public do
 
   @doc """
   The pool whose name gives `slug` in the organisation whose identifier is
-  `[slug]`, such as the pool "Panl" in the organisation `["panl"]`, or nil when
+  `[slug]`, such as the pool "Citizens" in the organisation `["citizens"]`, or nil when
   there isn't exactly one.
 
   Unlike `get_by_slug/1`, an owner of another organisation can't make their
