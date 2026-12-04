@@ -209,8 +209,8 @@ defmodule Systems.Pool.Public do
   @doc """
   Whether `user` is on the pool's researcher list: the `:beneficiary` role on the
   pool's own auth node. Managing the pool or a role elsewhere doesn't count.
-  The pool can also be given by slug; a pool that doesn't exist has no one on
-  its list.
+  The pool can also be given by slug, found with `get_by_org_slug/1`; a pool
+  that isn't found has no one on its list.
   """
   def researcher?(%Pool.Model{auth_node_id: auth_node_id}, %Account.User{id: user_id}) do
     from(ra in researcher_role_query(auth_node_id), where: ra.principal_id == ^user_id)
@@ -218,7 +218,7 @@ defmodule Systems.Pool.Public do
   end
 
   def researcher?(pool_slug, %Account.User{} = user) when is_atom(pool_slug) do
-    if pool = get_by_slug(pool_slug) do
+    if pool = get_by_org_slug(pool_slug) do
       researcher?(pool, user)
     else
       false
@@ -451,6 +451,30 @@ defmodule Systems.Pool.Public do
 
     from(p in Pool.Model, where: fragment("lower(replace(?, ' ', '_'))", p.name) == ^slug_string)
     |> Repo.one()
+  end
+
+  @doc """
+  The pool whose name gives `slug` in the organisation whose identifier is
+  `[slug]`, such as the pool "Panl" in the organisation `["panl"]`, or nil when
+  there isn't exactly one.
+
+  Unlike `get_by_slug/1`, an owner of another organisation can't make their
+  pool match by renaming it: an organisation's identifier is unique and only
+  system admins change it.
+  """
+  def get_by_org_slug(slug) when is_atom(slug) do
+    slug_string = Atom.to_string(slug)
+
+    from(p in Pool.Model,
+      join: o in assoc(p, :org),
+      where: o.identifier == ^[slug_string],
+      where: fragment("lower(replace(?, ' ', '_'))", p.name) == ^slug_string
+    )
+    |> Repo.all()
+    |> case do
+      [pool] -> pool
+      _ -> nil
+    end
   end
 
   def remove_participant(pool, user) do

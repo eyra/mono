@@ -14,9 +14,10 @@ defmodule Systems.Audience do
 
   A condition is data:
 
-    * `{:pool_member, slug}`: the user is on the researcher list of the pool with
-      that slug (`Systems.Pool.Public.researcher?/2`). A pool that doesn't exist
-      lets no one in.
+    * `{:pool_member, slug}`: the user is on the researcher list of the pool
+      whose name gives that slug in the organisation whose identifier is
+      `[slug]` (`Systems.Pool.Public.get_by_org_slug/1`). A pool that isn't
+      found lets no one in.
   """
 
   alias Systems.Account
@@ -35,8 +36,13 @@ defmodule Systems.Audience do
   @spec pool_member(atom()) :: t()
   def pool_member(slug) when is_atom(slug), do: %__MODULE__{conditions: [{:pool_member, slug}]}
 
-  @doc "Whether `user` meets every condition of `audience`."
-  @spec allows?(t(), Account.User.t()) :: boolean()
+  @doc """
+  Whether `user` meets every condition of `audience`. A visitor without an
+  account (`nil`) is in no Audience, also not in `everyone/0`'s.
+  """
+  @spec allows?(t(), Account.User.t() | nil) :: boolean()
+  def allows?(%__MODULE__{}, nil), do: false
+
   def allows?(%__MODULE__{conditions: conditions}, %Account.User{} = user) do
     Enum.all?(conditions, &holds?(&1, user))
   end
