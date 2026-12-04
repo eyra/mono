@@ -90,7 +90,19 @@ defmodule Mica.SaaS do
   """
   @callback feature_flags() :: keyword(boolean())
 
-  @optional_callbacks sign_up_page: 2, feature_flags: 0
+  @doc """
+  Tool types the SaaS retires itself: those of a system it no longer composes,
+  which can't declare them any more (`c:Mica.System.retired_tools/0`).
+  """
+  @callback retired_tools() :: [atom()]
+
+  @doc "Project item types the SaaS retires itself (`c:Mica.System.retired_project_items/0`)."
+  @callback retired_project_items() :: [atom()]
+
+  @optional_callbacks sign_up_page: 2,
+                      feature_flags: 0,
+                      retired_tools: 0,
+                      retired_project_items: 0
 
   defmacro __using__(_opts) do
     quote do
@@ -100,7 +112,14 @@ defmodule Mica.SaaS do
 
       def sign_up_page(_user_type, _post_signup_action), do: nil
 
-      defoverridable sign_up_page: 2, feature_flags: 0
+      def retired_tools, do: []
+
+      def retired_project_items, do: []
+
+      defoverridable sign_up_page: 2,
+                     feature_flags: 0,
+                     retired_tools: 0,
+                     retired_project_items: 0
     end
   end
 
@@ -175,9 +194,11 @@ defmodule Mica.SaaS do
       each widening is logged
     * a notifier event routed to a channel that no system declares
     * a tool or project item type that is no `Mica.Tool` or `Mica.ProjectItem`,
-      whose name two of them declare or is reserved (`"none"`), or whose schema
-      two of them share; a tool whose `Frameworks.Concept.ToolModel.key/1` is not
-      its type
+      whose type is no atom, whose type two of them declare, or whose schema two
+      of them share; a tool whose `Frameworks.Concept.ToolModel.key/1` is not its
+      type
+    * a type that is reserved (`:none`) or retired anywhere in the composition,
+      since a type is never reused; a retired `:none`
     * a director name that two systems declare
   """
   def validate!(saas), do: check!(saas, build(saas))
@@ -285,11 +306,22 @@ defmodule Mica.SaaS do
       assignment_templates: Enum.flat_map(systems, & &1.assignment_templates()),
       tools: Enum.flat_map(systems, & &1.tools()),
       project_items: Enum.flat_map(systems, & &1.project_items()),
+      retired_tools: collect_retired(saas, systems, :retired_tools),
+      retired_project_items: collect_retired(saas, systems, :retired_project_items),
       directors: Enum.flat_map(systems, &Enum.to_list(&1.directors())),
       feature_flags: collect_feature_flags(saas, systems),
       grants: collect_grants(systems),
       schemas: saas |> composition_apps(systems) |> collect_schemas()
     })
+  end
+
+  # The types a SaaS retires itself (those of a system it no longer composes) and
+  # those its systems retire, once each.
+  defp collect_retired(saas, systems, callback) do
+    own =
+      if saas && function_exported?(saas, callback, 0), do: apply(saas, callback, []), else: []
+
+    Enum.uniq(own ++ Enum.flat_map(systems, &apply(&1, callback, [])))
   end
 
   # Parts computed from other parts, so that `put_composition/1` keeps them in step.
@@ -325,21 +357,30 @@ defmodule Mica.SaaS do
     :ok
   end
 
-  # Tool and project item types are stored by name, so a name is unique, never
-  # reserved, and maps to one schema; a tool's protocol key is its type until
-  # code-registry's release 2 replaces the key with the type.
-  defp check_registry!(%{tools: tools, project_items: items, directors: directors}) do
+  # Tool and project item types are stored by name, so a type is an atom, unique,
+  # never reserved or retired (a name is never reused), and maps to one schema; a
+  # tool's protocol key is its type until code-registry's release 2 replaces the
+  # key with the type.
+  defp check_registry!(composition) do
+    %{tools: tools, project_items: items, directors: directors} = composition
+
     for tool <- tools,
         do: ensure_implements!(tool, :type, "Mica.Tool", "a system's tools/0")
 
     for item <- items,
         do: ensure_implements!(item, :type, "Mica.ProjectItem", "a system's project_items/0")
 
-    check_types!(tools, Mica.Tool.reserved(), "tool type")
-    check_types!(items, Mica.ProjectItem.reserved(), "project item type")
+    check_types!(tools, Mica.Tool.reserved(), composition.retired_tools, "tool type")
+
+    check_types!(
+      items,
+      Mica.ProjectItem.reserved(),
+      composition.retired_project_items,
+      "project item type"
+    )
 
     for tool <- tools,
-        key = to_string(Frameworks.Concept.ToolModel.key(struct(tool.schema()))),
+        key = Frameworks.Concept.ToolModel.key(struct(tool.schema())),
         key != tool.type() do
       raise ArgumentError,
             "tool #{inspect(tool)} has type #{inspect(tool.type())}, " <>
@@ -350,14 +391,33 @@ defmodule Mica.SaaS do
     :ok
   end
 
-  defp check_types!(modules, reserved, what) do
+  defp check_types!(modules, reserved, retired, what) do
     types = Enum.map(modules, & &1.type())
+
+    case Enum.reject(types, &(is_atom(&1) and not is_nil(&1))) do
+      [] -> :ok
+      names -> raise ArgumentError, "#{what} #{inspect(names)} is no atom"
+    end
+
     unique!(types, what)
     unique!(Enum.map(modules, & &1.schema()), "#{what} schema")
 
     case Enum.filter(types, &(&1 in reserved)) do
       [] -> :ok
       names -> raise ArgumentError, "#{what} #{inspect(names)} is reserved"
+    end
+
+    case Enum.filter(retired, &(&1 in reserved)) do
+      [] -> :ok
+      names -> raise ArgumentError, "retired #{what} #{inspect(names)} is reserved"
+    end
+
+    case Enum.filter(types, &(&1 in retired)) do
+      [] ->
+        :ok
+
+      names ->
+        raise ArgumentError, "#{what} #{inspect(names)} is retired, and a type is never reused"
     end
   end
 
@@ -436,6 +496,12 @@ defmodule Mica.SaaS do
 
   @doc "The `Mica.ProjectItem` modules of all systems, in `systems/0` order. Read through `Mica.ProjectItems`."
   def project_items, do: fetch(:project_items)
+
+  @doc "The retired tool types of the SaaS and its systems. Read through `Mica.Tools.retired/0`."
+  def retired_tools, do: fetch(:retired_tools)
+
+  @doc "The retired project item types of the SaaS and its systems. Read through `Mica.ProjectItems.retired/0`."
+  def retired_project_items, do: fetch(:retired_project_items)
 
   @doc "The directors of all systems as `{name, module}`, in `systems/0` order. Read through `Mica.Directors`."
   def directors, do: fetch(:directors)

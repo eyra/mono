@@ -159,40 +159,40 @@ defmodule MicaSaas.SaaSValidateTest.Systems do
   end
 
   defmodule FeldsparTool do
-    use ToolStub, type: "feldspar", schema: Systems.Feldspar.ToolModel
+    use ToolStub, type: :feldspar, schema: Systems.Feldspar.ToolModel
   end
 
   defmodule OtherFeldsparTool do
-    use ToolStub, type: "feldspar", schema: Systems.Document.ToolModel
+    use ToolStub, type: :feldspar, schema: Systems.Document.ToolModel
   end
 
   defmodule FeldsparCopyTool do
-    use ToolStub, type: "feldspar_copy", schema: Systems.Feldspar.ToolModel
+    use ToolStub, type: :feldspar_copy, schema: Systems.Feldspar.ToolModel
   end
 
   defmodule NoneTool do
-    use ToolStub, type: "none", schema: Systems.Document.ToolModel
+    use ToolStub, type: :none, schema: Systems.Document.ToolModel
   end
 
   defmodule WrongKeyTool do
-    use ToolStub, type: "feldspar_v2", schema: Systems.Document.ToolModel
+    use ToolStub, type: :feldspar_v2, schema: Systems.Document.ToolModel
   end
 
   defmodule StorageItem do
     use Mica.ProjectItem
-    def type, do: "storage_endpoint"
+    def type, do: :storage_endpoint
     def schema, do: Systems.Storage.EndpointModel
   end
 
   defmodule OtherStorageItem do
     use Mica.ProjectItem
-    def type, do: "storage_endpoint"
+    def type, do: :storage_endpoint
     def schema, do: Systems.Assignment.Model
   end
 
   defmodule NoneItem do
     use Mica.ProjectItem
-    def type, do: "none"
+    def type, do: :none
     def schema, do: Systems.Assignment.Model
   end
 
@@ -216,6 +216,31 @@ defmodule MicaSaas.SaaSValidateTest.Systems do
   defmodule NoneTools do
     use Mica.System
     def tools, do: [NoneTool]
+  end
+
+  defmodule StringTool do
+    use ToolStub, type: "feldspar", schema: Systems.Feldspar.ToolModel
+  end
+
+  defmodule StringTools do
+    use Mica.System
+    def tools, do: [StringTool]
+  end
+
+  defmodule RetiredFeldspar do
+    use Mica.System
+    def retired_tools, do: [:feldspar, :old_tool]
+    def retired_project_items, do: [:old_item]
+  end
+
+  defmodule RetiredStorage do
+    use Mica.System
+    def retired_project_items, do: [:storage_endpoint]
+  end
+
+  defmodule RetiredNone do
+    use Mica.System
+    def retired_tools, do: [:none]
   end
 
   defmodule WrongKeyTools do
@@ -250,6 +275,7 @@ defmodule MicaSaas.SaaSValidateTest.SaaS do
   use Mica.SaaS
   def systems, do: Process.get(:validate_test_systems)
   def feature_flags, do: Process.get(:validate_test_flags, [])
+  def retired_tools, do: Process.get(:validate_test_retired_tools, [])
   def endpoint, do: Process.get(:validate_test_endpoint, MicaSaasWeb.Endpoint)
   def router, do: Process.get(:validate_test_router, MicaSaasWeb.Router)
   def start_pages, do: nil
@@ -470,7 +496,7 @@ defmodule MicaSaas.SaaSValidateTest do
     end
 
     test "a tool type that two tools declare" do
-      assert_raise ArgumentError, ~s(tool type ["feldspar"] is listed more than once), fn ->
+      assert_raise ArgumentError, "tool type [:feldspar] is listed more than once", fn ->
         validate!([Systems.Tools, Systems.OtherTools])
       end
     end
@@ -482,15 +508,15 @@ defmodule MicaSaas.SaaSValidateTest do
     end
 
     test "the reserved tool type none" do
-      assert_raise ArgumentError, ~s(tool type ["none"] is reserved), fn ->
+      assert_raise ArgumentError, "tool type [:none] is reserved", fn ->
         validate!([Systems.NoneTools])
       end
     end
 
     test "a tool whose ToolModel key is not its type" do
       assert_raise ArgumentError,
-                   ~s(tool MicaSaas.SaaSValidateTest.Systems.WrongKeyTool has type "feldspar_v2", ) <>
-                     ~s(but its schema's Frameworks.Concept.ToolModel.key/1 is "document"),
+                   "tool MicaSaas.SaaSValidateTest.Systems.WrongKeyTool has type :feldspar_v2, " <>
+                     "but its schema's Frameworks.Concept.ToolModel.key/1 is :document",
                    fn -> validate!([Systems.WrongKeyTools]) end
     end
 
@@ -504,13 +530,54 @@ defmodule MicaSaas.SaaSValidateTest do
 
     test "a project item type that two item types declare" do
       assert_raise ArgumentError,
-                   ~s(project item type ["storage_endpoint"] is listed more than once),
+                   "project item type [:storage_endpoint] is listed more than once",
                    fn -> validate!([Systems.Tools, Systems.OtherItems]) end
     end
 
     test "the reserved project item type none" do
-      assert_raise ArgumentError, ~s(project item type ["none"] is reserved), fn ->
+      assert_raise ArgumentError, "project item type [:none] is reserved", fn ->
         validate!([Systems.NoneItems])
+      end
+    end
+
+    test "a tool type that is no atom" do
+      assert_raise ArgumentError, ~s(tool type ["feldspar"] is no atom), fn ->
+        validate!([Systems.StringTools])
+      end
+    end
+
+    test "retired types are collected from the SaaS and its systems, once each" do
+      Process.put(:validate_test_retired_tools, [:old_tool, :graphite])
+
+      assert %{
+               retired_tools: [:old_tool, :graphite, :feldspar],
+               retired_project_items: [:old_item]
+             } = validate!([Systems.RetiredFeldspar])
+    end
+
+    test "a tool type that a system retires is never reused" do
+      assert_raise ArgumentError,
+                   "tool type [:feldspar] is retired, and a type is never reused",
+                   fn -> validate!([Systems.Tools, Systems.RetiredFeldspar]) end
+    end
+
+    test "a tool type that the SaaS retires is never reused" do
+      Process.put(:validate_test_retired_tools, [:feldspar])
+
+      assert_raise ArgumentError,
+                   "tool type [:feldspar] is retired, and a type is never reused",
+                   fn -> validate!([Systems.Tools]) end
+    end
+
+    test "a project item type that a system retires is never reused" do
+      assert_raise ArgumentError,
+                   "project item type [:storage_endpoint] is retired, and a type is never reused",
+                   fn -> validate!([Systems.Tools, Systems.RetiredStorage]) end
+    end
+
+    test "the reserved none is not retired" do
+      assert_raise ArgumentError, "retired tool type [:none] is reserved", fn ->
+        validate!([Systems.RetiredNone])
       end
     end
 

@@ -121,6 +121,19 @@ defmodule Mica.System do
   @callback project_items() :: [module()]
 
   @doc """
+  The tool types the system used to register and no longer does, for example
+  `[:graphite]`. Their references stay and load without a tool, and no tool may
+  take the name again.
+  """
+  @callback retired_tools() :: [atom()]
+
+  @doc """
+  The project item types the system used to register and no longer does. Their
+  items stay and load without a target, and no item type may take the name again.
+  """
+  @callback retired_project_items() :: [atom()]
+
+  @doc """
   The directors the system offers: name to module, for example
   `%{assignment: Systems.Assignment.Director}`. The stored `director` of a tool,
   pool or promotion names one of them; `Mica.Directors` reads them.
@@ -203,6 +216,8 @@ defmodule Mica.System do
       def assignment_templates, do: []
       def tools, do: []
       def project_items, do: []
+      def retired_tools, do: []
+      def retired_project_items, do: []
       def directors, do: %{}
       def bff_pages, do: %{}
       def override_bff_pages, do: %{}

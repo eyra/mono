@@ -94,7 +94,7 @@ flowchart LR
 ```
 
 - **Done:** code-guardrails, code-cleanup, code-layout, ops-mica-dev, code-systems (merged; its production checks ship with M34), code-rename (mono#1989, merged 2026-11-03), code-compose (10 PRs, the last mono#2082, merged 2026-11-17; ships in M37).
-- **In progress:** build-image (M0 and M1 done; M2–M4 and the rehearsal R open); code-registry (design approved 2026-11-17, d-0026; release 1 in M38 at the earliest).
+- **In progress:** build-image (M0 and M1 done; M2–M4 and the rehearsal R open); code-registry (design approved 2026-11-17, d-0026; release 1 merged 2026-12-01, mono#2090, shipping in M39; release 2 from M40).
 - **Next:** code-registry and code-instance, on the critical path to code-split through data-tables.
 - **Can start now:** code-brand and the items of code-instance (Graphite and Zircon after code-registry's release 2), in parallel with code-registry; feldspar-protocol. repo-assess had its first run on 2026-11-17 (decisions d-0021 to d-0025).
 - **Recommended, not blocking:** ops-prod-image (D1, then P after the rehearsal R) before code-split, not in the release window of code-split or ops-cutover.
@@ -547,17 +547,22 @@ code-systems and code-brand fix the contract, and code-registry, code-instance a
 - **Scope.** The design, with the inventory, the production-shape SQL, the rehearsal and the options compared, is kept by the Nova migration project (thread t-0047, `registry-design.md`). Approved by Melle on 2026-11-17 (d-0026).
   - **Registry references.** A tool ref stores `tool_type`/`tool_id`, a project item stores `item_type`/`item_id`.
     - The type names are today's column stems, which are also what `Frameworks.Concept.ToolModel.key/1` returns.
+    - **A type is an atom in Elixir** (`:feldspar`), the atom `key/1` returns, and its name, a string, in the database (decided 2026-12-01).
     - A name is data: it never follows a module rename.
     - No list of types lives in the database.
-    - `Mica.Tool.Type` and `Mica.ProjectItem.Type` check the names against the composition at runtime, like the notify channel type. An unknown stored name loads; only its own row lacks a target.
-    - **The reserved type `none`** marks a row that references nothing (6 tool refs on production, left from 2023), with no id. No system may register it (`validate!/0` refuses), the types never cast it, and it loads with a `nil` target. The integrity check counts these rows separately, as expected, not as dangling.
-  - **`Mica.Tool`, one module per tool type:** `type/0`, `schema/0`, `prepare/2`, `view/0`, and optional `view_attrs/2`, `export/2`, `external_path/2`, `groups/0`.
+    - **`Mica.Tool.Type` and `Mica.ProjectItem.Type`** check the names against the composition at runtime, like the notify channel type. Not `Ecto.Enum`: its values are fixed when the code compiles.
+      - Cast takes an atom or a string that names a registered type and returns the atom; any other name is an error.
+      - Dump writes the name.
+      - Load returns the atom of a registered type, found by name, so a stored name never creates an atom (no `String.to_atom`). Any other name loads as the string itself; only its own row lacks a target.
+    - **The reserved type `none`** marks a row that references nothing (6 tool refs on production, left from 2023), with no id. No system may register it (`validate!/0` refuses), the types never cast it, and it loads as the string `"none"`, never an atom, with a `nil` target. The integrity check counts these rows separately, as expected, not as dangling.
+    - **Retired types** (decided 2026-12-01, d-0199). A system lists the types it no longer registers (`retired_tools/0`, `retired_project_items/0`), and so may the SaaS for a system it stops composing. Their rows stay as they are and load like `none`: the type stays a string and the target is `nil`, shown as no longer available. A type is never reused: `validate!/0` fails the boot on a type that is also retired, or is `none`.
+  - **`Mica.Tool`, one module per tool type:** `type/0` (an atom), `schema/0`, `prepare/2`, `view/0`, and optional `view_attrs/2`, `export/2`, `external_path/2`, `groups/0`.
     - Per-struct behaviour (labels, `ready?`, `form/2`, …) stays in the `Frameworks.Concept.ToolModel` protocol.
-    - **`Mica.ProjectItem`:** `type/0`, `schema/0`, `card/1`.
-    - **Registry API:** `Mica.Tools` and `Mica.ProjectItems` (`fetch!/1`, `type_of/1`, `preload/1`).
-  - **Registration through the runtime composition.** Three new `Mica.System` callbacks:
+    - **`Mica.ProjectItem`:** `type/0` (an atom), `schema/0`, `card/1`.
+    - **Registry API:** `Mica.Tools` and `Mica.ProjectItems` (`fetch!/1` of an atom, `type_of/1` returning an atom, `retired/0`, `preload/1`).
+  - **Registration through the runtime composition.** Three new `Mica.System` callbacks, plus the two retired lists:
     - `tools/0`, `project_items/0` and `directors/0`, collected by `Mica.SaaS`;
-    - `validate!/0` fails the boot on a duplicate name or schema;
+    - `validate!/0` fails the boot on a duplicate name or schema, a type that is no atom, a type that is retired or `none`, and a tool whose `key/1` is not its type;
     - the Nova snapshot lists them.
     - Graphite and Zircon declare their tools (and Graphite its leaderboard item) from Next. `Next.Systems.Citizen` gets a `_system.ex` to declare its director.
   - **Directors** become registry-checked names: `Mica.Director`, a runtime-checked type with a kind (`:tool`, `:pool`, `:promotion`), replaces the 8 compile-time `Ecto.Enum` fields.
@@ -570,13 +575,13 @@ code-systems and code-brand fix the contract, and code-registry, code-instance a
       - **No tool delete remains.** The only one, `Alliance.Public.delete_tool/1`, has no callers. PR-1 removes it, with its test. Today deleting an alliance tool would cascade to its tool ref (`ON DELETE CASCADE`, `20230711100350`), so the cascade goes with it.
       - **Deleting an advert** (`Advert.Assembly.delete/1`, used only in a test) refuses while a project item points to it, as its `NO ACTION` foreign key does today.
       - **Deleting a workflow item** keeps leaving its tool and tool ref behind, as today.
-    - a daily integrity check (`mix mica.registry.check`, an Oban cron, and a test in each SaaS suite) **reports** refs and items whose target row is missing or whose type the composition doesn't have, and orphaned tools; it never removes anything
+    - a daily integrity check (`mix mica.registry.check`, an Oban cron, and a test in each SaaS suite) **reports** refs and items whose target row is missing or whose type the composition doesn't have, and orphaned tools; it never removes anything. Rows of `none` and of a retired type are counted apart, as expected, with no error.
     - **ready for an archive feature** (d-0030: Melle prefers archiving to deleting, so nothing gets deleted at all). A type/id reference to an archived target stays valid, and nothing in the registry assumes hard deletes: the integrity check counts a missing row only, never an archived one, and loading returns an archived target like any other.
     - a dangling or unknown ref loads with a `nil` target and never crashes a page
   - **Loading and writing.**
     - `tool_ref.tool` and `item.target` are virtual fields, filled per type by `Mica.Tools.preload/1` (also from `Mica.Repo.preload/3`).
     - A tool is inserted before its ref.
-    - Templates name tools by type (`"feldspar"`), not by field (`:feldspar_tool`).
+    - Templates name tools by type (`:feldspar`), not by field (`:feldspar_tool`).
   - **Assignment and Workflow lose their hard-wired Zircon, Lab, Feldspar, Alliance, Manual and Instruction handling:**
     - views, export, the Alliance URL and the Feldspar description become `Mica.Tool` callbacks;
     - the Zircon import and criteria tabs are declared by the paper-screening template (`content_tabs/0`);
@@ -596,7 +601,7 @@ code-systems and code-brand fix the contract, and code-registry, code-instance a
 - **Dependencies.** code-systems.
 - **Parallel with.** code-brand, the parts of code-instance that don't touch tools, track Feldspar.
 - **Eyra prod impact.** **A data migration on live tables**, in three releases. Old and new columns are kept equal on every write by a temporary database trigger, from release 1 to release 3 (approved with the plan, d-0026): whichever side a writer sets, the trigger fills the other. So old and new code can run side by side during a deploy, and every PR of release 2 can be reverted on its own.
-  1. **Release 1, M38 at the earliest (cut Mon 30 Nov):**
+  1. **Release 1, M39** (mono#2090, merged 2026-12-01; deploys Wed 9 Dec):
      - add the four columns;
      - add the sync trigger;
      - backfill. The backfill refuses to run if a row sets 2+ per-type columns. A row that sets none gets the reserved type `none` and no id: production has 6 such tool refs, left from the `data_donation_tool_id` column that a 2023 migration removed. Nothing is deleted (d-0030), and the application never writes `none`;
@@ -604,8 +609,8 @@ code-systems and code-brand fix the contract, and code-registry, code-instance a
      - build the unique indexes concurrently.
 
      No code reads the new columns yet.
-  2. **Release 2, M39 and M40:** reads and writes switch to the registry, PR by PR. The last PR removes the per-type associations from `ToolRefModel` and `ItemModel` and sets `tool_type` and `item_type` `NOT NULL`; the ids stay nullable for `none`, guarded by the checks. The per-type columns get deprecation comments and rows in [`core/docs/schema-deprecations.md`](../../core/docs/schema-deprecations.md).
-  3. **Release 3, M42 or later** (M41 and M42 fall in the Christmas weeks), at least one full milestone after release 2 without issues (decided 2026-11-17, d-0031): drop the trigger, the per-type columns with their foreign keys, and the old checks.
+  2. **Release 2, from M40,** after release 1 is verified on production (the verification SQL after M39's deploy): reads and writes switch to the registry, PR by PR. The last PR removes the per-type associations from `ToolRefModel` and `ItemModel` and sets `tool_type` and `item_type` `NOT NULL`; the ids stay nullable for `none`, guarded by the checks. The per-type columns get deprecation comments and rows in [`core/docs/schema-deprecations.md`](../../core/docs/schema-deprecations.md).
+  3. **Release 3, M43 or later** if release 2 ends in M41 (M41 and M42 fall in the Christmas weeks), at least one full milestone after release 2 without issues (decided 2026-11-17, d-0031): drop the trigger, the per-type columns with their foreign keys, and the old checks.
 
   - **Size and shape: production, counted read-only on 2026-11-17** (Next a-0056; migration level 20261104084719, Postgres 15.17):
     - **`tool_refs`:** 1,751 rows (424 kB). 1,745 set exactly one tool column, and 6 set none (the type `none`). No row sets two. 7 have `special` NULL: the 6 empty ones and 1 Feldspar ref. 468 belong to no workflow item, left over from deleted workflow items; they are reported, never removed.
@@ -629,7 +634,8 @@ code-systems and code-brand fix the contract, and code-registry, code-instance a
       - PR-1, the registry contract, behaviours and declarations, with no reads changed; it also removes the unused `Alliance.Public.delete_tool/1`;
       - PR-2, the release-1 migrations, the integrity check and the verification SQL.
     - **Release 2:**
-      - PR-3, tool reads;
+      - PR-3, registry types as atoms and retired types;
+      - PR-3b, tool reads: the loaders that preload tools in a query move to `Repo.preload` (decided 2026-12-01, after the spike);
       - PR-4, item reads and the storage item;
       - PR-5, writes;
       - PR-6, the hard-wired cases, `Workflow.Platforms` and export;
@@ -688,6 +694,7 @@ code-systems and code-brand fix the contract, and code-registry, code-instance a
     - depend only on `Core.Tool` and `Core.System`
     - the screening agent concept moves with Zircon
     - the Paper registry is already a child of `Systems.Paper.System` (code-systems)
+    - when Self stops composing them, `MicaSaas.SaaS` declares their types retired (`retired_tools: [:graphite, :zircon_screening]`, `retired_project_items: [:leaderboard]`), so rows made on nova-mica-dev load as no longer available (it held none on 2026-12-01)
   - **Remaining dependency cycles** are broken with signals or behaviours where the direction would otherwise be Mica → Next:
     - Account ↔ Fund/Payment
     - Assignment ↔ Pool/Advert
