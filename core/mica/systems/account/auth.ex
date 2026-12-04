@@ -70,6 +70,91 @@ defmodule Systems.Account.Auth do
     end
   end
 
+  @doc """
+  Authenticates a sign-in through a panel, by the panel contract
+  (`core/docs/architecture/panels/contract.md`, §2): the member is found by the `sub` of the
+  panel's sign-in, never by email, since several members may share one address, such as a
+  family.
+
+  - A member the panel's `sub` already belongs to signs in to that account. Their email in
+    Next stays as it is.
+  - A new member gets an account of their own, with the address `<name>+<sub>@<domain>`:
+    unique in Next and, at most providers, still delivered to the shared inbox.
+  - A `sub` with anything but letters, digits, `.`, `_` and `-`, or a `<name>+<sub>` longer
+    than 64 characters, is refused (`{:error, :invalid_sub}`).
+  - When the `<name>+<sub>` address belongs to another account, the sign-in is refused
+    (`{:error, :address_taken}`) and nothing is linked: anyone can sign up with that
+    address, since its confirmation lands in the shared inbox.
+
+  The provider implements `get_user_by_sub/1`.
+  """
+  @spec authenticate_member(provider :: module(), userinfo :: map()) ::
+          {:ok, result()} | {:error, Ecto.Changeset.t() | :invalid_sub | :address_taken}
+  def authenticate_member(provider, %{"sub" => sub, "email" => email} = userinfo)
+      when is_atom(provider) and is_binary(sub) and is_binary(email) do
+    case provider.get_user_by_sub(sub) do
+      %User{} = user ->
+        with {:ok, _satellite} <- upsert_satellite(provider, user, userinfo) do
+          {:ok, %{user: user, first_time?: false}}
+        end
+
+      nil ->
+        with {:ok, address} <- member_address(email, sub) do
+          register_member(provider, userinfo, address)
+        end
+    end
+  end
+
+  @member_sub ~r/\A[A-Za-z0-9._-]+\z/
+  @max_local_part 64
+
+  @doc false
+  # `<name>+<sub>@<domain>` for a member whose panel gave `email`
+  def member_address(email, sub) do
+    with true <- Regex.match?(@member_sub, sub),
+         [name, domain] when name != "" and domain != "" <- split_address(email),
+         local_part = name <> "+" <> sub,
+         true <- String.length(local_part) <= @max_local_part do
+      {:ok, local_part <> "@" <> domain}
+    else
+      _ -> {:error, :invalid_sub}
+    end
+  end
+
+  # At the last `@`: the domain never has one
+  defp split_address(email) do
+    case String.split(email, "@") do
+      [_name, _domain] = parts ->
+        parts
+
+      [_ | _] = parts when length(parts) > 2 ->
+        {domain, name} = List.pop_at(parts, -1)
+        [Enum.join(name, "@"), domain]
+
+      _ ->
+        :error
+    end
+  end
+
+  defp register_member(provider, userinfo, address) do
+    if Account.Public.get_user_by_email(address) do
+      {:error, :address_taken}
+    else
+      attrs = provider.user_attrs(userinfo) |> Map.put(:email, address)
+
+      Multi.new()
+      |> Multi.run(:user, fn _repo, _changes -> Account.Public.register_via_sso(attrs) end)
+      |> Multi.run(:satellite, fn _repo, %{user: user} ->
+        upsert_satellite(provider, user, userinfo)
+      end)
+      |> Repo.commit()
+      |> case do
+        {:ok, %{user: user}} -> {:ok, %{user: user, first_time?: true}}
+        {:error, _step, error, _changes} -> {:error, error}
+      end
+    end
+  end
+
   def authenticate_or_transfer(provider, userinfo, register_overrides \\ %{}) do
     email = provider.user_attrs(userinfo).email
 
