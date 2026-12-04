@@ -359,4 +359,20 @@ defmodule Systems.Pool.ResearchersTest do
       assert [] = Pool.Public.list_researchers(pool)
     end
   end
+
+  describe "researcher?/2 with slug" do
+    test "a researcher on the list is one", %{pool: pool, owner: owner, researcher: researcher} do
+      :ok = Pool.Public.add_researcher(pool, researcher, owner)
+
+      assert Pool.Public.researcher?(:citizens, researcher)
+    end
+
+    test "a researcher not on the list isn't one", %{researcher: researcher} do
+      refute Pool.Public.researcher?(:citizens, researcher)
+    end
+
+    test "a pool that doesn't exist has no one on its list", %{researcher: researcher} do
+      refute Pool.Public.researcher?(:unknown_pool, researcher)
+    end
+  end
 end

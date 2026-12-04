@@ -209,10 +209,20 @@ defmodule Systems.Pool.Public do
   @doc """
   Whether `user` is on the pool's researcher list: the `:beneficiary` role on the
   pool's own auth node. Managing the pool or a role elsewhere doesn't count.
+  The pool can also be given by slug; a pool that doesn't exist has no one on
+  its list.
   """
   def researcher?(%Pool.Model{auth_node_id: auth_node_id}, %Account.User{id: user_id}) do
     from(ra in researcher_role_query(auth_node_id), where: ra.principal_id == ^user_id)
     |> Repo.exists?()
+  end
+
+  def researcher?(pool_slug, %Account.User{} = user) when is_atom(pool_slug) do
+    if pool = get_by_slug(pool_slug) do
+      researcher?(pool, user)
+    else
+      false
+    end
   end
 
   @doc """
