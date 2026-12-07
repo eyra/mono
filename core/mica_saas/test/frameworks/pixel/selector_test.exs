@@ -43,7 +43,7 @@ defmodule MicaSaas.Frameworks.Pixel.SelectorTest.View do
   @impl true
   def render(assigns) do
     ~H"""
-    <div>
+    <div data-active-item-id={inspect(@active_item_id)}>
       <.child name={:selector} fabric={@fabric} />
     </div>
     """
@@ -287,6 +287,7 @@ defmodule MicaSaas.Frameworks.Pixel.SelectorTest do
 
       assert active?(view, 2)
       refute active?(view, 1)
+      assert has_element?(view, "[data-active-item-id='2']")
     end
 
     test "ignores unknown and malformed items without creating atoms", %{view: view} do
@@ -299,6 +300,7 @@ defmodule MicaSaas.Frameworks.Pixel.SelectorTest do
 
       assert active?(view, 1)
       refute active?(view, 2)
+      assert has_element?(view, "[data-active-item-id='nil']")
 
       assert_raise ArgumentError, fn -> String.to_existing_atom(unknown) end
     end

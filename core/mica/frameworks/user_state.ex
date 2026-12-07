@@ -137,8 +137,8 @@ defmodule Frameworks.UserState do
     |> Enum.take(@max_entries)
     |> Enum.reduce(%{}, fn {key, value}, acc ->
       case parse_storage_key(key) do
-        {:ok, [_ | _] = path} -> put_in_path(acc, path, parse_value(value))
-        _ -> acc
+        {:ok, path} -> put_in_path(acc, path, parse_value(value))
+        :error -> acc
       end
     end)
   end
