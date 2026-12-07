@@ -1,6 +1,6 @@
 # code-registry, release 1: deploy notes and rollback
 
-Release 1 of the code-registry data migration (`docs/nova-migration/plan.md`, step code-registry). No user-visible change: nothing reads the new columns yet.
+Release 1 of the code-registry data migration (`docs/nova-migration/plan.md`, step code-registry). No user-visible change: no user-facing code reads the new columns yet; only the integrity check (`Mica.Registry.Integrity`) does.
 
 ## What the release does
 
@@ -28,12 +28,79 @@ At production size (1,751 tool refs, 1,157 project items) every statement takes 
 2. To run the daily integrity check (`registry_integrity`, 03:30 UTC): add `registry_integrity` to `ENABLED_OBAN_PLUGINS` on each deployment.
    - The check only reports, as an error log when a reference doesn't hold. It never removes anything.
    - The same check by hand: `mix mica.registry.check`.
+3. Check that `20261127090300` left valid objects, read-only, in the same supervised session as step 1. It is not transactional, so a step that failed can leave a constraint or an INVALID index behind, and a rerun skips an INVALID index by name and still records the version (see "If `20261127090300` failed or is partial").
+
+   ```sql
+   BEGIN TRANSACTION READ ONLY;
+   SELECT 'migration 20261127090300 recorded' AS check,
+          count(*)::text AS value FROM schema_migrations WHERE version = 20261127090300
+   UNION ALL
+   SELECT 'constraint ' || conname, CASE WHEN convalidated THEN 'validated' ELSE 'NOT VALIDATED' END
+     FROM pg_constraint WHERE conname IN ('tool_refs_tool_required', 'project_items_item_required')
+   UNION ALL
+   SELECT 'index ' || c.relname, CASE WHEN i.indisvalid AND i.indisready THEN 'valid' ELSE 'INVALID' END
+     FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+    WHERE c.relname IN ('tool_refs_tool_type_tool_id_index', 'project_items_item_type_item_id_index',
+                        'project_items_storage_per_node_index')
+   ORDER BY 1;
+   ROLLBACK;
+   ```
+
+   Expected: six lines; `recorded` is `1`, both constraints `validated`, all three indexes `valid`. Anything else: stop, don't rerun the migration, and follow the next section.
+
+## If `20261127090300` failed or is partial
+
+The migration runs each step on its own (`@disable_ddl_transaction`), so a failure in the middle keeps the steps before it. Two states need a hand step before anything else; each is a schema change on production and needs Nova's call and Melle's go. The deploy itself stops at `predeploy` when a migration fails, so the previous release keeps running. A `NOT VALID` check or an INVALID index left behind doesn't stop it: the trigger fills the new columns for older code, and an INVALID index enforces nothing.
+
+**Find the cause first** (read-only): a `VALIDATE` fails on a row without a type (the first query of `registry-verify.sql`); a unique index fails on duplicates:
+
+```sql
+SELECT 'tool_refs', tool_type, tool_id::text, count(*) FROM tool_refs WHERE tool_id IS NOT NULL GROUP BY 2, 3 HAVING count(*) > 1
+UNION ALL
+SELECT 'project_items', item_type, item_id::text, count(*) FROM project_items WHERE item_id IS NOT NULL GROUP BY 2, 3 HAVING count(*) > 1
+UNION ALL
+SELECT 'storage per node', 'storage_endpoint', node_id::text, count(*) FROM project_items WHERE item_type = 'storage_endpoint' GROUP BY 3 HAVING count(*) > 1;
+```
+
+Resolving such rows is Nova's call; this note doesn't say how.
+
+**A. The version is not recorded** (the deploy failed in `20261127090300`). A rerun as it is stops on `constraint … already exists`. Remove what the failed run left, then deploy again (`force`):
+
+```sql
+DROP INDEX CONCURRENTLY IF EXISTS project_items_storage_per_node_index;
+DROP INDEX CONCURRENTLY IF EXISTS project_items_item_type_item_id_index;
+DROP INDEX CONCURRENTLY IF EXISTS tool_refs_tool_type_tool_id_index;
+ALTER TABLE project_items DROP CONSTRAINT IF EXISTS project_items_item_required;
+ALTER TABLE tool_refs DROP CONSTRAINT IF EXISTS tool_refs_tool_required;
+```
+
+Run these one by one (not in a transaction: `DROP INDEX CONCURRENTLY` refuses one). They are the migration's own `down`, which `Ecto.Migrator.down/4` skips here because the version isn't recorded.
+
+**B. The version is recorded, but a constraint is `NOT VALIDATED` or an index `INVALID`.** Take `20261127090300` alone down by version, then migrate up, which runs only it again:
+
+```sh
+bin/core eval '
+Application.load(:mica)
+dir = Application.app_dir(:mica, "priv/repo/migrations")
+
+Ecto.Migrator.with_repo(Mica.Repo, fn repo ->
+  [{module, _}] = Code.require_file("20261127090300_constrain_registry_refs.exs", dir)
+  result = Ecto.Migrator.down(repo, 20261127090300, module)
+  true = result in [:ok, :already_down]
+  IO.puts("20261127090300_constrain_registry_refs: #{result}")
+end)'
+bin/core eval 'Mica.Release.migrate()'
+```
+
+After A or B, run the check of "After the deploy" step 3 again.
+
+How far this is tested: on a local test database (7 Dec, Next t-0645), both states were made by hand (A: the first check added `NOT VALID` and an index marked INVALID, version not recorded; B: version recorded, one index marked INVALID through `pg_index`). The check above showed them. For A, the rerun failed on the existing constraint, and after the cleanup statements it ran and the check showed six good lines. For B, a migrate was a no-op, and down by version then up gave six good lines with the five later migrations kept. The loops ran with `mix run`, not as `bin/core eval` in a release, and nothing was tried on production or its copy.
 
 ## Rollback
 
 Two steps; in most cases the first is enough.
 
-1. **Revert the code.** Redeploy the previous release. Nothing reads the new columns, and the trigger keeps filling them underneath, so the old behaviour is back at once.
+1. **Revert the code.** Redeploy the previous release. No user-facing code reads the new columns, and the trigger keeps filling them underneath, so the old behaviour is back at once.
 2. **If the database must go back too,** take the four migrations down one by one with `Ecto.Migrator.down/4`, in reverse order: the checks and indexes first, then the trigger, then the columns.
 
    ```sh
@@ -56,4 +123,4 @@ Two steps; in most cases the first is enough.
    - The command can run again after a partial failure: a migration that is already down prints `already_down` and the next one goes on.
    - The trigger is dropped before the columns: a write between the two would otherwise fail on the missing columns.
    - The backfill's down does nothing, because dropping the columns removes what it wrote.
-   - All four downs were rehearsed on a copy of production-shaped data: up, down, up.
+   - All four downs were rehearsed on a copy of production-shaped data: up, down, up. That rehearsal ran the earlier `:ok = …` form. The command above (with `already_down`) was checked with `mix run` on a local test database with all nine M39 migrations on 7 Dec: four `ok`, the five later versions kept, then a second run in a fresh VM gave four `already_down`. It has not run as `bin/core eval` in a release.
