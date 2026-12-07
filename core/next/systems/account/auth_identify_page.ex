@@ -80,7 +80,7 @@ defmodule Next.Systems.Account.AuthIdentifyPage do
         %{assigns: %{return_to: return_to, creator?: creator?, remote_ip: remote_ip}} = socket
       ) do
     case Account.EmailRouter.route(email) do
-      provider when provider in [:google, :surfconext, :mock] ->
+      provider when provider in [:google, :surfconext, :centerdata, :mock] ->
         {:noreply, redirect(socket, to: OtpSignin.provider_url(provider, email, return_to))}
 
       :otp ->
