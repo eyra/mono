@@ -13,7 +13,8 @@ defmodule Mica.Repo.Migrations.ConstrainRegistryRefs do
     name match. A project may have none.
 
   One transaction: a failure leaves nothing behind. The checks and indexes lock both
-  tables until it commits, so the deploy stops the application first.
+  tables until it commits, so the application and other writers must be stopped
+  while it runs; the deploy doesn't stop them (`core/docs/code-registry/release-1.md`).
   """
   use Ecto.Migration
 

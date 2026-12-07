@@ -11,7 +11,7 @@ Four migrations run in the deploy's `Run migrations` step, on one node, from the
 | `20261127090000_add_registry_refs` | adds `tool_refs.tool_type`/`tool_id` and `project_items.item_type`/`item_id`, nullable | brief ACCESS EXCLUSIVE, catalogue only; `lock_timeout` 5 s |
 | `20261127090100_sync_registry_refs` | the `registry_sync` trigger on both tables, which keeps the new columns equal to the per-type columns on every write | brief |
 | `20261127090200_backfill_registry_refs` | fills the new columns. It refuses to run if a row sets two per-type columns. A row that sets none gets the reserved type `none` (6 tool refs on production, 17 Nov) | row locks for the length of one `UPDATE` per table |
-| `20261127090300_constrain_registry_refs` | the `*_required` checks and three unique indexes, in one transaction | ACCESS EXCLUSIVE on both tables until it commits; the application is stopped |
+| `20261127090300_constrain_registry_refs` | the `*_required` checks and three unique indexes, in one transaction | ACCESS EXCLUSIVE on both tables until it commits; needs the application and other writers stopped (see "Before the deploy") |
 
 At production size (1,751 tool refs, 1,157 project items) every statement takes well under a second.
 
@@ -19,16 +19,7 @@ At production size (1,751 tool refs, 1,157 project items) every statement takes 
 
 - The production-copy rehearsal has passed (`run-rehearsal.sh 1`, kept by the Nova migration project, thread t-0047). It ran the earlier, non-transactional form of `20261127090300` (`NOT VALID` then `VALIDATE`, indexes built `CONCURRENTLY`); the transactional form was checked on a local test database only (see "Rollback").
 - The release goes out at the merge moment agreed with Next.
-- The application is stopped on both nodes before the migrations run, and no other writer uses the database until the deploy starts the new release. Melle accepts the brief downtime. `20261127090300` locks `tool_refs` and `project_items` until it commits, and nothing sets a `lock_timeout` for it.
-- Just before the migrations, check read-only that no session is left on the tables. Expected: no rows.
-
-  ```sql
-  SELECT pid, state, wait_event_type, now() - xact_start AS xact_age, left(query, 80)
-    FROM pg_stat_activity
-   WHERE datname = current_database() AND pid <> pg_backend_pid()
-     AND (xact_start < now() - interval '1 minute' OR query ~* 'tool_refs|project_items')
-   ORDER BY xact_start;
-  ```
+- The application on both nodes and every other writer are stopped before the deploy's migrations run, and stay stopped until the deploy's restart starts the new release. The deploy doesn't stop them itself (devops `roles/deployartifact`: link `current`, migrate, restart); the Release Manager's supervised stop/start runbook does. `20261127090300` locks `tool_refs` and `project_items` until it commits and sets no `lock_timeout`, so any session that still holds a lock on either table makes it wait.
 
 ## After the deploy
 
@@ -43,12 +34,13 @@ At production size (1,751 tool refs, 1,157 project items) every statement takes 
 
 Each migration runs in one transaction, so a failed one leaves nothing behind and is not recorded; the migrations before it stay. Ecto stops at the first failure, so the migrations after it don't run either. A rerun runs the failed migration again from the start.
 
-**What keeps running.** A failed migration stops the deploy before the restart. But the deploy links the new release as `current` on every node *before* it migrates (devops `master`, `roles/deployartifact/tasks/deploy.yml`), and `next.service` starts `current/bin/core`. Starting the service, or a reboot, before the recovery would run the new release on a database without its later migrations. This holds for a failed migration anywhere in the deploy, not only these.
+**Production is down.** The application was stopped for the deploy, and a failed migration stops the deploy before its restart, so no node runs until someone acts. The deploy has already linked the new release as `current` on every node (devops `master`, `ansible/roles/deployartifact/tasks/deploy.yml`), and `next.service` starts `current/bin/core`: starting the service by hand would run the new release on a database without its later migrations. This holds for a failed migration anywhere in the deploy, not only these.
 
 - Check read-only on every node: `readlink /home/next/current`.
-- To bring the application back before the cause is fixed, deploy the previous release again with `force`. Its migrate does nothing, because Ecto only runs migration files that aren't recorded yet. That is Next's and Melle's call.
+- First bring the application back: deploy the previous release again with `force`. Its migrate does nothing, because Ecto only runs migration files that aren't recorded yet, and its restart starts it. The migrations that did commit stay; the previous release runs on the registry ones (see "Rollback", step 1).
+- Then find and resolve the cause (below), and deploy the release again with `force`, with the application and other writers stopped as for the first deploy. Without `force` an already extracted release skips the migrations and the restart (devops `deploy.yml`). The failed migration runs again from the start.
 
-**Locks.** If a migration seems stuck, look first, read-only: the activity query under "Before the deploy" and `pg_stat_activity`. Don't kill the ansible or ssh client: its database backend keeps waiting and holds its locks. Cancelling a backend (`pg_cancel_backend`) is a production action: Nova's call and Melle's go. A cancelled migration rolls back like a failed one.
+**Locks.** If a migration seems stuck, look read-only at `pg_stat_activity` and `pg_locks`. Don't kill the ansible or ssh client: its database backend keeps waiting and holds its locks. Cancelling a backend (`pg_cancel_backend`) is a production action: Nova's call and Melle's go. A cancelled migration rolls back like a failed one.
 
 **Find the cause** (read-only): a check fails on a row without a type (the first query of `registry-verify.sql`); a unique index fails on duplicates:
 
@@ -60,14 +52,14 @@ UNION ALL
 SELECT 'storage per node', 'storage_endpoint', node_id::text, count(*) FROM project_items WHERE item_type = 'storage_endpoint' GROUP BY 3 HAVING count(*) > 1;
 ```
 
-Resolving such rows is Nova's call; this note doesn't say how. Then deploy again (`force`).
+Resolving such rows is Nova's call; this note doesn't say how.
 
 ## Rollback
 
 Two steps; in most cases the first is enough.
 
 1. **Revert the code.** Redeploy the previous release. No user-facing code reads the new columns, and the trigger keeps filling them underneath, so the old behaviour is back at once.
-2. **If the database must go back too,** take the four migrations down one by one with `Ecto.Migrator.down/4`, in reverse order: the checks and indexes first, then the trigger, then the columns. These downs lock the tables too, so run the activity query under "Before the deploy" first.
+2. **If the database must go back too,** stop the application and other writers first, as for the deploy (the Release Manager's runbook), and keep them stopped until the downs are done. Then take the four migrations down one by one with `Ecto.Migrator.down/4`, in reverse order: the checks and indexes first, then the trigger, then the columns. Each down locks its tables until it commits.
 
    ```sh
    bin/core eval '

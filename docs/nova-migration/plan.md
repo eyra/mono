@@ -601,7 +601,7 @@ code-systems and code-brand fix the contract, and code-registry, code-instance a
      - add the sync trigger;
      - backfill. The backfill refuses to run if a row sets 2+ per-type columns. A row that sets none gets the reserved type `none` and no id: production has 6 such tool refs, left from the `data_donation_tool_id` column that a 2023 migration removed. Nothing is deleted (d-0030), and the application never writes `none`;
      - add `CHECK` constraints (`tool_refs_tool_required`, `project_items_item_required`) that refuse a row without a type, or without an id outside `none`. A newly written row that references nothing is refused. They take over from the `must_have_at_least_one_*` checks, which never fire (`x <> NULL`; Next 10517294829);
-     - build the unique indexes, in the same transaction as the checks, while the application is stopped (brief downtime, accepted by Melle for M39).
+     - build the unique indexes, in the same transaction as the checks, while the application and other writers are stopped (brief downtime).
 
      No code reads the new columns yet.
   2. **Release 2, M39 and M40:** reads and writes switch to the registry, PR by PR. The last PR removes the per-type associations from `ToolRefModel` and `ItemModel` and sets `tool_type` and `item_type` `NOT NULL`; the ids stay nullable for `none`, guarded by the checks. The per-type columns get deprecation comments and rows in [`core/docs/schema-deprecations.md`](../../core/docs/schema-deprecations.md).
@@ -614,8 +614,8 @@ code-systems and code-brand fix the contract, and code-registry, code-instance a
     - **Directors:** document, manual and 1 Feldspar tool have director NULL, which `Mica.Director` loads as nil.
     - Every statement is sub-second at this size, so batching isn't needed.
   - **Locks.**
-    - Adding columns, the trigger and the drops take brief locks, with a 5 s `lock_timeout` so they never queue behind a long transaction.
-    - The checks and unique indexes are added in one transaction that locks both tables until it commits, so the application is stopped while it runs. A failure leaves nothing behind.
+    - Adding and dropping columns take brief locks, with a 5 s `lock_timeout` so they never queue behind a long transaction; the trigger takes a brief lock.
+    - The checks and unique indexes are added in one transaction that locks both tables until it commits, so the application and other writers are stopped while it runs. A failure leaves nothing behind.
     - `SET NOT NULL` uses the validated checks and skips the scan (Postgres 12+). The scripts use nothing newer than Postgres 12, and were rehearsed on 15 (production's version) and on 18.
   - **Rehearsal** (decided 2026-11-17, d-0028):
     - A restored copy of production, in a throwaway database, serves the rehearsals of all three releases.
