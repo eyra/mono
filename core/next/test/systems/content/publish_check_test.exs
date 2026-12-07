@@ -17,6 +17,7 @@ defmodule Next.Systems.Content.PublishCheckTest do
   alias Systems.Advert
   alias Systems.Assignment
   alias Systems.License
+  alias Systems.Pool
   alias Systems.Project
 
   @reason "[data-testid='publish-blocked-reason']"
@@ -129,7 +130,8 @@ defmodule Next.Systems.Content.PublishCheckTest do
     end
   end
 
-  defp create_study(%{researcher: researcher}) do
+  defp create_study(%{researcher: researcher, admin: admin}) do
+    :ok = Pool.Public.add_researcher(Pool.Assembly.get_or_create_panl(), researcher, admin)
     {:ok, %{project: project}} = Project.Assembly.create("Project", researcher, :empty)
 
     {:ok, %{project_item: %{assignment_id: assignment_id}}} =
