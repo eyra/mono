@@ -100,7 +100,7 @@ defmodule Next.Systems.Account.NativeSigninControllerTest do
       refute Repo.one(AuthCodeModel.active_query(user.email))
     end
 
-    test "refuses an account that only signs in through Centerdata", %{conn: conn} do
+    test "sends a Centerdata account to the Centerdata sign-in", %{conn: conn} do
       with_auth_methods(%{centerdata: %{provider: true, satellite: true}})
       user = Factories.insert!(:member, %{email: unique_email("centerdata")})
 
@@ -114,7 +114,12 @@ defmodule Next.Systems.Account.NativeSigninControllerTest do
 
       conn = post_json(conn, "/user/auth/native/identify", %{email: user.email})
 
-      assert json_response(conn, 422) == %{"error" => "unsupported_account"}
+      assert json_response(conn, 200) == %{
+               "next" => "identity_provider",
+               "provider" => "centerdata",
+               "url" => "/auth/centerdata"
+             }
+
       refute Repo.one(AuthCodeModel.active_query(user.email))
     end
 
