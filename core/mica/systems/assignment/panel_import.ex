@@ -92,7 +92,9 @@ defmodule Systems.Assignment.PanelImport do
 
   defp member_sign_in?(method) do
     provider = Methods.provider_module(method)
-    Code.ensure_loaded?(provider) and function_exported?(provider, :get_user_by_sub, 1)
+
+    Code.ensure_loaded?(provider) and function_exported?(provider, :panel?, 0) and
+      provider.panel?()
   end
 
   @doc """
@@ -113,7 +115,9 @@ defmodule Systems.Assignment.PanelImport do
   Parses and validates a whole CSV file (RFC 4180, UTF-8 with an optional BOM, a header row,
   columns in any order, LF or CRLF). Rejected, with every error found: a missing `sub`
   column, an unknown or repeated column, a row that can't be read, an empty `sub`, a `sub`
-  the panel's sign-in would refuse, and a `sub` listed twice. Blank lines are skipped.
+  the panel's sign-in would always refuse (`Account.Auth.valid_member_sub?/1`), and a `sub`
+  listed twice, also in other letter case: their addresses would be the same at sign-in.
+  Blank lines are skipped.
   """
   @spec parse(binary()) :: {:ok, [row()]} | {:error, [error()]}
   def parse(content) when is_binary(content) do
@@ -174,9 +178,11 @@ defmodule Systems.Assignment.PanelImport do
   end
 
   defp collect({:ok, %{sub: sub} = parsed_row}, row, {parsed, errors, seen}) do
-    if MapSet.member?(seen, sub),
+    key = String.downcase(sub)
+
+    if MapSet.member?(seen, key),
       do: {parsed, [error(row, :duplicate_sub, sub) | errors], seen},
-      else: {[parsed_row | parsed], errors, MapSet.put(seen, sub)}
+      else: {[parsed_row | parsed], errors, MapSet.put(seen, key)}
   end
 
   defp collect({:error, reason, value}, row, {parsed, errors, seen}),
@@ -188,7 +194,7 @@ defmodule Systems.Assignment.PanelImport do
 
     cond do
       sub == "" -> {:error, :empty_sub, nil}
-      not Regex.match?(~r/\A[A-Za-z0-9._-]+\z/, sub) -> {:error, :invalid_sub, sub}
+      not Account.Auth.valid_member_sub?(sub) -> {:error, :invalid_sub, sub}
       true -> {:ok, %{sub: sub, label: label(values)}}
     end
   end
@@ -204,22 +210,23 @@ defmodule Systems.Assignment.PanelImport do
   # Preview and commit
 
   @doc """
-  What importing `rows` would do now: the members to add, those to make active again,
-  those whose label changes, the participants to deactivate, and those kept because they
-  already started.
+  What importing `rows` would do now (`report/1`): the members to add, those to make active
+  again, those whose label changes, the participants to deactivate, and those kept because
+  they already started.
   """
   @spec preview(Ecto.Schema.t(), panel(), [row()]) :: map()
   def preview(%Assignment.Model{} = assignment, panel, rows) do
     assignment
     |> Repo.preload(:crew)
     |> plan(panel, rows)
-    |> summary()
+    |> report()
   end
 
   @doc """
   Applies an import in one transaction, working out the change again at that moment, so a
   participant who started after the preview is kept. Records the import: who, the file's
-  name and hash, the change previewed and the change applied. Returns the audit record.
+  name and hash, the change previewed and the change applied (`report/1`). Returns the audit
+  record, or `{:error, reason}` when nothing was applied.
   """
   @spec commit(Ecto.Schema.t(), panel(), Account.User.t(), map()) ::
           {:ok, Ecto.Schema.t()} | {:error, term()}
@@ -235,22 +242,46 @@ defmodule Systems.Assignment.PanelImport do
     |> Multi.run(:lock, fn repo, _changes -> lock_crew(repo, assignment.crew) end)
     |> Multi.run(:plan, fn _repo, _changes -> {:ok, plan(assignment, panel, rows)} end)
     |> Multi.run(:applied, fn _repo, %{plan: plan} -> apply_plan(assignment, method, plan) end)
-    |> Multi.insert(:import, fn %{plan: plan} ->
+    |> Multi.insert(:import, fn %{applied: applied} ->
       %Assignment.PanelImportModel{assignment_id: assignment.id, imported_by_id: user.id}
       |> Assignment.PanelImportModel.changeset(%{
         identity_provider: Atom.to_string(method),
-        file_name: Map.get(file, :file_name),
+        file_name: file |> Map.get(:file_name) |> file_name(),
         file_hash: file_hash,
         previewed: previewed,
-        applied: summary(plan)
+        applied: report(applied)
       })
     end)
-    |> Repo.commit(timeout: :timer.minutes(5))
-    |> case do
-      {:ok, %{import: import}} -> {:ok, import}
-      {:error, _step, reason, _changes} -> {:error, reason}
-    end
+    |> run(assignment)
   end
+
+  defp run(multi, %Assignment.Model{id: assignment_id}) do
+    case Repo.commit(multi, timeout: :timer.minutes(5)) do
+      {:ok, %{import: import}} ->
+        {:ok, import}
+
+      {:error, step, reason, _changes} ->
+        Logger.error(
+          "[PanelImport] not applied at #{step}: #{reason(reason)}, assignment=#{assignment_id}"
+        )
+
+        {:error, reason}
+    end
+  rescue
+    # Adding a participant raises when the fund can't reserve their reward
+    exception ->
+      Logger.error(
+        "[PanelImport] not applied: #{Exception.message(exception)}, assignment=#{assignment_id}"
+      )
+
+      {:error, :not_applied}
+  end
+
+  defp reason(%Ecto.Changeset{errors: errors}), do: inspect(Keyword.keys(errors))
+  defp reason(reason), do: inspect(reason)
+
+  defp file_name(nil), do: nil
+  defp file_name(name), do: String.slice(name, 0, 255)
 
   @doc "The imports applied on the assignment, newest first, with who imported them."
   def list_imports(%Assignment.Model{id: assignment_id}) do
@@ -262,9 +293,20 @@ defmodule Systems.Assignment.PanelImport do
     |> Repo.all()
   end
 
-  @doc "The counts of a plan, as shown before and after an import and kept in its audit."
-  def summary(plan) do
-    Map.new(plan, fn {action, entries} -> {Atom.to_string(action), length(entries)} end)
+  @doc """
+  A plan as shown before and after an import and kept in its audit: the number of members
+  per change (`"added"`, `"reactivated"`, `"relabeled"`, `"unchanged"`, `"deactivated"`,
+  `"kept_started"`), and under `"subs"` the members' subs per change, all but unchanged.
+  """
+  def report(plan) do
+    counts = Map.new(plan, fn {action, entries} -> {Atom.to_string(action), length(entries)} end)
+
+    subs =
+      for {action, entries} <- plan, action != :unchanged, into: %{} do
+        {Atom.to_string(action), entries |> Enum.map(& &1.sub) |> Enum.sort()}
+      end
+
+    Map.put(counts, "subs", subs)
   end
 
   defp lock_crew(repo, %Crew.Model{id: crew_id}) do
@@ -372,13 +414,24 @@ defmodule Systems.Assignment.PanelImport do
     |> MapSet.new()
   end
 
+  # Deactivations first, each checking again under a lock that the participant hasn't started
   defp apply_plan(assignment, method, plan) do
-    with :ok <- each(plan.added, &add(assignment, method, &1)),
+    with {:ok, deactivated, started} <- deactivate_all(plan.deactivated),
+         :ok <- each(plan.added, &add(assignment, method, &1)),
          :ok <- each(plan.reactivated, &add(assignment, method, &1)),
-         :ok <- each(plan.relabeled, &put_label(assignment, &1.user_id, &1.label)),
-         :ok <- each(plan.deactivated, &deactivate/1) do
-      {:ok, summary(plan)}
+         :ok <- each(plan.relabeled, &put_label(assignment, &1.user_id, &1.label)) do
+      {:ok, %{plan | deactivated: deactivated, kept_started: started ++ plan.kept_started}}
     end
+  end
+
+  defp deactivate_all(entries) do
+    Enum.reduce_while(entries, {:ok, [], []}, fn entry, {:ok, deactivated, started} ->
+      case deactivate(entry) do
+        {:ok, :deactivated} -> {:cont, {:ok, [entry | deactivated], started}}
+        {:ok, :started} -> {:cont, {:ok, deactivated, [entry | started]}}
+        {:error, reason} -> {:halt, {:error, reason}}
+      end
+    end)
   end
 
   defp each(entries, fun) do
@@ -406,9 +459,25 @@ defmodule Systems.Assignment.PanelImport do
     )
   end
 
-  defp deactivate(%{member: member}) do
-    Multi.new()
-    |> Crew.Public.expire_member(member)
-    |> Repo.commit()
+  # Locks the participant's live tasks, so none starts between this check and the expiry
+  defp deactivate(%{user_id: user_id, member: %Crew.MemberModel{crew_id: crew_id} = member}) do
+    started? =
+      from(t in Crew.TaskModel,
+        join: ra in Mica.Authorization.RoleAssignment,
+        on: ra.node_id == t.auth_node_id and ra.role == :owner and ra.principal_id == ^user_id,
+        where: t.crew_id == ^crew_id and t.expired == false,
+        lock: "FOR UPDATE",
+        select: t.started_at
+      )
+      |> Repo.all()
+      |> Enum.any?(&(not is_nil(&1)))
+
+    if started? do
+      {:ok, :started}
+    else
+      with {:ok, _} <- Multi.new() |> Crew.Public.expire_member(member) |> Repo.commit() do
+        {:ok, :deactivated}
+      end
+    end
   end
 end

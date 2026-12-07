@@ -17,7 +17,8 @@ defmodule Systems.Assignment.PanelImportView do
   alias Systems.Assignment
   alias Systems.Assignment.PanelImport
 
-  @max_file_size 10_000_000
+  # A panel's members fit in far less; an import holds the crew lock while it applies
+  @max_file_size 2_000_000
 
   @impl true
   def update(%{id: id, assignment: assignment, user: user, panel: panel}, socket) do
@@ -119,8 +120,11 @@ defmodule Systems.Assignment.PanelImportView do
 
   def handle_event("confirm", _payload, socket), do: {:noreply, socket}
 
-  defp authorized?(%{assigns: %{user: user, assignment: assignment, panel: panel}}),
-    do: PanelImport.may_import?(user, assignment, panel)
+  # The assignment's panel is worked out again, in case its questionnaire tasks changed
+  defp authorized?(%{assigns: %{user: user, assignment: assignment, panel: panel}}) do
+    PanelImport.panel(assignment) == {:ok, panel} and
+      PanelImport.may_import?(user, assignment, panel)
+  end
 
   defp forbidden(socket) do
     assign(socket,

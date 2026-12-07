@@ -40,20 +40,22 @@ defmodule Systems.Assignment.PanelImportTest do
 
   defp unique, do: System.unique_integer([:positive])
 
-  # An assignment whose questionnaire task goes to an Alliance with Centerdata's sign-in
-  defp panel_assignment(org) do
-    alliance =
-      %Alliance.Model{org: org}
-      |> Alliance.Model.changeset(%{
-        name: "Quest",
-        identity_provider: "centerdata",
-        launch_url: "https://quest.example.org/launch",
-        audience: "https://quest-#{unique()}.example.org",
-        issuer: "https://quest-#{unique()}.example.org",
-        result_jwks_url: "https://quest.example.org/.well-known/jwks.json"
-      })
-      |> Repo.insert!()
+  defp insert_alliance(org, identity_provider \\ "centerdata") do
+    %Alliance.Model{org: org}
+    |> Alliance.Model.changeset(%{
+      name: "Quest",
+      identity_provider: identity_provider,
+      launch_url: "https://quest.example.org/launch",
+      audience: "https://quest-#{unique()}.example.org",
+      issuer: "https://quest-#{unique()}.example.org",
+      result_jwks_url: "https://quest.example.org/.well-known/jwks.json"
+    })
+    |> Repo.insert!()
+  end
 
+  # An assignment whose questionnaire task goes to an Alliance with the given sign-in
+  defp panel_assignment(org, identity_provider \\ "centerdata") do
+    alliance = insert_alliance(org, identity_provider)
     assignment = Assignment.Factories.create_questionnaire_assignment()
     [%{tool_ref: %{alliance_tool: tool}}] = assignment.workflow.items
     tool |> Ecto.Changeset.change(alliance_id: alliance.id) |> Repo.update!()
@@ -151,6 +153,17 @@ defmodule Systems.Assignment.PanelImportTest do
     test "rejects an empty file" do
       assert {:error, [%{reason: :no_header}]} = PanelImport.parse("")
     end
+
+    test "rejects a sub too long for any sign-in, and a sub listed again in other letter case" do
+      too_long = String.duplicate("1", 63)
+      csv = "sub\n#{String.duplicate("1", 62)}\n#{too_long}\nAb1\naB1\n"
+
+      assert {:error,
+              [
+                %{row: 3, reason: :invalid_sub, value: ^too_long},
+                %{row: 5, reason: :duplicate_sub, value: "aB1"}
+              ]} = PanelImport.parse(csv)
+    end
   end
 
   describe "panel/1" do
@@ -164,6 +177,38 @@ defmodule Systems.Assignment.PanelImportTest do
     test "is none for an assignment without a task at an Alliance" do
       assert {:error, :no_panel} =
                PanelImport.panel(Assignment.Factories.create_questionnaire_assignment())
+    end
+
+    test "is none when the Alliance's sign-in isn't a panel's" do
+      Application.put_env(:mica, :account,
+        auth_methods: %{
+          centerdata: %{provider: true, satellite: true},
+          google: %{provider: true, satellite: true}
+        }
+      )
+
+      org = Factories.insert!(:org_node, %{identifier: ["google", "#{unique()}"]})
+      assert {:error, :no_panel} = PanelImport.panel(panel_assignment(org, "google"))
+    end
+
+    test "is refused for an assignment whose questionnaires go to two panels", %{
+      assignment: assignment
+    } do
+      other_org = Factories.insert!(:org_node, %{identifier: ["other", "#{unique()}"]})
+      tool = Assignment.Factories.create_tool(Factories.insert!(:auth_node))
+
+      tool
+      |> Ecto.Changeset.change(alliance_id: insert_alliance(other_org).id)
+      |> Repo.update!()
+
+      Assignment.Factories.create_workflow_item(
+        assignment.workflow,
+        Assignment.Factories.create_tool_ref(tool),
+        "Second questionnaire",
+        1
+      )
+
+      assert {:error, :several_panels} = PanelImport.panel(assignment)
     end
   end
 
@@ -193,7 +238,8 @@ defmodule Systems.Assignment.PanelImportTest do
       import!(ctx.assignment, ctx.panel, ctx.operator, "sub,label\n111,batch A\n")
 
       user = user_by_sub("111")
-      assert user.email == "111@centerdata.enrolled.invalid"
+      assert Account.Auth.enrolled_address?(user.email)
+      assert String.ends_with?(user.email, "@centerdata.enrolled.invalid")
       assert is_nil(user.confirmed_at)
       refute user.creator
       assert [%Centerdata.UserModel{sub: "111", email: nil}] = Repo.all(Centerdata.UserModel)
@@ -235,7 +281,7 @@ defmodule Systems.Assignment.PanelImportTest do
 
       second = import!(ctx.assignment, ctx.panel, ctx.operator, csv)
 
-      assert second.applied == %{
+      assert Map.delete(second.applied, "subs") == %{
                "added" => 0,
                "reactivated" => 0,
                "relabeled" => 0,
@@ -243,6 +289,8 @@ defmodule Systems.Assignment.PanelImportTest do
                "deactivated" => 0,
                "kept_started" => 0
              }
+
+      assert Enum.all?(Map.values(second.applied["subs"]), &(&1 == []))
 
       assert Repo.aggregate(Account.User, :count) == users
       assert Repo.aggregate(Crew.MemberModel, :count) == members
@@ -318,8 +366,8 @@ defmodule Systems.Assignment.PanelImportTest do
       assert listed.identity_provider == "centerdata"
       assert listed.file_name == "members.csv"
       assert listed.file_hash == hash(csv)
-      assert %{"added" => 1} = listed.previewed
-      assert %{"added" => 1} = listed.applied
+      assert %{"added" => 1, "subs" => %{"added" => ["111"]}} = listed.previewed
+      assert %{"added" => 1, "subs" => %{"added" => ["111"]}} = listed.applied
     end
   end
 end

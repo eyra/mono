@@ -56,7 +56,7 @@ defmodule Next.Systems.Account.Auth.MemberTest do
 
   test "gives a member an import enrolled their address at their first sign-in, in the same account" do
     {:ok, %{user: enrolled, created?: true}} = Auth.enroll_member(:centerdata, "555")
-    assert enrolled.email == "555@centerdata.enrolled.invalid"
+    assert Auth.enrolled_address?(enrolled.email)
 
     assert {:ok, %{user: user, first_time?: true}} = sign_in("555", "jan@example.nl")
 
@@ -74,7 +74,7 @@ defmodule Next.Systems.Account.Auth.MemberTest do
     Factories.insert!(:member, %{email: "jan+555@example.nl"})
 
     assert {:error, :address_taken} = sign_in("555", "jan@example.nl")
-    assert Repo.reload!(enrolled).email == "555@centerdata.enrolled.invalid"
+    assert Repo.reload!(enrolled).email == enrolled.email
     assert [%Centerdata.UserModel{email: nil}] = satellites_of(enrolled)
   end
 

@@ -116,6 +116,26 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
       assert Centerdata.get_user_by_sub("111") == nil
       assert Assignment.PanelImport.list_imports(assignment) == []
     end
+
+    test "is refused on the server once removed from the organisation, before and after the preview",
+         %{conn: conn, assignment: assignment, org: org, user: researcher} do
+      view = open(conn, assignment)
+      upload(view, "sub\n111\n")
+      assert has_element?(view, "#{@import} [phx-click='confirm']")
+
+      Org.Public.remove_member(org, researcher)
+
+      html = view |> element("#{@import} [phx-click='confirm']") |> render_click()
+      assert html =~ "You can&#39;t import participants here."
+
+      html = upload(view, "sub\n222\n")
+      assert html =~ "You can&#39;t import participants here."
+      refute has_element?(view, "#{@import} [phx-click='confirm']")
+
+      assert Centerdata.get_user_by_sub("111") == nil
+      assert Centerdata.get_user_by_sub("222") == nil
+      assert Assignment.PanelImport.list_imports(assignment) == []
+    end
   end
 
   test "an owner outside the panel's organisation can't import", %{

@@ -122,11 +122,11 @@ defmodule Systems.Account.Auth do
   (`core/docs/architecture/panels/csv-import.md`).
 
   Returns the user the `sub` belongs to as it is: an import never changes an existing user.
-  A `sub` Next hasn't seen gets a user of its own, without a password, with a placeholder
-  address under the reserved `.invalid` domain until their first sign-in through the panel
-  (`authenticate_member/2`), and without the `{:user, :created}` signal: there is no
-  address to welcome them at yet. A `sub` that sign-in would refuse is refused here too
-  (`{:error, :invalid_sub}`).
+  A `sub` Next hasn't seen gets a user of its own, without a password, with a random
+  placeholder address under the reserved `.invalid` domain until their first sign-in through
+  the panel (`authenticate_member/2`), which gives it their address and dispatches
+  `{:user, :created}`: before, there is no address to welcome them at. A `sub` that sign-in
+  would always refuse is refused here too (`{:error, :invalid_sub}`, `valid_member_sub?/1`).
   """
   @spec enroll_member(method :: atom(), sub :: String.t()) ::
           {:ok, %{user: User.t(), created?: boolean()}}
@@ -135,7 +135,7 @@ defmodule Systems.Account.Auth do
     provider = Methods.provider_module(method)
 
     cond do
-      not member_sub?(sub) ->
+      not valid_member_sub?(sub) ->
         {:error, :invalid_sub}
 
       user = provider.get_user_by_sub(sub) ->
@@ -152,8 +152,9 @@ defmodule Systems.Account.Auth do
   def enrolled_address?(email) when is_binary(email),
     do: String.ends_with?(email, @enrolled_domain)
 
+  # Random, so no one can take a member's placeholder before the import gives it to them
   defp register_enrolled_member(provider, method, sub) do
-    address = "#{sub}@#{method}#{@enrolled_domain}"
+    address = "#{Ecto.UUID.generate()}@#{method}#{@enrolled_domain}"
 
     Multi.new()
     |> Multi.insert(
@@ -191,9 +192,15 @@ defmodule Systems.Account.Auth do
         end)
         |> Repo.commit()
         |> case do
-          {:ok, %{user: user}} -> {:ok, %{user: user, first_time?: true}}
-          {:error, :user, %Ecto.Changeset{}, _changes} -> {:error, :address_taken}
-          {:error, _step, error, _changes} -> {:error, error}
+          {:ok, %{user: user}} ->
+            Signal.Public.dispatch!({:user, :created}, %{user: user})
+            {:ok, %{user: user, first_time?: true}}
+
+          {:error, :user, %Ecto.Changeset{}, _changes} ->
+            {:error, :address_taken}
+
+          {:error, _step, error, _changes} ->
+            {:error, error}
         end
     end
   end
@@ -201,12 +208,18 @@ defmodule Systems.Account.Auth do
   @member_sub ~r/\A[A-Za-z0-9._-]+\z/
   @max_local_part 64
 
-  defp member_sub?(sub), do: Regex.match?(@member_sub, sub)
+  @doc """
+  Whether a panel's sign-in can ever accept `sub` (contract §2): only letters, digits, `.`,
+  `_` and `-`, and short enough for `<name>+<sub>` to fit in 64 characters with a
+  one-character name.
+  """
+  def valid_member_sub?(sub) when is_binary(sub),
+    do: Regex.match?(@member_sub, sub) and String.length(sub) <= @max_local_part - 2
 
   @doc false
   # `<name>+<sub>@<domain>` for a member whose panel gave `email`
   def member_address(email, sub) do
-    with true <- member_sub?(sub),
+    with true <- valid_member_sub?(sub),
          [name, domain] when name != "" and domain != "" <- split_address(email),
          local_part = name <> "+" <> sub,
          true <- String.length(local_part) <= @max_local_part do
