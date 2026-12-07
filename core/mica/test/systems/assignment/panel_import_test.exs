@@ -399,6 +399,26 @@ defmodule Systems.Assignment.PanelImportTest do
       assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "Ab1")
     end
 
+    test "a participant's page that read them before an import deactivated them creates no task",
+         ctx do
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+      user = user_by_sub("111")
+      stale = member(ctx.assignment, "111")
+      [item] = ctx.assignment.workflow.items
+      identifier = Assignment.Private.task_identifier(ctx.assignment, item, stale)
+
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n")
+
+      assert Crew.Public.create_member_task(ctx.assignment.crew, stale, user, identifier) == nil
+      assert Crew.Public.get_task(ctx.assignment.crew, identifier) == nil
+
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+      active = member(ctx.assignment, "111")
+
+      assert %Crew.TaskModel{expired: false} =
+               Crew.Public.create_member_task(ctx.assignment.crew, active, user, identifier)
+    end
+
     test "checks again at commit who started: one who started after the preview is kept", ctx do
       import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
       {:ok, rows} = PanelImport.parse("sub\n")

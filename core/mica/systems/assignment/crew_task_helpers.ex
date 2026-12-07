@@ -118,7 +118,7 @@ defmodule Systems.Assignment.CrewTaskHelpers do
     if task = Crew.Public.get_task(crew, identifier) do
       task
     else
-      Crew.Public.create_task!(crew, [user], identifier)
+      Crew.Public.create_member_task(crew, member, user, identifier)
     end
   end
 
