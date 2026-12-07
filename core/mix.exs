@@ -164,7 +164,7 @@ defmodule Mica.MixProject do
       {:tailwind, "0.5.2", runtime: Mix.env() == :dev},
       {:telemetry_metrics, "== 1.2.0"},
       {:telemetry_poller, "1.3.0"},
-      {:timex, "3.7.13"},
+      {:timex, "== 4.0.0"},
       {:typed_struct, "0.3.0"},
       {:tzdata, "== 1.2.2"},
       # i18n
