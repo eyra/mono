@@ -54,12 +54,6 @@ defmodule Systems.Assignment.PanelImport do
   """
   @spec panel(Ecto.Schema.t()) :: {:ok, panel()} | {:error, :no_panel | :several_panels}
   def panel(%Assignment.Model{workflow_id: workflow_id}) do
-    methods =
-      for method <- Methods.satellite_providers(),
-          member_sign_in?(method),
-          into: %{},
-          do: {Atom.to_string(method), method}
-
     from(item in Workflow.ItemModel,
       join: tool_ref in Workflow.ToolRefModel,
       on: tool_ref.id == item.tool_ref_id,
@@ -72,17 +66,28 @@ defmodule Systems.Assignment.PanelImport do
       select: {alliance.identity_provider, alliance.org_id}
     )
     |> Repo.all()
-    |> Enum.flat_map(fn {identity_provider, org_id} ->
-      case Map.fetch(methods, identity_provider) do
-        {:ok, method} -> [%{method: method, org_id: org_id}]
-        :error -> []
-      end
-    end)
+    |> panels()
     |> case do
       [] -> {:error, :no_panel}
       [panel] -> {:ok, panel}
       [_ | _] -> {:error, :several_panels}
     end
+  end
+
+  # Sign-in methods are only looked up for an assignment with an Alliance: a SaaS without
+  # Alliances may configure none.
+  defp panels([]), do: []
+
+  defp panels(alliances) do
+    methods =
+      for method <- Methods.satellite_providers(),
+          member_sign_in?(method),
+          into: %{},
+          do: {Atom.to_string(method), method}
+
+    for {identity_provider, org_id} <- alliances,
+        {:ok, method} <- [Map.fetch(methods, identity_provider)],
+        do: %{method: method, org_id: org_id}
   end
 
   defp member_sign_in?(method) do
