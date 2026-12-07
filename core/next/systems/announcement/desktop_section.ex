@@ -35,7 +35,7 @@ defmodule Next.Systems.Announcement.DesktopSection do
     end
   end
 
-  @doc "Counts the cards shown, like Recent items does."
+  @doc "Counts the cards shown: at most six on Desktop, every received one on the full list."
   @impl true
   def count(%{items: items}), do: length(items)
 
