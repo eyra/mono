@@ -55,7 +55,7 @@ defmodule Systems.Support.HelpdeskPage do
     ~H"""
     <.live_workspace title={@vm.title} menus={@menus} modal={@modal} socket={@socket}>
       <div id="helpdesk_content" phx-hook="LiveContent" data-show-errors={true}>
-      <Area.content>
+      <Area.page>
         <Area.form>
           <Margin.y id={:page_top} />
           <Text.title2><%= dgettext("eyra-support", "form.title") %></Text.title2>
@@ -69,7 +69,7 @@ defmodule Systems.Support.HelpdeskPage do
             <.child name={:helpdesk_form} fabric={@fabric} />
           <% end %>
           </Area.form>
-        </Area.content>
+        </Area.page>
       </div>
     </.live_workspace>
     """

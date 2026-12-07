@@ -78,7 +78,7 @@ defmodule Systems.Pool.OnboardingPage do
   def render(assigns) do
     ~H"""
     <.stripped menus={@menus}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
 
         <Area.sheet>
@@ -117,7 +117,7 @@ defmodule Systems.Pool.OnboardingPage do
             </div>
           <% end %>
         </Area.sheet>
-      </Area.content>
+      </Area.page>
     </.stripped>
     """
   end

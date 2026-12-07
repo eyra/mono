@@ -64,7 +64,7 @@ defmodule Systems.Admin.ClientActivityView do
   def render(assigns) do
     ~H"""
     <div data-testid="client-activity-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2 testid="client-activity-title">
           <%= @vm.title %>
@@ -88,7 +88,7 @@ defmodule Systems.Admin.ClientActivityView do
         <% end %>
         <.level level={@vm.level} />
         <.spacing value="XL" />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

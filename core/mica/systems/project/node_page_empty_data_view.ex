@@ -59,7 +59,7 @@ defmodule Systems.Project.NodePageEmptyDataView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content >
+      <Area.page >
         <div class="flex flex-col justify-center items-center">
           <Margin.y id={:page_top} />
           <div class="flex flex-row items-center gap-3 mb-6">
@@ -72,7 +72,7 @@ defmodule Systems.Project.NodePageEmptyDataView do
             <Button.dynamic {@expire_button} />
           </div>
         </div>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

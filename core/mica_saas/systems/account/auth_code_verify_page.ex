@@ -104,7 +104,7 @@ defmodule MicaSaas.Systems.Account.AuthCodeVerifyPage do
     ~H"""
     <.stripped menus={@menus} centered?>
       <div class="h-full flex flex-col justify-center pt-14 pb-16">
-      <Area.content>
+      <Area.page>
         <Area.form>
           <Text.title2 align="text-center"><%= dgettext("eyra-account", "auth.code.title") %></Text.title2>
           <.spacing value="L" />
@@ -154,7 +154,7 @@ defmodule MicaSaas.Systems.Account.AuthCodeVerifyPage do
             </div>
           </.form>
         </Area.form>
-      </Area.content>
+      </Area.page>
       </div>
     </.stripped>
     """

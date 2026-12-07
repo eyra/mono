@@ -90,7 +90,7 @@ defmodule Systems.Org.NodeView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
       <Text.title2><%= dgettext("eyra-org", "node.title") %></Text.title2>
       <.form id="node_form" :let={form} for={@vm.changeset} phx-change="save">
@@ -124,7 +124,7 @@ defmodule Systems.Org.NodeView do
           </div>
         <% end %>
       <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

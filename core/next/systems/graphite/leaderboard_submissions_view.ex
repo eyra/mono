@@ -46,10 +46,10 @@ defmodule Next.Systems.Graphite.LeaderboardSubmissionsView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <.child name={:download} fabric={@fabric} />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end
