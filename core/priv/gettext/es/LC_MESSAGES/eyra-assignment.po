@@ -837,7 +837,7 @@ msgstr "Confirmar importación"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.description"
-msgstr "Sube el CSV del panel con una columna sub y, opcionalmente, una columna label. El archivo es la lista de participantes: quien no figure se desactiva, salvo si ya ha empezado."
+msgstr "Sube el CSV del panel con una columna sub y, opcionalmente, una columna label. El archivo es la lista de participantes: quien no figure se desactiva, salvo si ya participó (abrió su tarea o dio su consentimiento)."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.duplicate_sub"
@@ -893,7 +893,7 @@ msgstr "Esta fila tiene un número de campos distinto al del encabezado."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.item"
-msgstr "%{at} por %{by}: %{file} (%{hash}…), %{added} añadidos, %{deactivated} desactivados, %{kept} mantenidos"
+msgstr "%{at} por %{by}: %{file} (%{hash}…), %{added} añadidos, %{deactivated} desactivados, %{ended} ya terminados, %{kept} mantenidos"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.title"
@@ -938,8 +938,8 @@ msgstr[1] "%{count} participantes desactivados"
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.kept_started.one"
 msgid_plural "panel_import.summary.kept_started.other"
-msgstr[0] "1 participante mantenido porque ya ha empezado"
-msgstr[1] "%{count} participantes mantenidos porque ya han empezado"
+msgstr[0] "1 participante mantenido porque ya participó (abrió su tarea o dio su consentimiento)"
+msgstr[1] "%{count} participantes mantenidos porque ya participaron (abrieron su tarea o dieron su consentimiento)"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.reactivated.one"

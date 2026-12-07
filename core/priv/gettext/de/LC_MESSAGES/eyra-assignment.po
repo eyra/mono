@@ -837,7 +837,7 @@ msgstr "Import bestätigen"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.description"
-msgstr "Laden Sie die CSV-Datei des Panels mit einer Spalte sub und optional einer Spalte label hoch. Die Datei ist die Teilnehmerliste: Wer darin fehlt, wird deaktiviert, sofern noch nicht begonnen."
+msgstr "Laden Sie die CSV-Datei des Panels mit einer Spalte sub und optional einer Spalte label hoch. Die Datei ist die Teilnehmerliste: Wer darin fehlt, wird deaktiviert, sofern nicht bereits beteiligt (Aufgabe geöffnet oder Einwilligung gegeben)."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.duplicate_sub"
@@ -893,7 +893,7 @@ msgstr "Diese Zeile hat eine andere Anzahl Felder als die Kopfzeile."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.item"
-msgstr "%{at} von %{by}: %{file} (%{hash}…), %{added} hinzugefügt, %{deactivated} deaktiviert, %{kept} behalten"
+msgstr "%{at} von %{by}: %{file} (%{hash}…), %{added} hinzugefügt, %{deactivated} deaktiviert, %{ended} zuvor beendet, %{kept} behalten"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.title"
@@ -938,8 +938,8 @@ msgstr[1] "%{count} Personen deaktiviert"
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.kept_started.one"
 msgid_plural "panel_import.summary.kept_started.other"
-msgstr[0] "1 Person behalten, da bereits begonnen"
-msgstr[1] "%{count} Personen behalten, da bereits begonnen"
+msgstr[0] "1 Person behalten, da bereits beteiligt (Aufgabe geöffnet oder Einwilligung gegeben)"
+msgstr[1] "%{count} Personen behalten, da bereits beteiligt (Aufgabe geöffnet oder Einwilligung gegeben)"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.reactivated.one"

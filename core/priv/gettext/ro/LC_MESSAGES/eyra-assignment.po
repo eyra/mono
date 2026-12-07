@@ -848,7 +848,7 @@ msgstr "Confirmați importul"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.description"
-msgstr "Încărcați fișierul CSV al panelului, cu o coloană sub și, opțional, o coloană label. Fișierul este lista participanților: cei care lipsesc sunt dezactivați, dacă nu au început deja."
+msgstr "Încărcați fișierul CSV al panelului, cu o coloană sub și, opțional, o coloană label. Fișierul este lista participanților: cei care lipsesc sunt dezactivați, dacă nu au participat deja (și-au deschis sarcina sau și-au dat acordul)."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.duplicate_sub"
@@ -904,7 +904,7 @@ msgstr "Acest rând are alt număr de câmpuri decât antetul."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.item"
-msgstr "%{at}, de %{by}: %{file} (%{hash}…), %{added} adăugați, %{deactivated} dezactivați, %{kept} păstrați"
+msgstr "%{at}, de %{by}: %{file} (%{hash}…), %{added} adăugați, %{deactivated} dezactivați, %{ended} încheiați anterior, %{kept} păstrați"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.title"
@@ -951,9 +951,9 @@ msgstr[2] "Participanți dezactivați: %{count}"
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.kept_started.one"
 msgid_plural "panel_import.summary.kept_started.other"
-msgstr[0] "Participanți păstrați pentru că au început deja: %{count}"
-msgstr[1] "Participanți păstrați pentru că au început deja: %{count}"
-msgstr[2] "Participanți păstrați pentru că au început deja: %{count}"
+msgstr[0] "Participanți păstrați pentru că au participat deja (și-au deschis sarcina sau și-au dat acordul): %{count}"
+msgstr[1] "Participanți păstrați pentru că au participat deja (și-au deschis sarcina sau și-au dat acordul): %{count}"
+msgstr[2] "Participanți păstrați pentru că au participat deja (și-au deschis sarcina sau și-au dat acordul): %{count}"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.reactivated.one"

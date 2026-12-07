@@ -117,6 +117,28 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
       assert Assignment.PanelImport.list_imports(assignment) == []
     end
 
+    test "sees who was kept for taking part and, in past imports, who had ended earlier", %{
+      conn: conn,
+      assignment: assignment
+    } do
+      view = open(conn, assignment)
+      upload(view, "sub\n111\n222\n")
+      view |> element("#{@import} [phx-click='confirm']") |> render_click()
+
+      Assignment.Public.expire_member(assignment, Centerdata.get_user_by_sub("111"))
+      member = Crew.Public.get_member(assignment.crew, Centerdata.get_user_by_sub("222"))
+      Crew.Factories.create_task(assignment.crew, Repo.preload(member, :user), ["opened"])
+
+      html = upload(view, "sub\n111\n")
+      assert html =~ "1 listed participant left as is: their participation ended another way"
+
+      assert html =~
+               "1 participant kept because they already took part (opened their task or gave consent)"
+
+      html = view |> element("#{@import} [phx-click='confirm']") |> render_click()
+      assert html =~ "0 deactivated, 1 ended earlier, 1 kept"
+    end
+
     test "is told a file is too large, and can pick another one", %{
       conn: conn,
       assignment: assignment

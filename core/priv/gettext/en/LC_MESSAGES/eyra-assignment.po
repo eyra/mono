@@ -836,7 +836,7 @@ msgstr "Confirm import"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.description"
-msgstr "Upload the panel's CSV with a sub column and, optionally, a label column. The file is the list of participants: members it leaves out are deactivated, unless they already started."
+msgstr "Upload the panel's CSV with a sub column and, optionally, a label column. The file is the list of participants: members it leaves out are deactivated, unless they already took part (opened their task or gave consent)."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.duplicate_sub"
@@ -892,7 +892,7 @@ msgstr "This row has a different number of fields than the header."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.item"
-msgstr "%{at} by %{by}: %{file} (%{hash}…), %{added} added, %{deactivated} deactivated, %{kept} kept"
+msgstr "%{at} by %{by}: %{file} (%{hash}…), %{added} added, %{deactivated} deactivated, %{ended} ended earlier, %{kept} kept"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.title"
@@ -937,8 +937,8 @@ msgstr[1] "%{count} participants deactivated"
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.kept_started.one"
 msgid_plural "panel_import.summary.kept_started.other"
-msgstr[0] "1 participant kept because they already started"
-msgstr[1] "%{count} participants kept because they already started"
+msgstr[0] "1 participant kept because they already took part (opened their task or gave consent)"
+msgstr[1] "%{count} participants kept because they already took part (opened their task or gave consent)"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.reactivated.one"

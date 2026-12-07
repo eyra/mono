@@ -848,7 +848,7 @@ msgstr "Patvirtinti importą"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.description"
-msgstr "Įkelkite panelės CSV failą su stulpeliu sub ir, jei reikia, stulpeliu label. Failas yra dalyvių sąrašas: į jį neįtraukti dalyviai išjungiami, nebent jau pradėjo."
+msgstr "Įkelkite panelės CSV failą su stulpeliu sub ir, jei reikia, stulpeliu label. Failas yra dalyvių sąrašas: į jį neįtraukti dalyviai išjungiami, nebent jau dalyvavo (atidarė užduotį ar davė sutikimą)."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.duplicate_sub"
@@ -904,7 +904,7 @@ msgstr "Šioje eilutėje laukų skaičius skiriasi nuo antraštės."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.item"
-msgstr "%{at}, %{by}: %{file} (%{hash}…), pridėta %{added}, išjungta %{deactivated}, palikta %{kept}"
+msgstr "%{at}, %{by}: %{file} (%{hash}…), pridėta %{added}, išjungta %{deactivated}, anksčiau baigė %{ended}, palikta %{kept}"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.title"
@@ -951,9 +951,9 @@ msgstr[2] "Išjungti dalyviai: %{count}"
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.kept_started.one"
 msgid_plural "panel_import.summary.kept_started.other"
-msgstr[0] "Palikti dalyviai, nes jau pradėjo: %{count}"
-msgstr[1] "Palikti dalyviai, nes jau pradėjo: %{count}"
-msgstr[2] "Palikti dalyviai, nes jau pradėjo: %{count}"
+msgstr[0] "Palikti dalyviai, nes jau dalyvavo (atidarė užduotį ar davė sutikimą): %{count}"
+msgstr[1] "Palikti dalyviai, nes jau dalyvavo (atidarė užduotį ar davė sutikimą): %{count}"
+msgstr[2] "Palikti dalyviai, nes jau dalyvavo (atidarė užduotį ar davė sutikimą): %{count}"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.reactivated.one"

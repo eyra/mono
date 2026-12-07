@@ -836,7 +836,7 @@ msgstr "Import bevestigen"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.description"
-msgstr "Upload de CSV van het panel met een kolom sub en eventueel een kolom label. Het bestand is de lijst met deelnemers: wie er niet in staat, wordt gedeactiveerd, behalve als die al begonnen is."
+msgstr "Upload de CSV van het panel met een kolom sub en eventueel een kolom label. Het bestand is de lijst met deelnemers: wie er niet in staat, wordt gedeactiveerd, behalve als die al meedeed (de taak opende of toestemming gaf)."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.duplicate_sub"
@@ -892,7 +892,7 @@ msgstr "Deze rij heeft een ander aantal velden dan de kopregel."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.item"
-msgstr "%{at} door %{by}: %{file} (%{hash}…), %{added} toegevoegd, %{deactivated} gedeactiveerd, %{kept} behouden"
+msgstr "%{at} door %{by}: %{file} (%{hash}…), %{added} toegevoegd, %{deactivated} gedeactiveerd, %{ended} eerder beëindigd, %{kept} behouden"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.history.title"
@@ -937,8 +937,8 @@ msgstr[1] "%{count} deelnemers gedeactiveerd"
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.kept_started.one"
 msgid_plural "panel_import.summary.kept_started.other"
-msgstr[0] "1 deelnemer behouden omdat die al begonnen is"
-msgstr[1] "%{count} deelnemers behouden omdat ze al begonnen zijn"
+msgstr[0] "1 deelnemer behouden omdat die al meedeed (de taak opende of toestemming gaf)"
+msgstr[1] "%{count} deelnemers behouden omdat ze al meededen (de taak openden of toestemming gaven)"
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.summary.reactivated.one"

@@ -289,6 +289,7 @@ defmodule Systems.Assignment.PanelImportView do
                     hash: String.slice(import.file_hash, 0, 12),
                     added: count(import.applied, "added") + count(import.applied, "reactivated"),
                     deactivated: count(import.applied, "deactivated"),
+                    ended: count(import.applied, "ended"),
                     kept: count(import.applied, "kept_started")
                   ) %>
                 </Text.body>
