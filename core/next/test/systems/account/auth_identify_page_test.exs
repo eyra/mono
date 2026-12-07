@@ -5,6 +5,8 @@ defmodule Next.Systems.Account.AuthIdentifyPageTest do
 
   import Phoenix.LiveViewTest
 
+  alias Mica.Repo
+  alias Systems.Account
   alias Systems.Account.AuthCodeLimits
   alias Systems.Rate
 
@@ -91,6 +93,28 @@ defmodule Next.Systems.Account.AuthIdentifyPageTest do
     render_submit(view, "submit", %{"email" => email})
 
     assert_redirect(view, "/user/auth/verify?email=#{URI.encode_www_form(email)}&creator=false")
+  end
+
+  test "a Centerdata account continues at the Centerdata sign-in", %{conn: conn} do
+    set_feature_flag(:otp, true)
+
+    user =
+      Factories.insert!(:member, %{
+        email: "liss-#{System.unique_integer([:positive])}@example.com"
+      })
+
+    %Account.Auth.Centerdata.UserModel{}
+    |> Account.Auth.Centerdata.UserModel.changeset(%{
+      "email" => user.email,
+      "sub" => "web-centerdata-sub"
+    })
+    |> Ecto.Changeset.put_assoc(:user, user)
+    |> Repo.insert!()
+
+    {:ok, view, _html} = live(conn, "/user/auth/identify/participant")
+    render_submit(view, "submit", %{"email" => user.email})
+
+    assert_redirect(view, "/auth/centerdata")
   end
 
   test "a network address past its request limit gets the request limit message", %{conn: conn} do
