@@ -3,7 +3,12 @@ defmodule MicaWeb.UI.Area do
 
   import Phoenix.Component, except: [form: 1]
 
-  attr(:type, :atom, required: true)
+  @doc """
+  Renders `page/1`, `form/1`, `sheet/1` or `full_page/1` for `type` `:page`,
+  `:form`, `:sheet` or `:fullpage`. The compiler warns about a literal `type`
+  outside these values; a runtime value outside them renders nothing.
+  """
+  attr(:type, :atom, required: true, values: [:page, :form, :sheet, :fullpage])
   slot(:inner_block, required: true)
 
   def dynamic(assigns) do

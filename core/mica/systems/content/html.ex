@@ -290,7 +290,7 @@ defmodule Systems.Content.Html do
   attr(:initial_item, :any, default: nil)
   attr(:empty_state, :map, default: nil)
   attr(:toolbar_buttons, :list, default: [])
-  attr(:area_type, :atom, default: :page)
+  attr(:area_type, :atom, default: :page, values: [:page, :form, :sheet, :fullpage])
 
   def adaptable_layout(assigns) do
     Adaptable.layout(assigns)
