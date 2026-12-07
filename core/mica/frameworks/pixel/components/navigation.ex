@@ -50,13 +50,13 @@ defmodule Frameworks.Pixel.Navigation do
   def tabbar(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <div class="flex flex-row items-center justify-center w-full h-navbar-height">
           <div class="flex-wrap">
             <%= render_slot(@inner_block) %>
           </div>
         </div>
-      </Area.content>
+      </Area.page>
       <.line />
     </div>
     """
@@ -86,16 +86,16 @@ defmodule Frameworks.Pixel.Navigation do
       <%= if @has_breadcrumbs do %>
         <div class="hidden md:block native:!hidden">
           <div class="bg-white">
-            <Area.content>
+            <Area.page>
               <div class="flex items-center h-[64px]">
                 <.live_component id="path" module={Breadcrumbs} elements={@breadcrumbs} />
               </div>
-            </Area.content>
+            </Area.page>
           </div>
           <.line />
         </div>
       <% end %>
-      <Area.content>
+      <Area.page>
         <div class={"relative flex flex-row items-center #{@justify} w-full h-navbar-height gap-6"}>
           <div class={@tabs_slot_class}>
             <%= render_slot(@inner_block) %>
@@ -137,7 +137,7 @@ defmodule Frameworks.Pixel.Navigation do
             </div>
           <% end %>
         </div>
-      </Area.content>
+      </Area.page>
       <.line />
     </div>
     """

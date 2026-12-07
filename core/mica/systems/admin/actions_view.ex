@@ -71,7 +71,7 @@ defmodule Systems.Admin.ActionsView do
   def render(assigns) do
     ~H"""
     <div data-testid="actions-view">
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
       <Text.title2 testid="actions-title"><%= @vm.title %></Text.title2>
 
@@ -94,7 +94,7 @@ defmodule Systems.Admin.ActionsView do
           <Button.dynamic {@vm.expire_force_button} testid="expire-force-button" />
         </.wrap>
       <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

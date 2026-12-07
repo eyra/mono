@@ -234,7 +234,7 @@ defmodule Systems.Pool.SubmissionView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <.form id={@id} :let={form} for={@changeset} phx-change="save" phx-target={@myself}>
         <%= if @render_reward? do %>
           <Text.title3 margin="mb-5 sm:mb-8"><%= dgettext("eyra-submission", "reward.label") %></Text.title3>
@@ -271,7 +271,7 @@ defmodule Systems.Pool.SubmissionView do
           </div>
         </div>
       </.form>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

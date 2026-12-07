@@ -134,7 +134,7 @@ defmodule Next.Systems.Zircon.Screening.CriteriaView do
     ~H"""
       <div id={:screening_criteria_builder} class="flex flex-row">
         <div class="flex-grow">
-          <Area.content>
+          <Area.page>
             <Margin.y id={:page_top} />
             <Text.title2><%= @title %></Text.title2>
             <div class="bg-grey5 rounded-2xl p-6 flex flex-col gap-4">
@@ -142,7 +142,7 @@ defmodule Next.Systems.Zircon.Screening.CriteriaView do
                 <Zircon.Screening.HTML.criterion_cell id={element.id} title={element.options[:label_text]} live_nest_element={Map.from_struct(element)} socket={@socket} />
               <% end %>
             </div>
-          </Area.content>
+          </Area.page>
         </div>
         <div class="flex-shrink-0 w-side-panel">
           <.side_panel id={:screening_criteria_library} parent={:screening_criteria_builder}>

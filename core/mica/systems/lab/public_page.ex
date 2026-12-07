@@ -49,7 +49,7 @@ defmodule Systems.Lab.PublicPage do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
       <%= if @reservation do %>
         <div>
@@ -81,7 +81,7 @@ defmodule Systems.Lab.PublicPage do
           </tr>
         <% end %>
       </table>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

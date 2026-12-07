@@ -265,7 +265,7 @@ defmodule Next.Systems.Announcement.ComposePage do
   def render(assigns) do
     ~H"""
     <.live_workspace title={@vm.title} menus={@menus} modal={@modal} socket={@socket}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div data-testid="announcement-compose-page">
           <Text.title2><%= @vm.heading %></Text.title2>
@@ -308,7 +308,7 @@ defmodule Next.Systems.Announcement.ComposePage do
           <% end %>
           <.spacing value="L" />
         </div>
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end

@@ -26,7 +26,7 @@ defmodule Next.Systems.Student.Pool.DashboardView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
       <div class="grid grid-cols-2 md:grid-cols-3 gap-8 h-full">
         <%= for metric <- @metrics do %>
@@ -39,7 +39,7 @@ defmodule Next.Systems.Student.Pool.DashboardView do
           <Widget.progress {@progress} />
         </div>
       </div>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end
