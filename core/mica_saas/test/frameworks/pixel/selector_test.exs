@@ -266,4 +266,45 @@ defmodule MicaSaas.Frameworks.Pixel.SelectorTest do
       assert html =~ "target=\"_blank\""
     end
   end
+
+  describe "toggle values from the client" do
+    setup %{conn: conn} do
+      items = [
+        %{id: 1, value: "One", active: true},
+        %{id: 2, value: "Two", active: false}
+      ]
+
+      {:ok, view, _html} =
+        live_isolated(conn, View,
+          session: %{"items" => items, "type" => :segmented, "optional?" => false}
+        )
+
+      {:ok, view: view}
+    end
+
+    test "selects the item the client names", %{view: view} do
+      view |> element("[data-selector-item='2']") |> render_click()
+
+      assert active?(view, 2)
+      refute active?(view, 1)
+    end
+
+    test "ignores unknown and malformed items without creating atoms", %{view: view} do
+      unknown = "selector_probe_#{System.unique_integer([:positive])}"
+      too_long = String.duplicate("selector_probe_", 20)
+
+      for value <- [unknown, too_long, "999", 999, %{"id" => 2}, ["2"], nil] do
+        view |> element("[data-selector-item='2']") |> render_click(%{"item" => value})
+      end
+
+      assert active?(view, 1)
+      refute active?(view, 2)
+
+      assert_raise ArgumentError, fn -> String.to_existing_atom(unknown) end
+    end
+  end
+
+  defp active?(view, id) do
+    has_element?(view, "[data-selector-item='#{id}'] [data-selector-segment].bg-primary")
+  end
 end

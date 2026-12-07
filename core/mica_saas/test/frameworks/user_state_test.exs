@@ -213,6 +213,32 @@ defmodule MicaSaas.Frameworks.UserStateTest do
       # The nested path should work (overwrites the leaf value)
       assert result == %{assignment: %{5 => %{crew: %{3 => %{task: "done"}}}}}
     end
+
+    test "drops keys with unknown names without creating atoms, keeps the rest" do
+      unknown = "user_state_probe_#{System.unique_integer([:positive])}"
+
+      flat_state = %{
+        "next://user-10@localhost/manual/1/chapter" => "5",
+        "next://user-10@localhost/#{unknown}" => "1",
+        "next://user-10@localhost/manual/2/#{unknown}" => "2",
+        "next://user-10@localhost/#{String.duplicate("x", 300)}" => "3"
+      }
+
+      assert UserState.parse_user_state(flat_state, 10) == %{manual: %{1 => %{chapter: 5}}}
+      assert_raise ArgumentError, fn -> String.to_existing_atom(unknown) end
+    end
+
+    test "accepts at most 100 entries" do
+      flat_state = fn count ->
+        Map.new(1..count, &{"next://user-10@localhost/manual/#{&1}/chapter", "1"})
+      end
+
+      assert %{manual: manuals} = UserState.parse_user_state(flat_state.(100), 10)
+      assert map_size(manuals) == 100
+
+      assert %{manual: manuals} = UserState.parse_user_state(flat_state.(101), 10)
+      assert map_size(manuals) == 100
+    end
   end
 
   describe "string_value/2" do
