@@ -864,7 +864,7 @@ msgstr "Čia negalima importuoti dalyvių."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.invalid_sub"
-msgstr "sub „%{sub}“ gali turėti tik raides, skaitmenis, „.“, „_“ ir „-“."
+msgstr "Su sub „%{sub}“ prisijungti negalima: naudokite tik raides, skaitmenis, „.“, „_“ ir „-“, ne daugiau kaip 62 simbolius."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.missing_sub_column"
@@ -934,35 +934,35 @@ msgstr "Pasirinkti failą"
 msgid "panel_import.title"
 msgstr "Importuoti dalyvius"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.added.one"
 msgid_plural "panel_import.summary.added.other"
 msgstr[0] "Nauji dalyviai: %{count}"
 msgstr[1] "Nauji dalyviai: %{count}"
 msgstr[2] "Nauji dalyviai: %{count}"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.deactivated.one"
 msgid_plural "panel_import.summary.deactivated.other"
 msgstr[0] "Išjungti dalyviai: %{count}"
 msgstr[1] "Išjungti dalyviai: %{count}"
 msgstr[2] "Išjungti dalyviai: %{count}"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.kept_started.one"
 msgid_plural "panel_import.summary.kept_started.other"
 msgstr[0] "Palikti dalyviai, nes jau pradėjo: %{count}"
 msgstr[1] "Palikti dalyviai, nes jau pradėjo: %{count}"
 msgstr[2] "Palikti dalyviai, nes jau pradėjo: %{count}"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.reactivated.one"
 msgid_plural "panel_import.summary.reactivated.other"
 msgstr[0] "Vėl aktyvūs dalyviai: %{count}"
 msgstr[1] "Vėl aktyvūs dalyviai: %{count}"
 msgstr[2] "Vėl aktyvūs dalyviai: %{count}"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.relabeled.one"
 msgid_plural "panel_import.summary.relabeled.other"
 msgstr[0] "Atnaujintos etiketės: %{count}"

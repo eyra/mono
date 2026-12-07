@@ -864,7 +864,7 @@ msgstr "Nu puteți importa participanți aici."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.invalid_sub"
-msgstr "Valoarea sub „%{sub}” poate conține doar litere, cifre, „.”, „_” și „-”."
+msgstr "Cu valoarea sub „%{sub}” nu se poate face autentificarea: folosiți doar litere, cifre, „.”, „_” și „-”, cel mult 62 de caractere."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.missing_sub_column"
@@ -934,35 +934,35 @@ msgstr "Selectați fișierul"
 msgid "panel_import.title"
 msgstr "Importați participanți"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.added.one"
 msgid_plural "panel_import.summary.added.other"
 msgstr[0] "Participanți noi: %{count}"
 msgstr[1] "Participanți noi: %{count}"
 msgstr[2] "Participanți noi: %{count}"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.deactivated.one"
 msgid_plural "panel_import.summary.deactivated.other"
 msgstr[0] "Participanți dezactivați: %{count}"
 msgstr[1] "Participanți dezactivați: %{count}"
 msgstr[2] "Participanți dezactivați: %{count}"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.kept_started.one"
 msgid_plural "panel_import.summary.kept_started.other"
 msgstr[0] "Participanți păstrați pentru că au început deja: %{count}"
 msgstr[1] "Participanți păstrați pentru că au început deja: %{count}"
 msgstr[2] "Participanți păstrați pentru că au început deja: %{count}"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.reactivated.one"
 msgid_plural "panel_import.summary.reactivated.other"
 msgstr[0] "Participanți reactivați: %{count}"
 msgstr[1] "Participanți reactivați: %{count}"
 msgstr[2] "Participanți reactivați: %{count}"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.relabeled.one"
 msgid_plural "panel_import.summary.relabeled.other"
 msgstr[0] "Etichete actualizate: %{count}"

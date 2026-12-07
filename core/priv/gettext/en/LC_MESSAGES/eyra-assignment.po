@@ -852,7 +852,7 @@ msgstr "You can't import participants here."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.invalid_sub"
-msgstr "The sub \"%{sub}\" may only contain letters, digits, '.', '_' and '-'."
+msgstr "The sub \"%{sub}\" can't be used to sign in: use only letters, digits, '.', '_' and '-', at most 62 characters."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.missing_sub_column"
@@ -922,31 +922,31 @@ msgstr "Select file"
 msgid "panel_import.title"
 msgstr "Import participants"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.added.one"
 msgid_plural "panel_import.summary.added.other"
 msgstr[0] "1 new participant"
 msgstr[1] "%{count} new participants"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.deactivated.one"
 msgid_plural "panel_import.summary.deactivated.other"
 msgstr[0] "1 participant deactivated"
 msgstr[1] "%{count} participants deactivated"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.kept_started.one"
 msgid_plural "panel_import.summary.kept_started.other"
 msgstr[0] "1 participant kept because they already started"
 msgstr[1] "%{count} participants kept because they already started"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.reactivated.one"
 msgid_plural "panel_import.summary.reactivated.other"
 msgstr[0] "1 deactivated participant active again"
 msgstr[1] "%{count} deactivated participants active again"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.relabeled.one"
 msgid_plural "panel_import.summary.relabeled.other"
 msgstr[0] "1 label updated"

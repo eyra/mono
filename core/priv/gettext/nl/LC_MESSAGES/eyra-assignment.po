@@ -852,7 +852,7 @@ msgstr "Je kunt hier geen deelnemers importeren."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.invalid_sub"
-msgstr "De sub \"%{sub}\" mag alleen letters, cijfers, '.', '_' en '-' bevatten."
+msgstr "Met de sub \"%{sub}\" kan niemand inloggen: gebruik alleen letters, cijfers, '.', '_' en '-', hooguit 62 tekens."
 
 #, elixir-autogen, elixir-format
 msgid "panel_import.error.missing_sub_column"
@@ -922,31 +922,31 @@ msgstr "Kies bestand"
 msgid "panel_import.title"
 msgstr "Deelnemers importeren"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.added.one"
 msgid_plural "panel_import.summary.added.other"
 msgstr[0] "1 nieuwe deelnemer"
 msgstr[1] "%{count} nieuwe deelnemers"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.deactivated.one"
 msgid_plural "panel_import.summary.deactivated.other"
 msgstr[0] "1 deelnemer gedeactiveerd"
 msgstr[1] "%{count} deelnemers gedeactiveerd"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.kept_started.one"
 msgid_plural "panel_import.summary.kept_started.other"
 msgstr[0] "1 deelnemer behouden omdat die al begonnen is"
 msgstr[1] "%{count} deelnemers behouden omdat ze al begonnen zijn"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.reactivated.one"
 msgid_plural "panel_import.summary.reactivated.other"
 msgstr[0] "1 gedeactiveerde deelnemer weer actief"
 msgstr[1] "%{count} gedeactiveerde deelnemers weer actief"
 
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "panel_import.summary.relabeled.one"
 msgid_plural "panel_import.summary.relabeled.other"
 msgstr[0] "1 label bijgewerkt"
