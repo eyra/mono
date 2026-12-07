@@ -968,3 +968,26 @@ msgid_plural "panel_import.summary.relabeled.other"
 msgstr[0] "Etichete actualizate: %{count}"
 msgstr[1] "Etichete actualizate: %{count}"
 msgstr[2] "Etichete actualizate: %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.case_conflict"
+msgstr "Valoarea sub „%{sub}” diferă doar prin majuscule de un membru pe care Next îl cunoaște deja. Verificați-o cu panelul."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_accepted"
+msgstr "Se poate importa doar un fișier .csv."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_large"
+msgstr "Fișierul depășește 2 MB."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_many_rows"
+msgstr "Un import poate conține cel mult %{max} membri."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.ended.one"
+msgid_plural "panel_import.summary.ended.other"
+msgstr[0] "Participanți din listă lăsați neschimbați, a căror participare s-a încheiat altfel: %{count}"
+msgstr[1] "Participanți din listă lăsați neschimbați, a căror participare s-a încheiat altfel: %{count}"
+msgstr[2] "Participanți din listă lăsați neschimbați, a căror participare s-a încheiat altfel: %{count}"

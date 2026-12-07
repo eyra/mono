@@ -2,7 +2,8 @@ defmodule Systems.Assignment.PanelParticipantModel do
   @moduledoc """
   The operator's label for a participant a panel's import enrolled on an assignment
   (`core/docs/architecture/panels/csv-import.md`): a free-form handle, per assignment. The
-  participation itself is the participant's crew member.
+  participation itself is the participant's crew member. `deactivated_at` is set when an
+  import deactivated them, and cleared when an import makes them active again.
   """
   use Ecto.Schema
 
@@ -15,6 +16,7 @@ defmodule Systems.Assignment.PanelParticipantModel do
     belongs_to(:assignment, Assignment.Model)
     belongs_to(:user, Account.User)
     field(:label, :string)
+    field(:deactivated_at, :utc_datetime)
 
     timestamps()
   end

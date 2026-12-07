@@ -117,6 +117,30 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
       assert Assignment.PanelImport.list_imports(assignment) == []
     end
 
+    test "is told a file is too large, and can pick another one", %{
+      conn: conn,
+      assignment: assignment
+    } do
+      view = open(conn, assignment)
+
+      big = "sub\n" <> String.duplicate("1234567890\n", 200_000)
+
+      input =
+        file_input(view, "#{@import} form", :csv, [
+          %{name: "big.csv", content: big, type: "text/csv"}
+        ])
+
+      assert {:error, _} = render_upload(input, "big.csv")
+      # The browser sends the form's change event for the chosen file
+      view |> element("#{@import} form") |> render_change(%{})
+
+      html = render(view)
+      assert html =~ "The file is larger than 2 MB."
+      assert has_element?(view, "#{@import} label", "Select file")
+
+      assert upload(view, "sub\n111\n") =~ "Importing members.csv will result in"
+    end
+
     test "is refused on the server once removed from the organisation, before and after the preview",
          %{conn: conn, assignment: assignment, org: org, user: researcher} do
       view = open(conn, assignment)

@@ -952,3 +952,25 @@ msgid "panel_import.summary.relabeled.one"
 msgid_plural "panel_import.summary.relabeled.other"
 msgstr[0] "1 etichetta aggiornata"
 msgstr[1] "%{count} etichette aggiornate"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.case_conflict"
+msgstr "Il sub «%{sub}» differisce solo per maiuscole e minuscole da un membro che Next conosce già. Verificalo con il panel."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_accepted"
+msgstr "Si può importare solo un file .csv."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_large"
+msgstr "Il file supera i 2 MB."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_many_rows"
+msgstr "Un'importazione può contenere al massimo %{max} membri."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.ended.one"
+msgid_plural "panel_import.summary.ended.other"
+msgstr[0] "1 partecipante in elenco invariato: la sua partecipazione è terminata in altro modo"
+msgstr[1] "%{count} partecipanti in elenco invariati: la loro partecipazione è terminata in altro modo"

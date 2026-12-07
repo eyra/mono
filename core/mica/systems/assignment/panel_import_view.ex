@@ -64,27 +64,46 @@ defmodule Systems.Assignment.PanelImportView do
 
   defp prepare(%{assigns: %{assignment: assignment, panel: panel}} = socket, content) do
     if authorized?(socket) do
-      case PanelImport.parse(content) do
-        {:ok, rows} ->
-          pending = %{
-            rows: rows,
-            file_name: socket.assigns.file_name,
-            file_hash: :crypto.hash(:sha256, content) |> Base.encode16(case: :lower),
-            previewed: PanelImport.preview(assignment, panel, rows)
-          }
+      with {:ok, rows} <- PanelImport.parse(content),
+           :ok <- PanelImport.check(panel, rows) do
+        pending = %{
+          rows: rows,
+          file_name: socket.assigns.file_name,
+          file_hash: :crypto.hash(:sha256, content) |> Base.encode16(case: :lower),
+          previewed: PanelImport.preview(assignment, panel, rows)
+        }
 
-          assign(socket, step: :preview, errors: [], pending: pending, result: nil)
-
-        {:error, errors} ->
-          assign(socket, step: :invalid, errors: errors, pending: nil, result: nil)
+        assign(socket, step: :preview, errors: [], pending: pending, result: nil)
+      else
+        {:error, errors} -> rejected(socket, errors)
       end
     else
       forbidden(socket)
     end
   end
 
+  defp rejected(socket, errors),
+    do: assign(socket, step: :invalid, errors: errors, pending: nil, result: nil)
+
   @impl true
-  def handle_event("change", _payload, socket), do: {:noreply, socket}
+  # A file LiveView refuses (too large, not a .csv) never uploads: say why, and drop it so
+  # the operator can pick another file
+  def handle_event("change", _payload, %{assigns: %{uploads: %{csv: config}}} = socket) do
+    case Enum.find(config.entries, &(not &1.valid?)) do
+      nil ->
+        {:noreply, socket}
+
+      entry ->
+        reason =
+          if :too_large in upload_errors(config, entry), do: :too_large, else: :not_accepted
+
+        {:noreply,
+         socket
+         |> cancel_upload(:csv, entry.ref)
+         |> assign(file_name: entry.client_name)
+         |> rejected([%{row: nil, reason: reason, value: nil}])}
+    end
+  end
 
   def handle_event("cancel", _payload, socket) do
     {:noreply, assign(socket, step: :select, file_name: nil, errors: [], pending: nil)}
@@ -105,13 +124,11 @@ defmodule Systems.Assignment.PanelImportView do
            |> assign(step: :done, pending: nil, result: import)
            |> assign_imports()}
 
+        {:error, [%{reason: _} | _] = errors} ->
+          {:noreply, rejected(socket, errors)}
+
         {:error, _reason} ->
-          {:noreply,
-           assign(socket,
-             step: :invalid,
-             pending: nil,
-             errors: [%{row: nil, reason: :not_applied, value: nil}]
-           )}
+          {:noreply, rejected(socket, [%{row: nil, reason: :not_applied, value: nil}])}
       end
     else
       {:noreply, forbidden(socket)}
@@ -173,6 +190,18 @@ defmodule Systems.Assignment.PanelImportView do
 
   defp message(:duplicate_sub, sub),
     do: dgettext("eyra-assignment", "panel_import.error.duplicate_sub", sub: sub)
+
+  defp message(:case_conflict, sub),
+    do: dgettext("eyra-assignment", "panel_import.error.case_conflict", sub: sub)
+
+  defp message(:too_many_rows, max),
+    do: dgettext("eyra-assignment", "panel_import.error.too_many_rows", max: max)
+
+  defp message(:too_large, _),
+    do: dgettext("eyra-assignment", "panel_import.error.too_large")
+
+  defp message(:not_accepted, _),
+    do: dgettext("eyra-assignment", "panel_import.error.not_accepted")
 
   defp message(:not_applied, _),
     do: dgettext("eyra-assignment", "panel_import.error.not_applied")
@@ -284,6 +313,9 @@ defmodule Systems.Assignment.PanelImportView do
       <%= if count(@summary, "relabeled") > 0 do %>
         <li><Text.body><%= summary_line(:relabeled, @summary) %></Text.body></li>
       <% end %>
+      <%= if count(@summary, "ended") > 0 do %>
+        <li><Text.body><%= summary_line(:ended, @summary) %></Text.body></li>
+      <% end %>
       <li><Text.body><%= summary_line(:deactivated, @summary) %></Text.body></li>
       <li><Text.body><%= summary_line(:kept_started, @summary) %></Text.body></li>
     </ul>
@@ -319,6 +351,17 @@ defmodule Systems.Assignment.PanelImportView do
       "eyra-assignment",
       "panel_import.summary.relabeled.one",
       "panel_import.summary.relabeled.other",
+      n
+    )
+  end
+
+  defp summary_line(:ended, summary) do
+    n = count(summary, "ended")
+
+    dngettext(
+      "eyra-assignment",
+      "panel_import.summary.ended.one",
+      "panel_import.summary.ended.other",
       n
     )
   end

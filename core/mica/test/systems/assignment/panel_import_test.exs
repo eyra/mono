@@ -94,13 +94,16 @@ defmodule Systems.Assignment.PanelImportTest do
     ).label
   end
 
-  # The participant opens the questionnaire task: a started task of theirs
-  defp start!(assignment, sub) do
+  # The participant opens their work: a task of theirs, started or not
+  defp open!(assignment, sub, opts \\ []) do
     member = member(assignment, sub) |> Repo.preload(:user)
     [item] = assignment.workflow.items
     identifier = Assignment.Private.task_identifier(assignment, item, member)
-    task = Crew.Factories.create_task(assignment.crew, member, identifier)
-    {:ok, _} = Crew.Public.start_task(task)
+    Crew.Factories.create_task(assignment.crew, member, identifier, opts)
+  end
+
+  defp start!(assignment, sub) do
+    {:ok, _} = assignment |> open!(sub) |> Crew.Public.start_task()
   end
 
   describe "parse/1" do
@@ -163,6 +166,11 @@ defmodule Systems.Assignment.PanelImportTest do
                 %{row: 3, reason: :invalid_sub, value: ^too_long},
                 %{row: 5, reason: :duplicate_sub, value: "aB1"}
               ]} = PanelImport.parse(csv)
+    end
+
+    test "rejects a file of more than 50,000 members" do
+      csv = "sub\n" <> Enum.map_join(1..50_001, "\n", &"m#{&1}")
+      assert {:error, [%{reason: :too_many_rows, value: "50000"}]} = PanelImport.parse(csv)
     end
   end
 
@@ -286,6 +294,7 @@ defmodule Systems.Assignment.PanelImportTest do
                "reactivated" => 0,
                "relabeled" => 0,
                "unchanged" => 2,
+               "ended" => 0,
                "deactivated" => 0,
                "kept_started" => 0
              }
@@ -321,6 +330,73 @@ defmodule Systems.Assignment.PanelImportTest do
 
       assert %{"relabeled" => 1} = relabeled.applied
       assert label(ctx.assignment, "111") == "new"
+    end
+
+    test "keeps a participant left out who opened their work or signed the consent, without starting",
+         ctx do
+      agreement = Factories.insert!(:consent_agreement)
+
+      assignment =
+        ctx.assignment
+        |> Ecto.Changeset.change(consent_agreement_id: agreement.id)
+        |> Repo.update!()
+
+      import!(assignment, ctx.panel, ctx.operator, "sub\n111\n222\n333\n")
+      open!(assignment, "111")
+      revision = Factories.insert!(:consent_revision, %{agreement: agreement})
+      Factories.insert!(:consent_signature, %{revision: revision, user: user_by_sub("222")})
+
+      import = import!(assignment, ctx.panel, ctx.operator, "sub\n")
+
+      assert %{"kept_started" => 2, "deactivated" => 1} = import.applied
+
+      assert %{"kept_started" => ["111", "222"], "deactivated" => ["333"]} =
+               import.applied["subs"]
+
+      assert %Crew.MemberModel{expired: false} = member(assignment, "111")
+      assert %Crew.MemberModel{expired: false} = member(assignment, "222")
+    end
+
+    test "leaves a listed participation that ended another way as it is: declined, rejected after finishing, screened out",
+         ctx do
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n222\n333\n")
+
+      Assignment.Public.expire_member(ctx.assignment, user_by_sub("111"))
+
+      completed = open!(ctx.assignment, "222", status: :completed)
+      Assignment.Public.expire_member(ctx.assignment, user_by_sub("222"))
+
+      unavailable = open!(ctx.assignment, "333", status: :unavailable)
+      {:ok, _} = Assignment.Public.release_member_after_unavailable(ctx.assignment, unavailable)
+
+      again = import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n222\n333\n")
+
+      assert %{"ended" => 3, "reactivated" => 0} = again.applied
+      assert %{"ended" => ["111", "222", "333"]} = again.applied["subs"]
+
+      for sub <- ["111", "222", "333"],
+          do: assert(%Crew.MemberModel{expired: true} = member(ctx.assignment, sub))
+
+      assert %Crew.TaskModel{status: :completed} = Repo.reload!(completed)
+      assert %Crew.TaskModel{status: :unavailable} = Repo.reload!(unavailable)
+    end
+
+    test "refuses a sub that differs only in letter case from a known member's", ctx do
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\nAb1\n")
+      {:ok, rows} = PanelImport.parse("sub\nx1\naB1\n")
+
+      assert {:error, [%{row: 3, reason: :case_conflict, value: "aB1"}]} =
+               PanelImport.check(ctx.panel, rows)
+
+      assert {:error, [%{reason: :case_conflict}]} =
+               PanelImport.commit(ctx.assignment, ctx.panel, ctx.operator, %{
+                 rows: rows,
+                 file_hash: hash("x"),
+                 previewed: %{}
+               })
+
+      assert Centerdata.get_user_by_sub("aB1") == nil
+      assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "Ab1")
     end
 
     test "checks again at commit who started: one who started after the preview is kept", ctx do

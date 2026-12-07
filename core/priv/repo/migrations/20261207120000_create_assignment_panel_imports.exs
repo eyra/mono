@@ -18,6 +18,10 @@ defmodule Mica.Repo.Migrations.CreateAssignmentPanelImports do
       add(:assignment_id, references(:assignments, on_delete: :delete_all), null: false)
       add(:user_id, references(:users, on_delete: :delete_all), null: false)
       add(:label, :text)
+      # Set when an import deactivated the participant: only those does a later import make
+      # active again. A participation that ended another way (declined, rejected, screened
+      # out) stays ended.
+      add(:deactivated_at, :utc_datetime)
 
       timestamps()
     end

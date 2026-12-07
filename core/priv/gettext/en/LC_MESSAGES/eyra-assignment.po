@@ -951,3 +951,25 @@ msgid "panel_import.summary.relabeled.one"
 msgid_plural "panel_import.summary.relabeled.other"
 msgstr[0] "1 label updated"
 msgstr[1] "%{count} labels updated"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.case_conflict"
+msgstr "The sub \"%{sub}\" differs only in letter case from a member Next already knows. Check it with the panel."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_accepted"
+msgstr "Only a .csv file can be imported."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_large"
+msgstr "The file is larger than 2 MB."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_many_rows"
+msgstr "An import takes at most %{max} members."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.ended.one"
+msgid_plural "panel_import.summary.ended.other"
+msgstr[0] "1 listed participant left as is: their participation ended another way"
+msgstr[1] "%{count} listed participants left as is: their participation ended another way"

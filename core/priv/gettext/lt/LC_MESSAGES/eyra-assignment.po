@@ -968,3 +968,26 @@ msgid_plural "panel_import.summary.relabeled.other"
 msgstr[0] "Atnaujintos etiketės: %{count}"
 msgstr[1] "Atnaujintos etiketės: %{count}"
 msgstr[2] "Atnaujintos etiketės: %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.case_conflict"
+msgstr "sub „%{sub}“ nuo Next jau žinomo nario skiriasi tik didžiosiomis ir mažosiomis raidėmis. Pasitikrinkite su panele."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_accepted"
+msgstr "Galima importuoti tik .csv failą."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_large"
+msgstr "Failas didesnis nei 2 MB."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_many_rows"
+msgstr "Importuojant galima pateikti ne daugiau kaip %{max} narių."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.ended.one"
+msgid_plural "panel_import.summary.ended.other"
+msgstr[0] "Nepakeisti sąrašo dalyviai, kurių dalyvavimas baigėsi kitaip: %{count}"
+msgstr[1] "Nepakeisti sąrašo dalyviai, kurių dalyvavimas baigėsi kitaip: %{count}"
+msgstr[2] "Nepakeisti sąrašo dalyviai, kurių dalyvavimas baigėsi kitaip: %{count}"

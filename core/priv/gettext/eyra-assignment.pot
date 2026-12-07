@@ -951,3 +951,25 @@ msgid "panel_import.summary.relabeled.one"
 msgid_plural "panel_import.summary.relabeled.other"
 msgstr[0] ""
 msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.case_conflict"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_accepted"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_large"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_many_rows"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.ended.one"
+msgid_plural "panel_import.summary.ended.other"
+msgstr[0] ""
+msgstr[1] ""

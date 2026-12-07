@@ -35,8 +35,8 @@ defmodule Systems.Assignment.PanelImport do
   @typedoc "The panel of an assignment: its sign-in method and the organisation it belongs to."
   @type panel :: %{method: atom(), org_id: integer()}
 
-  @typedoc "A valid row: the member's `sub` and the operator's label."
-  @type row :: %{sub: String.t(), label: String.t() | nil}
+  @typedoc "A valid row: the member's `sub`, the operator's label and its row in the file."
+  @type row :: %{sub: String.t(), label: String.t() | nil, row: pos_integer()}
 
   @typedoc """
   A reason a file is rejected, for the row it is about (`nil` for the file or its header).
@@ -117,7 +117,8 @@ defmodule Systems.Assignment.PanelImport do
   column, an unknown or repeated column, a row that can't be read, an empty `sub`, a `sub`
   the panel's sign-in would always refuse (`Account.Auth.valid_member_sub?/1`), and a `sub`
   listed twice, also in other letter case: their addresses would be the same at sign-in.
-  Blank lines are skipped.
+  Blank lines are skipped. A file of more than 50,000 members is rejected: an import applies
+  in a single transaction.
   """
   @spec parse(binary()) :: {:ok, [row()]} | {:error, [error()]}
   def parse(content) when is_binary(content) do
@@ -163,6 +164,11 @@ defmodule Systems.Assignment.PanelImport do
     missing ++ unknown ++ repeated
   end
 
+  @max_rows 50_000
+
+  defp parse_body(_header, rows) when length(rows) > @max_rows,
+    do: {:error, [error(nil, :too_many_rows, Integer.to_string(@max_rows))]}
+
   defp parse_body(header, rows) do
     width = length(header)
 
@@ -177,7 +183,36 @@ defmodule Systems.Assignment.PanelImport do
     end
   end
 
+  @doc """
+  Checks parsed rows against the panel's members Next knows: a `sub` that differs only in
+  letter case from a known member's `sub` is refused (`:case_conflict`). Sign-in tells them
+  apart, but their `<name>+<sub>` addresses would be the same, so one person could get two
+  accounts or none.
+  """
+  @spec check(panel(), [row()]) :: :ok | {:error, [error()]}
+  def check(%{method: method}, rows) do
+    satellite = Methods.satellite(method)
+    by_key = Map.new(rows, &{String.downcase(&1.sub), &1})
+
+    from(s in satellite,
+      where: fragment("lower(?)", s.sub) in ^Map.keys(by_key),
+      select: s.sub
+    )
+    |> Repo.all()
+    |> Enum.flat_map(fn known ->
+      case Map.fetch!(by_key, String.downcase(known)) do
+        %{sub: ^known} -> []
+        %{sub: sub, row: row} -> [error(row, :case_conflict, sub)]
+      end
+    end)
+    |> case do
+      [] -> :ok
+      errors -> {:error, Enum.sort_by(errors, & &1.row)}
+    end
+  end
+
   defp collect({:ok, %{sub: sub} = parsed_row}, row, {parsed, errors, seen}) do
+    parsed_row = Map.put(parsed_row, :row, row)
     key = String.downcase(sub)
 
     if MapSet.member?(seen, key),
@@ -240,6 +275,9 @@ defmodule Systems.Assignment.PanelImport do
 
     Multi.new()
     |> Multi.run(:lock, fn repo, _changes -> lock_crew(repo, assignment.crew) end)
+    |> Multi.run(:check, fn _repo, _changes ->
+      with :ok <- check(panel, rows), do: {:ok, :checked}
+    end)
     |> Multi.run(:plan, fn _repo, _changes -> {:ok, plan(assignment, panel, rows)} end)
     |> Multi.run(:applied, fn _repo, %{plan: plan} -> apply_plan(assignment, method, plan) end)
     |> Multi.insert(:import, fn %{applied: applied} ->
@@ -295,8 +333,10 @@ defmodule Systems.Assignment.PanelImport do
 
   @doc """
   A plan as shown before and after an import and kept in its audit: the number of members
-  per change (`"added"`, `"reactivated"`, `"relabeled"`, `"unchanged"`, `"deactivated"`,
-  `"kept_started"`), and under `"subs"` the members' subs per change, all but unchanged.
+  per change (`"added"`, `"reactivated"`, `"relabeled"`, `"unchanged"`, `"ended"`: listed
+  but their participation ended another way, left as it is, `"deactivated"`,
+  `"kept_started"`: left out but engaged), and under `"subs"` the members' subs per change,
+  all but unchanged.
   """
   def report(plan) do
     counts = Map.new(plan, fn {action, entries} -> {Atom.to_string(action), length(entries)} end)
@@ -318,10 +358,14 @@ defmodule Systems.Assignment.PanelImport do
     reactivated: [],
     relabeled: [],
     unchanged: [],
+    ended: [],
     deactivated: [],
     kept_started: []
   }
 
+  # A listed member whose participation is expired is made active again only when an import
+  # deactivated them (`deactivated_at`); a participation that ended another way (declined
+  # consent, contribution rejected, screened out) stays ended (`:ended`).
   defp plan(%Assignment.Model{crew: crew} = assignment, %{method: method}, rows) do
     satellite = Methods.satellite(method)
     subs = Enum.map(rows, & &1.sub)
@@ -338,31 +382,25 @@ defmodule Systems.Assignment.PanelImport do
       |> Repo.all()
       |> Map.new(&{&1.user_id, &1})
 
-    labels = labels(assignment)
+    participants = panel_participant_rows(assignment)
 
     listed =
       Enum.map(rows, fn %{sub: sub, label: label} = row ->
         user_id = Map.get(users, sub)
         member = Map.get(members, user_id)
         entry = Map.merge(row, %{user_id: user_id, member: member})
-
-        cond do
-          is_nil(member) -> {:added, entry}
-          member.expired -> {:reactivated, entry}
-          Map.get(labels, user_id) != label -> {:relabeled, entry}
-          true -> {:unchanged, entry}
-        end
+        {action(member, Map.get(participants, user_id), label), entry}
       end)
 
     listed_users = MapSet.new(users, fn {_sub, user_id} -> user_id end)
-    started = started_users(crew)
+    engaged = engaged_users(assignment)
 
     left_out =
       crew
       |> panel_participants(satellite)
       |> Enum.reject(&MapSet.member?(listed_users, &1.user_id))
       |> Enum.map(fn %{user_id: user_id} = entry ->
-        if MapSet.member?(started, user_id),
+        if MapSet.member?(engaged, user_id),
           do: {:kept_started, entry},
           else: {:deactivated, entry}
       end)
@@ -377,10 +415,21 @@ defmodule Systems.Assignment.PanelImport do
     Map.merge(@empty_plan, grouped)
   end
 
-  defp labels(%Assignment.Model{id: assignment_id}) do
+  defp action(nil, _participant, _label), do: :added
+
+  defp action(%Crew.MemberModel{expired: true}, %{deactivated_at: %DateTime{}}, _label),
+    do: :reactivated
+
+  defp action(%Crew.MemberModel{expired: true}, _participant, _label), do: :ended
+
+  defp action(_member, %{label: label}, label), do: :unchanged
+  defp action(_member, nil, nil), do: :unchanged
+  defp action(_member, _participant, _label), do: :relabeled
+
+  defp panel_participant_rows(%Assignment.Model{id: assignment_id}) do
     from(p in Assignment.PanelParticipantModel,
       where: p.assignment_id == ^assignment_id,
-      select: {p.user_id, p.label}
+      select: {p.user_id, %{label: p.label, deactivated_at: p.deactivated_at}}
     )
     |> Repo.all()
     |> Map.new()
@@ -401,34 +450,44 @@ defmodule Systems.Assignment.PanelImport do
     |> Repo.all()
   end
 
-  # Who started: a task of theirs that isn't expired has started, as `Crew.Public.started?/1`
-  defp started_users(%Crew.Model{id: crew_id}) do
-    from(t in Crew.TaskModel,
-      join: ra in Mica.Authorization.RoleAssignment,
-      on: ra.node_id == t.auth_node_id and ra.role == :owner,
-      where: t.crew_id == ^crew_id and t.expired == false and not is_nil(t.started_at),
-      distinct: true,
-      select: ra.principal_id
-    )
-    |> Repo.all()
-    |> MapSet.new()
+  # Who engaged with the assignment (csv-import.md: "a participant session/state record
+  # exists"): a live crew task of theirs exists, created when they open their work, or they
+  # signed the assignment's consent.
+  defp engaged_users(%Assignment.Model{crew: %Crew.Model{id: crew_id}} = assignment) do
+    tasks =
+      from(t in Crew.TaskModel,
+        join: ra in Mica.Authorization.RoleAssignment,
+        on: ra.node_id == t.auth_node_id and ra.role == :owner,
+        where: t.crew_id == ^crew_id and t.expired == false,
+        distinct: true,
+        select: ra.principal_id
+      )
+      |> Repo.all()
+
+    MapSet.new(tasks ++ signed_consent(assignment))
   end
 
-  # Deactivations first, each checking again under a lock that the participant hasn't started
+  defp signed_consent(%Assignment.Model{consent_agreement_id: nil}), do: []
+
+  defp signed_consent(%Assignment.Model{} = assignment) do
+    assignment |> Assignment.Queries.signature_query() |> Repo.all()
+  end
+
+  # Deactivations first, each checking again under a lock that the participant hasn't engaged
   defp apply_plan(assignment, method, plan) do
-    with {:ok, deactivated, started} <- deactivate_all(plan.deactivated),
+    with {:ok, deactivated, engaged} <- deactivate_all(assignment, plan.deactivated),
          :ok <- each(plan.added, &add(assignment, method, &1)),
          :ok <- each(plan.reactivated, &add(assignment, method, &1)),
          :ok <- each(plan.relabeled, &put_label(assignment, &1.user_id, &1.label)) do
-      {:ok, %{plan | deactivated: deactivated, kept_started: started ++ plan.kept_started}}
+      {:ok, %{plan | deactivated: deactivated, kept_started: engaged ++ plan.kept_started}}
     end
   end
 
-  defp deactivate_all(entries) do
-    Enum.reduce_while(entries, {:ok, [], []}, fn entry, {:ok, deactivated, started} ->
-      case deactivate(entry) do
-        {:ok, :deactivated} -> {:cont, {:ok, [entry | deactivated], started}}
-        {:ok, :started} -> {:cont, {:ok, deactivated, [entry | started]}}
+  defp deactivate_all(assignment, entries) do
+    Enum.reduce_while(entries, {:ok, [], []}, fn entry, {:ok, deactivated, engaged} ->
+      case deactivate(assignment, entry) do
+        {:ok, :deactivated} -> {:cont, {:ok, [entry | deactivated], engaged}}
+        {:ok, :engaged} -> {:cont, {:ok, deactivated, [entry | engaged]}}
         {:error, reason} -> {:halt, {:error, reason}}
       end
     end)
@@ -450,32 +509,53 @@ defmodule Systems.Assignment.PanelImport do
     end
   end
 
+  # Also clears `deactivated_at`: the participant is active
   defp put_label(%Assignment.Model{id: assignment_id}, user_id, label) do
     %Assignment.PanelParticipantModel{assignment_id: assignment_id, user_id: user_id}
     |> Assignment.PanelParticipantModel.changeset(%{label: label})
     |> Repo.insert(
-      on_conflict: [set: [label: label, updated_at: NaiveDateTime.utc_now(:second)]],
+      on_conflict: [
+        set: [label: label, deactivated_at: nil, updated_at: NaiveDateTime.utc_now(:second)]
+      ],
+      conflict_target: [:assignment_id, :user_id]
+    )
+  end
+
+  defp mark_deactivated(%Assignment.Model{id: assignment_id}, user_id) do
+    now = DateTime.utc_now(:second)
+
+    %Assignment.PanelParticipantModel{
+      assignment_id: assignment_id,
+      user_id: user_id,
+      deactivated_at: now
+    }
+    |> Repo.insert(
+      on_conflict: [set: [deactivated_at: now, updated_at: NaiveDateTime.utc_now(:second)]],
       conflict_target: [:assignment_id, :user_id]
     )
   end
 
   # Locks the participant's live tasks, so none starts between this check and the expiry
-  defp deactivate(%{user_id: user_id, member: %Crew.MemberModel{crew_id: crew_id} = member}) do
-    started? =
+  defp deactivate(assignment, %{
+         user_id: user_id,
+         member: %Crew.MemberModel{crew_id: crew_id} = member
+       }) do
+    tasks? =
       from(t in Crew.TaskModel,
         join: ra in Mica.Authorization.RoleAssignment,
         on: ra.node_id == t.auth_node_id and ra.role == :owner and ra.principal_id == ^user_id,
         where: t.crew_id == ^crew_id and t.expired == false,
         lock: "FOR UPDATE",
-        select: t.started_at
+        select: t.id
       )
       |> Repo.all()
-      |> Enum.any?(&(not is_nil(&1)))
+      |> Enum.any?()
 
-    if started? do
-      {:ok, :started}
+    if tasks? or user_id in signed_consent(assignment) do
+      {:ok, :engaged}
     else
-      with {:ok, _} <- Multi.new() |> Crew.Public.expire_member(member) |> Repo.commit() do
+      with {:ok, _} <- Multi.new() |> Crew.Public.expire_member(member) |> Repo.commit(),
+           {:ok, _} <- mark_deactivated(assignment, user_id) do
         {:ok, :deactivated}
       end
     end

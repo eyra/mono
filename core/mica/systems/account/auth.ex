@@ -150,7 +150,11 @@ defmodule Systems.Account.Auth do
 
   @doc "Whether `email` is the placeholder an import gave a member who hasn't signed in yet."
   def enrolled_address?(email) when is_binary(email),
-    do: String.ends_with?(email, @enrolled_domain)
+    do:
+      Regex.match?(
+        ~r/\A[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}@[a-z_]+\.enrolled\.invalid\z/,
+        email
+      )
 
   # Random, so no one can take a member's placeholder before the import gives it to them
   defp register_enrolled_member(provider, method, sub) do
