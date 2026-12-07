@@ -175,7 +175,7 @@ defmodule Systems.Promotion.LandingPage do
         <Hero.banner icon_url={@vm.icon_url} />
       </:hero>
 
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div class="ml-8 mr-8 text-center">
           <Text.title1><%= @vm.subtitle %></Text.title1>
@@ -221,7 +221,7 @@ defmodule Systems.Promotion.LandingPage do
         />
         <.spacing value="XL" />
         <.apply_button label={@vm.call_to_action.label} event="call-to-action-2" testid="promotion-apply-button-bottom" />
-      </Area.content>
+      </Area.page>
     </.live_website>
     </div>
     """

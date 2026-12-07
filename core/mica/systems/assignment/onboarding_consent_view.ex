@@ -23,10 +23,10 @@ defmodule Systems.Assignment.OnboardingConsentView do
     ~H"""
       <div>
         <Margin.y id={:page_top} />
-        <Area.content>
+        <Area.page>
           <Text.title2><%= @vm.title %></Text.title2>
           <.live_component {@vm.clickwrap_view} />
-        </Area.content>
+        </Area.page>
       </div>
     """
   end

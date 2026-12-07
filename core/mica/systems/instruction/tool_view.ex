@@ -27,7 +27,7 @@ defmodule Systems.Instruction.ToolView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <%= if @vm.page_view do %>
           <.live_component {@vm.page_view} />
@@ -36,7 +36,7 @@ defmodule Systems.Instruction.ToolView do
         <.wrap>
           <Button.dynamic {@vm.done_button} />
         </.wrap>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

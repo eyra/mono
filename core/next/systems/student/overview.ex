@@ -177,7 +177,7 @@ defmodule Next.Systems.Student.Overview do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
       <%= if Enum.empty?(@students) do %>
         <.empty
@@ -202,7 +202,7 @@ defmodule Next.Systems.Student.Overview do
         </div>
         <.list items={@filtered_student_items} />
       <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

@@ -127,7 +127,7 @@ defmodule Systems.Account.ConfirmToken do
   def render(assigns) do
     ~H"""
       <.stripped menus={@menus}>
-        <Area.content>
+        <Area.page>
           <Area.sheet>
           <Margin.y id={:page_top} />
           <%= if @failed do %>
@@ -147,7 +147,7 @@ defmodule Systems.Account.ConfirmToken do
             </.wrap>
           <% end %>
           </Area.sheet>
-        </Area.content>
+        </Area.page>
       </.stripped>
     """
   end

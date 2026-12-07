@@ -26,7 +26,7 @@ defmodule Systems.Desktop.View do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <%= if @vm.next_best_action do %>
           <div>
@@ -56,7 +56,7 @@ defmodule Systems.Desktop.View do
             <.section section={section} />
           </div>
         <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

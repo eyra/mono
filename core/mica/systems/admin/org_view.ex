@@ -128,7 +128,7 @@ defmodule Systems.Admin.OrgView do
   def render(assigns) do
     ~H"""
     <div data-testid="org-view">
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
 
       <%= for banner <- @vm.next_action_banners do %>
@@ -193,7 +193,7 @@ defmodule Systems.Admin.OrgView do
         </div>
       <% end %>
       <.spacing value="XL" />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end
