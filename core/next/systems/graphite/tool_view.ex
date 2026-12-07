@@ -35,7 +35,7 @@ defmodule Next.Systems.Graphite.ToolView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2><%= dgettext("eyra-graphite", "submission.title") %></Text.title2>
         <.spacing value="M" />
@@ -62,7 +62,7 @@ defmodule Next.Systems.Graphite.ToolView do
         <%= if @vm.done_button do %>
           <Button.dynamic_bar buttons={[@vm.done_button]} />
         <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

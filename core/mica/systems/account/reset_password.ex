@@ -62,7 +62,7 @@ defmodule Systems.Account.ResetPassword do
   def render(assigns) do
     ~H"""
     <.stripped menus={@menus}>
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
       <Area.form>
         <Text.title2><%= dgettext("eyra-user", "user.password_reset.title") %></Text.title2>
@@ -71,7 +71,7 @@ defmodule Systems.Account.ResetPassword do
           <Button.submit_wide label={dgettext("eyra-user", "password_reset.reset_button")} bg_color="bg-grey1" />
         </.form>
       </Area.form>
-      </Area.content>
+      </Area.page>
     </.stripped>
     """
   end

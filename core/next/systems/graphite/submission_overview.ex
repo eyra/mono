@@ -69,7 +69,7 @@ defmodule Next.Systems.Graphite.SubmissionOverview do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div class="flex flex-row">
           <Text.title2>
@@ -79,7 +79,7 @@ defmodule Next.Systems.Graphite.SubmissionOverview do
           <Button.dynamic {@export_button} />
         </div>
         <Graphite.SubmissionView.list items={@submission_items} />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

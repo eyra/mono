@@ -239,7 +239,7 @@ defmodule Systems.Account.SignupPage do
     ~H"""
     <.stripped menus={@menus}>
       <div id="signup_content" phx-hook="LiveContent" data-show-errors={true} data-testid="signup-page">
-        <Area.content>
+        <Area.page>
         <Margin.y id={:page_top} />
         <Area.form>
           <Text.title2><%= dgettext("eyra-account", "signup.title") %></Text.title2>
@@ -252,7 +252,7 @@ defmodule Systems.Account.SignupPage do
             panl_privacy_policy_error={@panl_privacy_policy_error}
           />
         </Area.form>
-        </Area.content>
+        </Area.page>
       </div>
     </.stripped>
     """

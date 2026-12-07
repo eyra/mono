@@ -62,7 +62,7 @@ defmodule Systems.Alliance.CallbackPage do
   def render(assigns) do
     ~H"""
     <.live_workspace title={@vm.hero_title} menus={@menus} modal={@modal} socket={@socket}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <%= if @vm.title do %>
           <Text.title1><%= @vm.title %></Text.title1>
@@ -96,7 +96,7 @@ defmodule Systems.Alliance.CallbackPage do
 
         <.spacing value="L" />
         <Button.primary_live_view label={@vm.call_to_action.label} event="call-to-action" />
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end

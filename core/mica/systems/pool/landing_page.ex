@@ -49,7 +49,7 @@ defmodule Systems.Pool.LandingPage do
   def render(assigns) do
     ~H"""
     <.live_workspace title={dgettext("eyra-pool", "landing.title")} menus={@menus} modal={@modal} socket={@socket}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2><%= @vm.title %></Text.title2>
         <Text.body><%= @vm.description %></Text.body>
@@ -60,7 +60,7 @@ defmodule Systems.Pool.LandingPage do
             <Button.dynamic {button} />
           <% end %>
         </div>
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end

@@ -42,10 +42,10 @@ defmodule Next.Systems.Graphite.LeaderboardSettingsView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <.child name={:settings} fabric={@fabric} />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

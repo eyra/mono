@@ -58,7 +58,7 @@ defmodule Systems.Storage.EndpointSettingsView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div class="flex flex-row">
           <Text.title2><%= dgettext("eyra-storage", "tabbar.item.settings") %></Text.title2>
@@ -71,7 +71,7 @@ defmodule Systems.Storage.EndpointSettingsView do
         </div>
 
         <.child name={:special_form} fabric={@fabric} />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end
