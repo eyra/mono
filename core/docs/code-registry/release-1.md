@@ -25,7 +25,7 @@ At production size (1,751 tool refs, 1,157 project items) every statement takes 
 1. Run the verification query read-only on production: `core/docs/code-registry/registry-verify.sql`.
    - The four lines of the first query are `0`.
    - In the second query, `tool_type | none` is `6` (or whatever count the production shape query gave), and the other counts match.
-2. To run the daily integrity check (`registry_integrity`, 03:30): add `registry_integrity` to `ENABLED_OBAN_PLUGINS` on each deployment.
+2. To run the daily integrity check (`registry_integrity`, 03:30 UTC): add `registry_integrity` to `ENABLED_OBAN_PLUGINS` on each deployment.
    - The check only reports, as an error log when a reference doesn't hold. It never removes anything.
    - The same check by hand: `mix mica.registry.check`.
 
@@ -34,13 +34,7 @@ At production size (1,751 tool refs, 1,157 project items) every statement takes 
 Two steps; in most cases the first is enough.
 
 1. **Revert the code.** Redeploy the previous release. Nothing reads the new columns, and the trigger keeps filling them underneath, so the old behaviour is back at once.
-2. **If the database must go back too,** run the downs. They go in reverse order: the checks and indexes first, then the trigger, then the columns.
-
-   ```sh
-   bin/core eval 'Mica.Release.rollback(Mica.Repo, 20261127090000)'
-   ```
-
-   `rollback` takes down every migration from that version on. If any later migration has been deployed since, roll back per version with `Ecto.Migrator.down/4` for each of these four, never with `to:`:
+2. **If the database must go back too,** take the four migrations down one by one with `Ecto.Migrator.down/4`, in reverse order: the checks and indexes first, then the trigger, then the columns.
 
    ```sh
    bin/core eval '
@@ -51,11 +45,15 @@ Two steps; in most cases the first is enough.
      for file <- ~w(20261127090300_constrain_registry_refs 20261127090200_backfill_registry_refs
                     20261127090100_sync_registry_refs 20261127090000_add_registry_refs) do
        [{module, _}] = Code.require_file(file <> ".exs", dir)
-       :ok = Ecto.Migrator.down(repo, String.to_integer(binary_part(file, 0, 14)), module)
+       result = Ecto.Migrator.down(repo, String.to_integer(binary_part(file, 0, 14)), module)
+       true = result in [:ok, :already_down]
+       IO.puts("#{file}: #{result}")
      end
    end)'
    ```
 
+   - **Never use `Mica.Release.rollback(Mica.Repo, 20261127090000)`** (a rollback `to:` a version) once any later migration exists: it takes down every migration from that version on, across all migration paths. Milestone 39 ships five later ones in the same deploy (`20261201120000`, `20261202120000`, `20261202140000`, `20261202170000`, `20261202190000`), so for M39 it would also drop `alliances`, `alliance_launches`, `alliance_results`, `pool_researchers`, `alliance_tools.alliance_id` and `questionnaire_id`, `users.profiles`, `users_tokens.sign_in_method`, and `transactions.license_id` and `org_membership_id`.
+   - The command can run again after a partial failure: a migration that is already down prints `already_down` and the next one goes on.
    - The trigger is dropped before the columns: a write between the two would otherwise fail on the missing columns.
    - The backfill's down does nothing, because dropping the columns removes what it wrote.
    - All four downs were rehearsed on a copy of production-shaped data: up, down, up.
