@@ -44,7 +44,7 @@ defmodule Systems.Pool.ParticipantsView do
   def render(assigns) do
     ~H"""
     <div data-testid="pool-participants-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
 
         <Text.title2>
@@ -72,7 +72,7 @@ defmodule Systems.Pool.ParticipantsView do
             />
           <% end %>
         </table>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

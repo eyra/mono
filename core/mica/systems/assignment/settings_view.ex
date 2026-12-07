@@ -139,7 +139,7 @@ defmodule Systems.Assignment.SettingsView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2><%= @title %></Text.title2>
         <.spacing value="L" />
@@ -198,7 +198,7 @@ defmodule Systems.Assignment.SettingsView do
           </:footer>
         </.child>
 
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

@@ -57,7 +57,7 @@ defmodule MicaWeb.ErrorHTML do
   def error(assigns) do
     ~H"""
     <.stripped title={@title} menus={@menus} >
-        <Area.content>
+        <Area.page>
             <Margin.y id={:page_top} />
             <div class="flex flex-col md:flex-row gap-10 items-center md:items-start" data-testid={"error-#{@error_code}"}>
                 <div>
@@ -72,7 +72,7 @@ defmodule MicaWeb.ErrorHTML do
                   </div>
                 <% end %>
             </div>
-        </Area.content>
+        </Area.page>
     </.stripped>
     """
   end

@@ -36,7 +36,7 @@ defmodule Systems.Account.AwaitConfirmation do
     ~H"""
     <.stripped menus={@menus}>
       <div data-testid="await-confirmation-page">
-        <Area.content>
+        <Area.page>
           <Area.sheet>
             <Margin.y id={:page_top} />
             <div class="flex flex-col items-center">
@@ -44,7 +44,7 @@ defmodule Systems.Account.AwaitConfirmation do
               <Text.body align="text-center"><%= dgettext("eyra-account", "await.confirmation.description") %></Text.body>
             </div>
           </Area.sheet>
-        </Area.content>
+        </Area.page>
       </div>
     </.stripped>
     """

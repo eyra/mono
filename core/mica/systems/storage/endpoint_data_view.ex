@@ -150,7 +150,7 @@ defmodule Systems.Storage.EndpointDataView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div class="flex flex-row items-center gap-3">
           <Text.title2 margin=""><%= dgettext("eyra-storage", "tabbar.item.data") %></Text.title2>
@@ -185,7 +185,7 @@ defmodule Systems.Storage.EndpointDataView do
           <% end %>
         <% end %>
         <.child name={:files_view} fabric={@fabric} />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

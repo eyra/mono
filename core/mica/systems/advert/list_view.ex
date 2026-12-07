@@ -85,7 +85,7 @@ defmodule Systems.Advert.ListView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
       <%= if Enum.count(@adverts) > 0 do %>
         <div class="flex flex-row gap-3 items-center">
@@ -102,7 +102,7 @@ defmodule Systems.Advert.ListView do
           illustration="items"
         />
       <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

@@ -196,7 +196,7 @@ defmodule Systems.Assignment.ParticipantsView do
   def render(assigns) do
     ~H"""
       <div>
-        <Area.content>
+        <Area.page>
           <Margin.y id={:page_top} />
           <div class="flex flex-row items-baseline gap-3">
             <Text.title2 margin=""><%= @title %></Text.title2>
@@ -252,7 +252,7 @@ defmodule Systems.Assignment.ParticipantsView do
               <.child name={:panel_import} fabric={@fabric} />
             <% end %>
           </div>
-        </Area.content>
+        </Area.page>
       </div>
     """
   end

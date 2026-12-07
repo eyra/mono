@@ -41,7 +41,7 @@ defmodule Next.Systems.Account.AuthProviderPage do
   def render(assigns) do
     ~H"""
     <.stripped menus={@menus}>
-      <Area.content>
+      <Area.page>
         <Area.form>
           <Margin.y id={:page_top} />
           <Margin.y id={:page_top} />
@@ -62,7 +62,7 @@ defmodule Next.Systems.Account.AuthProviderPage do
             }
           ]} />
         </Area.form>
-      </Area.content>
+      </Area.page>
     </.stripped>
     """
   end

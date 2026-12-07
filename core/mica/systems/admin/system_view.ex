@@ -77,7 +77,7 @@ defmodule Systems.Admin.SystemView do
   def render(assigns) do
     ~H"""
     <div data-testid="system-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2><%= @vm.bank_accounts_title %> <span class="text-primary"><%= @vm.bank_account_count %></span></Text.title2>
         <Square.container>
@@ -105,7 +105,7 @@ defmodule Systems.Admin.SystemView do
             <Square.item {citizen_pool_item} />
           <% end %>
         </Square.container>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

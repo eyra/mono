@@ -54,7 +54,7 @@ defmodule Systems.Pool.SettingsView do
   def render(assigns) do
     ~H"""
     <div data-testid="pool-settings-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2><%= dgettext("eyra-pool", "settings.title") %></Text.title2>
         <.spacing value="S" />
@@ -74,7 +74,7 @@ defmodule Systems.Pool.SettingsView do
             label_text={dgettext("eyra-pool", "settings.icon.label")}
           />
         </.form>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end
