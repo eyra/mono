@@ -115,9 +115,76 @@ defmodule Next.Systems.Project.PanlStudyChoiceTest do
       view |> element(@create_button) |> render_click()
 
       assert items(ctx) == []
+      assert render(view) =~ "Something went wrong"
       refute has_element?(view, @panl_study)
       assert has_element?(view, @data_donation)
     end
+
+    test "shows Panl study to a system admin only when on the list", ctx do
+      admin = ctx.pool_manager |> Ecto.Changeset.change(creator: true) |> Mica.Repo.update!()
+      {:ok, conn: conn, user: _} = login(admin, %{conn: Phoenix.ConnTest.recycle(ctx.conn)})
+      {:ok, %{project: project}} = Project.Assembly.create("Project", admin, :empty)
+      admin_ctx = %{conn: conn, root: Mica.Repo.preload(project, :root).root}
+
+      view = open_dialog(admin_ctx)
+      refute has_element?(view, @panl_study)
+      assert has_element?(view, @data_donation)
+
+      assert {:error, :not_allowed} =
+               Project.Assembly.create_item(:questionnaire, "Study", admin_ctx.root, admin)
+
+      :ok = Pool.Public.add_researcher(ctx.pool, admin, admin)
+      assert has_element?(open_dialog(admin_ctx), @panl_study)
+    end
+  end
+
+  describe "archiving" do
+    setup ctx do
+      put_on_list(ctx)
+
+      {:ok, %{project_item: %{assignment_id: assignment_id}}} =
+        Project.Assembly.create_item(:questionnaire, "Study", ctx.root, ctx.user)
+
+      %{assignment_id: assignment_id}
+    end
+
+    test "an archived Panl pool hides Panl study from researchers on its list", ctx do
+      ctx.pool |> Pool.Model.change(%{archived: true}) |> Mica.Repo.update!()
+
+      assert_hidden_and_study_kept(ctx)
+    end
+
+    test "a Panl pool in an archived organisation hides Panl study from researchers on its list",
+         ctx do
+      {:ok, _} = Systems.Org.Public.archive(Mica.Repo.preload(ctx.pool, :org).org)
+
+      assert_hidden_and_study_kept(ctx)
+    end
+
+    test "restoring the organisation shows Panl study again", ctx do
+      org = Mica.Repo.preload(ctx.pool, :org).org
+      {:ok, archived} = Systems.Org.Public.archive(org)
+      {:ok, _} = Systems.Org.Public.restore(archived)
+
+      assert has_element?(open_dialog(ctx), @panl_study)
+    end
+  end
+
+  defp assert_hidden_and_study_kept(ctx) do
+    view = open_dialog(ctx)
+
+    refute has_element?(view, @panl_study)
+    assert has_element?(view, @data_donation)
+
+    assert {:error, :not_allowed} =
+             Project.Assembly.create_item(:questionnaire, "Study 2", ctx.root, ctx.user)
+
+    # The study made before archiving stays, and stays a Panl study
+    assert [%{assignment_id: assignment_id}] = items(ctx)
+    assert assignment_id == ctx.assignment_id
+
+    assert %Assignment.RuntimeConfig{pool: :panl} =
+             assignment_id |> Assignment.Public.get!() |> Assignment.Private.runtime_config()
   end
 
   describe "Project.Assembly.create_item/4" do
@@ -158,7 +225,9 @@ defmodule Next.Systems.Project.PanlStudyChoiceTest do
     # The button has an empty phx-target, which the browser sends to the
     # component around it and LiveViewTest can't click: target that component.
     view
-    |> with_target("[data-phx-component]:has([data-testid='create-first-item-button'])")
+    |> with_target(
+      "[data-phx-component]:has([data-testid='create-first-item-button'], [data-testid='add-item-button'])"
+    )
     |> render_click("create_item", %{})
 
     view

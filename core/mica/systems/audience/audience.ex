@@ -17,7 +17,8 @@ defmodule Systems.Audience do
     * `{:pool_member, slug}`: the user is on the researcher list of the pool
       whose name gives that slug in the organisation whose identifier is
       `[slug]` (`Systems.Pool.Public.get_by_org_slug/1`). A pool that isn't
-      found lets no one in.
+      found lets no one in, and neither does an archived pool or a pool in an
+      archived organisation.
   """
 
   alias Systems.Account
