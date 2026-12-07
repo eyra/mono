@@ -837,3 +837,134 @@ msgstr "Dacă aveți întrebări, contactați cercetătorul care v-a invitat."
 #, elixir-autogen, elixir-format
 msgid "participant_task_unavailable.title"
 msgstr "Această sarcină nu mai este disponibilă pentru dumneavoastră"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.cancel.button"
+msgstr "Anulați"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.confirm.button"
+msgstr "Confirmați importul"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.description"
+msgstr "Încărcați fișierul CSV al panelului, cu o coloană sub și, opțional, o coloană label. Fișierul este lista participanților: cei care lipsesc sunt dezactivați, dacă nu au început deja."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.duplicate_sub"
+msgstr "Valoarea sub „%{sub}” apare de mai multe ori."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.empty_sub"
+msgstr "Valoarea sub este goală."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.forbidden"
+msgstr "Nu puteți importa participanți aici."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.invalid_sub"
+msgstr "Valoarea sub „%{sub}” poate conține doar litere, cifre, „.”, „_” și „-”."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.missing_sub_column"
+msgstr "Antetul nu are o coloană sub."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.no_header"
+msgstr "Fișierul este gol: are nevoie de un rând de antet cu o coloană sub."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_applied"
+msgstr "Importul nu a putut fi aplicat; nu s-a schimbat nimic. Încercați din nou."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_utf8"
+msgstr "Fișierul nu este text UTF-8."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.repeated_column"
+msgstr "Coloana „%{column}” apare de mai multe ori."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.row"
+msgstr "Rândul %{row}: %{message}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unknown_column"
+msgstr "Coloană necunoscută „%{column}”: sunt permise doar sub și label."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unreadable"
+msgstr "Acest rând nu poate fi citit ca CSV."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.wrong_field_count"
+msgstr "Acest rând are alt număr de câmpuri decât antetul."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.history.item"
+msgstr "%{at}, de %{by}: %{file} (%{hash}…), %{added} adăugați, %{deactivated} dezactivați, %{kept} păstrați"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.history.title"
+msgstr "Importuri anterioare"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.placeholder"
+msgstr "Selectați fișierul CSV al panelului"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.preview.title"
+msgstr "Importul %{file} va avea ca rezultat:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.rejected"
+msgstr "%{file} nu a fost importat. Corectați aceste erori și încărcați-l din nou:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.result.title"
+msgstr "Importul s-a încheiat:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.select.button"
+msgstr "Selectați fișierul"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.title"
+msgstr "Importați participanți"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "panel_import.summary.added.one"
+msgid_plural "panel_import.summary.added.other"
+msgstr[0] "Participanți noi: %{count}"
+msgstr[1] "Participanți noi: %{count}"
+msgstr[2] "Participanți noi: %{count}"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "panel_import.summary.deactivated.one"
+msgid_plural "panel_import.summary.deactivated.other"
+msgstr[0] "Participanți dezactivați: %{count}"
+msgstr[1] "Participanți dezactivați: %{count}"
+msgstr[2] "Participanți dezactivați: %{count}"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "panel_import.summary.kept_started.one"
+msgid_plural "panel_import.summary.kept_started.other"
+msgstr[0] "Participanți păstrați pentru că au început deja: %{count}"
+msgstr[1] "Participanți păstrați pentru că au început deja: %{count}"
+msgstr[2] "Participanți păstrați pentru că au început deja: %{count}"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "panel_import.summary.reactivated.one"
+msgid_plural "panel_import.summary.reactivated.other"
+msgstr[0] "Participanți reactivați: %{count}"
+msgstr[1] "Participanți reactivați: %{count}"
+msgstr[2] "Participanți reactivați: %{count}"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "panel_import.summary.relabeled.one"
+msgid_plural "panel_import.summary.relabeled.other"
+msgstr[0] "Etichete actualizate: %{count}"
+msgstr[1] "Etichete actualizate: %{count}"
+msgstr[2] "Etichete actualizate: %{count}"

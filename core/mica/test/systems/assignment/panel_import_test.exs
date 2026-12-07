@@ -1,0 +1,325 @@
+defmodule Systems.Assignment.PanelImportTest do
+  @moduledoc """
+  A panel's CSV import (panel contract §1.1, `core/docs/architecture/panels/csv-import.md`).
+  """
+  use Mica.DataCase, async: false
+
+  alias Mica.Factories
+  alias Mica.Repo
+  alias Systems.Account
+  alias Systems.Account.Auth.Centerdata
+  alias Systems.Alliance
+  alias Systems.Assignment
+  alias Systems.Assignment.PanelImport
+  alias Systems.Crew
+  alias Systems.Org
+
+  setup do
+    account = Application.get_env(:mica, :account)
+
+    on_exit(fn ->
+      if account,
+        do: Application.put_env(:mica, :account, account),
+        else: Application.delete_env(:mica, :account)
+    end)
+
+    Application.put_env(:mica, :account,
+      auth_methods: %{centerdata: %{provider: true, satellite: true}}
+    )
+
+    org = Factories.insert!(:org_node, %{identifier: ["panel", "#{unique()}"]})
+    assignment = panel_assignment(org)
+    {:ok, panel} = PanelImport.panel(assignment)
+
+    operator = Factories.insert!(:member)
+    :ok = Mica.Authorization.assign_role(operator, assignment, :owner)
+    :ok = Org.Public.add_member(org, operator)
+
+    {:ok, org: org, assignment: assignment, panel: panel, operator: operator}
+  end
+
+  defp unique, do: System.unique_integer([:positive])
+
+  # An assignment whose questionnaire task goes to an Alliance with Centerdata's sign-in
+  defp panel_assignment(org) do
+    alliance =
+      %Alliance.Model{org: org}
+      |> Alliance.Model.changeset(%{
+        name: "Quest",
+        identity_provider: "centerdata",
+        launch_url: "https://quest.example.org/launch",
+        audience: "https://quest-#{unique()}.example.org",
+        issuer: "https://quest-#{unique()}.example.org",
+        result_jwks_url: "https://quest.example.org/.well-known/jwks.json"
+      })
+      |> Repo.insert!()
+
+    assignment = Assignment.Factories.create_questionnaire_assignment()
+    [%{tool_ref: %{alliance_tool: tool}}] = assignment.workflow.items
+    tool |> Ecto.Changeset.change(alliance_id: alliance.id) |> Repo.update!()
+    assignment
+  end
+
+  defp import!(assignment, panel, operator, csv) do
+    {:ok, rows} = PanelImport.parse(csv)
+    previewed = PanelImport.preview(assignment, panel, rows)
+
+    {:ok, import} =
+      PanelImport.commit(assignment, panel, operator, %{
+        rows: rows,
+        file_name: "members.csv",
+        file_hash: hash(csv),
+        previewed: previewed
+      })
+
+    import
+  end
+
+  defp hash(csv), do: :crypto.hash(:sha256, csv) |> Base.encode16(case: :lower)
+
+  defp user_by_sub(sub), do: Centerdata.get_user_by_sub(sub)
+
+  defp member(assignment, sub) do
+    Crew.Public.get_member_including_expired(assignment.crew, user_by_sub(sub))
+  end
+
+  defp label(assignment, sub) do
+    user_id = user_by_sub(sub).id
+
+    Repo.get_by!(Assignment.PanelParticipantModel,
+      assignment_id: assignment.id,
+      user_id: user_id
+    ).label
+  end
+
+  # The participant opens the questionnaire task: a started task of theirs
+  defp start!(assignment, sub) do
+    member = member(assignment, sub) |> Repo.preload(:user)
+    [item] = assignment.workflow.items
+    identifier = Assignment.Private.task_identifier(assignment, item, member)
+    task = Crew.Factories.create_task(assignment.crew, member, identifier)
+    {:ok, _} = Crew.Public.start_task(task)
+  end
+
+  describe "parse/1" do
+    test "reads sub and label in any column order, with a BOM and CRLF" do
+      assert {:ok, [%{sub: "111", label: "batch A"}, %{sub: "222", label: nil}]} =
+               PanelImport.parse("\uFEFFlabel,sub\r\nbatch A,111\r\n,222\r\n")
+    end
+
+    test "reads a file with only a sub column, skipping blank lines" do
+      assert {:ok, [%{sub: "111", label: nil}, %{sub: "a.b_c-2", label: nil}]} =
+               PanelImport.parse("sub\n111\n\na.b_c-2\n\n")
+    end
+
+    test "reads a quoted label with a comma and a line break" do
+      assert {:ok, [%{sub: "111", label: "Jan, Piet\nKlaas"}]} =
+               PanelImport.parse("sub,label\n111,\"Jan, Piet\nKlaas\"\n")
+    end
+
+    test "rejects a file without a sub column" do
+      assert {:error, [%{row: nil, reason: :missing_sub_column}]} =
+               PanelImport.parse("label\nbatch A\n")
+    end
+
+    test "rejects an unknown column, such as email" do
+      assert {:error, [%{row: nil, reason: :unknown_column, value: "email"}]} =
+               PanelImport.parse("sub,email\n111,jan@example.nl\n")
+    end
+
+    test "rejects a repeated column" do
+      assert {:error, [%{row: nil, reason: :repeated_column, value: "sub"}]} =
+               PanelImport.parse("sub,sub\n111,222\n")
+    end
+
+    test "lists every bad row: an empty sub, a sub sign-in would refuse, a duplicate, a row of the wrong width" do
+      csv = "sub,label\n111,a\n,b\n12 3,c\n111,d\n444\n"
+
+      assert {:error,
+              [
+                %{row: 3, reason: :empty_sub},
+                %{row: 4, reason: :invalid_sub, value: "12 3"},
+                %{row: 5, reason: :duplicate_sub, value: "111"},
+                %{row: 6, reason: :wrong_field_count}
+              ]} = PanelImport.parse(csv)
+    end
+
+    test "rejects a file that isn't UTF-8" do
+      assert {:error, [%{reason: :not_utf8}]} = PanelImport.parse("sub,label\n111,caf\xE9\n")
+    end
+
+    test "rejects an empty file" do
+      assert {:error, [%{reason: :no_header}]} = PanelImport.parse("")
+    end
+  end
+
+  describe "panel/1" do
+    test "is the sign-in of the Alliance the assignment's questionnaire goes to", %{
+      org: %{id: org_id},
+      panel: panel
+    } do
+      assert panel == %{method: :centerdata, org_id: org_id}
+    end
+
+    test "is none for an assignment without a task at an Alliance" do
+      assert {:error, :no_panel} =
+               PanelImport.panel(Assignment.Factories.create_questionnaire_assignment())
+    end
+  end
+
+  describe "may_import?/3" do
+    test "only an operator of the assignment who is a member of the panel's organisation", %{
+      org: org,
+      assignment: assignment,
+      panel: panel,
+      operator: operator
+    } do
+      assert PanelImport.may_import?(operator, assignment, panel)
+
+      owner_outside_org = Factories.insert!(:member)
+      :ok = Mica.Authorization.assign_role(owner_outside_org, assignment, :owner)
+      refute PanelImport.may_import?(owner_outside_org, assignment, panel)
+
+      org_member = Factories.insert!(:member)
+      :ok = Org.Public.add_member(org, org_member)
+      refute PanelImport.may_import?(org_member, assignment, panel)
+
+      refute PanelImport.may_import?(nil, assignment, panel)
+    end
+  end
+
+  describe "commit/4" do
+    test "enrolls a member Next hasn't seen with a user of their own, found by sub", ctx do
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub,label\n111,batch A\n")
+
+      user = user_by_sub("111")
+      assert user.email == "111@centerdata.enrolled.invalid"
+      assert is_nil(user.confirmed_at)
+      refute user.creator
+      assert [%Centerdata.UserModel{sub: "111", email: nil}] = Repo.all(Centerdata.UserModel)
+
+      assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "111")
+      assert [%{user_id: user_id}] = Assignment.Public.list_participants(ctx.assignment)
+      assert user_id == user.id
+      assert label(ctx.assignment, "111") == "batch A"
+    end
+
+    test "enrolls a member who already has a user, and changes nothing about that user", ctx do
+      existing = Factories.insert!(:member, %{email: "jan+222@example.nl"})
+      Repo.insert!(%Centerdata.UserModel{user: existing, sub: "222", email: "jan@example.nl"})
+      before = Repo.reload!(existing)
+      users = Repo.aggregate(Account.User, :count)
+
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub,label\n222,family\n")
+
+      assert Repo.reload!(existing) == before
+      assert %Crew.MemberModel{expired: false, user_id: user_id} = member(ctx.assignment, "222")
+      assert user_id == existing.id
+      assert Repo.aggregate(Account.User, :count) == users
+      assert [%Centerdata.UserModel{email: "jan@example.nl"}] = Repo.all(Centerdata.UserModel)
+    end
+
+    test "never finds a member by email", ctx do
+      researcher = Factories.insert!(:member, %{email: "333@centerdata.example"})
+
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n333\n")
+
+      refute user_by_sub("333").id == researcher.id
+    end
+
+    test "changes nothing the second time the same file is imported", ctx do
+      csv = "sub,label\n111,a\n222,b\n"
+      import!(ctx.assignment, ctx.panel, ctx.operator, csv)
+      users = Repo.aggregate(Account.User, :count)
+      members = Repo.aggregate(Crew.MemberModel, :count)
+
+      second = import!(ctx.assignment, ctx.panel, ctx.operator, csv)
+
+      assert second.applied == %{
+               "added" => 0,
+               "reactivated" => 0,
+               "relabeled" => 0,
+               "unchanged" => 2,
+               "deactivated" => 0,
+               "kept_started" => 0
+             }
+
+      assert Repo.aggregate(Account.User, :count) == users
+      assert Repo.aggregate(Crew.MemberModel, :count) == members
+    end
+
+    test "deactivates a participant the file leaves out, keeps one who started, and makes a listed one active again",
+         ctx do
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n222\n")
+      start!(ctx.assignment, "222")
+
+      left_out = import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n")
+
+      assert %{"deactivated" => 1, "kept_started" => 1} = left_out.applied
+      assert %Crew.MemberModel{expired: true} = member(ctx.assignment, "111")
+      assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "222")
+
+      listed_again = import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n222\n")
+
+      assert %{"reactivated" => 1, "unchanged" => 1, "added" => 0} = listed_again.applied
+      assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "111")
+      assert Repo.aggregate(Crew.MemberModel, :count) == 2
+    end
+
+    test "updates a participant's label", ctx do
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub,label\n111,old\n")
+
+      relabeled = import!(ctx.assignment, ctx.panel, ctx.operator, "sub,label\n111,new\n")
+
+      assert %{"relabeled" => 1} = relabeled.applied
+      assert label(ctx.assignment, "111") == "new"
+    end
+
+    test "checks again at commit who started: one who started after the preview is kept", ctx do
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+      {:ok, rows} = PanelImport.parse("sub\n")
+      previewed = PanelImport.preview(ctx.assignment, ctx.panel, rows)
+      assert %{"deactivated" => 1, "kept_started" => 0} = previewed
+
+      start!(ctx.assignment, "111")
+
+      {:ok, import} =
+        PanelImport.commit(ctx.assignment, ctx.panel, ctx.operator, %{
+          rows: rows,
+          file_name: "empty.csv",
+          file_hash: hash("sub\n"),
+          previewed: previewed
+        })
+
+      assert %{"deactivated" => 0, "kept_started" => 1} = import.applied
+      assert import.previewed == previewed
+      assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "111")
+    end
+
+    test "leaves participants alone who aren't the panel's members", ctx do
+      outsider = Factories.insert!(:member)
+      Assignment.Public.add_participant!(ctx.assignment, outsider)
+
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+
+      assert %Crew.MemberModel{expired: false} =
+               Crew.Public.get_member_including_expired(ctx.assignment.crew, outsider)
+    end
+
+    test "records who imported, when, the file's hash, the preview and the applied change",
+         ctx do
+      csv = "sub\n111\n"
+      import = import!(ctx.assignment, ctx.panel, ctx.operator, csv)
+
+      assert [%Assignment.PanelImportModel{} = listed] = PanelImport.list_imports(ctx.assignment)
+      assert listed.id == import.id
+      assert listed.imported_by.id == ctx.operator.id
+      assert %NaiveDateTime{} = listed.inserted_at
+      assert listed.identity_provider == "centerdata"
+      assert listed.file_name == "members.csv"
+      assert listed.file_hash == hash(csv)
+      assert %{"added" => 1} = listed.previewed
+      assert %{"added" => 1} = listed.applied
+    end
+  end
+end

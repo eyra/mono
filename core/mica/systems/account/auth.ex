@@ -77,7 +77,9 @@ defmodule Systems.Account.Auth do
   family.
 
   - A member the panel's `sub` already belongs to signs in to that account. Their email in
-    Next stays as it is.
+    Next stays as it is, unless a panel's import enrolled them before they ever signed in
+    (`enroll_member/2`): their first sign-in replaces the import's placeholder with
+    `<name>+<sub>@<domain>`, refused as below when another account holds that address.
   - A new member gets an account of their own, with the address `<name>+<sub>@<domain>`:
     unique in Next and, at most providers, still delivered to the shared inbox.
   - A `sub` with anything but letters, digits, `.`, `_` and `-`, or a `<name>+<sub>` longer
@@ -94,13 +96,104 @@ defmodule Systems.Account.Auth do
       when is_atom(provider) and is_binary(sub) and is_binary(email) do
     case provider.get_user_by_sub(sub) do
       %User{} = user ->
-        with {:ok, _satellite} <- upsert_satellite(provider, user, userinfo) do
-          {:ok, %{user: user, first_time?: false}}
-        end
+        sign_in_member(provider, user, userinfo)
 
       nil ->
-        with {:ok, address} <- member_address(email, sub) do
-          register_member(provider, userinfo, address)
+        with {:ok, address} <- member_address(email, sub),
+             do: register_member(provider, userinfo, address)
+    end
+  end
+
+  defp sign_in_member(provider, %User{email: current} = user, %{"sub" => sub} = userinfo) do
+    if enrolled_address?(current) do
+      with {:ok, address} <- member_address(userinfo["email"], sub) do
+        claim_enrolled_member(provider, user, userinfo, address)
+      end
+    else
+      with {:ok, _satellite} <- upsert_satellite(provider, user, userinfo) do
+        {:ok, %{user: user, first_time?: false}}
+      end
+    end
+  end
+
+  @doc """
+  Enrolls a panel's member by the `sub` of the panel's sign-in (`method`, such as
+  `:centerdata`), before they ever sign in: a panel's CSV import
+  (`core/docs/architecture/panels/csv-import.md`).
+
+  Returns the user the `sub` belongs to as it is: an import never changes an existing user.
+  A `sub` Next hasn't seen gets a user of its own, without a password, with a placeholder
+  address under the reserved `.invalid` domain until their first sign-in through the panel
+  (`authenticate_member/2`), and without the `{:user, :created}` signal: there is no
+  address to welcome them at yet. A `sub` that sign-in would refuse is refused here too
+  (`{:error, :invalid_sub}`).
+  """
+  @spec enroll_member(method :: atom(), sub :: String.t()) ::
+          {:ok, %{user: User.t(), created?: boolean()}}
+          | {:error, :invalid_sub | Ecto.Changeset.t()}
+  def enroll_member(method, sub) when is_atom(method) and is_binary(sub) do
+    provider = Methods.provider_module(method)
+
+    cond do
+      not member_sub?(sub) ->
+        {:error, :invalid_sub}
+
+      user = provider.get_user_by_sub(sub) ->
+        {:ok, %{user: user, created?: false}}
+
+      true ->
+        register_enrolled_member(provider, method, sub)
+    end
+  end
+
+  @enrolled_domain ".enrolled.invalid"
+
+  @doc "Whether `email` is the placeholder an import gave a member who hasn't signed in yet."
+  def enrolled_address?(email) when is_binary(email),
+    do: String.ends_with?(email, @enrolled_domain)
+
+  defp register_enrolled_member(provider, method, sub) do
+    address = "#{sub}@#{method}#{@enrolled_domain}"
+
+    Multi.new()
+    |> Multi.insert(
+      :user,
+      User.sso_changeset(%User{}, %{email: address, creator: false, profile: %{}})
+    )
+    |> Multi.run(:satellite, fn _repo, %{user: user} ->
+      provider.attach(user, %{"sub" => sub})
+    end)
+    |> Repo.commit()
+    |> case do
+      {:ok, %{user: user}} -> {:ok, %{user: user, created?: true}}
+      {:error, _step, error, _changes} -> {:error, error}
+    end
+  end
+
+  # The first sign-in of a member an import enrolled: the account gets the member's address
+  defp claim_enrolled_member(provider, %User{id: user_id} = user, userinfo, address) do
+    case Account.Public.get_user_by_email(address) do
+      %User{id: other_id} when other_id != user_id ->
+        {:error, :address_taken}
+
+      _ ->
+        attrs = %{email: address, confirmed_at: provider.user_attrs(userinfo)[:confirmed_at]}
+
+        Multi.new()
+        |> Multi.update(
+          :user,
+          user
+          |> Ecto.Changeset.cast(attrs, [:email, :confirmed_at])
+          |> Ecto.Changeset.unique_constraint(:email)
+        )
+        |> Multi.run(:satellite, fn _repo, %{user: user} ->
+          upsert_satellite(provider, user, userinfo)
+        end)
+        |> Repo.commit()
+        |> case do
+          {:ok, %{user: user}} -> {:ok, %{user: user, first_time?: true}}
+          {:error, :user, %Ecto.Changeset{}, _changes} -> {:error, :address_taken}
+          {:error, _step, error, _changes} -> {:error, error}
         end
     end
   end
@@ -108,10 +201,12 @@ defmodule Systems.Account.Auth do
   @member_sub ~r/\A[A-Za-z0-9._-]+\z/
   @max_local_part 64
 
+  defp member_sub?(sub), do: Regex.match?(@member_sub, sub)
+
   @doc false
   # `<name>+<sub>@<domain>` for a member whose panel gave `email`
   def member_address(email, sub) do
-    with true <- Regex.match?(@member_sub, sub),
+    with true <- member_sub?(sub),
          [name, domain] when name != "" and domain != "" <- split_address(email),
          local_part = name <> "+" <> sub,
          true <- String.length(local_part) <= @max_local_part do

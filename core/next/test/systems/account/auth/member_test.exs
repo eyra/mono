@@ -54,6 +54,39 @@ defmodule Next.Systems.Account.Auth.MemberTest do
     assert [%Centerdata.UserModel{email: "new@example.nl"}] = satellites_of(user)
   end
 
+  test "gives a member an import enrolled their address at their first sign-in, in the same account" do
+    {:ok, %{user: enrolled, created?: true}} = Auth.enroll_member(:centerdata, "555")
+    assert enrolled.email == "555@centerdata.enrolled.invalid"
+
+    assert {:ok, %{user: user, first_time?: true}} = sign_in("555", "jan@example.nl")
+
+    assert user.id == enrolled.id
+    assert user.email == "jan+555@example.nl"
+    assert %NaiveDateTime{} = user.confirmed_at
+    assert [%Centerdata.UserModel{sub: "555", email: "jan@example.nl"}] = satellites_of(user)
+
+    assert {:ok, %{user: %{email: "jan+555@example.nl"}, first_time?: false}} =
+             sign_in("555", "piet@example.nl")
+  end
+
+  test "refuses an enrolled member's first sign-in when another account holds their address" do
+    {:ok, %{user: enrolled}} = Auth.enroll_member(:centerdata, "555")
+    Factories.insert!(:member, %{email: "jan+555@example.nl"})
+
+    assert {:error, :address_taken} = sign_in("555", "jan@example.nl")
+    assert Repo.reload!(enrolled).email == "555@centerdata.enrolled.invalid"
+    assert [%Centerdata.UserModel{email: nil}] = satellites_of(enrolled)
+  end
+
+  test "enrolls a sub once, and returns the account a sub already has as it is" do
+    {:ok, %{user: first}} = sign_in("12345", "jan@example.nl")
+
+    assert {:ok, %{user: user, created?: false}} = Auth.enroll_member(:centerdata, "12345")
+    assert user.id == first.id
+    assert Repo.reload!(user).email == "jan+12345@example.nl"
+    assert {:error, :invalid_sub} = Auth.enroll_member(:centerdata, "12 345")
+  end
+
   test "never links a member to an account found by their email" do
     researcher = Factories.insert!(:member, %{email: "jan@example.nl"})
 

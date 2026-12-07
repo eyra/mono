@@ -826,3 +826,129 @@ msgstr "Bei Fragen wenden Sie sich bitte an die Forschenden, die Sie eingeladen 
 #, elixir-autogen, elixir-format
 msgid "participant_task_unavailable.title"
 msgstr "Diese Aufgabe ist für Sie nicht mehr verfügbar"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.cancel.button"
+msgstr "Abbrechen"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.confirm.button"
+msgstr "Import bestätigen"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.description"
+msgstr "Laden Sie die CSV-Datei des Panels mit einer Spalte sub und optional einer Spalte label hoch. Die Datei ist die Teilnehmerliste: Wer darin fehlt, wird deaktiviert, sofern noch nicht begonnen."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.duplicate_sub"
+msgstr "Die sub „%{sub}“ kommt mehrfach vor."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.empty_sub"
+msgstr "Die sub ist leer."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.forbidden"
+msgstr "Sie können hier keine Teilnehmenden importieren."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.invalid_sub"
+msgstr "Die sub „%{sub}“ darf nur Buchstaben, Ziffern, „.“, „_“ und „-“ enthalten."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.missing_sub_column"
+msgstr "Die Kopfzeile hat keine Spalte sub."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.no_header"
+msgstr "Die Datei ist leer: Sie braucht eine Kopfzeile mit einer Spalte sub."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_applied"
+msgstr "Der Import konnte nicht ausgeführt werden; nichts wurde geändert. Bitte versuchen Sie es erneut."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_utf8"
+msgstr "Die Datei ist kein UTF-8-Text."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.repeated_column"
+msgstr "Die Spalte „%{column}“ kommt mehrfach vor."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.row"
+msgstr "Zeile %{row}: %{message}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unknown_column"
+msgstr "Unbekannte Spalte „%{column}“: Nur sub und label sind erlaubt."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unreadable"
+msgstr "Diese Zeile ist kein gültiges CSV."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.wrong_field_count"
+msgstr "Diese Zeile hat eine andere Anzahl Felder als die Kopfzeile."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.history.item"
+msgstr "%{at} von %{by}: %{file} (%{hash}…), %{added} hinzugefügt, %{deactivated} deaktiviert, %{kept} behalten"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.history.title"
+msgstr "Frühere Importe"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.placeholder"
+msgstr "CSV-Datei des Panels auswählen"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.preview.title"
+msgstr "Der Import von %{file} ergibt:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.rejected"
+msgstr "%{file} wurde nicht importiert. Beheben Sie diese Fehler und laden Sie die Datei erneut hoch:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.result.title"
+msgstr "Der Import ist abgeschlossen:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.select.button"
+msgstr "Datei auswählen"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.title"
+msgstr "Teilnehmende importieren"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "panel_import.summary.added.one"
+msgid_plural "panel_import.summary.added.other"
+msgstr[0] "1 neue teilnehmende Person"
+msgstr[1] "%{count} neue Teilnehmende"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "panel_import.summary.deactivated.one"
+msgid_plural "panel_import.summary.deactivated.other"
+msgstr[0] "1 Person deaktiviert"
+msgstr[1] "%{count} Personen deaktiviert"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "panel_import.summary.kept_started.one"
+msgid_plural "panel_import.summary.kept_started.other"
+msgstr[0] "1 Person behalten, da bereits begonnen"
+msgstr[1] "%{count} Personen behalten, da bereits begonnen"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "panel_import.summary.reactivated.one"
+msgid_plural "panel_import.summary.reactivated.other"
+msgstr[0] "1 deaktivierte Person wieder aktiv"
+msgstr[1] "%{count} deaktivierte Personen wieder aktiv"
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "panel_import.summary.relabeled.one"
+msgid_plural "panel_import.summary.relabeled.other"
+msgstr[0] "1 Label aktualisiert"
+msgstr[1] "%{count} Labels aktualisiert"
