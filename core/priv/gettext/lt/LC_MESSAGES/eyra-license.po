@@ -30,3 +30,7 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "refusal.title.publish"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.not_on_researcher_list"
+msgstr ""

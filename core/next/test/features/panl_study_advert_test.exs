@@ -37,6 +37,10 @@ defmodule NextWeb.Features.PanlStudyAdvertTest do
 
     Factories.insert!(:license, %{user: researcher})
 
+    # Putting the advert online in PaNL needs a place on its researcher list.
+    admin = Factories.insert!(:admin, %{email: "admin1@example.org"})
+    :ok = Pool.Public.add_researcher(panl_pool, researcher, admin)
+
     participant =
       Factories.insert!(:member, %{
         password: participant_password,

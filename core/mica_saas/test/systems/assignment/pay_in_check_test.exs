@@ -2,8 +2,9 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
   @moduledoc """
   The pay-in check on the assignment's Participants tab (UC-LINK-03): adding
   participants, confirming a pay-in and resuming a payment each go ahead only
-  for a researcher who is a member of a research institute and has the Pay-in
-  license. Otherwise a dialog shows every reason and nothing is charged.
+  for a researcher who is a member of a research institute, has the Pay-in
+  license and, when the study's template targets a pool, is on that pool's
+  researcher list. Otherwise a dialog shows every reason and nothing is charged.
   """
 
   use MicaSaasWeb.ConnCase, async: false
@@ -16,6 +17,7 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
   alias Systems.Fund
   alias Systems.License
   alias Systems.Org
+  alias Systems.Pool
   alias Systems.Payment.ProviderMock
   alias Systems.Project
 
@@ -241,6 +243,40 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
              ]
 
       refute has_element?(view, @confirm_form)
+    end
+  end
+
+  describe "a study whose template targets a pool" do
+    setup :give_grounds
+
+    setup do
+      %{pool: Pool.Assembly.get_or_create_panl()}
+    end
+
+    test "is refused for a researcher not on the pool's researcher list",
+         %{conn: conn, researcher: researcher, assignment_id: assignment_id, pool: pool} do
+      view = open_participants(conn, researcher, assignment_id)
+
+      view |> element(@add_button) |> render_click()
+
+      assert has_element?(view, @dialog)
+      assert reasons(view) == [License.Reason.text({:not_on_researcher_list, pool})]
+      refute has_element?(view, @confirm_form)
+    end
+
+    test "refuses the confirm once the researcher is removed from the list while the form is open",
+         %{conn: conn, researcher: researcher, assignment_id: assignment_id, pool: pool} = context do
+      :ok = Pool.Public.add_researcher(pool, researcher, context.admin)
+      view = open_participants(conn, researcher, assignment_id)
+      view |> element(@add_button) |> render_click()
+      refute has_element?(view, @dialog)
+
+      :ok = Pool.Public.remove_researcher(pool, researcher, context.admin)
+      view |> form(@confirm_form, pay_in_request: @request) |> render_submit()
+      render(view)
+
+      assert reasons(view) == [License.Reason.text({:not_on_researcher_list, pool})]
+      assert [] = Repo.all(Fund.TransactionModel)
     end
   end
 

@@ -6,11 +6,13 @@ defmodule Systems.License.Reason do
   use Gettext, backend: MicaWeb.Gettext
 
   alias Systems.License
+  alias Systems.Pool
 
   @type t ::
           :no_research_institute
           | {:no_license, License.Model.license()}
           | {:license_ended, License.Model.license()}
+          | {:not_on_researcher_list, %Pool.Model{}}
 
   @doc "What is missing, and who can help."
   def text(:no_research_institute),
@@ -22,4 +24,7 @@ defmodule Systems.License.Reason do
   def text({:license_ended, license}),
     do:
       dgettext("eyra-license", "reason.license_ended", license: License.NextActions.name(license))
+
+  def text({:not_on_researcher_list, %Pool.Model{} = pool}),
+    do: dgettext("eyra-license", "reason.not_on_researcher_list", pool: Pool.Model.title(pool))
 end

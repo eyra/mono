@@ -36,10 +36,13 @@ defmodule Systems.License.RefusalView do
      )}
   end
 
+  # The advert's Publish puts it online in its pool: the dialog is the publish one.
   defp title(:publish), do: dgettext("eyra-license", "refusal.title.publish")
+  defp title(:advert_online), do: title(:publish)
   defp title(:pay_in), do: dgettext("eyra-license", "refusal.title.pay_in")
 
   defp testid(:publish), do: "publish"
+  defp testid(:advert_online), do: testid(:publish)
   defp testid(:pay_in), do: "pay-in"
 
   defp helpdesk_button(action) do

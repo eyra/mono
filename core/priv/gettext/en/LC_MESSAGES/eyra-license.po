@@ -30,3 +30,7 @@ msgstr "You can't pay in yet"
 #, elixir-autogen, elixir-format
 msgid "refusal.title.publish"
 msgstr "You can't publish this now"
+
+#, elixir-autogen, elixir-format
+msgid "reason.not_on_researcher_list"
+msgstr "You're not on %{pool}'s researcher list. Ask the pool's manager to add you."
