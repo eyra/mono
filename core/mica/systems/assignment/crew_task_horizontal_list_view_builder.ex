@@ -49,8 +49,10 @@ defmodule Systems.Assignment.CrewTaskHorizontalListViewBuilder do
     Assignment.Public.required_tasks_finished?(assignment, Crew.Public.get_member(crew, user))
   end
 
+  # A task that ended without completion (`unavailable`) is passed too: the participant
+  # can't do anything more with it
   defp task_finished?({_workflow_item, %{status: status}}),
-    do: status in Crew.TaskStatus.finished_states()
+    do: status in Crew.TaskStatus.ended_states()
 
   defp build_steps(work_items, current_index) do
     count = length(work_items)
