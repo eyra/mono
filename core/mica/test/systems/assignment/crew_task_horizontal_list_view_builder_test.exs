@@ -114,6 +114,22 @@ defmodule Systems.Assignment.CrewTaskHorizontalListViewBuilderTest do
     assert {%{id: ^first_id}, _task} = vm.work_item
   end
 
+  test "passes a task that ended without completion (unavailable)", %{
+    user: user,
+    assignment: assignment,
+    first: first,
+    second: %{id: second_id}
+  } do
+    first |> Ecto.Changeset.change(required: false) |> Repo.update!()
+    assignment = Repo.preload(assignment, Assignment.Model.preload_graph(:down), force: true)
+    {:ok, _} = assignment |> tasks(user) |> Enum.at(0) |> Crew.Public.make_task_unavailable()
+
+    vm = view_model(assignment, user)
+
+    assert [%{status: :complete}, %{status: :current}] = vm.steps
+    assert {%{id: ^second_id}, _task} = vm.work_item
+  end
+
   test "no current task after the last one", %{user: user, assignment: assignment} do
     complete_task(assignment, user, 0)
     complete_task(assignment, user, 1)
