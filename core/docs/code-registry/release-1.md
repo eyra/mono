@@ -61,8 +61,11 @@ Two steps; in most cases the first is enough.
 1. **Revert the code.** Redeploy the previous release. No user-facing code reads the new columns, and the trigger keeps filling them underneath, so the old behaviour is back at once.
 2. **If the database must go back too,** stop the application and other writers first, as for the deploy (the Release Manager's runbook), and keep them stopped until the downs are done. Then take the four migrations down one by one with `Ecto.Migrator.down/4`, in reverse order: the checks and indexes first, then the trigger, then the columns. Each down locks its tables until it commits.
 
+   Run it with the M39 release's own `bin/core`, not `current/bin/core`. After step 1, `current` is the previous release, which doesn't contain these four migration files: the command then stops on `Code.LoadError … enoent` before it changes anything. Run it on web-01 as the `next` user, with the environment the deploy's release commands use (`/home/next/etc/release.env`, which the deploy writes on web-01 only). `<M39 release>` is the M39 directory under `/home/next/releases/`.
+
    ```sh
-   bin/core eval '
+   set -a && . /home/next/etc/release.env && set +a
+   /home/next/releases/<M39 release>/bin/core eval '
    Application.load(:mica)
    dir = Application.app_dir(:mica, "priv/repo/migrations")
 
@@ -81,5 +84,6 @@ Two steps; in most cases the first is enough.
    - The command can run again after a partial failure: a migration that is already down prints `already_down` and the next one goes on.
    - The trigger is dropped before the columns: a write between the two would otherwise fail on the missing columns.
    - The backfill's down does nothing, because dropping the columns removes what it wrote.
-   - All four downs were rehearsed on a copy of production-shaped data: up, down, up. That rehearsal ran the earlier `:ok = …` form and the earlier, non-transactional `20261127090300`. The command above (with `already_down`) was checked with `mix run` on a local test database with all nine M39 migrations on 7 Dec: four `ok`, the five later versions kept, then a second run in a fresh VM gave four `already_down`. It has not run as `bin/core eval` in a release.
+   - All four downs were rehearsed on a copy of production-shaped data: up, down, up. That rehearsal ran the earlier `:ok = …` form and the earlier, non-transactional `20261127090300`. The command above (with `already_down`) was checked with `mix run` on a local test database with all nine M39 migrations on 7 Dec: four `ok`, the five later versions kept, then a second run in a fresh VM gave four `already_down`.
+   - On 7 Dec (Next t-0670) the command ran verbatim as `bin/core eval` in a local `MIX_ENV=prod` release built from this branch, against a local database that release had migrated with `Mica.Release.migrate()`: four `ok`, the five later versions kept, the columns gone; a second run gave four `already_down`. With the migration files of `master` (the M38 release) in place of the release's own, it stopped on `Code.LoadError … 20261127090300_constrain_registry_refs.exs … enoent`. Not run on production or its copy.
    - The transactional `20261127090300` was checked with `mix run` on a local test database with all M39 migrations on 7 Dec (Next t-0670). Its up gave the same two validated checks and three valid indexes as the earlier form (`pg_get_constraintdef`, `pg_get_indexdef`). Its down by version removed them and kept the five later versions. Through `Mica.Release.migrate()`, with duplicate tool refs the up failed on the first unique index, and with two storage items on one node on the last; both times neither check nor any index was left and the version was not recorded. With clean data it then migrated.
