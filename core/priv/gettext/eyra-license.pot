@@ -34,3 +34,7 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "reason.not_on_researcher_list"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_pool_manager"
+msgstr ""

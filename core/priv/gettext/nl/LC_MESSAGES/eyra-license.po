@@ -34,3 +34,7 @@ msgstr "Je kunt dit nu niet publiceren"
 #, elixir-autogen, elixir-format
 msgid "reason.not_on_researcher_list"
 msgstr "Je staat niet op de onderzoekerslijst van %{pool}. Vraag de beheerder van de pool om je toe te voegen."
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_pool_manager"
+msgstr "%{pool} heeft geen beheerder die je aan de onderzoekerslijst kan toevoegen. Vraag support via de helpdesk."

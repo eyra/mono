@@ -87,9 +87,13 @@ defmodule Systems.License.Public do
   `:advert_online`, on `%{pool: pool}`, the pool of the advert's submission:
   the advert's own publish, so the Publish license as for `:publish`, and a
   place on that pool's researcher list (`{:not_on_researcher_list, pool}`).
-  A pool without an organisation has no one to keep its list, so no one is on
-  it. Adverts already online stay online: `Advert.Public.validate_open/1`
+  Adverts already online stay online: `Advert.Public.validate_open/1`
   doesn't ask. The grounds are `%{license: License.Model}`.
+
+  A pool without an organisation has no pool manager who could keep its list
+  (`Pool.Public.can_manage?/2`), so no one gets on it: for both `:pay_in`
+  and `:advert_online` it refuses with `{:no_pool_manager, pool}`, whose
+  text points to support instead.
   """
   def check(user, action, target, now \\ DateTime.utc_now())
 
@@ -139,6 +143,7 @@ defmodule Systems.License.Public do
   end
 
   defp pool_reason(nil, _user), do: nil
+  defp pool_reason(%Pool.Model{org_id: nil} = pool, _user), do: {:no_pool_manager, pool}
 
   defp pool_reason(%Pool.Model{} = pool, user) do
     if Pool.Public.researcher?(pool, user), do: nil, else: {:not_on_researcher_list, pool}

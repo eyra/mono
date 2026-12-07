@@ -34,3 +34,7 @@ msgstr "You can't publish this now"
 #, elixir-autogen, elixir-format
 msgid "reason.not_on_researcher_list"
 msgstr "You're not on %{pool}'s researcher list. Ask the pool's manager to add you."
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_pool_manager"
+msgstr "%{pool} has no pool manager who can add you to its researcher list. Ask support through the helpdesk."
