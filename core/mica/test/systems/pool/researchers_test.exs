@@ -359,4 +359,54 @@ defmodule Systems.Pool.ResearchersTest do
       assert [] = Pool.Public.list_researchers(pool)
     end
   end
+
+  describe "researcher?/2 with slug" do
+    setup :put_pool_in_org_of_its_slug
+
+    test "a researcher on the list is one", %{pool: pool, owner: owner, researcher: researcher} do
+      :ok = Pool.Public.add_researcher(pool, researcher, owner)
+
+      assert Pool.Public.researcher?(:citizens, researcher)
+    end
+
+    test "a researcher not on the list isn't one", %{researcher: researcher} do
+      refute Pool.Public.researcher?(:citizens, researcher)
+    end
+
+    test "a pool that doesn't exist has no one on its list", %{researcher: researcher} do
+      refute Pool.Public.researcher?(:unknown_pool, researcher)
+    end
+  end
+
+  describe "get_by_org_slug/1" do
+    setup :put_pool_in_org_of_its_slug
+
+    test "finds the pool with the slug in the organisation with that identifier", %{
+      pool: %{id: pool_id}
+    } do
+      assert %Pool.Model{id: ^pool_id} = Pool.Public.get_by_org_slug(:citizens)
+    end
+
+    test "doesn't find a pool with the slug in an organisation with another identifier" do
+      Factories.insert!(:pool, %{name: "Townsfolk", director: :citizen})
+
+      assert nil == Pool.Public.get_by_org_slug(:townsfolk)
+    end
+
+    test "finds nothing when two pools in the organisation have the slug", %{pool: %{org: org}} do
+      Factories.insert!(:pool, %{name: "CITIZENS", director: :citizen, org_node: org})
+
+      assert nil == Pool.Public.get_by_org_slug(:citizens)
+    end
+  end
+
+  # The pool "Citizens" in the organisation `["citizens"]`, which a slug finds.
+  defp put_pool_in_org_of_its_slug(_context) do
+    org_node = Factories.build(:org_node, %{identifier: ["citizens"]})
+    pool = Factories.insert!(:pool, %{name: "Citizens", director: :citizen, org_node: org_node})
+    owner = Factories.insert!(:creator)
+    Mica.Authorization.assign_role(owner, pool.org, :owner)
+
+    %{pool: pool, owner: owner}
+  end
 end
