@@ -14,6 +14,7 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
   alias Systems.Assignment
   alias Systems.Crew
   alias Systems.Org
+  alias Systems.Pool
   alias Systems.Project
 
   @import "[data-testid='panel-import']"
@@ -21,6 +22,10 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
   setup :login_as_creator
 
   setup %{user: researcher} do
+    # On the Panl pool's researcher list, so the questionnaire template may be chosen
+    pool_manager = Factories.insert!(:admin)
+    :ok = Pool.Public.add_researcher(Pool.Assembly.get_or_create_panl(), researcher, pool_manager)
+
     {:ok, %{project: project}} = Project.Assembly.create("Project", researcher, :empty)
 
     {:ok, %{project_item: %{assignment_id: assignment_id}}} =
