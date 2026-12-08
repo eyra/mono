@@ -68,8 +68,8 @@ defmodule Systems.Project.ItemModel do
   def preload_graph(:storage_endpoint),
     do: [storage_endpoint: Storage.EndpointModel.preload_graph(:down)]
 
-  # The project's storage item is recognised by its name "Data".
-  def data?(%Project.ItemModel{name: "Data", storage_endpoint_id: id}) when not is_nil(id),
+  # Each project node has at most one storage endpoint item.
+  def data?(%Project.ItemModel{storage_endpoint_id: id}) when not is_nil(id),
     do: true
 
   def data?(%Project.ItemModel{}), do: false

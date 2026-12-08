@@ -27,15 +27,22 @@ defmodule Systems.Project.ItemModelTest do
     })
   end
 
-  test "Data item card has no rename or delete" do
+  test "a renamed Data item card keeps its endpoint link and has no rename or delete" do
     creator = Factories.insert!(:creator)
 
     {:ok, %{storage_setup: %{item: item, endpoint: %{id: endpoint_id}}}} =
       Project.Assembly.create("Project", creator, :empty)
 
     expected_path = "/storage/endpoint/#{endpoint_id}/content"
+    item = %{item | name: "Research files"}
 
-    assert %{left_actions: [], right_actions: [], path: ^expected_path} = item_card(item)
+    assert %{
+             type: :data,
+             title: "Research files",
+             left_actions: [],
+             right_actions: [],
+             path: ^expected_path
+           } = item_card(item)
   end
 
   test "Data item card has no icon" do

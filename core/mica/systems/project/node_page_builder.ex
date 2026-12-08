@@ -74,7 +74,7 @@ defmodule Systems.Project.NodePageBuilder do
          %{fabric: fabric, node: node} = _assigns
        ) do
     case Enum.find(node.items, &Project.ItemModel.data?/1) do
-      %{storage_endpoint: %{id: endpoint_id}} ->
+      %{storage_endpoint_id: endpoint_id} ->
         %{
           id: :data,
           ready: true,

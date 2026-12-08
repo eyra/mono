@@ -17,7 +17,14 @@ defmodule MicaSaas.Systems.Project.NodePageTest do
     %{node: project.root, item: item, endpoint: endpoint}
   end
 
-  test "Data segment links to the storage endpoint", %{conn: conn, node: node, endpoint: endpoint} do
+  test "Data segment links to the renamed storage item's endpoint", %{
+    conn: conn,
+    node: node,
+    item: item,
+    endpoint: endpoint
+  } do
+    item |> Ecto.Changeset.change(name: "Research files") |> Repo.update!()
+
     {:ok, view, _html} = live(conn, ~m"/project/node/#{node.id}")
 
     assert has_element?(view, ~s(a[href="/storage/endpoint/#{endpoint.id}/content"]), "Data")
