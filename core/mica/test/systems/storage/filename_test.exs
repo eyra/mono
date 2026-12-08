@@ -73,6 +73,16 @@ defmodule Systems.Storage.FilenameTest do
     test "rejects a control character in any part" do
       refute Filename.valid_identifier?([[:assignment, 1], [:participant, "p\n"], [:key, "k"]])
     end
+
+    test "rejects = in a task or source, which would let it pose as another part" do
+      refute Filename.valid_identifier?([[:task, "1_participant=victim"], [:key, "k"]])
+      refute Filename.valid_identifier?([[:source, "g_key=k"], [:key, "k"]])
+    end
+
+    test "accepts = in the key, the last part" do
+      assert Filename.valid_identifier?([[:task, "1"], [:key, "k?x=1"]])
+      assert Filename.valid_identifier?([["key", "k?x=1"]])
+    end
   end
 
   describe "url_segment/1" do

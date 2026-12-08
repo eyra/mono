@@ -3,22 +3,33 @@ defmodule Systems.Storage.Donations do
   Reads the participant, key, session and tool from the name of a stored
   donation (`Storage.Filename.generate/1`, e.g.
   `assignment=5_task=9_participant=p1_source=cogflex_key=run1/summary.json`),
-  and groups donations per participant. Next sets every part except the key,
-  which the tool chooses; so the key is read last and never searched for the
-  other parts.
+  and groups donations per participant.
+
+  The name is read as `generate/1` writes it: `name=value` fields joined by `_`,
+  the key last. Only the key may contain `=` (`Storage.Filename.valid_identifier?/1`),
+  so the key starts at the first `_key=`, and every `_` followed by `name=` before
+  it starts a field. A name with a field that holds `=`, or with a field twice,
+  was not written that way and has no participant or tool: a task or source can't
+  pose as another participant.
   """
 
-  @participant ~r/(?:\A|_)participant=([A-Za-z0-9_-]+?)(?=_source=|\z)/
-  @source ~r/(?:\A|_)source=(.+)\z/
-  @task ~r/(?:\A|_)task=(.+?)(?=_participant=|_source=|\z)/
+  @field ~r/\A([a-z]+)=([^=]*)\z/
+  @field_start ~r/_(?=[a-z]+=)/
+  # The ids Next gives participants: public ids, affiliate ids and "preview".
+  @participant_id ~r/\A[A-Za-z0-9_-]+\z/
 
-  def participant(path) when is_binary(path), do: capture(@participant, identifiers(path))
+  def participant(path) when is_binary(path) do
+    with {:ok, %{"participant" => participant}} <- fields(path),
+         true <- Regex.match?(@participant_id, participant) do
+      participant
+    else
+      _ -> nil
+    end
+  end
 
   def key(path) when is_binary(path) do
-    case String.split(path, "_key=", parts: 2) do
-      [_identifiers, key] -> String.replace_suffix(key, ".json", "")
-      [_] -> key_at_start(path)
-    end
+    {_identifiers, key} = split_key(path)
+    key
   end
 
   @doc """
@@ -38,8 +49,10 @@ defmodule Systems.Storage.Donations do
   end
 
   def tool(path) when is_binary(path) do
-    identifiers = identifiers(path)
-    capture(@source, identifiers) || capture(@task, identifiers)
+    case fields(path) do
+      {:ok, fields} -> fields["source"] || fields["task"]
+      :error -> nil
+    end
   end
 
   @doc "Files per participant, sorted on participant; files without one come last."
@@ -74,21 +87,37 @@ defmodule Systems.Storage.Donations do
     |> Enum.max(DateTime, fn -> nil end)
   end
 
-  # Everything before the key, without the extension.
-  defp identifiers(path) do
-    case String.split(path, "_key=", parts: 2) do
-      [identifiers, _key] -> identifiers
-      [_] -> if key_at_start(path), do: "", else: String.replace_suffix(path, ".json", "")
+  # The fields before the key, by name.
+  defp fields(path) do
+    case split_key(path) do
+      {"", _key} -> {:ok, %{}}
+      {identifiers, _key} -> identifiers |> String.split(@field_start) |> to_fields(%{})
     end
   end
 
-  defp key_at_start("key=" <> key), do: String.replace_suffix(key, ".json", "")
-  defp key_at_start(_path), do: nil
+  defp to_fields([], fields), do: {:ok, fields}
 
-  defp capture(regex, identifiers) do
-    case Regex.run(regex, identifiers, capture: :all_but_first) do
-      [value] -> value
-      nil -> nil
+  defp to_fields([part | rest], fields) do
+    case Regex.run(@field, part, capture: :all_but_first) do
+      [name, value] when not is_map_key(fields, name) ->
+        to_fields(rest, Map.put(fields, name, value))
+
+      _ ->
+        :error
+    end
+  end
+
+  # The identifiers and the key, without the extension; the key is nil without one.
+  defp split_key(path) do
+    case String.replace_suffix(path, ".json", "") do
+      "key=" <> key ->
+        {"", key}
+
+      name ->
+        case String.split(name, "_key=", parts: 2) do
+          [identifiers, key] -> {identifiers, key}
+          [identifiers] -> {identifiers, nil}
+        end
     end
   end
 end

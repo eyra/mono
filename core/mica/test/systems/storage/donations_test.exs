@@ -2,6 +2,7 @@ defmodule Systems.Storage.DonationsTest do
   use ExUnit.Case, async: true
 
   alias Systems.Storage.Donations
+  alias Systems.Storage.Filename
 
   @path "assignment=5_task=9_participant=ab_c_source=cogflex_key=run1/cogflex/practice2/0.json"
 
@@ -24,6 +25,35 @@ defmodule Systems.Storage.DonationsTest do
 
     test "is nil without a participant" do
       assert Donations.participant("assignment=5_task=9_key=run1/summary.json") == nil
+    end
+
+    test "does not take a participant from a task that names one" do
+      # task "1_participant=victim_source=x", donated by participant "attacker"
+      path =
+        "assignment=5_task=1_participant=victim_source=x_participant=attacker_source=g_key=k.json"
+
+      assert Donations.participant(path) == nil
+    end
+
+    test "does not take a participant from a task without a participant of its own" do
+      assert Donations.participant("assignment=5_task=1=_participant=victim_key=k.json") == nil
+    end
+
+    test "is nil for a participant id Next doesn't give" do
+      assert Donations.participant("assignment=5_participant=../x_key=k.json") == nil
+    end
+
+    test "reads back what the donate API and the crew page write" do
+      feldspar = [[:assignment, 5], [:task, "9"], [:participant, "p_1"], [:source, "a_b"]]
+      crew_page = [[:assignment, 5], [:participant, "p_1"], [:task, "9"], [:source, "a_b"]]
+
+      for identifier <- [feldspar, crew_page] do
+        path = Filename.generate(identifier ++ [[:key, "run1/x_participant=q_key=y"]])
+
+        assert Donations.participant(path) == "p_1"
+        assert Donations.tool(path) == "a_b"
+        assert Donations.key(path) == "run1/x_participant=q_key=y"
+      end
     end
   end
 
@@ -71,6 +101,10 @@ defmodule Systems.Storage.DonationsTest do
 
     test "is nil without source and task" do
       assert Donations.tool("participant=p1_key=run1/summary.json") == nil
+    end
+
+    test "is nil when a part holds =" do
+      assert Donations.tool("assignment=5_task=1=2_key=k.json") == nil
     end
   end
 
