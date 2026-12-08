@@ -263,7 +263,6 @@ defmodule Systems.Account.PeopleEditorComponent do
 
   defp build_search_result_item(user, false, target) do
     %{
-      id: user.id,
       photo_url: ImageHelpers.get_photo_url(nil),
       name: nil,
       email: user.email,
@@ -287,7 +286,7 @@ defmodule Systems.Account.PeopleEditorComponent do
           <div class="py-3 px-6 border-2 border-grey4 rounded overflow-y-scroll max-h-[40vh]">
             <table class="w-full">
               <%= for people_item <- @people_items do %>
-                <.live_component module={UserListItem} id={"person-#{people_item.email}"} people_item={people_item} />
+                <UserListItem.row item={people_item} />
               <% end %>
             </table>
           </div>
@@ -312,14 +311,14 @@ defmodule Systems.Account.PeopleEditorComponent do
             <.spacing value="S" />
             <div class="py-3 px-6 border-2 border-grey4 rounded">
               <table class="w-full">
-                <.live_component module={UserListItem} id={"search-#{@user_item.id}"} user_item={@user_item} />
+                <UserListItem.row item={@user_item} />
               </table>
             </div>
           <% end %>
 
           <%= if @message do %>
             <.spacing value="S" />
-            <div class="py-3 px-6 border-2 border-grey4 rounded">
+            <div class="py-3 px-6 border-2 border-grey4 rounded" data-testid="people-search-message">
               <div class="h-12 flex flex-col justify-center">
                 <Text.body_medium><%= @message %></Text.body_medium>
               </div>
