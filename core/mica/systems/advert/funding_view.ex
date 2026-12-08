@@ -281,7 +281,7 @@ defmodule Systems.Advert.FundingView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2><%= dgettext("eyra-advert", "funding.title") %></Text.title2>
         <Text.body><%= dgettext("eyra-advert", "funding.description", amount: @shortage_label, count: @open_spot_count) %></Text.body>
@@ -307,7 +307,7 @@ defmodule Systems.Advert.FundingView do
             <.number_input form={form} field={:reward_value} label_text={@reward_label} />
           </div>
         </.form>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

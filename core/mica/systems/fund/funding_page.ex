@@ -294,7 +294,7 @@ defmodule Systems.Fund.FundingPage do
     ~H"""
     <.live_workspace title={dgettext("eyra-fund", "funding.title")} menus={@menus} modal={@modal} socket={@socket}>
       <Margin.y id={:page_top} />
-      <Area.content>
+      <Area.page>
         <Text.title1>
           <%= dgettext("eyra-fund", "funding.funds.title") %>
           <span class="text-primary"><%= Enum.count(@squares) %></span>
@@ -327,7 +327,7 @@ defmodule Systems.Fund.FundingPage do
             <.list items={@advert_items} />
           </div>
         <% end %>
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end

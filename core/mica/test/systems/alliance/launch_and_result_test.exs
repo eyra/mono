@@ -10,6 +10,7 @@ defmodule Systems.Alliance.LaunchAndResultTest do
   alias Systems.Alliance
   alias Systems.Assignment
   alias Systems.Crew
+  alias Systems.Fund
 
   @issuer "https://next.example.org"
   @return_url "https://next.example.org/alliance/return"
@@ -586,6 +587,117 @@ defmodule Systems.Alliance.LaunchAndResultTest do
 
       assert Repo.aggregate(Alliance.LaunchModel, :count) == 0
       assert Repo.aggregate(Alliance.ResultModel, :count) == 0
+    end
+  end
+
+  # The Alliance's task becomes optional, next to a required task of another tool
+  defp make_alliance_task_optional(%{assignment: %{workflow: %{items: [item]} = workflow}}) do
+    item |> Ecto.Changeset.change(required: false) |> Repo.update!()
+    tool = Assignment.Factories.create_tool(Factories.insert!(:auth_node))
+    tool_ref = Assignment.Factories.create_tool_ref(tool)
+    Assignment.Factories.create_workflow_item(workflow, tool_ref, "Other task", 1)
+  end
+
+  defp record_unavailable(ctx) do
+    token = result_token(ctx.host_key, launch!(ctx), %{"status" => "unavailable"})
+    {:ok, _} = Alliance.Public.record_result(token, @issuer)
+  end
+
+  defp participants(%{assignment: %{crew: crew}}), do: Crew.Public.count_participants(crew)
+
+  describe "an unavailable result for a required task" do
+    test "opens the participant's spot for someone else", ctx do
+      assert participants(ctx) == 1
+
+      record_unavailable(ctx)
+
+      assert participants(ctx) == 0
+    end
+
+    test "returns the reward reserved for the participant to the fund", ctx do
+      %{assignment: %{info: info, fund_id: fund_id}, user: user} = ctx
+      info |> Ecto.Changeset.change(subject_reward: 100) |> Repo.update!()
+
+      assignment =
+        Assignment.Public.get!(ctx.assignment.id, Assignment.Model.preload_graph(:down))
+
+      Assignment.Public.add_participant!(assignment, user)
+      reward_key = Assignment.Private.reward_idempotence_key(assignment, user)
+      available = Fund.Model.amount_available(Fund.Public.get!(fund_id))
+
+      record_unavailable(ctx)
+
+      refute Fund.Public.reward_has_outstanding_deposit?(reward_key)
+      assert Fund.Model.amount_available(Fund.Public.get!(fund_id)) == available + 100
+    end
+
+    test "leaves the task ended, also after the participant joins again", ctx do
+      record_unavailable(ctx)
+
+      Assignment.Public.reset_member(ctx.assignment, ctx.user)
+
+      assert task_status(ctx.task) == :unavailable
+
+      assert {:error, :task_ended} =
+               Alliance.Public.launch(ctx.tool, Repo.reload!(ctx.task), ctx.user, @context)
+    end
+
+    test "gives the participant the status unavailable", ctx do
+      record_unavailable(ctx)
+
+      assert Assignment.Public.status(ctx.assignment, ctx.user) == :unavailable
+    end
+  end
+
+  describe "an unavailable result for an optional task" do
+    setup ctx do
+      make_alliance_task_optional(ctx)
+      :ok
+    end
+
+    test "keeps the participant's spot", ctx do
+      record_unavailable(ctx)
+
+      assert participants(ctx) == 1
+    end
+
+    test "doesn't decide the participant's status", ctx do
+      record_unavailable(ctx)
+
+      assert Assignment.Public.status(ctx.assignment, ctx.user) != :unavailable
+    end
+  end
+
+  describe "I'm done (Assignment.Public.complete_participation/2)" do
+    test "doesn't complete the participation while the Alliance's task has no result", ctx do
+      assert {:error, :signed_result_required} =
+               Assignment.Public.complete_participation(ctx.assignment, ctx.user)
+
+      refute match?(
+               %{completed_at: %NaiveDateTime{}},
+               Assignment.Public.get_participation(ctx.assignment, ctx.user)
+             )
+    end
+
+    test "doesn't complete the participation after an unavailable result", ctx do
+      record_unavailable(ctx)
+
+      assert {:error, :signed_result_required} =
+               Assignment.Public.complete_participation(ctx.assignment, ctx.user)
+    end
+
+    test "completes the participation once the Alliance's completed result is in", ctx do
+      {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, launch!(ctx)), @issuer)
+
+      assert {:ok, %{completed_at: %NaiveDateTime{}}} =
+               Assignment.Public.complete_participation(ctx.assignment, ctx.user)
+    end
+
+    test "completes the participation with an optional Alliance task left open", ctx do
+      make_alliance_task_optional(ctx)
+
+      assert {:ok, %{completed_at: %NaiveDateTime{}}} =
+               Assignment.Public.complete_participation(ctx.assignment, ctx.user)
     end
   end
 end

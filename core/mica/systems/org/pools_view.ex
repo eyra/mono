@@ -34,7 +34,7 @@ defmodule Systems.Org.PoolsView do
   def render(assigns) do
     ~H"""
     <div data-testid="org-pools-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2>
           <%= dgettext("eyra-org", "pools.title") %> <span class="text-primary"><%= @vm.pool_count %></span>
@@ -48,7 +48,7 @@ defmodule Systems.Org.PoolsView do
             </div>
           <% end %>
         </Grid.dynamic>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

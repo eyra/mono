@@ -1,7 +1,7 @@
 defmodule NextWeb.Features.ProbeCreateTest do
   @moduledoc """
-  Feature test for creating a Cognitive screening (Probe) project item,
-  which is behind the `:probe` feature flag.
+  Feature tests for creating a Cognitive screening (Probe) project item,
+  which is behind the `:probe` feature flag, and for its workflow.
   """
   use NextWeb.FeatureCase
   use Mica.FeatureFlags.Test
@@ -30,6 +30,28 @@ defmodule NextWeb.Features.ProbeCreateTest do
     |> open_create_item_dialog()
     |> assert_has(Query.css("[data-testid='selector-item-data_donation']"))
     |> refute_has(Query.css(@probe_selector))
+  end
+
+  # The platform (group) field applies to data donation, not to cognitive tasks.
+  @tag :feature
+  feature "a cognitive task in a Cognitive screening workflow has no platform field",
+          %{session: session} do
+    set_feature_flag(:probe, true)
+
+    session
+    |> open_create_item_dialog()
+    |> click(Query.css(@probe_selector))
+    |> click(Query.css("[data-testid='create-item-button']"))
+    |> assert_has(Query.css(@card_selector, count: 1))
+    |> click(Query.css(@card_selector))
+    |> assert_has(Query.css("[data-tab-fit]"))
+    |> click_tab("assignment-tab-workflow")
+    |> assert_has(Query.css("[data-testid='add-library-item-cognitive_tool']"))
+    |> click(Query.css("[data-testid='add-library-item-cognitive_tool']"))
+    |> assert_has(Query.css(".cell-expand-button"))
+    |> click(Query.css(".cell-expand-button"))
+    |> assert_has(Query.css("form[id$='_item_form']"))
+    |> refute_has(Query.css("[data-testid$='_item_form_group']"))
   end
 
   defp open_create_item_dialog(session) do

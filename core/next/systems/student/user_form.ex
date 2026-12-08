@@ -157,7 +157,7 @@ defmodule Next.Systems.Student.UserForm do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
       <Area.form>
         <Text.title2><%= dgettext("eyra-ui", "tabbar.item.student") %></Text.title2>
@@ -167,7 +167,7 @@ defmodule Next.Systems.Student.UserForm do
         <.spacing value="S" />
         <.child name={:study_program_codes} fabric={@fabric} />
       </Area.form>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

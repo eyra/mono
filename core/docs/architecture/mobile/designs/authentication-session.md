@@ -123,9 +123,9 @@ in the web flow.
 | Status | Body | Meaning |
 | --- | --- | --- |
 | `200` | `{"next": "code"}` | A code was emailed; show the code step. Same answer for known and unknown emails. |
-| `200` | `{"next": "identity_provider", "provider": "google", "url": "/auth/google?login_hint=…"}` | The account signs in with an identity provider (`google`, `surfconext`). Continue in the sign-in sheet with `provider` (see [Identity providers in the sign-in sheet](#identity-providers-in-the-sign-in-sheet)); `url` is the web flow's start, for app versions that open it in a WebView. |
+| `200` | `{"next": "identity_provider", "provider": "google", "url": "/auth/google?login_hint=…"}` | The account signs in with an identity provider (`google`, `surfconext`, `centerdata`). Continue in the sign-in sheet with `provider` (see [Identity providers in the sign-in sheet](#identity-providers-in-the-sign-in-sheet)); `url` is the web flow's start, for app versions that open it in a WebView. |
 | `422` | `{"error": "invalid_email"}` | Not an email address. |
-| `422` | `{"error": "unsupported_account"}` | The account signs in only through a panel provider (Centerdata), never by email. |
+| `422` | `{"error": "unsupported_account"}` | The account signs in only through an identity provider this call doesn't continue to (such as Apple, where a SaaS configures it), never by email. |
 | `429` | `{"error": "rate_limited"}` | Too many codes requested for this email. |
 
 ### Verify the code

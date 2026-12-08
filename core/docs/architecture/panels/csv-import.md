@@ -29,7 +29,7 @@ Rejected files (whole import fails):
 
 ## User and Participant record semantics
 
-- **User record** (one per panel and `sub`): identified by the panel and `sub`. Either CSV import or sign-in through the panel may **create** this record. **Only sign-in through the panel updates it**: the email becomes `<name>+<sub>@<domain>` from the ID token's email, since members may share one. If that address is already held by an account other than the one Next found by this `sub`, the sign-in is refused and the accounts are never linked (contract §2). CSV import never touches an existing User record's fields.
+- **User record** (one per panel and `sub`): identified by the panel and `sub`. Either CSV import or sign-in through the panel may **create** this record. **Only sign-in through the panel updates it**: the email becomes `<name>+<sub>@<domain>` from the ID token's email, since members may share one, and follows that email when the panel changes it. If that address is already held by an account other than the one Next found by this `sub`, the sign-in is refused and the accounts are never linked (contract §2). CSV import never touches an existing User record's fields.
 - **Participant record** (one per user-per-assignment): membership row. Holds `user_id`, `assignment_id`, `label`, status. CSV import creates, updates (`label`), deactivates (expires) and reactivates these, subject to the started-protection rule; it never deletes one.
 
 The Crew model that Next uses internally to manage assignment membership is not exposed to operators — they only see "participants".
@@ -44,6 +44,6 @@ If a CSV omits a started participant, Next keeps them; the operator sees this in
 
 RFC 4180 CSV, UTF-8 (with optional BOM tolerated), header row required, column order arbitrary, both LF and CRLF accepted on import.
 
-## Auditing
+## No import history
 
-Each import records who imported, when, file hash, the computed diff, and the actual applied diff (post-commit). Operators can review past imports per assignment.
+An import is not recorded: Next keeps no history or audit trail of imports, and doesn't store the file. The operator sees what an import did in the result summary right after it; the participants it leaves behind are the record.

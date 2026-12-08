@@ -242,11 +242,11 @@ defmodule Systems.Feldspar.ToolView do
           class={"w-full h-full flex-col items-center gap-8 py-8 #{if @started and @initialized, do: "hidden", else: "flex"}"}
         >
           <div :if={@vm.recovery} class="w-full" data-testid="feldspar-recovery">
-            <Area.content>
+            <Area.page>
               <div class="mx-auto max-w-4xl">
                 <NextAction.View.highlight {@vm.recovery} />
               </div>
-            </Area.content>
+            </Area.page>
           </div>
           <div :if={@vm.autostart?} class="w-full flex-1 flex flex-col items-center justify-center" data-testid="feldspar-autostart">
             <Spinner.static size="w-8 h-8" color="primary" />

@@ -81,7 +81,7 @@ defmodule Next.Systems.Account.NativeSigninController do
           {:error, :rate_limited} -> error(conn, :too_many_requests, "rate_limited")
         end
 
-      provider when provider in [:google, :surfconext] ->
+      provider when provider in [:google, :surfconext, :centerdata] ->
         respond(conn, %{
           next: "identity_provider",
           provider: provider,
