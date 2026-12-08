@@ -103,4 +103,47 @@ defmodule MicaSaas.Systems.Test.ModalToolbarTest do
       assert html =~ "Custom Button"
     end
   end
+
+  describe "toolbar button clicks from the client" do
+    setup %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/test/routed/with_modal")
+
+      buttons = [
+        %{
+          action: %{type: :send, event: "custom_event"},
+          face: %{type: :plain, label: "Custom Button", icon: :forward}
+        }
+      ]
+
+      event = %LiveNest.Event{
+        name: :update_modal_buttons,
+        source: {self(), "test_source"},
+        payload: %{buttons: buttons}
+      }
+
+      send(view.pid, {:live_nest_event, event})
+      assert render(view) =~ "Custom Button"
+
+      {:ok, view: view}
+    end
+
+    test "forwards the event of the clicked button", %{view: view} do
+      view |> element("[phx-value-item='custom_event']") |> render_click()
+
+      assert_receive {:toolbar_action, :custom_event}
+    end
+
+    test "ignores unknown and malformed events without creating atoms", %{view: view} do
+      unknown = "toolbar_probe_#{System.unique_integer([:positive])}"
+      too_long = String.duplicate("toolbar_probe_", 20)
+
+      for value <- [unknown, too_long, 1, %{"event" => "custom_event"}, ["custom_event"], nil] do
+        view |> element("[phx-value-item='custom_event']") |> render_click(%{"item" => value})
+      end
+
+      refute_receive {:toolbar_action, _}
+      assert render(view) =~ "Custom Button"
+      assert_raise ArgumentError, fn -> String.to_existing_atom(unknown) end
+    end
+  end
 end

@@ -54,9 +54,14 @@ defmodule Frameworks.Pixel.Toolbar do
   end
 
   @impl true
-  def handle_event("button_click", %{"item" => action}, socket) do
-    socket = publish_event(socket, {:toolbar_action, %{action: String.to_atom(action)}})
-    {:noreply, socket}
+  def handle_event("button_click", %{"item" => client_event}, socket) do
+    case find_action(socket, client_event) do
+      {:ok, action} ->
+        {:noreply, publish_event(socket, {:toolbar_action, %{action: action}})}
+
+      :error ->
+        {:noreply, socket}
+    end
   end
 
   @impl true
@@ -64,6 +69,21 @@ defmodule Frameworks.Pixel.Toolbar do
     socket = publish_event(socket, {:close, %{modal_id: element_id}})
     {:noreply, socket}
   end
+
+  # The client value is untrusted: match it against the events of the rendered
+  # buttons instead of converting it, and ignore anything unknown.
+  defp find_action(%{assigns: %{buttons: buttons}}, client_event) when is_binary(client_event) do
+    case Enum.find(buttons, &("#{&1.action.event}" == client_event)) do
+      nil -> :error
+      %{action: %{event: event}} -> {:ok, to_action(event)}
+    end
+  end
+
+  defp find_action(_socket, _client_event), do: :error
+
+  # Only converts the server's own button events, so the atoms are bounded by the code.
+  defp to_action(event) when is_atom(event), do: event
+  defp to_action(event) when is_binary(event), do: String.to_atom(event)
 
   @impl true
   def render(assigns) do
