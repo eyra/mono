@@ -18,7 +18,7 @@ defmodule Systems.Storage.EndpointContentPage do
 
   @impl true
   def mount(%{"id" => id} = params, _session, socket) do
-    initial_tab = Map.get(params, "tab")
+    initial_tab = Map.get(params, "tab", "participants_view")
     tabbar_id = "storage_content/#{id}"
 
     {
@@ -28,11 +28,18 @@ defmodule Systems.Storage.EndpointContentPage do
     }
   end
 
+  # The endpoint changed (a donation arrived, or Empty): both tabs list the files again.
   def handle_view_model_updated(%{assigns: %{vm: vm}} = socket) do
-    case Enum.find(vm.tabs, &(&1.id == :data_view)) do
-      nil -> nil
-      tab -> Fabric.send_event(tab.child.ref, %{name: "update_files", payload: %{}})
-    end
+    Enum.each(vm.tabs, fn
+      %{id: :data_view, child: child} ->
+        Fabric.send_event(child.ref, %{name: "update_files", payload: %{}})
+
+      %{id: :participants_view, child: child} ->
+        Fabric.send_event(child.ref, %{name: "start_loading", payload: %{}})
+
+      _ ->
+        :ok
+    end)
 
     socket
   end

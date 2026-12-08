@@ -6,18 +6,11 @@ defmodule Systems.Alliance.CallbackPage do
 
   alias Frameworks.Pixel.Text
   alias Frameworks.Pixel.Button
-  alias Frameworks.Concept.Directable
 
   alias Systems.{
     Assignment,
     Alliance
   }
-
-  @impl true
-  def get_authorization_context(%{"id" => id}, _session, %{assigns: %{current_user: user}}) do
-    tool = Alliance.Public.get_tool!(id)
-    Directable.director(tool).authorization_context(tool, user)
-  end
 
   @impl true
   def get_model(%{"id" => id}, _session, _socket) do
@@ -34,14 +27,23 @@ defmodule Systems.Alliance.CallbackPage do
     }
   end
 
+  # A task at an Alliance comes back through `/alliance/return` with a signed result: this
+  # page of the plain questionnaire link can't complete it and shows the assignment instead
   defp activate_participant_task(
          %{assigns: %{vm: %{state: :participant}, model: model, current_user: user}} = socket
        ) do
-    Assignment.Public.complete_task(model, user)
-    socket
+    case Assignment.Public.complete_task(model, user) do
+      {:error, :signed_result_required} -> to_assignment(socket, model)
+      _ -> socket
+    end
   end
 
   defp activate_participant_task(socket), do: socket
+
+  defp to_assignment(socket, tool) do
+    %Assignment.Model{id: id} = Assignment.Public.get_by_tool(tool)
+    push_navigate(socket, to: ~m"/assignment/#{id}")
+  end
 
   @impl true
   def handle_event(
@@ -60,10 +62,12 @@ defmodule Systems.Alliance.CallbackPage do
   def render(assigns) do
     ~H"""
     <.live_workspace title={@vm.hero_title} menus={@menus} modal={@modal} socket={@socket}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
-        <Text.title1><%= @vm.title %></Text.title1>
-        <.spacing value="M" />
+        <%= if @vm.title do %>
+          <Text.title1><%= @vm.title %></Text.title1>
+          <.spacing value="M" />
+        <% end %>
         <%= if @vm.state == :expired do %>
           <div>
             <Text.title3><%= dgettext("eyra-crew", "task.expired.subtitle") %></Text.title3>
@@ -92,7 +96,7 @@ defmodule Systems.Alliance.CallbackPage do
 
         <.spacing value="L" />
         <Button.primary_live_view label={@vm.call_to_action.label} event="call-to-action" />
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end

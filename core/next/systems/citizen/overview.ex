@@ -174,7 +174,7 @@ defmodule Next.Systems.Citizen.Overview do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
       <%= if Enum.empty?(@citizens) do %>
         <.empty
@@ -201,7 +201,7 @@ defmodule Next.Systems.Citizen.Overview do
           <.list items={@filtered_citizen_items} />
         </div>
       <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

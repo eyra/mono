@@ -12,7 +12,10 @@ defmodule MicaSaas.Systems.Fund.PayInRequestFormTest do
   alias Mica.Factories
   alias Mica.Repo
   alias Systems.Assignment
+  alias Systems.License
+  alias Systems.Org
   alias Systems.Payment.ProviderMock
+  alias Systems.Pool
   alias Systems.Project
 
   setup :set_mox_global
@@ -30,6 +33,7 @@ defmodule MicaSaas.Systems.Fund.PayInRequestFormTest do
     ensure_currency_ledger(:EUR)
 
     researcher = Factories.insert!(:creator, %{merchant_uid: "m_pay_in_form"})
+    give_grounds(researcher)
     {:ok, conn: conn, user: _} = login(researcher, %{conn: conn})
 
     {:ok, %{project: project}} = Project.Assembly.create("Project", researcher, :empty)
@@ -73,6 +77,18 @@ defmodule MicaSaas.Systems.Fund.PayInRequestFormTest do
 
     assert {:error, {:redirect, %{to: "/payment/local/tx_retry"}}} =
              view |> form(@confirm_form, pay_in_request: @request) |> render_submit()
+  end
+
+  # A member of a research institute with the Pay-in license, so the pay-in
+  # check (`License.Public.check/4`) lets the pay-in go ahead, and on the Panl
+  # pool's researcher list, so they may create the questionnaire.
+  defp give_grounds(researcher) do
+    admin = Factories.insert!(:admin, %{email: "admin1@example.org"})
+    institute = Factories.insert!(:org_node, %{identifier: ["pay_in_form_institute"]})
+    {:ok, institute} = Org.Public.mark_research_institute(institute, true, admin)
+    :ok = Org.Public.add_member(institute, researcher, admin)
+    {:ok, _} = License.Public.grant(researcher, :pay_in, Date.add(Date.utc_today(), 30), admin)
+    :ok = Pool.Public.add_researcher(Pool.Assembly.get_or_create_panl(), researcher, admin)
   end
 
   # `updated_at` has second precision. Backdating it makes the first

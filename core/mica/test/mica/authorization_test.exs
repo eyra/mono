@@ -152,13 +152,13 @@ defmodule AuthorizationTest do
   end
 
   test "can_access?/3 fail for entity == nil" do
-    assert Authorization.can_access?(%User{id: 1}, nil, Systems.Alliance.CallbackPage) == false
+    assert Authorization.can_access?(%User{id: 1}, nil, Systems.Assignment.ContentPage) == false
   end
 
   test "can_access?/3 fail for entity without roles" do
     {:ok, node_id} = Authorization.create_node()
 
-    assert Authorization.can_access?(%User{id: 1}, node_id, Systems.Alliance.CallbackPage) ==
+    assert Authorization.can_access?(%User{id: 1}, node_id, Systems.Assignment.ContentPage) ==
              false
   end
 
@@ -166,7 +166,7 @@ defmodule AuthorizationTest do
     principal = %User{id: 1}
     {:ok, node_id} = Authorization.create_node()
     Authorization.assign_role(principal, node_id, :owner)
-    assert Authorization.can_access?(principal, node_id, Systems.Alliance.CallbackPage) == true
+    assert Authorization.can_access?(principal, node_id, Systems.Assignment.ContentPage) == true
   end
 
   test "link/1 succeeds tuple with parent/child" do

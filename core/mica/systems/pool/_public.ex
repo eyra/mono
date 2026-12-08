@@ -163,6 +163,194 @@ defmodule Systems.Pool.Public do
 
   def can_manage?(_, _), do: false
 
+  # Researcher list
+
+  @doc """
+  The researchers on the pool's researcher list, oldest first, each as
+  `%{user: user, invited_by: user | nil, invited_at: naive_datetime}`. Both
+  users come with their profile. `invited_by` is nil when no one is recorded,
+  for instance when the inviting account was deleted.
+  """
+  def list_researchers(%Pool.Model{id: pool_id, auth_node_id: auth_node_id}) do
+    rows =
+      from(ra in researcher_role_query(auth_node_id),
+        join: u in Account.User,
+        on: u.id == ra.principal_id,
+        left_join: r in Pool.ResearcherModel,
+        on: r.pool_id == ^pool_id and r.user_id == u.id and is_nil(r.removed_at),
+        left_join: i in Account.User,
+        on: i.id == r.invited_by_id,
+        order_by: [asc: ra.inserted_at, asc: u.id],
+        select: %{user: u, invited_by: i, invited_at: ra.inserted_at}
+      )
+      |> Repo.all()
+
+    profiles_by_id =
+      rows
+      |> Enum.flat_map(&[&1.user, &1.invited_by])
+      |> Enum.reject(&is_nil/1)
+      |> Repo.preload(:profile)
+      |> Map.new(&{&1.id, &1.profile})
+
+    Enum.map(rows, fn %{user: user, invited_by: invited_by} = row ->
+      %{
+        row
+        | user: with_profile(user, profiles_by_id),
+          invited_by: with_profile(invited_by, profiles_by_id)
+      }
+    end)
+  end
+
+  defp with_profile(nil, _profiles_by_id), do: nil
+
+  defp with_profile(%Account.User{id: id} = user, profiles_by_id),
+    do: %{user | profile: Map.get(profiles_by_id, id)}
+
+  @doc """
+  Whether `user` is on the pool's researcher list: the `:beneficiary` role on the
+  pool's own auth node. Managing the pool or a role elsewhere doesn't count.
+  The pool can also be given by slug, found with `get_by_org_slug/1`; a pool
+  that isn't found, also an archived one or one in an archived organisation,
+  has no one on its list.
+  """
+  def researcher?(%Pool.Model{auth_node_id: auth_node_id}, %Account.User{id: user_id}) do
+    from(ra in researcher_role_query(auth_node_id), where: ra.principal_id == ^user_id)
+    |> Repo.exists?()
+  end
+
+  def researcher?(pool_slug, %Account.User{} = user) when is_atom(pool_slug) do
+    if pool = get_by_org_slug(pool_slug) do
+      researcher?(pool, user)
+    else
+      false
+    end
+  end
+
+  @doc """
+  Puts `user` on the pool's researcher list, records that `invited_by` invited
+  them and gives them the `Pool.NextActions.CreateStudies` To-do. Dispatches
+  `{:pool, :researchers_updated}`.
+
+  Returns `{:error, :forbidden}` when `invited_by` can't manage the pool and
+  `{:error, :participant_account}` when `user` isn't a researcher account. A user
+  already on the list stays on it unchanged.
+  """
+  def add_researcher(%Pool.Model{} = pool, %Account.User{} = user, %Account.User{} = invited_by) do
+    cond do
+      not can_manage?(pool, invited_by) -> {:error, :forbidden}
+      not researcher_account?(user) -> {:error, :participant_account}
+      true -> insert_researcher(pool, user, invited_by)
+    end
+  end
+
+  @doc """
+  Whether `user` is a researcher account, the only kind of account that can be
+  put on a pool's researcher list.
+  """
+  def researcher_account?(%Account.User{creator: true}), do: true
+  def researcher_account?(_), do: false
+
+  defp insert_researcher(%Pool.Model{id: pool_id} = pool, user, invited_by) do
+    Multi.new()
+    |> Multi.run(:role, fn _, _ -> insert_researcher_role(pool, user) end)
+    |> Multi.update_all(:stale_researcher, current_researcher_query(pool, user),
+      set: [removed_at: DateTime.utc_now() |> DateTime.truncate(:second)]
+    )
+    |> Multi.insert(:researcher, Pool.ResearcherModel.invite_changeset(pool, user, invited_by))
+    |> commit_researchers_update(pool, user, fn ->
+      NextAction.Public.create_next_action(user, Pool.NextActions.CreateStudies,
+        key: "#{pool_id}",
+        params: %{pool_id: pool_id, pool_name: Pool.Model.title(pool)}
+      )
+    end)
+  end
+
+  # A researcher already on the list, also through an add of the same researcher
+  # that committed first, leaves nothing to insert: this add changes nothing.
+  defp insert_researcher_role(pool, user) do
+    auth_module().build_role_assignment(user, pool, :beneficiary)
+    |> Repo.insert(on_conflict: :nothing)
+    |> case do
+      {:ok, %{id: nil}} -> {:error, :already_added}
+      result -> result
+    end
+  end
+
+  @doc """
+  Takes `user` off the pool's researcher list, records that `removed_by` removed
+  them and clears their `Pool.NextActions.CreateStudies` To-do. Dispatches
+  `{:pool, :researchers_updated}`.
+
+  Returns `{:error, :forbidden}` when `removed_by` can't manage the pool. A user
+  who isn't on the list changes nothing.
+  """
+  def remove_researcher(
+        %Pool.Model{} = pool,
+        %Account.User{} = user,
+        %Account.User{} = removed_by
+      ) do
+    cond do
+      not can_manage?(pool, removed_by) -> {:error, :forbidden}
+      not researcher?(pool, user) -> :ok
+      true -> delete_researcher(pool, user, removed_by)
+    end
+  end
+
+  defp delete_researcher(
+         %Pool.Model{id: pool_id, auth_node_id: auth_node_id} = pool,
+         %Account.User{id: user_id} = user,
+         %Account.User{id: removed_by_id}
+       ) do
+    Multi.new()
+    |> Multi.delete_all(
+      :role,
+      from(ra in researcher_role_query(auth_node_id), where: ra.principal_id == ^user_id)
+    )
+    |> Multi.update_all(:researcher, current_researcher_query(pool, user),
+      set: [
+        removed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+        removed_by_id: removed_by_id
+      ]
+    )
+    |> commit_researchers_update(pool, user, fn ->
+      NextAction.Public.clear_next_action(user, Pool.NextActions.CreateStudies, key: "#{pool_id}")
+    end)
+  end
+
+  # The To-do change and the signals it and the list change send reach open pages
+  # (menu badge, To-do page, the pool's pages), so they run only once the list
+  # change has committed (`Repo.after_commit/1`).
+  defp commit_researchers_update(multi, pool, user, update_next_action) do
+    multi
+    |> Multi.run(:after_commit, fn _, _ ->
+      Repo.after_commit(update_next_action)
+
+      Repo.after_commit(fn ->
+        Signal.Public.dispatch!({:pool, :researchers_updated}, %{pool: pool, user: user})
+      end)
+
+      {:ok, nil}
+    end)
+    |> Repo.commit()
+    |> case do
+      {:ok, _} -> :ok
+      {:error, :role, :already_added, _} -> :ok
+      {:error, _, reason, _} -> {:error, reason}
+    end
+  end
+
+  defp researcher_role_query(auth_node_id) do
+    from(ra in Mica.Authorization.RoleAssignment,
+      where: ra.node_id == ^auth_node_id and ra.role == :beneficiary
+    )
+  end
+
+  defp current_researcher_query(%Pool.Model{id: pool_id}, %Account.User{id: user_id}) do
+    from(r in Pool.ResearcherModel,
+      where: r.pool_id == ^pool_id and r.user_id == ^user_id and is_nil(r.removed_at)
+    )
+  end
+
   def list_participant_ids do
     pool_ids =
       from(p in Pool.Model, select: p.auth_node_id)
@@ -264,6 +452,33 @@ defmodule Systems.Pool.Public do
 
     from(p in Pool.Model, where: fragment("lower(replace(?, ' ', '_'))", p.name) == ^slug_string)
     |> Repo.one()
+  end
+
+  @doc """
+  The active pool whose name gives `slug` in the organisation whose identifier
+  is `[slug]`, such as the pool "Citizens" in the organisation `["citizens"]`, or
+  nil when there isn't exactly one. An archived pool, or a pool in an archived
+  organisation, isn't found.
+
+  Unlike `get_by_slug/1`, an owner of another organisation can't make their
+  pool match by renaming it: an organisation's identifier is unique and only
+  system admins change it.
+  """
+  def get_by_org_slug(slug) when is_atom(slug) do
+    slug_string = Atom.to_string(slug)
+
+    from(p in Pool.Model,
+      join: o in assoc(p, :org),
+      where: o.identifier == ^[slug_string],
+      where: is_nil(o.archived_at),
+      where: p.archived == false,
+      where: fragment("lower(replace(?, ' ', '_'))", p.name) == ^slug_string
+    )
+    |> Repo.all()
+    |> case do
+      [pool] -> pool
+      _ -> nil
+    end
   end
 
   def remove_participant(pool, user) do

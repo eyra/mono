@@ -10,9 +10,18 @@ defmodule Systems.Storage.BuiltIn.LocalFS do
 
   @impl true
   def store(folder, filename, data) do
-    folder_path = get_full_path(folder)
-    File.mkdir_p(folder_path)
-    file_path = Path.join(folder_path, filename)
+    # A donation key may contain "/" (e.g. "<run>/summary"), which nests the file. The
+    # name must already be a plain relative path: a ".." segment, even one that stays in
+    # the endpoint folder, would store the donation under another name, such as another
+    # participant's.
+    case Path.safe_relative(filename) do
+      {:ok, ^filename} -> write(Path.join(get_full_path(folder), filename), data)
+      _ -> {:error, :unsafe_filename}
+    end
+  end
+
+  defp write(file_path, data) do
+    File.mkdir_p(Path.dirname(file_path))
 
     case File.write(file_path, data) do
       :ok -> :ok
@@ -25,9 +34,12 @@ defmodule Systems.Storage.BuiltIn.LocalFS do
     folder_path = get_full_path(folder)
     File.mkdir_p(folder_path)
 
-    File.ls!(folder_path)
-    |> Enum.map(fn filename ->
-      file_path = Path.join(folder_path, filename)
+    # match_dot: a key segment may start with "." (`run1/.meta`), and the export lists it too.
+    Path.join(folder_path, "**/*")
+    |> Path.wildcard(match_dot: true)
+    |> Enum.filter(&File.regular?/1)
+    |> Enum.map(fn file_path ->
+      filename = Path.relative_to(file_path, folder_path)
       {:ok, %File.Stat{mtime: mtime, size: size}} = File.stat(file_path)
 
       datetime =

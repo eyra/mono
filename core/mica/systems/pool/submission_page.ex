@@ -132,7 +132,7 @@ defmodule Systems.Pool.SubmissionPage do
     ~H"""
     <.live_workspace title={dgettext("link-studentpool", "submission.title")} menus={@menus} modal={@modal} socket={@socket}>
       <div>
-        <Area.content>
+        <Area.page>
           <Margin.y id={:page_top} />
           <%= if @vm.member do %>
             <.member {@vm.member} />
@@ -142,7 +142,7 @@ defmodule Systems.Pool.SubmissionPage do
           <.spacing value="L" />
           <Text.sub_head><%= @vm.byline %></Text.sub_head>
           <.spacing value="L" />
-        </Area.content>
+        </Area.page>
 
         <%= if Map.has_key?(@vm, :form) do %>
           <.live_component
@@ -153,11 +153,11 @@ defmodule Systems.Pool.SubmissionPage do
         <% end %>
 
         <%= if Enum.count(@vm.excluded_adverts) > 0 do %>
-          <Area.content>
+          <Area.page>
             <Text.title3 margin="mb-5 sm:mb-8"><%= dgettext("link-studentpool", "excluded.adverts.title") %></Text.title3>
             <.list items={@vm.excluded_adverts} />
             <.spacing value="M" />
-          </Area.content>
+          </Area.page>
         <% end %>
 
         <.spacing value="S" />
@@ -169,10 +169,10 @@ defmodule Systems.Pool.SubmissionPage do
           validate?={@vm.validate?}
         />
       </div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:button_bar_top} />
         <.button_bar buttons={@vm.actions} />
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end

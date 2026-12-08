@@ -114,7 +114,7 @@ defmodule Next.Systems.Announcement.DesktopSectionTest do
   test "shows above Recent items, which keeps showing only project items",
        %{conn: conn} = ctx do
     {:ok, %{project: project}} = Project.Assembly.create("Project", ctx.creator, :empty)
-    {:ok, _} = Project.Assembly.create_item(:questionnaire, "Study", project.root, ctx.creator)
+    {:ok, _} = Project.Assembly.create_item(:data_donation, "Study", project.root, ctx.creator)
     insert_recipient!(create_announcement!(ctx.author, "Release notes", 1), ctx.creator)
 
     {:ok, view, html} = live(conn, ~p"/desktop")

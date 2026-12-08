@@ -23,6 +23,17 @@ defmodule Systems.Account.Auth.Centerdata do
   def get(%User{id: id}), do: Repo.get_by(UserModel, user_id: id)
 
   @impl Systems.Account.Auth.Provider
+  def panel?, do: true
+
+  @impl Systems.Account.Auth.Provider
+  def get_user_by_sub(sub) when is_binary(sub) do
+    case Repo.get_by(UserModel, sub: sub) do
+      %UserModel{} = satellite -> satellite |> Repo.preload(:user) |> Map.fetch!(:user)
+      nil -> nil
+    end
+  end
+
+  @impl Systems.Account.Auth.Provider
   def attach(%User{} = user, userinfo) do
     %UserModel{}
     |> UserModel.changeset(userinfo)

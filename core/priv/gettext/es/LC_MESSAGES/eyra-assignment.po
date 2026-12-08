@@ -818,3 +818,151 @@ msgstr "Tarea %{index} de %{count}"
 #, elixir-autogen, elixir-format
 msgid "task_steps.start.button"
 msgstr "Empezar"
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.body"
+msgstr "Si tienes preguntas, ponte en contacto con el investigador que te invitó."
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.title"
+msgstr "Esta tarea ya no está disponible para ti"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.cancel.button"
+msgstr "Cancelar"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.confirm.button"
+msgstr "Confirmar importación"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.description"
+msgstr "Sube el CSV del panel con una columna sub y, opcionalmente, una columna label. El archivo es la lista de participantes: quien no figure se desactiva, salvo si ya participó (abrió su tarea o dio su consentimiento)."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.duplicate_sub"
+msgstr "El sub «%{sub}» aparece más de una vez."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.empty_sub"
+msgstr "El sub está vacío."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.forbidden"
+msgstr "No puedes importar participantes aquí."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.invalid_sub"
+msgstr "Con el sub «%{sub}» no se puede iniciar sesión: usa solo letras, cifras, «.», «_» y «-», como máximo 62 caracteres."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.missing_sub_column"
+msgstr "El encabezado no tiene una columna sub."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.no_header"
+msgstr "El archivo está vacío: necesita una fila de encabezado con una columna sub."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_applied"
+msgstr "No se ha podido aplicar la importación; no ha cambiado nada. Inténtalo de nuevo."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_utf8"
+msgstr "El archivo no es texto UTF-8."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.repeated_column"
+msgstr "La columna «%{column}» aparece más de una vez."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.row"
+msgstr "Fila %{row}: %{message}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unknown_column"
+msgstr "Columna desconocida «%{column}»: solo se permiten sub y label."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unreadable"
+msgstr "Esta fila no es CSV válido."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.wrong_field_count"
+msgstr "Esta fila tiene un número de campos distinto al del encabezado."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.placeholder"
+msgstr "Selecciona el archivo CSV del panel"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.preview.title"
+msgstr "Importar %{file} dará como resultado:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.rejected"
+msgstr "%{file} no se ha importado. Corrige estos errores y vuelve a subirlo:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.result.title"
+msgstr "La importación ha terminado:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.select.button"
+msgstr "Seleccionar archivo"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.title"
+msgstr "Importar participantes"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.added.one"
+msgid_plural "panel_import.summary.added.other"
+msgstr[0] "1 participante nuevo"
+msgstr[1] "%{count} participantes nuevos"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.deactivated.one"
+msgid_plural "panel_import.summary.deactivated.other"
+msgstr[0] "1 participante desactivado"
+msgstr[1] "%{count} participantes desactivados"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.kept_started.one"
+msgid_plural "panel_import.summary.kept_started.other"
+msgstr[0] "1 participante mantenido porque ya participó (abrió su tarea o dio su consentimiento)"
+msgstr[1] "%{count} participantes mantenidos porque ya participaron (abrieron su tarea o dieron su consentimiento)"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.reactivated.one"
+msgid_plural "panel_import.summary.reactivated.other"
+msgstr[0] "1 participante desactivado vuelve a estar activo"
+msgstr[1] "%{count} participantes desactivados vuelven a estar activos"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.relabeled.one"
+msgid_plural "panel_import.summary.relabeled.other"
+msgstr[0] "1 etiqueta actualizada"
+msgstr[1] "%{count} etiquetas actualizadas"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.case_conflict"
+msgstr "El sub «%{sub}» solo se diferencia en mayúsculas de un miembro que Next ya conoce. Compruébalo con el panel."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_accepted"
+msgstr "Solo se puede importar un archivo .csv."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_large"
+msgstr "El archivo ocupa más de 2 MB."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_many_rows"
+msgstr "Una importación admite como máximo %{max} miembros."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.ended.one"
+msgid_plural "panel_import.summary.ended.other"
+msgstr[0] "1 participante de la lista sin cambios: su participación terminó de otra forma"
+msgstr[1] "%{count} participantes de la lista sin cambios: su participación terminó de otra forma"

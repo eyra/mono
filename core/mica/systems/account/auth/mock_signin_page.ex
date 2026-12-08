@@ -45,7 +45,7 @@ defmodule Systems.Account.Auth.Mock.SigninPage do
     ~H"""
     <.stripped menus={@menus}>
       <div id="mock-auth-signin-content" phx-hook="LiveContent" data-testid="mock-auth-signin-page">
-        <Area.content>
+        <Area.page>
           <Area.form>
             <Margin.y id={:page_top} />
             <div class="flex flex-col items-center gap-4">
@@ -63,7 +63,7 @@ defmodule Systems.Account.Auth.Mock.SigninPage do
               </.form>
             </div>
           </Area.form>
-        </Area.content>
+        </Area.page>
       </div>
     </.stripped>
     """

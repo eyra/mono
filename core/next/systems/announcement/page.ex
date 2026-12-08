@@ -40,7 +40,7 @@ defmodule Next.Systems.Announcement.Page do
   def render(assigns) do
     ~H"""
     <.live_workspace title={@vm.title} menus={@menus} modal={@modal} socket={@socket}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div data-testid="announcement-title">
           <Text.title2><%= @vm.announcement_title %></Text.title2>
@@ -52,7 +52,7 @@ defmodule Next.Systems.Announcement.Page do
         <div class="wysiwyg" data-testid="announcement-body">
           <%= render_wysiwyg(@vm.body) %>
         </div>
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end

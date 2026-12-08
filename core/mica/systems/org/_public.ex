@@ -527,6 +527,26 @@ defmodule Systems.Org.Public do
     |> Repo.all()
   end
 
+  @doc """
+  The user's oldest current membership (`Org.MembershipModel`) of a research
+  institute, counted as `list_research_institutes/2` does, or `nil` when the
+  user is a member of none.
+  """
+  def get_research_institute_membership(%User{id: user_id} = user) do
+    node_ids = auth_module().query_node_ids(role: :member, principal: user)
+
+    from(membership in Org.MembershipModel,
+      join: node in Node,
+      on: node.id == membership.org_id,
+      where: membership.user_id == ^user_id and is_nil(membership.removed_at),
+      where: node.auth_node_id in subquery(node_ids),
+      where: not is_nil(node.research_institute_at) and is_nil(node.archived_at),
+      order_by: [asc: membership.inserted_at, asc: membership.id],
+      limit: 1
+    )
+    |> Repo.one()
+  end
+
   # NextAction sync for domain-matched users
 
   defp format_domains(nil), do: ""

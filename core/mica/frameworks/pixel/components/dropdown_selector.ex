@@ -152,24 +152,35 @@ defmodule Frameworks.Pixel.DropdownSelector do
         %{"item" => selected_item},
         %{assigns: %{options: options}} = socket
       ) do
-    selected_option_index = String.to_integer(selected_item)
+    case find_option(options, selected_item) do
+      nil ->
+        {:noreply, socket}
 
-    selected_option =
-      options
-      |> Enum.at(selected_option_index)
-
-    {
-      :noreply,
-      socket
-      |> assign(
-        selected_option: selected_option,
-        selected_option_index: selected_option_index,
-        show_options?: false
-      )
-      |> update_selector_text()
-      |> emit_to_parent({"dropdown_selected", %{option: selected_option}})
-    }
+      {selected_option, selected_option_index} ->
+        {
+          :noreply,
+          socket
+          |> assign(
+            selected_option: selected_option,
+            selected_option_index: selected_option_index,
+            show_options?: false
+          )
+          |> update_selector_text()
+          |> emit_to_parent({"dropdown_selected", %{option: selected_option}})
+        }
+    end
   end
+
+  defp find_option(options, selected_item) when is_binary(selected_item) do
+    with {index, ""} when index >= 0 <- Integer.parse(selected_item),
+         %{} = option <- Enum.at(options, index) do
+      {option, index}
+    else
+      _ -> nil
+    end
+  end
+
+  defp find_option(_options, _selected_item), do: nil
 
   defp icon(%{show_options?: false}), do: :dropdown
   defp icon(_), do: :dropup
@@ -177,7 +188,7 @@ defmodule Frameworks.Pixel.DropdownSelector do
   @impl true
   def render(assigns) do
     ~H"""
-    <div phx-click="toggle_options" phx-target={@myself} class="relative">
+    <div phx-click="toggle_options" phx-target={@myself}>
       <div class={"text-grey1 text-bodymedium font-body pl-3 w-full border-2 border-solid rounded h-44px #{get_border_color({@show_options?, @warning != nil, @background})}"}>
         <div class="flex flex-row items-center h-full w-full cursor-pointer">
           <Text.body_medium><span class="whitespace-pre-wrap"><%= @selector_text %></span></Text.body_medium>
@@ -185,15 +196,17 @@ defmodule Frameworks.Pixel.DropdownSelector do
           <img class="mr-3" src={~m"/images/icons/#{"#{icon(assigns)}.svg"}"} alt="Dropdown">
         </div>
       </div>
+      <%!-- The list unfolds in the flow and pushes what's below down: an overlay
+           would be clipped by a dialog's scroll area. --%>
+      <%= if @show_options? do %>
+        <div class="mt-1 w-full" data-testid={"#{@id}-options"}>
+          <Dropdown.options options={@options} target={@myself} />
+        </div>
+      <% end %>
       <%= if @warning do %>
         <div>
           <.spacing value="XXS" />
           <div class="text-warning text-caption font-caption"><%= @warning %></div>
-        </div>
-      <% end %>
-      <%= if @show_options? do %>
-        <div class="absolute z-20 left-0 top-48px bg-black bg-opacity-20 w-full">
-          <Dropdown.options options={@options} target={@myself} />
         </div>
       <% end %>
     </div>

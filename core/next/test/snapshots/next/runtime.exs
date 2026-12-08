@@ -5,6 +5,7 @@
     Mica.Repo,
     MicaWeb.Telemetry,
     Phoenix.PubSub.Supervisor,
+    Systems.Alliance.KeySet.Fetcher,
     Oban,
     NextWeb.Endpoint,
     Systems.Rate.Server

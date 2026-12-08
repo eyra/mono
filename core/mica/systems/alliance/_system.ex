@@ -12,9 +12,11 @@ defmodule Systems.Alliance.System do
 
   def grants do
     [
-      {Systems.Alliance.CallbackPage, [:owner]}
+      {Systems.Alliance.CallbackPage, [:member]}
     ]
   end
 
   def signal_handlers, do: [Systems.Alliance.Switch]
+
+  def children, do: [Systems.Alliance.KeySet.Fetcher]
 end

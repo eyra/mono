@@ -135,6 +135,13 @@ defmodule Mica.System do
   @callback bff_pages() :: %{atom() => module()}
 
   @doc """
+  BFF pages the system serves in place of another system's, as `bff_pages/0` lists
+  them: a SaaS's system replaces Mica's `home` this way, as `override_routes/0`
+  replaces routes. Two systems replacing the same page fail at boot.
+  """
+  @callback override_bff_pages() :: %{atom() => module()}
+
+  @doc """
   Processes the system needs, started under `Mica.Supervisor` after
   `Phoenix.PubSub` and before Oban, in `c:Mica.SaaS.systems/0` order.
   """
@@ -198,6 +205,7 @@ defmodule Mica.System do
       def project_items, do: []
       def directors, do: %{}
       def bff_pages, do: %{}
+      def override_bff_pages, do: %{}
       def children, do: []
       def oban_queues, do: []
       def oban_crons, do: []

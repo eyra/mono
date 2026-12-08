@@ -41,6 +41,11 @@ defmodule Systems.Alliance.Public do
     Alliance
   }
 
+  alias Systems.Account
+  alias Systems.Assignment
+  alias Systems.Crew
+  alias Systems.Workflow
+
   @doc """
   Returns the list of alliance_tools.
   """
@@ -107,13 +112,255 @@ defmodule Systems.Alliance.Public do
     |> Repo.insert!()
   end
 
-  def ready?(%Alliance.ToolModel{} = alliance_tool) do
-    changeset =
-      %Alliance.ToolModel{}
-      |> Alliance.ToolModel.operational_changeset(Map.from_struct(alliance_tool))
+  def ready?(%Alliance.ToolModel{} = alliance_tool), do: Alliance.ToolModel.ready?(alliance_tool)
 
-    changeset.valid?
+  @launch_typ "questionnaire-launch+jwt"
+  @launch_seconds 60
+
+  @doc """
+  The URL that starts `task` at the tool's Alliance for `user`: the Alliance's launch URL
+  with a launch token Next signed (contract §3.2). `context` carries Next's `issuer` and
+  the `return_url` the Alliance sends the participant back to.
+
+  Refuses a task that already ended, and a user who didn't sign in with the Alliance's
+  own sign-in, since the token's `sub` is the one that sign-in issued.
+  """
+  def launch(
+        %Alliance.ToolModel{
+          alliance: %Alliance.Model{} = alliance,
+          questionnaire_id: questionnaire_id
+        },
+        %Crew.TaskModel{status: :pending} = task,
+        %Account.User{} = user,
+        %{issuer: issuer, return_url: return_url}
+      )
+      when is_binary(questionnaire_id) do
+    with {:ok, sub} <- sub(user, alliance),
+         {:ok, token} <-
+           record_and_sign(alliance, task, user, sub, questionnaire_id, issuer, return_url) do
+      {:ok, launch_url(alliance, token)}
+    end
   end
+
+  def launch(
+        %Alliance.ToolModel{alliance: %Alliance.Model{}},
+        %Crew.TaskModel{},
+        _user,
+        _context
+      ),
+      do: {:error, :task_ended}
+
+  defp sub(%Account.User{id: user_id}, %Alliance.Model{identity_provider: identity_provider}) do
+    with {:ok, satellite} <- satellite(identity_provider),
+         %{sub: sub} when is_binary(sub) <- Repo.get_by(satellite, user_id: user_id) do
+      {:ok, sub}
+    else
+      _ -> {:error, :not_signed_in_with_identity_provider}
+    end
+  end
+
+  defp satellite(identity_provider) do
+    case Enum.find(Account.Auth.Methods.satellites(), fn {method, _module} ->
+           Atom.to_string(method) == identity_provider
+         end) do
+      {_method, module} -> {:ok, module}
+      nil -> :error
+    end
+  end
+
+  # One transaction, with the task locked as `record/1` locks it: a task that a result
+  # ended meanwhile gets no launch, and a launch is kept, and the task marked started, only
+  # when it was signed. Repo.commit/2 runs the after-commit work of the started event.
+  defp record_and_sign(alliance, task, user, sub, questionnaire_id, issuer, return_url) do
+    Multi.new()
+    |> Multi.run(:task, fn _repo, _changes -> pending_task(task) end)
+    |> Multi.run(:launch, fn _repo, %{task: task} ->
+      insert_launch(alliance, task, user, sub, questionnaire_id)
+    end)
+    |> Multi.run(:token, fn _repo, %{launch: launch} ->
+      sign_launch(launch, alliance, issuer, return_url)
+    end)
+    |> Multi.run(:started, fn _repo, %{task: task} -> Crew.Public.start_task(task) end)
+    |> Repo.commit()
+    |> case do
+      {:ok, %{token: token}} -> {:ok, token}
+      {:error, _step, reason, _changes} -> {:error, reason}
+    end
+  end
+
+  defp pending_task(%Crew.TaskModel{id: task_id}) do
+    case lock_task(task_id) do
+      %Crew.TaskModel{status: :pending} = task -> {:ok, task}
+      %Crew.TaskModel{} -> {:error, :task_ended}
+    end
+  end
+
+  defp insert_launch(
+         %Alliance.Model{} = alliance,
+         %Crew.TaskModel{} = task,
+         %Account.User{} = user,
+         sub,
+         questionnaire_id
+       ) do
+    %Alliance.LaunchModel{}
+    |> Alliance.LaunchModel.changeset(%{
+      jti: Base.url_encode64(:crypto.strong_rand_bytes(16), padding: false),
+      sub: sub,
+      questionnaire_id: questionnaire_id,
+      expires_at: DateTime.add(DateTime.utc_now(:second), @launch_seconds)
+    })
+    |> Ecto.Changeset.put_assoc(:alliance, alliance)
+    |> Ecto.Changeset.put_assoc(:task, task)
+    |> Ecto.Changeset.put_assoc(:user, user)
+    |> Repo.insert()
+  end
+
+  defp sign_launch(
+         %Alliance.LaunchModel{
+           jti: jti,
+           sub: sub,
+           questionnaire_id: questionnaire_id,
+           expires_at: expires_at
+         },
+         %Alliance.Model{audience: audience},
+         issuer,
+         return_url
+       ) do
+    Account.Auth.SigningKey.sign(
+      %{
+        "iss" => issuer,
+        "aud" => audience,
+        "sub" => sub,
+        "questionnaire_id" => questionnaire_id,
+        "return_url" => return_url,
+        "jti" => jti,
+        "iat" => DateTime.to_unix(expires_at) - @launch_seconds,
+        "exp" => DateTime.to_unix(expires_at)
+      },
+      typ: @launch_typ
+    )
+  end
+
+  # The registered URL as it is, with the token appended to its query
+  defp launch_url(%Alliance.Model{launch_url: launch_url}, token) do
+    parameter = "launch_token=" <> URI.encode_www_form(token)
+
+    case URI.parse(launch_url) do
+      %URI{query: query} = uri when query in [nil, ""] ->
+        URI.to_string(%URI{uri | query: parameter})
+
+      %URI{query: query} = uri ->
+        URI.to_string(%URI{uri | query: query <> "&" <> parameter})
+    end
+  end
+
+  @doc """
+  Whether `task` is a task at an Alliance: one that only a result the Alliance signed may
+  complete (`Crew.Public.complete_task/1` asks).
+  """
+  def signed_result_required?(%Crew.TaskModel{} = task) do
+    with item_id when is_binary(item_id) <- Assignment.Private.workflow_item_id(task),
+         {item_id, ""} <- Integer.parse(item_id) do
+      at_alliance?(item_id)
+    else
+      _ -> false
+    end
+  end
+
+  defp at_alliance?(item_id) do
+    from(item in Workflow.ItemModel,
+      join: tool_ref in Workflow.ToolRefModel,
+      on: tool_ref.id == item.tool_ref_id,
+      join: tool in Alliance.ToolModel,
+      on: tool.id == tool_ref.alliance_tool_id,
+      where: item.id == ^item_id and not is_nil(tool.alliance_id)
+    )
+    |> Repo.exists?()
+  end
+
+  @doc """
+  Records a result token an Alliance sent, by return or by webhook, and applies it to the
+  task (contract §4.5): `completed` and `unavailable` are final and the first one ends the
+  task; `incomplete` leaves it open. A result Next already has for that launch and status
+  is acknowledged as it is; a reused `jti` is refused.
+  """
+  def record_result(token, issuer) when is_binary(token) and is_binary(issuer) do
+    with {:ok, result} <- Alliance.ResultToken.verify(token, issuer) do
+      record(result)
+    end
+  end
+
+  # One transaction, with the task locked: the result and its effect on the task are
+  # recorded together, and two results for one task are applied one after the other.
+  # Repo.commit/2 runs the after-commit work of the task's completion, such as the
+  # Monitor's telemetry, once the result is committed.
+  defp record(
+         %{launch: %Alliance.LaunchModel{task_id: task_id} = launch, status: status} = result
+       ) do
+    Multi.new()
+    |> Multi.run(:task, fn _repo, _changes -> {:ok, lock_task(task_id)} end)
+    |> Multi.run(:result, fn _repo, _changes -> new_result(result) end)
+    |> Multi.run(:applied, fn _repo, %{task: task} -> apply_status(task, status) end)
+    |> Repo.commit()
+    |> case do
+      {:ok, %{applied: task}} -> {:ok, %{launch: launch, status: status, task: task}}
+      {:error, _step, reason, _changes} -> {:error, reason}
+    end
+  end
+
+  defp lock_task(task_id),
+    do: Repo.one!(from(task in Crew.TaskModel, where: task.id == ^task_id, lock: "FOR UPDATE"))
+
+  # A result Next already has for this launch and status is applied as it is (applying
+  # it again changes nothing); another result reusing a `jti` is refused.
+  defp new_result(
+         %{launch: %Alliance.LaunchModel{id: launch_id}, status: status, jti: jti} = result
+       ) do
+    cond do
+      Repo.get_by(Alliance.ResultModel, launch_id: launch_id, status: status) -> {:ok, :known}
+      Repo.get_by(Alliance.ResultModel, jti: jti) -> {:error, :replayed}
+      true -> insert_result(result)
+    end
+  end
+
+  defp insert_result(%{
+         launch: launch,
+         status: status,
+         reason: reason,
+         jti: jti,
+         expires_at: expires_at
+       }) do
+    %Alliance.ResultModel{}
+    |> Alliance.ResultModel.changeset(%{
+      status: status,
+      reason: reason,
+      jti: jti,
+      expires_at: expires_at
+    })
+    |> Ecto.Changeset.put_assoc(:launch, launch)
+    |> Repo.insert()
+    |> case do
+      {:ok, result} -> {:ok, result}
+      {:error, %Ecto.Changeset{}} -> {:error, :invalid_result}
+    end
+  end
+
+  # `completed` and `unavailable` end a pending task; nothing changes a task that ended
+  defp apply_status(%Crew.TaskModel{status: :pending} = task, :completed) do
+    case Crew.Public.complete_task(task, :signed_result) do
+      {:ok, %{crew_task: task}} -> {:ok, task}
+      _error -> {:error, :task_not_updated}
+    end
+  end
+
+  defp apply_status(%Crew.TaskModel{status: :pending} = task, :unavailable) do
+    case Crew.Public.make_task_unavailable(task) do
+      {:ok, %{crew_task: task}} -> {:ok, task}
+      _error -> {:error, :task_not_updated}
+    end
+  end
+
+  defp apply_status(%Crew.TaskModel{} = task, _status), do: {:ok, task}
 end
 
 defimpl Mica.Persister, for: Systems.Alliance.ToolModel do

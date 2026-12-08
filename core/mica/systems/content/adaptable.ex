@@ -88,6 +88,9 @@ defmodule Systems.Content.Adaptable do
   alias Frameworks.Pixel.Text
 
   @threshold 5
+  # The types `MicaWeb.UI.Area.dynamic/1` renders. The compiler warns about a
+  # literal area_type outside them; a runtime value outside them renders nothing.
+  @area_types [:page, :form, :sheet, :fullpage]
 
   attr(:socket, :map, required: true)
   attr(:items, :list, required: true)
@@ -96,10 +99,10 @@ defmodule Systems.Content.Adaptable do
   attr(:initial_item, :any, default: nil)
   attr(:empty_state, :map, default: nil)
   attr(:toolbar_buttons, :list, default: [])
-  # Column width for the content area. Defaults to `:content` (uncapped, minus
+  # Column width for the content area. Defaults to `:page` (uncapped, minus
   # horizontal page margins). Callers with narrower content — e.g. the Account
   # settings page — pass `:sheet` or `:form` so all tabs share one column.
-  attr(:area_type, :atom, default: :content)
+  attr(:area_type, :atom, default: :page, values: @area_types)
 
   def layout(assigns) do
     assigns = assign(assigns, :layout_mode, determine_layout(assigns.items))
@@ -171,7 +174,7 @@ defmodule Systems.Content.Adaptable do
   attr(:item, :map, required: true)
   attr(:creatables, :list, default: [])
   attr(:toolbar_buttons, :list, default: [])
-  attr(:area_type, :atom, default: :content)
+  attr(:area_type, :atom, default: :page, values: @area_types)
 
   defp single_layout(assigns) do
     ~H"""
@@ -197,7 +200,7 @@ defmodule Systems.Content.Adaptable do
   attr(:tabbar_id, :any, required: true)
   attr(:initial_item, :any, default: nil)
   attr(:toolbar_buttons, :list, default: [])
-  attr(:area_type, :atom, default: :content)
+  attr(:area_type, :atom, default: :page, values: @area_types)
 
   defp individual_tabs_layout(assigns) do
     tabs = items_to_tabs(assigns.items)
@@ -232,7 +235,7 @@ defmodule Systems.Content.Adaptable do
   attr(:creatables, :list, default: [])
   attr(:tabbar_id, :any, required: true)
   attr(:initial_item, :any, default: nil)
-  attr(:area_type, :atom, default: :content)
+  attr(:area_type, :atom, default: :page, values: @area_types)
 
   defp grouped_tabs_layout(assigns) do
     groups = group_items_by_type(assigns.items)
@@ -283,7 +286,7 @@ defmodule Systems.Content.Adaptable do
   attr(:items, :list, required: true)
   attr(:creatables, :list, default: [])
   attr(:tabbar_id, :any, required: true)
-  attr(:area_type, :atom, default: :content)
+  attr(:area_type, :atom, default: :page, values: @area_types)
 
   defp group_body(assigns) do
     tabs = items_to_tabs(assigns.items)

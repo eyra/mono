@@ -16,7 +16,7 @@ defmodule Systems.Advert.MonitorView do
   def render(assigns) do
     ~H"""
       <div>
-        <Area.content>
+        <Area.page>
           <Margin.y id={:page_top} />
           <Text.title2><%= dgettext("eyra-advert", "monitor.title") %></Text.title2>
           <.spacing value="L" />
@@ -25,7 +25,7 @@ defmodule Systems.Advert.MonitorView do
               <Widget.number {widget} />
             <% end %>
           </div>
-        </Area.content>
+        </Area.page>
       </div>
     """
   end

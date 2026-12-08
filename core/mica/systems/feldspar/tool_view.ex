@@ -6,6 +6,7 @@ defmodule Systems.Feldspar.ToolView do
 
   alias Frameworks.Pixel.Logo
   alias Frameworks.Pixel.Spinner
+  alias Systems.Feldspar
   alias Systems.NextAction
   alias Systems.Workflow
 
@@ -14,6 +15,7 @@ defmodule Systems.Feldspar.ToolView do
       :title,
       :icon,
       :tool_ref,
+      :current_user,
       :assignment_id,
       :participant,
       :workflow_item_id,
@@ -36,9 +38,18 @@ defmodule Systems.Feldspar.ToolView do
        recovery_checked: false,
        preparing: false,
        exited: false,
-       attempt_id: nil
+       attempt_id: nil,
+       platform: platform(socket)
      )}
   end
+
+  # Optional, so not a dependency: a nested view can't read the user agent, so the host
+  # passes its class (`MicaWeb.Live.Hook.Platform`)
+  defp platform(%{assigns: %{live_context: %{data: %{platform: platform}}}})
+       when not is_nil(platform),
+       do: platform
+
+  defp platform(_socket), do: :unknown
 
   @impl true
   def handle_view_model_updated(%{assigns: %{vm: %{error: error}}} = socket)
@@ -154,7 +165,10 @@ defmodule Systems.Feldspar.ToolView do
          }
        ) do
     if code == 0 do
-      socket |> assign(exited: true) |> publish_event(:tool_completed)
+      socket
+      |> assign(exited: true)
+      |> warn_if_no_donation()
+      |> publish_event(:tool_completed)
     else
       Frameworks.Pixel.Flash.put_info(
         socket,
@@ -181,6 +195,20 @@ defmodule Systems.Feldspar.ToolView do
     socket |> Frameworks.Pixel.Flash.put_error("Unsupported event")
   end
 
+  defp warn_if_no_donation(
+         %{
+           assigns: %{
+             assignment_id: assignment_id,
+             workflow_item_id: workflow_item_id,
+             current_user: user,
+             platform: platform
+           }
+         } = socket
+       ) do
+    Feldspar.Public.warn_if_no_donation(assignment_id, workflow_item_id, user, platform)
+    socket
+  end
+
   defp modal_id(%{live_nest: %{modal: %{element: %{id: id}}}}), do: id
   defp modal_id(_), do: nil
 
@@ -204,7 +232,7 @@ defmodule Systems.Feldspar.ToolView do
           <div
             data-testid="app-container"
             inert={not @initialized}
-            class={"w-full h-full pt-2 sm:pt-4 #{if @started and @initialized, do: "block", else: "opacity-0 pointer-events-none absolute inset-0 overflow-hidden"}"}
+            class={"w-full h-full #{if not @vm.fill?, do: "pt-2 sm:pt-4"} #{if @started and @initialized, do: "block", else: "opacity-0 pointer-events-none absolute inset-0 overflow-hidden"}"}
           >
             <.element {Map.from_struct(@vm.app_view)} socket={@socket} />
           </div>
@@ -214,11 +242,11 @@ defmodule Systems.Feldspar.ToolView do
           class={"w-full h-full flex-col items-center gap-8 py-8 #{if @started and @initialized, do: "hidden", else: "flex"}"}
         >
           <div :if={@vm.recovery} class="w-full" data-testid="feldspar-recovery">
-            <Area.content>
+            <Area.page>
               <div class="mx-auto max-w-4xl">
                 <NextAction.View.highlight {@vm.recovery} />
               </div>
-            </Area.content>
+            </Area.page>
           </div>
           <div :if={@vm.autostart?} class="w-full flex-1 flex flex-col items-center justify-center" data-testid="feldspar-autostart">
             <Spinner.static size="w-8 h-8" color="primary" />

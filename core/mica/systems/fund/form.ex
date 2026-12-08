@@ -27,9 +27,11 @@ defmodule Systems.Fund.Form do
         locale: locale,
         fund: fund,
         changeset: changeset,
-        validate_changeset?: false
+        validate_changeset?: false,
+        currency_error: nil
       )
       |> update_currencies()
+      |> update_options()
       |> update_selected_currency()
       |> compose_child(:currency_selector)
       |> init_buttons()
@@ -52,30 +54,28 @@ defmodule Systems.Fund.Form do
         locale: locale,
         fund: fund,
         changeset: changeset,
-        validate_changeset?: true
+        validate_changeset?: true,
+        currency_error: nil
       )
-      |> update_currencies()
-      |> update_options()
       |> init_buttons()
-      |> compose_child(:currency_selector)
     }
   end
 
   @impl true
-  def compose(:currency_selector, %{options: options, selected_currency: selected_currency}) do
-    selected_option_index = Enum.find_index(options, &(&1.id == selected_currency.id))
+  def compose(:currency_selector, %{options: []}), do: nil
+
+  def compose(:currency_selector, %{options: options, selected_currency: %{id: selected_id}}) do
+    selected_option_index = Enum.find_index(options, &(&1.id == selected_id))
 
     %{
       module: DropdownSelector,
       params: %{
         options: options,
-        selected_option_index: selected_option_index
+        selected_option_index: selected_option_index,
+        background: :light,
+        debounce: 0
       }
     }
-  end
-
-  defp update_selected_currency(%{assigns: %{fund: %{currency: %{id: _id} = currency}}} = socket) do
-    socket |> assign(selected_currency: currency)
   end
 
   defp update_selected_currency(%{assigns: %{currencies: [currency | _]}} = socket) do
@@ -99,7 +99,7 @@ defmodule Systems.Fund.Form do
       Enum.map(currencies, fn currency ->
         %{
           id: currency.id,
-          value: Fund.CurrencyModel.title(currency, locale)
+          label: Fund.CurrencyModel.title(currency, locale)
         }
       end)
 
@@ -185,6 +185,11 @@ defmodule Systems.Fund.Form do
     )
   end
 
+  defp handle_submit(%{assigns: %{selected_currency: nil}} = socket, _attrs) do
+    socket
+    |> assign(currency_error: dgettext("eyra-fund", "fund.currency.error.no_bank_account"))
+  end
+
   defp handle_submit(
          %{assigns: %{fund: fund, user: user, selected_currency: selected_currency}} = socket,
          attrs
@@ -226,12 +231,20 @@ defmodule Systems.Fund.Form do
           label_text={dgettext("eyra-fund", "fund.icon.label")}
         />
 
-        <%= if @currency_selector do %>
-          <Text.form_field_label id={:currency_label}>
-            <%= dgettext("eyra-fund", "fund.currency.label") %>
-          </Text.form_field_label>
-          <.spacing value="XXS" />
-          <.child name={:currency_selector} fabric={@fabric} />
+        <.child name={:currency_selector} fabric={@fabric}>
+          <:header>
+            <Text.form_field_label id={:currency_label}>
+              <%= dgettext("eyra-fund", "fund.currency.label") %>
+            </Text.form_field_label>
+            <.spacing value="XXS" />
+          </:header>
+        </.child>
+
+        <%= if @currency_error do %>
+          <.spacing value="XS" />
+          <div class="text-button font-button text-warning leading-6">
+            <%= @currency_error %>
+          </div>
         <% end %>
 
         <.spacing value="M" />

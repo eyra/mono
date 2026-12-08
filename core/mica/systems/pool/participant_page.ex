@@ -22,7 +22,7 @@ defmodule Systems.Pool.ParticipantPage do
   def render(assigns) do
     ~H"""
     <.live_workspace title={dgettext("link-studentpool", "participant.title")} menus={@menus} modal={@modal} socket={@socket}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <%= if @vm.member do %>
           <.member {@vm.member} />
@@ -50,7 +50,7 @@ defmodule Systems.Pool.ParticipantPage do
           </div>
         <% end %>
 
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end

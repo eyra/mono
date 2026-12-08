@@ -41,7 +41,7 @@ defmodule Systems.Assignment.OnboardingView do
   def render(assigns) do
     ~H"""
       <div>
-        <Area.content>
+        <Area.page>
           <Margin.y id={:page_top} />
           <%= if @vm.content_page do %>
             <.live_component {@vm.content_page} />
@@ -50,7 +50,7 @@ defmodule Systems.Assignment.OnboardingView do
           <.wrap>
             <Button.dynamic {@vm.continue_button} />
           </.wrap>
-        </Area.content>
+        </Area.page>
       </div>
     """
   end

@@ -47,12 +47,17 @@ defmodule Frameworks.Pixel.AlertBanner do
   @doc """
   Action banner with title, subtitle, and action button.
   Used for prompting users to take contextual actions.
+
+  The banner is yellow, so a primary button on it is black (Prism's neutral
+  tone), like the call-to-action on the To-do highlight.
   """
   attr(:title, :string, required: true)
   attr(:subtitle, :string, default: nil)
   attr(:button, :map, default: nil)
 
   def action(assigns) do
+    assigns = update(assigns, :button, &neutral_primary/1)
+
     ~H"""
     <div class="bg-tertiary flex gap-6 items-center p-6 rounded-lg">
       <div class="flex flex-col gap-2 flex-grow text-grey1">
@@ -73,4 +78,9 @@ defmodule Frameworks.Pixel.AlertBanner do
     </div>
     """
   end
+
+  defp neutral_primary(%{face: %{type: :primary} = face} = button),
+    do: %{button | face: Map.put_new(face, :tone, :neutral)}
+
+  defp neutral_primary(button), do: button
 end

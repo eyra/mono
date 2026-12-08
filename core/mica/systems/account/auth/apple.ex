@@ -40,6 +40,7 @@ defmodule Systems.Account.Auth.Apple do
     |> Repo.update!()
   end
 
+  @impl true
   def get_user_by_sub(sub) do
     from(u in User,
       where:

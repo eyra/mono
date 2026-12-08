@@ -27,6 +27,14 @@ msgid "assignment.status.rejected.label"
 msgstr "Rejected"
 
 #, elixir-autogen, elixir-format
+msgid "assignment.status.unavailable.label"
+msgstr "Unavailable"
+
+#, elixir-autogen, elixir-format
+msgid "assignment.status.unavailable.subtitle"
+msgstr "No credits awarded"
+
+#, elixir-autogen, elixir-format
 msgid "assignment.status.completed.subtitle"
 msgstr "Awaiting approval by the researcher"
 
