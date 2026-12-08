@@ -44,6 +44,7 @@ defmodule Systems.Assignment.ParticipantsView do
         breakpoint: breakpoint
       )
       |> compose_child(:general)
+      |> compose_child(:panel_import)
       |> update_advert_button()
       |> update_affiliate_title()
       |> update_affiliate_url()
@@ -74,6 +75,19 @@ defmodule Systems.Assignment.ParticipantsView do
         content_flags: content_flags
       }
     }
+  end
+
+  # Shown to whoever may import the members of the panel the assignment's tasks go to
+  def compose(:panel_import, %{assignment: assignment, user: user}) do
+    with {:ok, panel} <- Assignment.PanelImport.panel(assignment),
+         true <- Assignment.PanelImport.may_import?(user, assignment, panel) do
+      %{
+        module: Assignment.PanelImportView,
+        params: %{assignment: assignment, user: user, panel: panel}
+      }
+    else
+      _ -> nil
+    end
   end
 
   @impl true
@@ -182,7 +196,7 @@ defmodule Systems.Assignment.ParticipantsView do
   def render(assigns) do
     ~H"""
       <div>
-        <Area.content>
+        <Area.page>
           <Margin.y id={:page_top} />
           <div class="flex flex-row items-baseline gap-3">
             <Text.title2 margin=""><%= @title %></Text.title2>
@@ -233,8 +247,12 @@ defmodule Systems.Assignment.ParticipantsView do
             <%= if @content_flags[:affiliate] do %>
               <Affiliate.Html.url_panel title={@affiliate_title} annotation={@affiliate_annotation} url={@affiliate_url} />
             <% end %>
+
+            <%= if get_child(@fabric, :panel_import) do %>
+              <.child name={:panel_import} fabric={@fabric} />
+            <% end %>
           </div>
-        </Area.content>
+        </Area.page>
       </div>
     """
   end

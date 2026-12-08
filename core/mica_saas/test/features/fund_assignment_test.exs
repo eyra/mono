@@ -21,6 +21,7 @@ defmodule MicaSaasWeb.Features.FundAssignmentTest do
   alias Systems.License
   alias Systems.Org
   alias Systems.Payment.ProviderMock
+  alias Systems.Pool
 
   setup :set_mox_global
   setup :verify_on_exit!
@@ -103,7 +104,8 @@ defmodule MicaSaasWeb.Features.FundAssignmentTest do
   end
 
   # A member of a research institute with the Pay-in license, so the pay-in
-  # check (`License.Public.check/4`) lets the pay-in go ahead.
+  # check (`License.Public.check/4`) lets the pay-in go ahead, and on the Panl
+  # pool's researcher list, so the dialog offers the questionnaire.
   defp give_pay_in_grounds(researcher) do
     admin = Factories.insert!(:admin, %{email: "admin1@example.org"})
     institute = Factories.insert!(:org_node, %{identifier: ["fund_assignment_institute"]})
@@ -112,5 +114,7 @@ defmodule MicaSaasWeb.Features.FundAssignmentTest do
 
     {:ok, _} =
       License.Public.grant(researcher, :pay_in, Date.add(Date.utc_today(), 30), admin)
+
+    :ok = Pool.Public.add_researcher(Pool.Assembly.get_or_create_panl(), researcher, admin)
   end
 end

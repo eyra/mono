@@ -94,7 +94,7 @@ defmodule Systems.Org.MemberView do
   def render(assigns) do
     ~H"""
     <div data-testid="org-member-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
 
         <%= if @vm.domain_banner do %>
@@ -135,7 +135,7 @@ defmodule Systems.Org.MemberView do
           users={@vm.users}
           current_user={@current_user}
         />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

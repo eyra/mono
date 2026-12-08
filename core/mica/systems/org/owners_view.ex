@@ -23,7 +23,7 @@ defmodule Systems.Org.OwnersView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
       <Text.title2><%= dgettext("eyra-org", "owners.title") %></Text.title2>
       <.spacing value="M" />
@@ -42,7 +42,7 @@ defmodule Systems.Org.OwnersView do
           <% end %>
         </div>
       <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

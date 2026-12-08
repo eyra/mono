@@ -99,18 +99,28 @@ defmodule Systems.Assignment.CrewTaskHelpers do
   def build_work_items(%{status: status, crew: crew} = assignment, user) do
     if Assignment.Public.tester?(assignment, user) or status == :online do
       member = Crew.Public.get_member(crew, user)
-      build_work_items_for_member(assignment, member, user)
+      build_member_work_items(assignment, member, user)
     else
       []
     end
   end
 
-  defp build_work_items_for_member(%{workflow: workflow} = assignment, %{} = member, user) do
-    ordered_items = Workflow.Model.ordered_items(workflow)
-    Enum.map(ordered_items, &{&1, get_or_create_task(&1, assignment, member, user)})
+  @doc """
+  The work items of `member`, as the page read them before it creates their tasks lazily.
+  None when a task can't be created because the member is no longer active, as for someone
+  who isn't a member: a panel import may deactivate them in between
+  (`Crew.Public.create_member_task/4`).
+  """
+  def build_member_work_items(%{workflow: workflow} = assignment, %{} = member, user) do
+    work_items =
+      workflow
+      |> Workflow.Model.ordered_items()
+      |> Enum.map(&{&1, get_or_create_task(&1, assignment, member, user)})
+
+    if Enum.any?(work_items, &match?({_item, nil}, &1)), do: [], else: work_items
   end
 
-  defp build_work_items_for_member(_assignment, nil, _user), do: []
+  def build_member_work_items(_assignment, nil, _user), do: []
 
   defp get_or_create_task(item, %{crew: crew} = assignment, member, user) do
     identifier = Assignment.Private.task_identifier(assignment, item, member)
@@ -118,7 +128,7 @@ defmodule Systems.Assignment.CrewTaskHelpers do
     if task = Crew.Public.get_task(crew, identifier) do
       task
     else
-      Crew.Public.create_task!(crew, [user], identifier)
+      Crew.Public.create_member_task(crew, member, user, identifier)
     end
   end
 

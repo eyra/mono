@@ -81,8 +81,26 @@ defmodule Systems.Project.Assembly do
     |> Repo.commit()
   end
 
-  def create_item(template_or_changeset, name, %Project.NodeModel{} = node, user)
+  @doc """
+  Creates a project item in `node`, from an assignment template or from a
+  prepared changeset. A template the user may not choose
+  (`Systems.Project.ItemTemplates.allowed?/2`) gives `{:error, :not_allowed}`.
+  """
+  def create_item(template, name, %Project.NodeModel{} = node, user)
+      when is_atom(template) and is_binary(name) do
+    if Project.ItemTemplates.allowed?(template, user) do
+      insert_item(template, name, node, user)
+    else
+      {:error, :not_allowed}
+    end
+  end
+
+  def create_item(%Ecto.Changeset{} = changeset, name, %Project.NodeModel{} = node, user)
       when is_binary(name) do
+    insert_item(changeset, name, node, user)
+  end
+
+  defp insert_item(template_or_changeset, name, node, user) do
     Multi.new()
     |> Multi.insert(
       :project_item,

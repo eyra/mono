@@ -21,6 +21,9 @@ defmodule Next.Systems.Account.OtpSignin do
   def provider_url(:surfconext, _email, return_to),
     do: ReturnTo.append("/auth/surfconext", return_to)
 
+  def provider_url(:centerdata, _email, return_to),
+    do: ReturnTo.append("/auth/centerdata", return_to)
+
   def provider_url(:mock, email, _return_to), do: "/auth/mock/callback?email=#{URI.encode(email)}"
 
   @doc """

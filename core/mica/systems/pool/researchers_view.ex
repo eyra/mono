@@ -64,7 +64,7 @@ defmodule Systems.Pool.ResearchersView do
   def render(assigns) do
     ~H"""
     <div data-testid="pool-researchers-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
 
         <%= if @vm.empty_message do %>
@@ -86,7 +86,7 @@ defmodule Systems.Pool.ResearchersView do
           confirm_remove_text={@vm.confirm_remove_text}
           current_user={@current_user}
         />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

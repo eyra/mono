@@ -8,6 +8,8 @@ defmodule MicaSaasWeb.Features.WorkflowItemGroupFieldTest do
   """
   use MicaSaasWeb.FeatureCase
 
+  alias Systems.Pool
+
   @card_selector "[data-testid^='card_']"
   # A project also shows its Data card; unlike that one, an item's card has actions.
   @item_card_selector "[id^='card-']:has([data-testid^='show_more__action__card_']) [data-testid^='card_']"
@@ -53,6 +55,10 @@ defmodule MicaSaasWeb.Features.WorkflowItemGroupFieldTest do
         confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second),
         creator: true
       })
+
+    # On the Panl pool's researcher list, so the dialog offers the questionnaire
+    pool_manager = Factories.insert!(:admin)
+    :ok = Pool.Public.add_researcher(Pool.Assembly.get_or_create_panl(), researcher, pool_manager)
 
     session
     |> visit("/user/signin?tab=creator")

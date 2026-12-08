@@ -175,11 +175,11 @@ defmodule Systems.Content.Html do
           <%= if Enum.count(@breadcrumbs || []) > 0 do %>
             <div class="native:hidden">
               <div class="bg-white">
-                <Area.content>
+                <Area.page>
                   <div class="flex items-center h-[64px]">
                     <.live_component id="path" module={Breadcrumbs} elements={@breadcrumbs}/>
                   </div>
-                </Area.content>
+                </Area.page>
               </div>
               <.line />
             </div>
@@ -187,11 +187,11 @@ defmodule Systems.Content.Html do
 
           <%!-- Segmented control row --%>
           <div class="bg-white">
-            <Area.content>
+            <Area.page>
               <div class="flex items-center justify-center py-6">
                 <Tabbed.bar id={@tabbar_id} tabs={@tabs} initial_tab={@initial_tab} type={:segmented} />
               </div>
-            </Area.content>
+            </Area.page>
           </div>
           <.line />
 
@@ -222,7 +222,7 @@ defmodule Systems.Content.Html do
     ~H"""
       <.live_workspace title={@title} menus={@menus} modal={@modal} socket={@socket}>
         <%= if Enum.count(@tabs) > 0 do %>
-          <Area.content>
+          <Area.page>
             <div class="pt-6 pb-4">
               <div class="flex flex-row items-center gap-4">
                 <%= if @back_path do %>
@@ -233,7 +233,7 @@ defmodule Systems.Content.Html do
                 <Text.title2><%= @title %></Text.title2>
               </div>
             </div>
-          </Area.content>
+          </Area.page>
 
           <Navigation.tabbar>
             <Tabbed.bar id={@tabbar_id} tabs={@tabs} initial_tab={@initial_tab} type={:segmented} />
@@ -290,7 +290,7 @@ defmodule Systems.Content.Html do
   attr(:initial_item, :any, default: nil)
   attr(:empty_state, :map, default: nil)
   attr(:toolbar_buttons, :list, default: [])
-  attr(:area_type, :atom, default: :content)
+  attr(:area_type, :atom, default: :page, values: [:page, :form, :sheet, :fullpage])
 
   def adaptable_layout(assigns) do
     Adaptable.layout(assigns)

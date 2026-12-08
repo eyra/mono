@@ -12,14 +12,14 @@ defmodule Systems.Desktop.FullListPage do
   def render(assigns) do
     ~H"""
     <.live_workspace title={@vm.title} menus={@menus} modal={@modal} socket={@socket}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2><%= @vm.title %></Text.title2>
         <Margin.y id={:title2_bottom} />
         <div id={"#{@vm.id}-list"}>
           <%= @vm.section.render(%{vm: @vm.content}) %>
         </div>
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end

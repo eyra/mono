@@ -195,7 +195,7 @@ defmodule Frameworks.Pixel.Tabbed do
 
   def footer(assigns) do
     ~H"""
-    <Area.content class="mb-8">
+    <Area.page class="mb-8">
       <Margin.y id={:page_top} />
       <%= for {[tab1, tab2], index} <- Enum.with_index(combine_shifted(@tabs)) do %>
         <Area.dynamic type={tab1.type} >
@@ -215,7 +215,7 @@ defmodule Frameworks.Pixel.Tabbed do
           </div>
         </Area.dynamic>
       <% end %>
-    </Area.content>
+    </Area.page>
     <%= render_slot(@inner_block) %>
     """
   end

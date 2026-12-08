@@ -136,7 +136,7 @@ defmodule Systems.Project.NodePageGridView do
   def render(assigns) do
     ~H"""
       <div>
-      <Area.content>
+      <Area.page>
           <Margin.y id={:page_top} />
           <%= if @next_best_action do %>
             <div>
@@ -186,7 +186,7 @@ defmodule Systems.Project.NodePageGridView do
               />
             </div>
           <% end %>
-        </Area.content>
+        </Area.page>
       </div>
     """
   end

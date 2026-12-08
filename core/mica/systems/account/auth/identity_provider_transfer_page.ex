@@ -43,7 +43,7 @@ defmodule Systems.Account.Auth.IdentityProviderTransferPage do
         data-testid="idp-transfer-page"
         class="h-full flex flex-col justify-center pb-16"
       >
-        <Area.content>
+        <Area.page>
           <Area.sheet>
             <div class="flex flex-col items-center gap-4">
               <Text.title2 align="text-center">
@@ -74,7 +74,7 @@ defmodule Systems.Account.Auth.IdentityProviderTransferPage do
               ]} />
             </div>
           </Area.sheet>
-        </Area.content>
+        </Area.page>
       </div>
     </.stripped>
     """

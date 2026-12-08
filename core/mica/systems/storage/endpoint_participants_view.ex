@@ -25,7 +25,7 @@ defmodule Systems.Storage.EndpointParticipantsView do
   def render(assigns) do
     ~H"""
     <div data-testid="participants-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div class="flex flex-row items-center gap-3">
           <Text.title2 margin=""><%= dgettext("eyra-storage", "tabbar.item.participants") %></Text.title2>
@@ -39,7 +39,7 @@ defmodule Systems.Storage.EndpointParticipantsView do
           <.spacing value="M" />
           <Storage.Html.participants_table participants={@participants} />
         <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

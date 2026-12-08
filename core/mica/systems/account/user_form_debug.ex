@@ -118,12 +118,12 @@ defmodule Systems.Account.UserFormDebug do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Text.title2>User roles</Text.title2>
       <.form id="main_form" for={@changeset} phx-change="save" phx-target={@myself} >
         <.child name={:selector} fabric={@fabric} />
       </.form>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end
