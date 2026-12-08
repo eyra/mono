@@ -204,14 +204,14 @@ defmodule Next.Systems.Zircon.Screening.ImportView do
   def render(assigns) do
     ~H"""
       <div data-testid="import-view">
-        <Area.content>
+        <Area.page>
           <Margin.y id={:page_top} />
           <div class="flex flex-col gap-8">
             <%= for {block_type, opts} <- @vm.stack do %>
               <%= render_block(block_type, assign(assigns, block_type, opts)) %>
             <% end %>
           </div>
-        </Area.content>
+        </Area.page>
       </div>
     """
   end

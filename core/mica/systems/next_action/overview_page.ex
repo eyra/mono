@@ -47,14 +47,14 @@ defmodule Systems.NextAction.OverviewPage do
           </div>
         </div>
       <% else %>
-        <Area.content>
+        <Area.page>
           <Margin.y id={:page_top} />
           <div class="flex flex-col gap-6 sm:gap-10" id="next-actions">
             <%= for action <- @vm.next_actions do %>
               <NextAction.View.normal {action} />
             <% end %>
           </div>
-        </Area.content>
+        </Area.page>
       <% end %>
     </.live_workspace>
     """

@@ -131,7 +131,7 @@ defmodule Next.Systems.Onyx.BrowserView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
 
         <%= if @vm.history_count > 0 do %>
@@ -166,7 +166,7 @@ defmodule Next.Systems.Onyx.BrowserView do
               <Onyx.CardView.dynamic card={card}/>
             <% end %>
         </Grid.dynamic>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

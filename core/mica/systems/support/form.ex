@@ -5,10 +5,10 @@ defmodule Systems.Support.Form do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Margin.y id={:page_top} />
         <Text.title2><%= dgettext("eyra-support", "content.form.title")  %></Text.title2>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end
