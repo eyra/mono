@@ -35,8 +35,6 @@ defmodule Systems.Assignment.TemplateExtension do
 
   def all, do: Mica.SaaS.assignment_templates()
 
-  def enabled, do: Enum.filter(all(), & &1.enabled?())
-
   def get(id), do: Enum.find(all(), &(&1.id() == id))
 
   def template!(id) do

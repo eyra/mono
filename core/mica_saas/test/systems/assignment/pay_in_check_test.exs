@@ -17,6 +17,7 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
   alias Systems.License
   alias Systems.Org
   alias Systems.Payment.ProviderMock
+  alias Systems.Pool
   alias Systems.Project
 
   setup :set_mox_global
@@ -43,6 +44,7 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
     {:ok, institute} = Org.Public.mark_research_institute(institute, true, admin)
 
     researcher = Factories.insert!(:creator, %{merchant_uid: "m_pay_in_check"})
+    :ok = Pool.Public.add_researcher(Pool.Assembly.get_or_create_panl(), researcher, admin)
 
     {:ok, %{project: project}} = Project.Assembly.create("Project", researcher, :empty)
 

@@ -41,7 +41,7 @@ defmodule Systems.Admin.ClientActivityPublicTest do
       {:ok, %{project: project}} = Project.Assembly.create("Project", creator, :empty)
       project = Repo.preload(project, :root)
 
-      {:ok, _} = Project.Assembly.create_item(:questionnaire, "Study", project.root, creator)
+      {:ok, _} = Project.Assembly.create_item(:data_donation, "Study", project.root, creator)
 
       assert counts([]) == %{creator.id => 1}
     end
@@ -60,7 +60,7 @@ defmodule Systems.Admin.ClientActivityPublicTest do
       )
 
       {:ok, _} = Project.Public.add_owner!(project, co_owner)
-      {:ok, _} = Project.Assembly.create_item(:questionnaire, "Study", project.root, co_owner)
+      {:ok, _} = Project.Assembly.create_item(:data_donation, "Study", project.root, co_owner)
 
       assert counts([]) == %{creator.id => 1}
     end
