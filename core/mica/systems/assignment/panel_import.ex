@@ -259,18 +259,12 @@ defmodule Systems.Assignment.PanelImport do
 
   @doc """
   Applies an import in one transaction, working out the change again at that moment, so a
-  participant who started after the preview is kept. Records the import: who, the file's
-  name and hash, the change previewed and the change applied (`report/1`). Returns the audit
-  record, or `{:error, reason}` when nothing was applied.
+  participant who started after the preview is kept. Returns the change applied
+  (`report/1`), or `{:error, reason}` when nothing was applied. An import is not recorded:
+  there is no import history.
   """
-  @spec commit(Ecto.Schema.t(), panel(), Account.User.t(), map()) ::
-          {:ok, Ecto.Schema.t()} | {:error, term()}
-  def commit(
-        %Assignment.Model{} = assignment,
-        %{method: method} = panel,
-        %Account.User{} = user,
-        %{rows: rows, file_hash: file_hash, previewed: previewed} = file
-      ) do
+  @spec commit(Ecto.Schema.t(), panel(), [row()]) :: {:ok, map()} | {:error, term()}
+  def commit(%Assignment.Model{} = assignment, %{method: method} = panel, rows) do
     assignment = Repo.preload(assignment, :crew)
 
     Multi.new()
@@ -280,23 +274,13 @@ defmodule Systems.Assignment.PanelImport do
     end)
     |> Multi.run(:plan, fn _repo, _changes -> {:ok, plan(assignment, panel, rows)} end)
     |> Multi.run(:applied, fn _repo, %{plan: plan} -> apply_plan(assignment, method, plan) end)
-    |> Multi.insert(:import, fn %{applied: applied} ->
-      %Assignment.PanelImportModel{assignment_id: assignment.id, imported_by_id: user.id}
-      |> Assignment.PanelImportModel.changeset(%{
-        identity_provider: Atom.to_string(method),
-        file_name: file |> Map.get(:file_name) |> file_name(),
-        file_hash: file_hash,
-        previewed: previewed,
-        applied: report(applied)
-      })
-    end)
     |> run(assignment)
   end
 
   defp run(multi, %Assignment.Model{id: assignment_id}) do
     case Repo.commit(multi, timeout: :timer.minutes(5)) do
-      {:ok, %{import: import}} ->
-        {:ok, import}
+      {:ok, %{applied: applied}} ->
+        {:ok, report(applied)}
 
       {:error, step, reason, _changes} ->
         Logger.error(
@@ -318,25 +302,11 @@ defmodule Systems.Assignment.PanelImport do
   defp reason(%Ecto.Changeset{errors: errors}), do: inspect(Keyword.keys(errors))
   defp reason(reason), do: inspect(reason)
 
-  defp file_name(nil), do: nil
-  defp file_name(name), do: String.slice(name, 0, 255)
-
-  @doc "The imports applied on the assignment, newest first, with who imported them."
-  def list_imports(%Assignment.Model{id: assignment_id}) do
-    from(import in Assignment.PanelImportModel,
-      where: import.assignment_id == ^assignment_id,
-      order_by: [desc: import.inserted_at, desc: import.id],
-      preload: [:imported_by]
-    )
-    |> Repo.all()
-  end
-
   @doc """
-  A plan as shown before and after an import and kept in its audit: the number of members
-  per change (`"added"`, `"reactivated"`, `"relabeled"`, `"unchanged"`, `"ended"`: listed
-  but their participation ended another way, left as it is, `"deactivated"`,
-  `"kept_started"`: left out but engaged), and under `"subs"` the members' subs per change,
-  all but unchanged.
+  A plan as shown before and after an import: the number of members per change
+  (`"added"`, `"reactivated"`, `"relabeled"`, `"unchanged"`, `"ended"`: listed but their
+  participation ended another way, left as it is, `"deactivated"`, `"kept_started"`: left
+  out but engaged), and under `"subs"` the members' subs per change, all but unchanged.
   """
   def report(plan) do
     counts = Map.new(plan, fn {action, entries} -> {Atom.to_string(action), length(entries)} end)

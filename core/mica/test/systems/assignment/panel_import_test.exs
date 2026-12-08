@@ -62,22 +62,12 @@ defmodule Systems.Assignment.PanelImportTest do
     assignment
   end
 
-  defp import!(assignment, panel, operator, csv) do
+  # The change applied (`PanelImport.report/1`)
+  defp import!(assignment, panel, csv) do
     {:ok, rows} = PanelImport.parse(csv)
-    previewed = PanelImport.preview(assignment, panel, rows)
-
-    {:ok, import} =
-      PanelImport.commit(assignment, panel, operator, %{
-        rows: rows,
-        file_name: "members.csv",
-        file_hash: hash(csv),
-        previewed: previewed
-      })
-
-    import
+    {:ok, applied} = PanelImport.commit(assignment, panel, rows)
+    applied
   end
-
-  defp hash(csv), do: :crypto.hash(:sha256, csv) |> Base.encode16(case: :lower)
 
   defp user_by_sub(sub), do: Centerdata.get_user_by_sub(sub)
 
@@ -241,9 +231,9 @@ defmodule Systems.Assignment.PanelImportTest do
     end
   end
 
-  describe "commit/4" do
+  describe "commit/3" do
     test "enrolls a member Next hasn't seen with a user of their own, found by sub", ctx do
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub,label\n111,batch A\n")
+      import!(ctx.assignment, ctx.panel, "sub,label\n111,batch A\n")
 
       user = user_by_sub("111")
       assert Account.Auth.enrolled_address?(user.email)
@@ -264,7 +254,7 @@ defmodule Systems.Assignment.PanelImportTest do
       before = Repo.reload!(existing)
       users = Repo.aggregate(Account.User, :count)
 
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub,label\n222,family\n")
+      import!(ctx.assignment, ctx.panel, "sub,label\n222,family\n")
 
       assert Repo.reload!(existing) == before
       assert %Crew.MemberModel{expired: false, user_id: user_id} = member(ctx.assignment, "222")
@@ -276,20 +266,20 @@ defmodule Systems.Assignment.PanelImportTest do
     test "never finds a member by email", ctx do
       researcher = Factories.insert!(:member, %{email: "333@centerdata.example"})
 
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n333\n")
+      import!(ctx.assignment, ctx.panel, "sub\n333\n")
 
       refute user_by_sub("333").id == researcher.id
     end
 
     test "changes nothing the second time the same file is imported", ctx do
       csv = "sub,label\n111,a\n222,b\n"
-      import!(ctx.assignment, ctx.panel, ctx.operator, csv)
+      import!(ctx.assignment, ctx.panel, csv)
       users = Repo.aggregate(Account.User, :count)
       members = Repo.aggregate(Crew.MemberModel, :count)
 
-      second = import!(ctx.assignment, ctx.panel, ctx.operator, csv)
+      second = import!(ctx.assignment, ctx.panel, csv)
 
-      assert Map.delete(second.applied, "subs") == %{
+      assert Map.delete(second, "subs") == %{
                "added" => 0,
                "reactivated" => 0,
                "relabeled" => 0,
@@ -299,7 +289,7 @@ defmodule Systems.Assignment.PanelImportTest do
                "kept_started" => 0
              }
 
-      assert Enum.all?(Map.values(second.applied["subs"]), &(&1 == []))
+      assert Enum.all?(Map.values(second["subs"]), &(&1 == []))
 
       assert Repo.aggregate(Account.User, :count) == users
       assert Repo.aggregate(Crew.MemberModel, :count) == members
@@ -307,28 +297,28 @@ defmodule Systems.Assignment.PanelImportTest do
 
     test "deactivates a participant the file leaves out, keeps one who started, and makes a listed one active again",
          ctx do
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n222\n")
+      import!(ctx.assignment, ctx.panel, "sub\n111\n222\n")
       start!(ctx.assignment, "222")
 
-      left_out = import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n")
+      left_out = import!(ctx.assignment, ctx.panel, "sub\n")
 
-      assert %{"deactivated" => 1, "kept_started" => 1} = left_out.applied
+      assert %{"deactivated" => 1, "kept_started" => 1} = left_out
       assert %Crew.MemberModel{expired: true} = member(ctx.assignment, "111")
       assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "222")
 
-      listed_again = import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n222\n")
+      listed_again = import!(ctx.assignment, ctx.panel, "sub\n111\n222\n")
 
-      assert %{"reactivated" => 1, "unchanged" => 1, "added" => 0} = listed_again.applied
+      assert %{"reactivated" => 1, "unchanged" => 1, "added" => 0} = listed_again
       assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "111")
       assert Repo.aggregate(Crew.MemberModel, :count) == 2
     end
 
     test "updates a participant's label", ctx do
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub,label\n111,old\n")
+      import!(ctx.assignment, ctx.panel, "sub,label\n111,old\n")
 
-      relabeled = import!(ctx.assignment, ctx.panel, ctx.operator, "sub,label\n111,new\n")
+      relabeled = import!(ctx.assignment, ctx.panel, "sub,label\n111,new\n")
 
-      assert %{"relabeled" => 1} = relabeled.applied
+      assert %{"relabeled" => 1} = relabeled
       assert label(ctx.assignment, "111") == "new"
     end
 
@@ -341,17 +331,16 @@ defmodule Systems.Assignment.PanelImportTest do
         |> Ecto.Changeset.change(consent_agreement_id: agreement.id)
         |> Repo.update!()
 
-      import!(assignment, ctx.panel, ctx.operator, "sub\n111\n222\n333\n")
+      import!(assignment, ctx.panel, "sub\n111\n222\n333\n")
       open!(assignment, "111")
       revision = Factories.insert!(:consent_revision, %{agreement: agreement})
       Factories.insert!(:consent_signature, %{revision: revision, user: user_by_sub("222")})
 
-      import = import!(assignment, ctx.panel, ctx.operator, "sub\n")
+      import = import!(assignment, ctx.panel, "sub\n")
 
-      assert %{"kept_started" => 2, "deactivated" => 1} = import.applied
+      assert %{"kept_started" => 2, "deactivated" => 1} = import
 
-      assert %{"kept_started" => ["111", "222"], "deactivated" => ["333"]} =
-               import.applied["subs"]
+      assert %{"kept_started" => ["111", "222"], "deactivated" => ["333"]} = import["subs"]
 
       assert %Crew.MemberModel{expired: false} = member(assignment, "111")
       assert %Crew.MemberModel{expired: false} = member(assignment, "222")
@@ -359,7 +348,7 @@ defmodule Systems.Assignment.PanelImportTest do
 
     test "leaves a listed participation that ended another way as it is: declined, rejected after finishing, screened out",
          ctx do
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n222\n333\n")
+      import!(ctx.assignment, ctx.panel, "sub\n111\n222\n333\n")
 
       Assignment.Public.expire_member(ctx.assignment, user_by_sub("111"))
 
@@ -369,10 +358,10 @@ defmodule Systems.Assignment.PanelImportTest do
       unavailable = open!(ctx.assignment, "333", status: :unavailable)
       {:ok, _} = Assignment.Public.release_member_after_unavailable(ctx.assignment, unavailable)
 
-      again = import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n222\n333\n")
+      again = import!(ctx.assignment, ctx.panel, "sub\n111\n222\n333\n")
 
-      assert %{"ended" => 3, "reactivated" => 0} = again.applied
-      assert %{"ended" => ["111", "222", "333"]} = again.applied["subs"]
+      assert %{"ended" => 3, "reactivated" => 0} = again
+      assert %{"ended" => ["111", "222", "333"]} = again["subs"]
 
       for sub <- ["111", "222", "333"],
           do: assert(%Crew.MemberModel{expired: true} = member(ctx.assignment, sub))
@@ -383,8 +372,8 @@ defmodule Systems.Assignment.PanelImportTest do
 
     test "leaves a participant an import deactivated as it is when they joined again another way and their participation ended",
          ctx do
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n")
+      import!(ctx.assignment, ctx.panel, "sub\n111\n")
+      import!(ctx.assignment, ctx.panel, "sub\n")
       user = user_by_sub("111")
 
       # They join through the assignment's link, finish, and their contribution is rejected
@@ -392,26 +381,22 @@ defmodule Systems.Assignment.PanelImportTest do
       completed = open!(ctx.assignment, "111", status: :completed)
       Assignment.Public.expire_member(ctx.assignment, user)
 
-      again = import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+      again = import!(ctx.assignment, ctx.panel, "sub\n111\n")
 
-      assert %{"ended" => 1, "reactivated" => 0} = again.applied
+      assert %{"ended" => 1, "reactivated" => 0} = again
       assert %Crew.MemberModel{expired: true} = member(ctx.assignment, "111")
       assert %Crew.TaskModel{status: :completed} = Repo.reload!(completed)
     end
 
     test "refuses a sub that differs only in letter case from a known member's", ctx do
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\nAb1\n")
+      import!(ctx.assignment, ctx.panel, "sub\nAb1\n")
       {:ok, rows} = PanelImport.parse("sub\nx1\naB1\n")
 
       assert {:error, [%{row: 3, reason: :case_conflict, value: "aB1"}]} =
                PanelImport.check(ctx.panel, rows)
 
       assert {:error, [%{reason: :case_conflict}]} =
-               PanelImport.commit(ctx.assignment, ctx.panel, ctx.operator, %{
-                 rows: rows,
-                 file_hash: hash("x"),
-                 previewed: %{}
-               })
+               PanelImport.commit(ctx.assignment, ctx.panel, rows)
 
       assert Centerdata.get_user_by_sub("aB1") == nil
       assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "Ab1")
@@ -419,18 +404,18 @@ defmodule Systems.Assignment.PanelImportTest do
 
     test "a participant's page that read them before an import deactivated them creates no task",
          ctx do
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+      import!(ctx.assignment, ctx.panel, "sub\n111\n")
       user = user_by_sub("111")
       stale = member(ctx.assignment, "111")
       [item] = ctx.assignment.workflow.items
       identifier = Assignment.Private.task_identifier(ctx.assignment, item, stale)
 
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n")
+      import!(ctx.assignment, ctx.panel, "sub\n")
 
       assert Crew.Public.create_member_task(ctx.assignment.crew, stale, user, identifier) == nil
       assert Crew.Public.get_task(ctx.assignment.crew, identifier) == nil
 
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+      import!(ctx.assignment, ctx.panel, "sub\n111\n")
       active = member(ctx.assignment, "111")
 
       assert %Crew.TaskModel{expired: false} =
@@ -439,33 +424,26 @@ defmodule Systems.Assignment.PanelImportTest do
 
     test "a participant's page that read them before an import deactivated them shows no work",
          ctx do
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+      import!(ctx.assignment, ctx.panel, "sub\n111\n")
       user = user_by_sub("111")
       stale = member(ctx.assignment, "111")
 
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n")
+      import!(ctx.assignment, ctx.panel, "sub\n")
 
       assert Assignment.CrewTaskHelpers.build_member_work_items(ctx.assignment, stale, user) == []
     end
 
     test "checks again at commit who started: one who started after the preview is kept", ctx do
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+      import!(ctx.assignment, ctx.panel, "sub\n111\n")
       {:ok, rows} = PanelImport.parse("sub\n")
       previewed = PanelImport.preview(ctx.assignment, ctx.panel, rows)
       assert %{"deactivated" => 1, "kept_started" => 0} = previewed
 
       start!(ctx.assignment, "111")
 
-      {:ok, import} =
-        PanelImport.commit(ctx.assignment, ctx.panel, ctx.operator, %{
-          rows: rows,
-          file_name: "empty.csv",
-          file_hash: hash("sub\n"),
-          previewed: previewed
-        })
+      assert {:ok, %{"deactivated" => 0, "kept_started" => 1}} =
+               PanelImport.commit(ctx.assignment, ctx.panel, rows)
 
-      assert %{"deactivated" => 0, "kept_started" => 1} = import.applied
-      assert import.previewed == previewed
       assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "111")
     end
 
@@ -473,26 +451,10 @@ defmodule Systems.Assignment.PanelImportTest do
       outsider = Factories.insert!(:member)
       Assignment.Public.add_participant!(ctx.assignment, outsider)
 
-      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+      import!(ctx.assignment, ctx.panel, "sub\n111\n")
 
       assert %Crew.MemberModel{expired: false} =
                Crew.Public.get_member_including_expired(ctx.assignment.crew, outsider)
-    end
-
-    test "records who imported, when, the file's hash, the preview and the applied change",
-         ctx do
-      csv = "sub\n111\n"
-      import = import!(ctx.assignment, ctx.panel, ctx.operator, csv)
-
-      assert [%Assignment.PanelImportModel{} = listed] = PanelImport.list_imports(ctx.assignment)
-      assert listed.id == import.id
-      assert listed.imported_by.id == ctx.operator.id
-      assert %NaiveDateTime{} = listed.inserted_at
-      assert listed.identity_provider == "centerdata"
-      assert listed.file_name == "members.csv"
-      assert listed.file_hash == hash(csv)
-      assert %{"added" => 1, "subs" => %{"added" => ["111"]}} = listed.previewed
-      assert %{"added" => 1, "subs" => %{"added" => ["111"]}} = listed.applied
     end
   end
 end

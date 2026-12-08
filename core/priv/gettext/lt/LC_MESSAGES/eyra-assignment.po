@@ -903,14 +903,6 @@ msgid "panel_import.error.wrong_field_count"
 msgstr "Šioje eilutėje laukų skaičius skiriasi nuo antraštės."
 
 #, elixir-autogen, elixir-format
-msgid "panel_import.history.item"
-msgstr "%{at}, %{by}: %{file} (%{hash}…), pridėta %{added}, išjungta %{deactivated}, anksčiau baigė %{ended}, palikta %{kept}"
-
-#, elixir-autogen, elixir-format
-msgid "panel_import.history.title"
-msgstr "Ankstesni importai"
-
-#, elixir-autogen, elixir-format
 msgid "panel_import.placeholder"
 msgstr "Pasirinkite panelės CSV failą"
 

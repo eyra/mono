@@ -66,7 +66,35 @@ defmodule Next.Systems.Account.Auth.MemberTest do
     assert [%Centerdata.UserModel{sub: "555", email: "jan@example.nl"}] = satellites_of(user)
 
     assert {:ok, %{user: %{email: "jan+555@example.nl"}, first_time?: false}} =
-             sign_in("555", "piet@example.nl")
+             sign_in("555", "jan@example.nl")
+  end
+
+  test "moves a member's address when the panel changes their email, in the same account" do
+    {:ok, %{user: first}} = sign_in("111", "jan@example.nl")
+
+    assert {:ok, %{user: user, first_time?: false}} = sign_in("111", "piet@other.nl")
+
+    assert user.id == first.id
+    assert Repo.reload!(first).email == "piet+111@other.nl"
+    assert [%Centerdata.UserModel{email: "piet@other.nl"}] = satellites_of(first)
+  end
+
+  test "keeps a member's address when the panel's email differs only in letter case" do
+    {:ok, %{user: first}} = sign_in("111", "jan@example.nl")
+
+    assert {:ok, _} = sign_in("111", "Jan@Example.nl")
+
+    assert Repo.reload!(first).email == "jan+111@example.nl"
+  end
+
+  test "refuses a sign-in when another account holds the member's new address, and changes nothing" do
+    {:ok, %{user: first}} = sign_in("111", "jan@example.nl")
+    Factories.insert!(:member, %{email: "piet+111@other.nl"})
+
+    assert {:error, :address_taken} = sign_in("111", "piet@other.nl")
+
+    assert Repo.reload!(first).email == "jan+111@example.nl"
+    assert [%Centerdata.UserModel{email: "jan@example.nl"}] = satellites_of(first)
   end
 
   test "refuses an enrolled member's first sign-in when another account holds their address" do

@@ -903,14 +903,6 @@ msgid "panel_import.error.wrong_field_count"
 msgstr "Acest rând are alt număr de câmpuri decât antetul."
 
 #, elixir-autogen, elixir-format
-msgid "panel_import.history.item"
-msgstr "%{at}, de %{by}: %{file} (%{hash}…), %{added} adăugați, %{deactivated} dezactivați, %{ended} încheiați anterior, %{kept} păstrați"
-
-#, elixir-autogen, elixir-format
-msgid "panel_import.history.title"
-msgstr "Importuri anterioare"
-
-#, elixir-autogen, elixir-format
 msgid "panel_import.placeholder"
 msgstr "Selectați fișierul CSV al panelului"
 

@@ -2,10 +2,10 @@ defmodule Systems.Assignment.PanelImportView do
   @moduledoc """
   "Import participants" on an assignment whose questionnaire tasks go to a panel's survey
   host (`Systems.Assignment.PanelImport`): the operator picks the panel's CSV, sees what the
-  import will do, confirms, and sees what it did. Past imports are listed below.
+  import will do, confirms, and sees what it did.
 
-  The file is read in memory and never stored; only its hash is kept in the audit. Every
-  step checks on the server that the user may import (`PanelImport.may_import?/3`).
+  The file is read in memory and never stored, and an import is not recorded. Every step
+  checks on the server that the user may import (`PanelImport.may_import?/3`).
   """
   use MicaWeb, :live_component_fabric
   use Gettext, backend: MicaWeb.Gettext
@@ -14,7 +14,6 @@ defmodule Systems.Assignment.PanelImportView do
 
   alias Frameworks.Pixel.Button
   alias Frameworks.Pixel.Text
-  alias Systems.Assignment
   alias Systems.Assignment.PanelImport
 
   # A panel's members fit in far less; an import holds the crew lock while it applies
@@ -28,7 +27,6 @@ defmodule Systems.Assignment.PanelImportView do
       |> assign(id: id, assignment: assignment, user: user, panel: panel)
       |> init_state()
       |> allow_csv_upload()
-      |> assign_imports()
     }
   end
 
@@ -49,10 +47,6 @@ defmodule Systems.Assignment.PanelImportView do
     )
   end
 
-  defp assign_imports(%{assigns: %{assignment: assignment}} = socket) do
-    assign(socket, imports: PanelImport.list_imports(assignment))
-  end
-
   def handle_progress(:csv, %{done?: true} = entry, socket) do
     content =
       consume_uploaded_entry(socket, entry, fn %{path: path} -> {:ok, File.read!(path)} end)
@@ -69,7 +63,6 @@ defmodule Systems.Assignment.PanelImportView do
         pending = %{
           rows: rows,
           file_name: socket.assigns.file_name,
-          file_hash: :crypto.hash(:sha256, content) |> Base.encode16(case: :lower),
           previewed: PanelImport.preview(assignment, panel, rows)
         }
 
@@ -112,17 +105,12 @@ defmodule Systems.Assignment.PanelImportView do
   def handle_event(
         "confirm",
         _payload,
-        %{assigns: %{assignment: assignment, panel: panel, user: user, pending: pending}} =
-          socket
-      )
-      when is_map(pending) do
+        %{assigns: %{assignment: assignment, panel: panel, pending: %{rows: rows}}} = socket
+      ) do
     if authorized?(socket) do
-      case PanelImport.commit(assignment, panel, user, pending) do
-        {:ok, import} ->
-          {:noreply,
-           socket
-           |> assign(step: :done, pending: nil, result: import)
-           |> assign_imports()}
+      case PanelImport.commit(assignment, panel, rows) do
+        {:ok, applied} ->
+          {:noreply, assign(socket, step: :done, pending: nil, result: applied)}
 
         {:error, [%{reason: _} | _] = errors} ->
           {:noreply, rejected(socket, errors)}
@@ -211,9 +199,6 @@ defmodule Systems.Assignment.PanelImportView do
 
   defp count(summary, key), do: Map.get(summary, key, 0)
 
-  defp imported_by(%Assignment.PanelImportModel{imported_by: %{email: email}}), do: email
-  defp imported_by(_import), do: "–"
-
   @impl true
   def render(assigns) do
     ~H"""
@@ -270,32 +255,7 @@ defmodule Systems.Assignment.PanelImportView do
         <.spacing value="S" />
         <div data-testid="panel-import-result">
           <Text.body_medium><%= dgettext("eyra-assignment", "panel_import.result.title") %></Text.body_medium>
-          <.summary summary={@result.applied} />
-        </div>
-      <% end %>
-
-      <%= if @imports != [] do %>
-        <.spacing value="M" />
-        <div data-testid="panel-import-history">
-          <Text.body_medium><%= dgettext("eyra-assignment", "panel_import.history.title") %></Text.body_medium>
-          <ul class="pl-0">
-            <%= for import <- @imports do %>
-              <li>
-                <Text.body>
-                  <%= dgettext("eyra-assignment", "panel_import.history.item",
-                    at: Calendar.strftime(import.inserted_at, "%Y-%m-%d %H:%M UTC"),
-                    by: imported_by(import),
-                    file: import.file_name || "",
-                    hash: String.slice(import.file_hash, 0, 12),
-                    added: count(import.applied, "added") + count(import.applied, "reactivated"),
-                    deactivated: count(import.applied, "deactivated"),
-                    ended: count(import.applied, "ended"),
-                    kept: count(import.applied, "kept_started")
-                  ) %>
-                </Text.body>
-              </li>
-            <% end %>
-          </ul>
+          <.summary summary={@result} />
         </div>
       <% end %>
     </div>

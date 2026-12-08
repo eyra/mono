@@ -56,7 +56,6 @@
     Systems.Assignment.InfoModel,
     Systems.Assignment.Model,
     Systems.Assignment.PageRefModel,
-    Systems.Assignment.PanelImportModel,
     Systems.Assignment.PanelParticipantModel,
     Systems.Assignment.ParticipationModel,
     Systems.Bookkeeping.AccountModel,

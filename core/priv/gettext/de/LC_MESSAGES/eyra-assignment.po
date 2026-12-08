@@ -892,14 +892,6 @@ msgid "panel_import.error.wrong_field_count"
 msgstr "Diese Zeile hat eine andere Anzahl Felder als die Kopfzeile."
 
 #, elixir-autogen, elixir-format
-msgid "panel_import.history.item"
-msgstr "%{at} von %{by}: %{file} (%{hash}…), %{added} hinzugefügt, %{deactivated} deaktiviert, %{ended} zuvor beendet, %{kept} behalten"
-
-#, elixir-autogen, elixir-format
-msgid "panel_import.history.title"
-msgstr "Frühere Importe"
-
-#, elixir-autogen, elixir-format
 msgid "panel_import.placeholder"
 msgstr "CSV-Datei des Panels auswählen"
 

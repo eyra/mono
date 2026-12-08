@@ -891,14 +891,6 @@ msgid "panel_import.error.wrong_field_count"
 msgstr "Deze rij heeft een ander aantal velden dan de kopregel."
 
 #, elixir-autogen, elixir-format
-msgid "panel_import.history.item"
-msgstr "%{at} door %{by}: %{file} (%{hash}…), %{added} toegevoegd, %{deactivated} gedeactiveerd, %{ended} eerder beëindigd, %{kept} behouden"
-
-#, elixir-autogen, elixir-format
-msgid "panel_import.history.title"
-msgstr "Eerdere imports"
-
-#, elixir-autogen, elixir-format
 msgid "panel_import.placeholder"
 msgstr "Kies het CSV-bestand van het panel"
 

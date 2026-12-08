@@ -96,10 +96,9 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
       html = view |> element("#{@import} [phx-click='confirm']") |> render_click()
 
       assert html =~ "The import is done"
-      assert html =~ "members.csv"
+      assert html =~ "2 new participants"
       user = Centerdata.get_user_by_sub("111")
       assert %Crew.MemberModel{expired: false} = Crew.Public.get_member(assignment.crew, user)
-      assert [%Assignment.PanelImportModel{}] = Assignment.PanelImport.list_imports(assignment)
     end
 
     test "sees every error of a rejected file, and nothing changes", %{
@@ -114,10 +113,9 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
       assert html =~ "Unknown column &quot;email&quot;: only sub and label are allowed."
       refute has_element?(view, "#{@import} [phx-click='confirm']")
       assert Centerdata.get_user_by_sub("111") == nil
-      assert Assignment.PanelImport.list_imports(assignment) == []
     end
 
-    test "sees who was kept for taking part and, in past imports, who had ended earlier", %{
+    test "sees who was kept for taking part and who had ended, before and after confirming", %{
       conn: conn,
       assignment: assignment
     } do
@@ -136,7 +134,8 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
                "1 participant kept because they already took part (opened their task or gave consent)"
 
       html = view |> element("#{@import} [phx-click='confirm']") |> render_click()
-      assert html =~ "0 deactivated, 1 ended earlier, 1 kept"
+      assert html =~ "The import is done"
+      assert html =~ "1 listed participant left as is: their participation ended another way"
     end
 
     test "is told a file is too large, and can pick another one", %{
@@ -180,7 +179,6 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
 
       assert Centerdata.get_user_by_sub("111") == nil
       assert Centerdata.get_user_by_sub("222") == nil
-      assert Assignment.PanelImport.list_imports(assignment) == []
     end
   end
 

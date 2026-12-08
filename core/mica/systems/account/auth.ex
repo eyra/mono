@@ -76,10 +76,13 @@ defmodule Systems.Account.Auth do
   panel's sign-in, never by email, since several members may share one address, such as a
   family.
 
-  - A member the panel's `sub` already belongs to signs in to that account. Their email in
-    Next stays as it is, unless a panel's import enrolled them before they ever signed in
-    (`enroll_member/2`): their first sign-in replaces the import's placeholder with
-    `<name>+<sub>@<domain>`, refused as below when another account holds that address.
+  - A member the panel's `sub` already belongs to signs in to that account. When the panel's
+    email for them changed since their last sign-in, their address follows it: an account
+    at `<old name>+<sub>@<old domain>` moves to `<name>+<sub>@<domain>`. An account with
+    another email, such as one from before Next derived addresses, keeps it. A panel's
+    import may have enrolled them before they ever signed in (`enroll_member/2`): their
+    first sign-in replaces the import's placeholder with `<name>+<sub>@<domain>`. Both are
+    refused as below when another account holds that address.
   - A new member gets an account of their own, with the address `<name>+<sub>@<domain>`:
     unique in Next and, at most providers, still delivered to the shared inbox.
   - A `sub` with anything but letters, digits, `.`, `_` and `-`, or a `<name>+<sub>` longer
@@ -105,16 +108,35 @@ defmodule Systems.Account.Auth do
   end
 
   defp sign_in_member(provider, %User{email: current} = user, %{"sub" => sub} = userinfo) do
-    if enrolled_address?(current) do
-      with {:ok, address} <- member_address(userinfo["email"], sub) do
-        claim_enrolled_member(provider, user, userinfo, address)
-      end
-    else
-      with {:ok, _satellite} <- upsert_satellite(provider, user, userinfo) do
-        {:ok, %{user: user, first_time?: false}}
-      end
+    cond do
+      enrolled_address?(current) ->
+        with {:ok, address} <- member_address(userinfo["email"], sub),
+             do: claim_enrolled_member(provider, user, userinfo, address)
+
+      panel_email_changed?(provider, user, userinfo) ->
+        with {:ok, address} <- member_address(userinfo["email"], sub),
+             do: move_member_address(provider, user, userinfo, address)
+
+      true ->
+        with {:ok, _satellite} <- upsert_satellite(provider, user, userinfo) do
+          {:ok, %{user: user, first_time?: false}}
+        end
     end
   end
+
+  # The panel's email for the member changed since their last sign-in, and their account
+  # has the address Next derived from the previous one
+  defp panel_email_changed?(provider, %User{email: current} = user, %{"sub" => sub} = userinfo) do
+    with %{email: previous} when is_binary(previous) <- provider.get(user),
+         false <- same_address?(previous, userinfo["email"]),
+         {:ok, derived} <- member_address(previous, sub) do
+      same_address?(derived, current)
+    else
+      _ -> false
+    end
+  end
+
+  defp same_address?(email, other), do: String.downcase(email) == String.downcase(other)
 
   @doc """
   Enrolls a panel's member by the `sub` of the panel's sign-in (`method`, such as
@@ -176,14 +198,34 @@ defmodule Systems.Account.Auth do
   end
 
   # The first sign-in of a member an import enrolled: the account gets the member's address
-  defp claim_enrolled_member(provider, %User{id: user_id} = user, userinfo, address) do
+  defp claim_enrolled_member(provider, user, userinfo, address) do
+    attrs = %{email: address, confirmed_at: provider.user_attrs(userinfo)[:confirmed_at]}
+
+    with {:ok, user} <- put_member_address(provider, user, userinfo, attrs) do
+      Signal.Public.dispatch!({:user, :created}, %{user: user})
+      {:ok, %{user: user, first_time?: true}}
+    end
+  end
+
+  # The panel changed the member's email: their account's address follows it
+  defp move_member_address(provider, user, userinfo, address) do
+    with {:ok, user} <- put_member_address(provider, user, userinfo, %{email: address}),
+         do: {:ok, %{user: user, first_time?: false}}
+  end
+
+  # Gives the member's account the address in `attrs` and refreshes their satellite, in one
+  # transaction; refused when another account holds the address (contract §2)
+  defp put_member_address(
+         provider,
+         %User{id: user_id} = user,
+         userinfo,
+         %{email: address} = attrs
+       ) do
     case Account.Public.get_user_by_email(address) do
       %User{id: other_id} when other_id != user_id ->
         {:error, :address_taken}
 
       _ ->
-        attrs = %{email: address, confirmed_at: provider.user_attrs(userinfo)[:confirmed_at]}
-
         Multi.new()
         |> Multi.update(
           :user,
@@ -196,15 +238,9 @@ defmodule Systems.Account.Auth do
         end)
         |> Repo.commit()
         |> case do
-          {:ok, %{user: user}} ->
-            Signal.Public.dispatch!({:user, :created}, %{user: user})
-            {:ok, %{user: user, first_time?: true}}
-
-          {:error, :user, %Ecto.Changeset{}, _changes} ->
-            {:error, :address_taken}
-
-          {:error, _step, error, _changes} ->
-            {:error, error}
+          {:ok, %{user: user}} -> {:ok, user}
+          {:error, :user, %Ecto.Changeset{}, _changes} -> {:error, :address_taken}
+          {:error, _step, error, _changes} -> {:error, error}
         end
     end
   end
