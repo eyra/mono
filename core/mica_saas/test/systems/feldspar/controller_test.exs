@@ -694,6 +694,40 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
     end
   end
 
+  describe "donate/2 - another participant's name" do
+    setup :login_as_member
+
+    test "returns 400 when the task names another participant", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+
+      conn =
+        post_donation(conn, %{assignment_id: assignment.id, task: "1_participant=victim_source=x"})
+
+      assert json_response(conn, 400) == %{"error" => "Invalid key or context"}
+      assert [] = all_enqueued(worker: Storage.Delivery)
+    end
+
+    test "returns 400 when the group contains =", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: 9, group: "g_key=k"})
+
+      assert json_response(conn, 400) == %{"error" => "Invalid key or context"}
+      assert [] = all_enqueued(worker: Storage.Delivery)
+    end
+
+    test "accepts a key that contains =", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: 9}, "run1/a=b")
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
+    end
+  end
+
   describe "donate/2 - value types" do
     setup :login_as_member
 

@@ -7,6 +7,8 @@ defmodule NextWeb.Features.ProbeCreateTest do
   use Mica.FeatureFlags.Test
 
   @card_selector "[data-testid^='card_']"
+  # A project also shows its Data card; unlike that one, an item's card has actions.
+  @item_card_selector "[id^='card-']:has([data-testid^='show_more__action__card_']) [data-testid^='card_']"
   @probe_selector "[data-testid='selector-item-probe']"
 
   @tag :feature
@@ -42,8 +44,8 @@ defmodule NextWeb.Features.ProbeCreateTest do
     |> open_create_item_dialog()
     |> click(Query.css(@probe_selector))
     |> click(Query.css("[data-testid='create-item-button']"))
-    |> assert_has(Query.css(@card_selector, count: 1))
-    |> click(Query.css(@card_selector))
+    |> assert_has(Query.css(@item_card_selector, count: 1))
+    |> click(Query.css(@item_card_selector))
     |> assert_has(Query.css("[data-tab-fit]"))
     |> click_tab("assignment-tab-workflow")
     |> assert_has(Query.css("[data-testid='add-library-item-cognitive_tool']"))
@@ -74,7 +76,7 @@ defmodule NextWeb.Features.ProbeCreateTest do
     |> click(Query.css("[data-testid='create-first-project-button']"))
     |> assert_has(Query.css(@card_selector, count: 1))
     |> click(Query.css(@card_selector))
-    |> assert_has(Query.css("[data-testid='create-first-item-button']"))
-    |> click(Query.css("[data-testid='create-first-item-button']"))
+    |> assert_has(Query.css("[data-testid='add-item-button']"))
+    |> click(Query.css("[data-testid='add-item-button']"))
   end
 end
