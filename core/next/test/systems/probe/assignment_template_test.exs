@@ -13,6 +13,7 @@ defmodule Next.Systems.Probe.AssignmentTemplateTest do
 
   describe "creating a project item" do
     setup do
+      set_feature_flag(:probe, true)
       user = Factories.insert!(:member, %{creator: true})
       %{root: root} = Factories.insert!(:project, %{name: "Project"})
       %{user: user, root: root}
@@ -140,14 +141,20 @@ defmodule Next.Systems.Probe.AssignmentTemplateTest do
   describe "feature flag" do
     test "the template is offered for new items when :probe is on" do
       set_feature_flag(:probe, true)
+      user = Factories.insert!(:creator)
 
-      assert %{id: :probe, value: "Cognitive screening", active: false} in Project.ItemTemplates.extension_labels()
+      assert %{id: :probe, value: "Cognitive screening", active: false} in Project.ItemTemplates.labels_for(
+               user
+             )
     end
 
-    test "the template is not offered for new items when :probe is off" do
+    test "the template is not offered nor created for new items when :probe is off" do
       set_feature_flag(:probe, false)
+      user = Factories.insert!(:creator)
+      %{root: root} = Factories.insert!(:project, %{name: "Project"})
 
-      refute Enum.any?(Project.ItemTemplates.extension_labels(), &(&1.id == :probe))
+      refute Enum.any?(Project.ItemTemplates.labels_for(user), &(&1.id == :probe))
+      assert {:error, :not_allowed} = Project.Assembly.create_item(:probe, "Probe", root, user)
     end
 
     test "is off in Next by default" do

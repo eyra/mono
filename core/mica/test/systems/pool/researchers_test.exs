@@ -398,6 +398,27 @@ defmodule Systems.Pool.ResearchersTest do
 
       assert nil == Pool.Public.get_by_org_slug(:citizens)
     end
+
+    test "doesn't find an archived pool", %{pool: pool} do
+      pool |> Pool.Model.change(%{archived: true}) |> Repo.update!()
+
+      assert nil == Pool.Public.get_by_org_slug(:citizens)
+    end
+
+    test "doesn't find a pool in an archived organisation", %{pool: %{org: org}} do
+      {:ok, _} = Systems.Org.Public.archive(org)
+
+      assert nil == Pool.Public.get_by_org_slug(:citizens)
+    end
+
+    test "finds the active pool next to an archived one with the slug", %{pool: pool} do
+      pool |> Pool.Model.change(%{archived: true}) |> Repo.update!()
+
+      %{id: active_id} =
+        Factories.insert!(:pool, %{name: "Citizens", director: :citizen, org_node: pool.org})
+
+      assert %Pool.Model{id: ^active_id} = Pool.Public.get_by_org_slug(:citizens)
+    end
   end
 
   # The pool "Citizens" in the organisation `["citizens"]`, which a slug finds.
