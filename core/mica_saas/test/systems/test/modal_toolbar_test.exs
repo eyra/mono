@@ -141,9 +141,18 @@ defmodule MicaSaas.Systems.Test.ModalToolbarTest do
         view |> element("[phx-value-item='custom_event']") |> render_click(%{"item" => value})
       end
 
-      refute_receive {:toolbar_action, _}
       assert render(view) =~ "Custom Button"
+      refute_receive {:toolbar_action, _}
       assert_raise ArgumentError, fn -> String.to_existing_atom(unknown) end
+    end
+
+    test "ignores a click without an item", %{view: view} do
+      view
+      |> with_target("[data-testid='toolbar']")
+      |> render_click("button_click", %{})
+
+      assert render(view) =~ "Custom Button"
+      refute_receive {:toolbar_action, _}
     end
   end
 end

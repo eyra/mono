@@ -54,8 +54,8 @@ defmodule Frameworks.Pixel.Toolbar do
   end
 
   @impl true
-  def handle_event("button_click", %{"item" => client_event}, socket) do
-    case find_action(socket, client_event) do
+  def handle_event("button_click", params, socket) do
+    case find_action(socket, params["item"]) do
       {:ok, action} ->
         {:noreply, publish_event(socket, {:toolbar_action, %{action: action}})}
 
