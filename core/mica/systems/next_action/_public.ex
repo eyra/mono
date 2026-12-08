@@ -214,6 +214,25 @@ defmodule Systems.NextAction.Public do
     end)
   end
 
+  @doc """
+  Clears the next action of type `action` for every user who has it, as
+  `clear_next_action/3` does for one user. Takes the same options.
+  """
+  def clear_next_action_for_all(action, opts \\ []) when is_atom(action) do
+    action_string = to_string(action)
+
+    from(na in NextAction.Model,
+      join: user in assoc(na, :user),
+      where: na.action == ^action_string,
+      distinct: true,
+      select: user
+    )
+    |> where_key_is(Keyword.get(opts, :key))
+    |> where_params(Keyword.get(opts, :params, %{}))
+    |> Repo.all()
+    |> Enum.each(&clear_next_action(&1, action, opts))
+  end
+
   defp by_priority(query) do
     from(na in query,
       order_by: [desc: na.priority, desc: na.inserted_at, asc: na.action, asc: na.key]
