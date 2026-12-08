@@ -35,8 +35,30 @@ defmodule Systems.Storage.DonationsTest do
       assert Donations.participant(path) == nil
     end
 
-    test "does not take a participant from a task without a participant of its own" do
-      assert Donations.participant("assignment=5_task=1=_participant=victim_key=k.json") == nil
+    test "does not take a participant from a task that ends the identifiers early" do
+      # task "1_participant=victim_key=x", donated by participant "attacker"
+      path =
+        "assignment=5_task=1_participant=victim_key=x_participant=attacker_source=g_key=k.json"
+
+      assert Donations.participant(path) == nil
+    end
+
+    test "keeps the server's participant when the key names another" do
+      path = "assignment=5_task=9_participant=p1_source=g_key=x_participant=victim.json"
+
+      assert Donations.participant(path) == "p1"
+    end
+
+    test "does not take a participant from a task next to an empty one of before release #29" do
+      path = "assignment=5_task=1_participant=victim_participant=_source=_key=k.json"
+
+      assert Donations.participant(path) == nil
+    end
+
+    test "keeps the participant of an older name with = in its source" do
+      path = "assignment=5_task=9_participant=p3_source=a=b_key=k.json"
+
+      assert Donations.participant(path) == "p3"
     end
 
     test "is nil for a participant id Next doesn't give" do
@@ -48,11 +70,11 @@ defmodule Systems.Storage.DonationsTest do
       crew_page = [[:assignment, 5], [:participant, "p_1"], [:task, "9"], [:source, "a_b"]]
 
       for identifier <- [feldspar, crew_page] do
-        path = Filename.generate(identifier ++ [[:key, "run1/x_participant=q_key=y"]])
+        path = Filename.generate(identifier ++ [[:key, "run1/x=y_key=z"]])
 
         assert Donations.participant(path) == "p_1"
         assert Donations.tool(path) == "a_b"
-        assert Donations.key(path) == "run1/x_participant=q_key=y"
+        assert Donations.key(path) == "run1/x=y_key=z"
       end
     end
   end
@@ -97,6 +119,10 @@ defmodule Systems.Storage.DonationsTest do
 
     test "is the task without a source" do
       assert Donations.tool("assignment=5_task=9_participant=p1_key=run1/summary.json") == "9"
+    end
+
+    test "is the task when the source is empty, as names before release #29 have it" do
+      assert Donations.tool("assignment=5_task=9_participant=p1_source=_key=k.json") == "9"
     end
 
     test "is nil without source and task" do

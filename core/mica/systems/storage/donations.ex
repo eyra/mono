@@ -5,25 +5,53 @@ defmodule Systems.Storage.Donations do
   `assignment=5_task=9_participant=p1_source=cogflex_key=run1/summary.json`),
   and groups donations per participant.
 
-  The name is read as `generate/1` writes it: `name=value` fields joined by `_`,
-  the key last. Only the key may contain `=` (`Storage.Filename.valid_identifier?/1`),
-  so the key starts at the first `_key=`, and every `_` followed by `name=` before
-  it starts a field. A name with a field that holds `=`, or with a field twice,
-  was not written that way and has no participant or tool: a task or source can't
-  pose as another participant.
+  A name is `name=value` fields joined by `_`, the key last. The donate API
+  writes `task` before `participant`, the crew page `participant` before `task`.
+  New names hold `=` only in the key (`Storage.Filename.valid_identifier?/1`);
+  older names may hold it in a task or source, and names written before release
+  #29 keep empty fields (`source=`, `participant=`).
+
+  The participant is read only from a name with exactly one `participant=` (at
+  the start or after `_`) before its last `_key=`. Since release #32.1 the server
+  writes the participant of every crew member, before the key, so a task or
+  source that names another participant makes two there, and the name has none;
+  what the key holds after its last `_key=` can't. An older name with `=` in its
+  task or source and a single `participant=` keeps its participant. A name
+  cannot show the rest: before release #32.1 the participant came from the
+  client (the donate API's context, the crew page's panel info), so those names
+  carry the id the client reported, and a crew page name of then without a
+  participant could get one from its task.
+
+  The tool is the source, else the task, from a name that splits into fields:
+  every `_` followed by `name=` before the first `_key=` starts one, no field may
+  hold `=` or come twice, and an empty field counts as absent.
   """
 
   @field ~r/\A([a-z]+)=([^=]*)\z/
   @field_start ~r/_(?=[a-z]+=)/
-  # The ids Next gives participants: public ids, affiliate ids and "preview".
-  @participant_id ~r/\A[A-Za-z0-9_-]+\z/
+  @participant_marker ~r/(?:\A|_)participant=/
+  # The ids Next gives participants (public ids, affiliate ids and "preview"),
+  # up to the next field or the end.
+  @participant ~r/(?:\A|_)participant=([A-Za-z0-9_-]+?)(?=_[a-z]+=|\z)/
 
   def participant(path) when is_binary(path) do
-    with {:ok, %{"participant" => participant}} <- fields(path),
-         true <- Regex.match?(@participant_id, participant) do
+    name = path |> String.replace_suffix(".json", "") |> before_last_key()
+
+    with [_one] <- Regex.scan(@participant_marker, name),
+         [participant] <- Regex.run(@participant, name, capture: :all_but_first) do
       participant
     else
       _ -> nil
+    end
+  end
+
+  # A name that starts with its key has no other fields.
+  defp before_last_key("key=" <> _key), do: ""
+
+  defp before_last_key(name) do
+    case :binary.matches(name, "_key=") do
+      [] -> name
+      matches -> binary_part(name, 0, matches |> List.last() |> elem(0))
     end
   end
 
@@ -100,7 +128,7 @@ defmodule Systems.Storage.Donations do
   defp to_fields([part | rest], fields) do
     case Regex.run(@field, part, capture: :all_but_first) do
       [name, value] when not is_map_key(fields, name) ->
-        to_fields(rest, Map.put(fields, name, value))
+        to_fields(rest, Map.put(fields, name, if(value == "", do: nil, else: value)))
 
       _ ->
         :error
