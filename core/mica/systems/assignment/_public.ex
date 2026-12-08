@@ -570,6 +570,7 @@ defmodule Systems.Assignment.Public do
       )
 
     reserve_reward!(assignment, user)
+    clear_panel_deactivation(assignment, user)
 
     {:ok, %{member: member}}
   end
@@ -798,6 +799,9 @@ defmodule Systems.Assignment.Public do
       |> Multi.run(:member, fn _, _ ->
         run_apply_member(crew, user, identifier, expire_at, reset_opts(assignment))
       end)
+      |> Multi.run(:panel_participant, fn _, _ ->
+        {:ok, clear_panel_deactivation(assignment, user)}
+      end)
       |> Repo.commit()
     end
   end
@@ -844,10 +848,29 @@ defmodule Systems.Assignment.Public do
     # get member regardless expired state
     if member = Crew.Public.get_member_including_expired(crew, user, [:crew]) do
       expire_at = expiration_timestamp(assignment)
-      Crew.Public.reset_member!(member, expire_at, Keyword.merge(opts, reset_opts(assignment)))
+
+      member =
+        Crew.Public.reset_member!(member, expire_at, Keyword.merge(opts, reset_opts(assignment)))
+
+      clear_panel_deactivation(assignment, user)
+      member
     else
       Logger.warning("Can not reset member for unknown user=#{user.id} in crew=#{crew.id}")
     end
+  end
+
+  # A participant made active again another way is no longer one a panel import
+  # deactivated: a later import must not reactivate them (`Systems.Assignment.PanelImport`)
+  defp clear_panel_deactivation(%Assignment.Model{id: assignment_id}, %{id: user_id}) do
+    {count, _} =
+      from(p in Assignment.PanelParticipantModel,
+        where:
+          p.assignment_id == ^assignment_id and p.user_id == ^user_id and
+            not is_nil(p.deactivated_at)
+      )
+      |> Repo.update_all(set: [deactivated_at: nil, updated_at: NaiveDateTime.utc_now(:second)])
+
+    count
   end
 
   @doc """

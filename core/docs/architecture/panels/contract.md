@@ -77,14 +77,14 @@ A panel in this contract has its own sign-in (Interface 2), which a CSV's `sub` 
 
 ### 1.1 CSV, for a panel with its own sign-in
 
-The operator enrolls the panel's members on an assignment by uploading a CSV in the Next CMS. Members then sign in through the panel (Interface 2). The CSV is the declarative truth for the assignment's participants: an import replaces the list, except for participants who already started (they are kept). A participant missing from a new CSV is deactivated, not deleted, and a later import that lists them again makes them active again. Nothing is deleted: results, import audits and the users an import created stay.
+The operator enrolls the panel's members on an assignment by uploading a CSV in the Next CMS. Members then sign in through the panel (Interface 2). The CSV is the declarative truth for the assignment's participants: an import replaces the list, except for participants who already started (they are kept). A participant missing from a new CSV is deactivated, not deleted, and a later import that lists them again makes them active again. Nothing is deleted: results and the users an import created stay. An import itself is not recorded: Next keeps no import history or audit trail.
 
 | Column | Required | Purpose |
 |---|---|---|
 | `sub` | yes | The member ID: the `sub` the panel's sign-in issues for the member. |
 | `label` | no | A free-form handle for operators (a name, a batch tag). Per assignment, not per member. |
 
-RFC 4180 CSV, UTF-8, header row, any column order. The identifier column's name says how members are identified; `sub` is the only one today. Should Next ever enroll members by email, that is a second format, with an `email` column. Validation, the confirmation step and auditing are in [`csv-import.md`](csv-import.md).
+RFC 4180 CSV, UTF-8, header row, any column order. The identifier column's name says how members are identified; `sub` is the only one today. Should Next ever enroll members by email, that is a second format, with an `email` column. Validation and the confirmation step are in [`csv-import.md`](csv-import.md).
 
 An import may create a Next user for a member it hasn't seen; it never changes an existing user's fields. Only sign-in (Interface 2) updates them.
 
@@ -100,7 +100,7 @@ Required: the CSV's `sub` is the `sub` this sign-in issues (§1.1).
 - One client registration per Next environment, with Next's redirect URI.
 - The ID token's `sub` **is the member ID** (the same value as in the CSV), plus `email` and `email_verified`, which must be `true`; otherwise Next refuses the sign-in.
 - The `sub` contains only letters, digits, `.`, `_` and `-`, and `<name>+<sub>` together is at most 64 characters, so `<name>+<sub>@<domain>` stays a valid address; otherwise Next refuses the sign-in.
-- Next finds the member by `sub`, never by email: several members may share one email, such as a family. Next stores it as `<name>+<sub>@<domain>` (`jan@example.nl` becomes `jan+12345@example.nl`): unique in Next, and at most providers still delivered to the shared inbox.
+- Next finds the member by `sub`, never by email: several members may share one email, such as a family. Next stores it as `<name>+<sub>@<domain>` (`jan@example.nl` becomes `jan+12345@example.nl`): unique in Next, and at most providers still delivered to the shared inbox. When the panel's email for a member changes, their next sign-in moves the stored address along (`piet@other.nl` makes it `piet+12345@other.nl`). This includes an account from before Next derived addresses, whose email is the panel's email as it was then (`jan@example.nl`). It keeps that email until the panel's email changes, and then moves to `<name>+<sub>@<domain>` too.
 - A user who signs in through a provider (a panel's sign-in, and likewise Google, SURFconext or Apple) has no password: password reset and email-code sign-in refuse them. That is Next's rule for every provider, not only for panels.
 - If the `<name>+<sub>@<domain>` address is already held by an account other than the one Next found by this `sub`, Next refuses the sign-in and never links the two accounts: anyone can sign up with that address, since its confirmation lands in the shared inbox. The member sees a page, without being signed in, with a short reference code and how to reach support. Next reports an error to its monitoring (AppSignal) carrying that code, the provider, the `sub` and the id of the account that holds the address, but no email address.
 - The same flow serves web and the mobile app: Next runs it server-side.
