@@ -10,8 +10,8 @@ defmodule MicaSaas.Systems.Feldspar.AppPageTest do
     end
 
     test "lets the app use the microphone", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~m"/feldspar/apps/test")
-      assert html =~ ~s(allow="microphone")
+      {:ok, view, _html} = live(conn, ~m"/feldspar/apps/test")
+      assert has_element?(view, ~s(iframe[allow="microphone"]))
     end
   end
 
