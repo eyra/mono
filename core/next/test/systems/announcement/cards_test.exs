@@ -57,4 +57,27 @@ defmodule Next.Systems.Announcement.CardsTest do
     assert Floki.attribute(label, "aria-hidden") == ["true"]
     refute Floki.text(label) =~ "Unread"
   end
+
+  # The cards in a row are as tall as the tallest one. A full-height card with
+  # its body at the bottom keeps label, summary and date on the same lines
+  # across the row, whatever the number of title lines.
+  test "a card's body sits at the bottom of a full-height card" do
+    html = render_cards()
+    [card] = Floki.find(html, "#announcement_item_1 > div")
+    [body] = Floki.find(html, "#announcement_item_1 [data-testid=announcement-body]")
+
+    assert classes(card) =~ ~r/\bflex flex-col h-full\b/
+    assert classes(body) =~ ~r/\bmt-auto\b/
+  end
+
+  # The summary always takes three lines and is cut off beyond them, so the
+  # date doesn't move up with a shorter summary or down with a longer one.
+  test "a summary has the room of three lines and is cut off beyond them" do
+    [summary] =
+      Floki.find(render_cards(), "#announcement_item_1 [data-testid=announcement-summary]")
+
+    assert classes(summary) =~ ~r/\bline-clamp-3\b/
+    assert classes(summary) =~ "min-h-[3lh]"
+    assert Floki.text(summary) =~ "What changed"
+  end
 end
