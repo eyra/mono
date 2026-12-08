@@ -3,47 +3,48 @@ defmodule MicaSaas.Systems.Storage.EndpointParticipantsViewTest do
 
   import Phoenix.LiveViewTest
 
+  alias Systems.Project
   alias Systems.Storage
   alias Systems.Storage.BuiltIn.LocalFS
 
-  setup do
+  setup [:login_as_creator]
+
+  setup %{user: user} do
     initial_config = Application.get_env(:mica, Systems.Storage.BuiltIn)
     Application.put_env(:mica, Systems.Storage.BuiltIn, special: LocalFS)
 
-    folder = "project_node=#{System.unique_integer([:positive])}"
+    {:ok, %{storage_setup: %{endpoint: endpoint}}} =
+      Project.Assembly.create("Project", user, :empty)
+
+    %{builtin: %{key: folder}} = Mica.Repo.preload(endpoint, :builtin)
 
     on_exit(fn ->
       Application.put_env(:mica, Systems.Storage.BuiltIn, initial_config)
       File.rm_rf!(Path.join(LocalFS.get_root_path(), folder))
     end)
 
-    {:ok, endpoint} =
-      Storage.Public.prepare_endpoint(:builtin, %{key: folder}) |> Mica.Repo.insert()
-
     %{folder: folder, endpoint: endpoint}
   end
 
-  test "shows one row per participant", %{folder: folder, endpoint: endpoint} do
+  test "shows one row per participant", %{conn: conn, folder: folder, endpoint: endpoint} do
     :ok = LocalFS.store(folder, "participant=p1_source=cogflex_key=run1/summary.json", "{}")
     :ok = LocalFS.store(folder, "participant=p1_source=cogflex_key=run2/summary.json", "{}")
     :ok = LocalFS.store(folder, "participant=p2_source=cogflex_key=run1/summary.json", "{}")
 
-    html = render_view(endpoint)
+    html = render_participants(conn, endpoint)
 
     assert html =~ "p1"
     assert html =~ "p2"
     assert html =~ ~r|<span class="text-primary">\s*2\s*</span>|
   end
 
-  test "shows the empty description without donations", %{endpoint: endpoint} do
-    assert render_view(endpoint) =~ "No donations stored yet"
+  test "shows the empty description without donations", %{conn: conn, endpoint: endpoint} do
+    assert render_participants(conn, endpoint) =~ "No donations stored yet"
   end
 
-  defp render_view(endpoint) do
-    render_component(Storage.EndpointParticipantsView, %{
-      id: :participants_view,
-      endpoint: endpoint,
-      timezone: "Europe/Amsterdam"
-    })
+  defp render_participants(conn, %Storage.EndpointModel{id: id}) do
+    {:ok, view, _html} = live(conn, ~m"/storage/endpoint/#{id}/content")
+
+    view |> element(~s([data-testid="participants-view"])) |> render()
   end
 end
