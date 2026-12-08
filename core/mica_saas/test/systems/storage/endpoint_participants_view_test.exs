@@ -42,9 +42,27 @@ defmodule MicaSaas.Systems.Storage.EndpointParticipantsViewTest do
     assert render_participants(conn, endpoint) =~ "No donations stored yet"
   end
 
+  test "shows no participants once the endpoint is emptied", %{
+    conn: conn,
+    folder: folder,
+    endpoint: endpoint
+  } do
+    :ok = LocalFS.store(folder, "participant=p1_source=cogflex_key=run1/summary.json", "{}")
+    {:ok, view, _html} = live(conn, ~m"/storage/endpoint/#{endpoint.id}/content")
+    assert render_tab(view) =~ "p1"
+
+    # What the Data tab's Empty does
+    {:ok, _} = Storage.Public.delete_files(endpoint)
+
+    # The update reaches the page first; the reload it sends follows that render.
+    _ = render(view)
+    assert render_tab(view) =~ "No donations stored yet"
+  end
+
   defp render_participants(conn, %Storage.EndpointModel{id: id}) do
     {:ok, view, _html} = live(conn, ~m"/storage/endpoint/#{id}/content")
-
-    view |> element(~s([data-testid="participants-view"])) |> render()
+    render_tab(view)
   end
+
+  defp render_tab(view), do: view |> element(~s([data-testid="participants-view"])) |> render()
 end

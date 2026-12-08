@@ -5,8 +5,9 @@ defmodule Systems.Storage.EndpointParticipantsView do
   alias MicaWeb.UI.Timestamp
   alias Systems.Storage
 
-  # Lists the endpoint once, after the page has connected (`start_loading`), as
-  # `EndpointFilesView` does: not on the static render, and not again on every update.
+  # Lists the endpoint after the page has connected (`start_loading`), as
+  # `EndpointFilesView` does: not on the static render or on every update, but again
+  # when the endpoint changes (`EndpointContentPage.handle_view_model_updated/1`).
   @impl true
   def update(%{endpoint: endpoint, timezone: timezone}, socket) do
     socket = assign(socket, endpoint: endpoint, timezone: timezone)
