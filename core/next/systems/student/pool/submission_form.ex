@@ -74,11 +74,11 @@ defmodule Next.Systems.Student.Pool.SubmissionForm do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Text.title3 margin="mb-5 sm:mb-8"><%= dgettext("link-studentpool", "submission.selector.title") %></Text.title3>
        <.child name={:pools} fabric={@fabric} />
       <.spacing value="L" />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

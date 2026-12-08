@@ -38,14 +38,14 @@ defmodule Systems.Assignment.AffiliateView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2><%= @title %></Text.title2>
         <.spacing value="L" />
         <Text.body><%= dgettext("eyra-assignment", "affiliate.body") %></Text.body>
         <.spacing value="M" />
         <.child name={:affiliate} fabric={@fabric} />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

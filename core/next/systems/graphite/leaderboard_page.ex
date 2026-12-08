@@ -94,7 +94,7 @@ defmodule Next.Systems.Graphite.LeaderboardPage do
             <% end %>
             </div>
           </:header>
-          <Area.content>
+          <Area.page>
             <div class="mb-20" />
             <div class={"grid gap-6 sm:gap-8 #{grid_cols(Enum.count(@vm.highlights))}"}>
              <%= for highlight <- @vm.highlights do %>
@@ -108,7 +108,7 @@ defmodule Next.Systems.Graphite.LeaderboardPage do
             </Align.horizontal_center>
             <.spacing value="M" />
             <.stack fabric={@fabric} />
-          </Area.content>
+          </Area.page>
         </.stripped>
       </div>
     """

@@ -71,7 +71,7 @@ defmodule Systems.Email.DebugForm do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
       <Text.title2>Email</Text.title2>
       <.form id="mail_form" :let={form} for={@changeset} phx-change="update" phx-submit="send" phx-target={@myself}>
         <.text_input form={form} field={:to} label_text="To" />
@@ -79,7 +79,7 @@ defmodule Systems.Email.DebugForm do
         <.text_area form={form} field={:message} label_text="Message" />
         <Button.submit label="Send" />
       </.form>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

@@ -120,7 +120,7 @@ defmodule Systems.Assignment.ContributionsView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div data-testid="contributions-view">
           <Text.title2><%= @vm.title %></Text.title2>
@@ -137,7 +137,7 @@ defmodule Systems.Assignment.ContributionsView do
             />
           <% end %>
         </div>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

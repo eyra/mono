@@ -127,7 +127,7 @@ defmodule MicaSaas.Systems.Account.AuthIdentifyPage do
         phx-hook="LiveContent"
         data-show-errors={true}
       >
-      <Area.content>
+      <Area.page>
         <Area.form>
           <Text.title2 align="text-center"><%= dgettext("eyra-account", "auth.title") %></Text.title2>
           <.spacing value="L" />
@@ -156,7 +156,7 @@ defmodule MicaSaas.Systems.Account.AuthIdentifyPage do
             />
           </.form>
         </Area.form>
-      </Area.content>
+      </Area.page>
       </div>
     </.stripped>
     """

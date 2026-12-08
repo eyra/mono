@@ -204,7 +204,7 @@ defmodule Systems.Project.OverviewPage do
   def render(assigns) do
     ~H"""
     <.live_workspace title={@vm.title} menus={@menus} modal={@modal} socket={@socket}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <%= if @vm.next_best_action do %>
           <div>
@@ -252,7 +252,7 @@ defmodule Systems.Project.OverviewPage do
             }}
           />
         <% end %>
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end

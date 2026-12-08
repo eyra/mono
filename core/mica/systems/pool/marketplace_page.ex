@@ -47,13 +47,13 @@ defmodule Systems.Pool.MarketplacePage do
       </:hero>
       <div class="min-h-full">
         <div class="py-4 border-b border-grey4 native:hidden">
-          <Area.content>
+          <Area.page>
             <.live_component module={Breadcrumbs} id={:marketplace_breadcrumbs} elements={@vm.breadcrumbs} />
-          </Area.content>
+          </Area.page>
         </div>
-        <Area.content class="py-6 lg:py-8">
+        <Area.page class="py-6 lg:py-8">
           <.child name={:marketplace_view} fabric={@fabric} />
-        </Area.content>
+        </Area.page>
       </div>
     </.live_website>
     """
