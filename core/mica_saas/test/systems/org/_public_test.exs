@@ -202,15 +202,20 @@ defmodule MicaSaas.Systems.Org.PublicTest do
 
       empty = Factories.insert!(:org_node, %{identifier: ["empty"], domains: ["empty.test"]})
       _candidate = Factories.insert!(:member, %{email: "candidate@matched.test"})
+      joined = Factories.insert!(:member, %{email: "joined@empty.test"})
 
       matched_owner = Factories.insert!(:member)
       empty_owner = Factories.insert!(:member)
       :ok = Public.assign_owner(matched, matched_owner)
       :ok = Public.assign_owner(empty, empty_owner)
+      assert [_] = domain_member_actions(empty_owner)
 
       {:ok, matched} = Public.archive(matched)
       {:ok, empty} = Public.archive(empty)
       assert [] = domain_member_actions(matched_owner)
+
+      # While archived, the only domain-matched user of `empty` becomes a member.
+      :ok = Public.add_member(empty, joined)
 
       {:ok, _} = Public.restore(matched)
       {:ok, _} = Public.restore(empty)
@@ -219,18 +224,18 @@ defmodule MicaSaas.Systems.Org.PublicTest do
       assert [] = domain_member_actions(empty_owner)
     end
 
-    test "sync_domain_match_next_action/3 doesn't create it for an archived organisation" do
+    test "sync_domain_match_next_action/3 doesn't create it for an organisation archived since it was loaded" do
       org =
-        Factories.insert!(:org_node, %{
-          identifier: ["archived_sync"],
-          domains: ["archived-sync.test"],
-          archived_at: DateTime.utc_now() |> DateTime.truncate(:second)
-        })
+        Factories.insert!(:org_node, %{identifier: ["stale_sync"], domains: ["stale-sync.test"]})
 
-      _candidate = Factories.insert!(:member, %{email: "candidate@archived-sync.test"})
+      _candidate = Factories.insert!(:member, %{email: "candidate@stale-sync.test"})
       user = Factories.insert!(:member)
 
-      Public.sync_domain_match_next_action(full_node(org), user)
+      # As loaded by a Members tab that was open when the organisation was archived.
+      stale = full_node(org)
+      {:ok, _} = Public.archive(org)
+
+      Public.sync_domain_match_next_action(stale, user)
 
       assert [] = domain_member_actions(user)
     end

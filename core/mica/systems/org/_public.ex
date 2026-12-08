@@ -546,7 +546,7 @@ defmodule Systems.Org.Public do
     members = list_members(node)
     owners = list_owners(node)
 
-    if not Node.archived?(node) and find_domain_matched_users(domains, members ++ owners) != [] do
+    if not archived_now?(org_id) and find_domain_matched_users(domains, members ++ owners) != [] do
       org_name = Content.TextBundleModel.text(short_name_bundle, locale)
       domains_text = format_domains(domains)
 
@@ -563,6 +563,14 @@ defmodule Systems.Org.Public do
         key: "org:#{org_id}"
       )
     end
+  end
+
+  # The caller's node can be older than the organisation's archiving, such as
+  # the one an open Members tab loaded, so the database decides.
+  defp archived_now?(org_id) do
+    from(node in Node, where: node.id == ^org_id)
+    |> only_archived()
+    |> Repo.exists?()
   end
 
   @doc """
