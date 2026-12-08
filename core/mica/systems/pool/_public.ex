@@ -210,7 +210,8 @@ defmodule Systems.Pool.Public do
   Whether `user` is on the pool's researcher list: the `:beneficiary` role on the
   pool's own auth node. Managing the pool or a role elsewhere doesn't count.
   The pool can also be given by slug, found with `get_by_org_slug/1`; a pool
-  that isn't found has no one on its list.
+  that isn't found, also an archived one or one in an archived organisation,
+  has no one on its list.
   """
   def researcher?(%Pool.Model{auth_node_id: auth_node_id}, %Account.User{id: user_id}) do
     from(ra in researcher_role_query(auth_node_id), where: ra.principal_id == ^user_id)
@@ -454,9 +455,10 @@ defmodule Systems.Pool.Public do
   end
 
   @doc """
-  The pool whose name gives `slug` in the organisation whose identifier is
-  `[slug]`, such as the pool "Citizens" in the organisation `["citizens"]`, or nil when
-  there isn't exactly one.
+  The active pool whose name gives `slug` in the organisation whose identifier
+  is `[slug]`, such as the pool "Citizens" in the organisation `["citizens"]`, or
+  nil when there isn't exactly one. An archived pool, or a pool in an archived
+  organisation, isn't found.
 
   Unlike `get_by_slug/1`, an owner of another organisation can't make their
   pool match by renaming it: an organisation's identifier is unique and only
@@ -468,6 +470,8 @@ defmodule Systems.Pool.Public do
     from(p in Pool.Model,
       join: o in assoc(p, :org),
       where: o.identifier == ^[slug_string],
+      where: is_nil(o.archived_at),
+      where: p.archived == false,
       where: fragment("lower(replace(?, ' ', '_'))", p.name) == ^slug_string
     )
     |> Repo.all()

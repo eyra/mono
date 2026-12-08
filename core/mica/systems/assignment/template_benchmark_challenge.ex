@@ -49,6 +49,8 @@ defmodule Systems.Assignment.TemplateBenchmarkChallenge do
 
     def currency(_t), do: :EUR
 
+    def audience(_t), do: Systems.Audience.everyone()
+
     def workflow_config(_t),
       do: %Workflow.Config{
         singleton?: false,

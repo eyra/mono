@@ -3,6 +3,7 @@ defmodule Systems.Project.CreateItemView do
 
   import MicaWeb.UI.Dialog
 
+  alias Frameworks.Pixel.Flash
   alias Frameworks.Pixel.Selector
 
   alias Systems.Project
@@ -34,23 +35,13 @@ defmodule Systems.Project.CreateItemView do
     }
   end
 
-  defp init_templates(socket) do
-    selected_template = :empty
-
-    filter =
-      Systems.Project.ItemTemplates.values()
-      |> Enum.filter(&include?/1)
-
-    template_labels =
-      Project.ItemTemplates.labels(selected_template, filter) ++
-        Project.ItemTemplates.extension_labels()
-
-    socket |> assign(template_labels: template_labels, selected_template: selected_template)
+  defp init_templates(%{assigns: %{user: user}} = socket) do
+    socket
+    |> assign(
+      template_labels: Project.ItemTemplates.labels_for(user),
+      selected_template: :empty
+    )
   end
-
-  defp include?(:questionnaire), do: feature_enabled?(:panl)
-  defp include?(:paper_screening), do: feature_enabled?(:onyx)
-  defp include?(_), do: true
 
   defp init_buttons(%{assigns: %{myself: myself}} = socket) do
     socket
@@ -69,14 +60,26 @@ defmodule Systems.Project.CreateItemView do
   end
 
   @impl true
-  def handle_event(
-        "create_item",
-        _,
-        %{assigns: %{selected_template: selected_template}} = socket
-      ) do
-    create_item(socket, selected_template)
+  def handle_event("create_item", _, %{assigns: %{selected_template: :empty}} = socket) do
+    {:noreply, socket}
+  end
 
-    {:noreply, socket |> send_event(:parent, "saved")}
+  def handle_event("create_item", _, %{assigns: %{selected_template: template}} = socket) do
+    case create_item(socket, template) do
+      # Refused, for instance because the user was taken off the pool's list
+      # after the dialog opened: say so and show what they may choose now.
+      {:error, :not_allowed} ->
+        {
+          :noreply,
+          socket
+          |> init_templates()
+          |> compose_child(:template_selector)
+          |> Flash.push_error()
+        }
+
+      _ ->
+        {:noreply, socket |> send_event(:parent, "saved")}
+    end
   end
 
   @impl true
@@ -85,13 +88,14 @@ defmodule Systems.Project.CreateItemView do
         %{active_item_id: active_item_id, source: %{name: :template_selector}},
         %{assigns: %{template_labels: template_labels}} = socket
       ) do
-    %{id: selected_template} = Enum.find(template_labels, &(&1.id == active_item_id))
+    # An id that isn't in the list, such as a template left out, selects nothing.
+    selected_template =
+      case Enum.find(template_labels, &(&1.id == active_item_id)) do
+        %{id: id} -> id
+        nil -> :empty
+      end
 
-    {
-      :noreply,
-      socket
-      |> assign(selected_template: selected_template)
-    }
+    {:noreply, assign(socket, selected_template: selected_template)}
   end
 
   defp create_item(%{assigns: %{node: node, user: user}}, template) do

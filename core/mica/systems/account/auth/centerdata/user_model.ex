@@ -17,6 +17,8 @@ defmodule Systems.Account.Auth.Centerdata.UserModel do
       :sub,
       :userinfo
     ])
-    |> validate_required([:email, :sub])
+    # No email for a member a panel's import enrolled before their first sign-in
+    |> validate_required([:sub])
+    |> unique_constraint(:sub)
   end
 end

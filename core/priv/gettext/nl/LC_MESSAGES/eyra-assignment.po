@@ -825,3 +825,143 @@ msgstr "Heb je vragen? Neem dan contact op met de onderzoeker die je heeft uitge
 #, elixir-autogen, elixir-format
 msgid "participant_task_unavailable.title"
 msgstr "Deze taak is niet meer beschikbaar voor jou"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.cancel.button"
+msgstr "Annuleren"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.confirm.button"
+msgstr "Import bevestigen"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.description"
+msgstr "Upload de CSV van het panel met een kolom sub en eventueel een kolom label. Het bestand is de lijst met deelnemers: wie er niet in staat, wordt gedeactiveerd, behalve als die al meedeed (de taak opende of toestemming gaf)."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.duplicate_sub"
+msgstr "De sub \"%{sub}\" staat er meer dan eens in."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.empty_sub"
+msgstr "De sub is leeg."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.forbidden"
+msgstr "Je kunt hier geen deelnemers importeren."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.invalid_sub"
+msgstr "Met de sub \"%{sub}\" kan niemand inloggen: gebruik alleen letters, cijfers, '.', '_' en '-', hooguit 62 tekens."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.missing_sub_column"
+msgstr "De kopregel heeft geen kolom sub."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.no_header"
+msgstr "Het bestand is leeg: het heeft een kopregel met een kolom sub nodig."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_applied"
+msgstr "De import kon niet worden uitgevoerd, er is niets veranderd. Probeer het opnieuw."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_utf8"
+msgstr "Het bestand is geen UTF-8-tekst."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.repeated_column"
+msgstr "De kolom \"%{column}\" staat er meer dan eens in."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.row"
+msgstr "Rij %{row}: %{message}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unknown_column"
+msgstr "Onbekende kolom \"%{column}\": alleen sub en label zijn toegestaan."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unreadable"
+msgstr "Deze rij is geen geldige CSV."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.wrong_field_count"
+msgstr "Deze rij heeft een ander aantal velden dan de kopregel."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.placeholder"
+msgstr "Kies het CSV-bestand van het panel"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.preview.title"
+msgstr "Het importeren van %{file} geeft:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.rejected"
+msgstr "%{file} is niet geïmporteerd. Los deze fouten op en upload het opnieuw:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.result.title"
+msgstr "De import is klaar:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.select.button"
+msgstr "Kies bestand"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.title"
+msgstr "Deelnemers importeren"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.added.one"
+msgid_plural "panel_import.summary.added.other"
+msgstr[0] "1 nieuwe deelnemer"
+msgstr[1] "%{count} nieuwe deelnemers"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.deactivated.one"
+msgid_plural "panel_import.summary.deactivated.other"
+msgstr[0] "1 deelnemer gedeactiveerd"
+msgstr[1] "%{count} deelnemers gedeactiveerd"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.kept_started.one"
+msgid_plural "panel_import.summary.kept_started.other"
+msgstr[0] "1 deelnemer behouden omdat die al meedeed (de taak opende of toestemming gaf)"
+msgstr[1] "%{count} deelnemers behouden omdat ze al meededen (de taak openden of toestemming gaven)"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.reactivated.one"
+msgid_plural "panel_import.summary.reactivated.other"
+msgstr[0] "1 gedeactiveerde deelnemer weer actief"
+msgstr[1] "%{count} gedeactiveerde deelnemers weer actief"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.relabeled.one"
+msgid_plural "panel_import.summary.relabeled.other"
+msgstr[0] "1 label bijgewerkt"
+msgstr[1] "%{count} labels bijgewerkt"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.case_conflict"
+msgstr "De sub \"%{sub}\" verschilt alleen in hoofdletters van een lid dat Next al kent. Controleer hem bij het panel."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_accepted"
+msgstr "Je kunt alleen een .csv-bestand importeren."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_large"
+msgstr "Het bestand is groter dan 2 MB."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_many_rows"
+msgstr "Een import kan hooguit %{max} leden bevatten."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.ended.one"
+msgid_plural "panel_import.summary.ended.other"
+msgstr[0] "1 vermelde deelnemer ongewijzigd: de deelname is op een andere manier beëindigd"
+msgstr[1] "%{count} vermelde deelnemers ongewijzigd: hun deelname is op een andere manier beëindigd"
