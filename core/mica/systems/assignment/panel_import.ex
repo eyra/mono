@@ -473,6 +473,15 @@ defmodule Systems.Assignment.PanelImport do
     assignment |> Assignment.Queries.signature_query() |> Repo.all()
   end
 
+  defp signed_consent?(%Assignment.Model{consent_agreement_id: nil}, _user_id), do: false
+
+  defp signed_consent?(%Assignment.Model{} = assignment, user_id) do
+    assignment
+    |> Assignment.Queries.signature_query()
+    |> where([signature: signature], signature.user_id == ^user_id)
+    |> Repo.exists?()
+  end
+
   # Deactivations first, each checking again under a lock that the participant hasn't engaged
   defp apply_plan(assignment, method, plan) do
     with {:ok, deactivated, engaged} <- deactivate_all(assignment, plan.deactivated),
@@ -551,7 +560,7 @@ defmodule Systems.Assignment.PanelImport do
       |> Repo.all()
       |> Enum.any?()
 
-    if tasks? or user_id in signed_consent(assignment) do
+    if tasks? or signed_consent?(assignment, user_id) do
       {:ok, :engaged}
     else
       with {:ok, _} <- Multi.new() |> Crew.Public.expire_member(member) |> Repo.commit(),

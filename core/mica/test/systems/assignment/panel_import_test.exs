@@ -381,6 +381,24 @@ defmodule Systems.Assignment.PanelImportTest do
       assert %Crew.TaskModel{status: :unavailable} = Repo.reload!(unavailable)
     end
 
+    test "leaves a participant an import deactivated as it is when they joined again another way and their participation ended",
+         ctx do
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n")
+      user = user_by_sub("111")
+
+      # They join through the assignment's link, finish, and their contribution is rejected
+      {:ok, _} = Assignment.Public.add_participant!(ctx.assignment, user)
+      completed = open!(ctx.assignment, "111", status: :completed)
+      Assignment.Public.expire_member(ctx.assignment, user)
+
+      again = import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+
+      assert %{"ended" => 1, "reactivated" => 0} = again.applied
+      assert %Crew.MemberModel{expired: true} = member(ctx.assignment, "111")
+      assert %Crew.TaskModel{status: :completed} = Repo.reload!(completed)
+    end
+
     test "refuses a sub that differs only in letter case from a known member's", ctx do
       import!(ctx.assignment, ctx.panel, ctx.operator, "sub\nAb1\n")
       {:ok, rows} = PanelImport.parse("sub\nx1\naB1\n")
@@ -417,6 +435,17 @@ defmodule Systems.Assignment.PanelImportTest do
 
       assert %Crew.TaskModel{expired: false} =
                Crew.Public.create_member_task(ctx.assignment.crew, active, user, identifier)
+    end
+
+    test "a participant's page that read them before an import deactivated them shows no work",
+         ctx do
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n111\n")
+      user = user_by_sub("111")
+      stale = member(ctx.assignment, "111")
+
+      import!(ctx.assignment, ctx.panel, ctx.operator, "sub\n")
+
+      assert Assignment.CrewTaskHelpers.build_member_work_items(ctx.assignment, stale, user) == []
     end
 
     test "checks again at commit who started: one who started after the preview is kept", ctx do

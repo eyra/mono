@@ -3,7 +3,8 @@ defmodule Systems.Assignment.PanelParticipantModel do
   The operator's label for a participant a panel's import enrolled on an assignment
   (`core/docs/architecture/panels/csv-import.md`): a free-form handle, per assignment. The
   participation itself is the participant's crew member. `deactivated_at` is set when an
-  import deactivated them, and cleared when an import makes them active again.
+  import deactivated them, and cleared when they are made active again, by an import or
+  another way (joining through the assignment's link, accepting the consent).
   """
   use Ecto.Schema
 
