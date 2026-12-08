@@ -57,6 +57,16 @@ defmodule MicaSaas.Systems.Storage.BuiltIn.LocalFSTest do
              Enum.find(LocalFS.list_files(folder), &(&1.path == filename))
   end
 
+  test "lists a donation whose key segment starts with a dot", %{folder: folder} do
+    :ok = LocalFS.store(folder, "participant=2_key=run1/.meta.json", "{}")
+    :ok = LocalFS.store(folder, "participant=2_key=run1/summary.json", "{}")
+
+    paths = folder |> LocalFS.list_files() |> Enum.map(& &1.path)
+
+    assert "participant=2_key=run1/.meta.json" in paths
+    assert "participant=2_key=run1/summary.json" in paths
+  end
+
   test "refuses a key that climbs out of the endpoint folder", %{folder: folder} do
     filename = "participant=2_key=run1/../../../escaped.json"
 
