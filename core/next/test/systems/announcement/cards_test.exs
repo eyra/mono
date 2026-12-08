@@ -28,6 +28,11 @@ defmodule Next.Systems.Announcement.CardsTest do
 
   defp classes(element), do: element |> Floki.attribute("class") |> Enum.join(" ")
 
+  defp class_list(element), do: element |> classes() |> String.split()
+
+  defp find(html, id, testid),
+    do: Floki.find(html, "#announcement_item_#{id} [data-testid=#{testid}]")
+
   defp tag_names({tag, _attributes, children}),
     do: {tag, children |> Enum.filter(&is_tuple/1) |> Enum.map(&tag_names/1)}
 
@@ -63,21 +68,20 @@ defmodule Next.Systems.Announcement.CardsTest do
   # across the row, whatever the number of title lines.
   test "a card's body sits at the bottom of a full-height card" do
     html = render_cards()
-    [card] = Floki.find(html, "#announcement_item_1 > div")
-    [body] = Floki.find(html, "#announcement_item_1 [data-testid=announcement-body]")
+    [card] = find(html, 1, "announcement-card")
+    [body] = find(html, 1, "announcement-body")
 
-    assert classes(card) =~ ~r/\bflex flex-col h-full\b/
-    assert classes(body) =~ ~r/\bmt-auto\b/
+    for class <- ~w(flex flex-col h-full), do: assert(class in class_list(card))
+    assert "mt-auto" in class_list(body)
   end
 
   # The summary always takes three lines and is cut off beyond them, so the
   # date doesn't move up with a shorter summary or down with a longer one.
   test "a summary has the room of three lines and is cut off beyond them" do
-    [summary] =
-      Floki.find(render_cards(), "#announcement_item_1 [data-testid=announcement-summary]")
+    [summary] = find(render_cards(), 1, "announcement-summary")
 
-    assert classes(summary) =~ ~r/\bline-clamp-3\b/
-    assert classes(summary) =~ "min-h-[3lh]"
+    assert "line-clamp-3" in class_list(summary)
+    assert "min-h-[3lh]" in class_list(summary)
     assert Floki.text(summary) =~ "What changed"
   end
 end

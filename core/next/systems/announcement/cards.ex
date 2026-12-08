@@ -52,7 +52,10 @@ defmodule Next.Systems.Announcement.Cards do
           data-unread={to_string(item.unread?)}
         >
           <%!-- The cards in a row are as tall as the tallest one. The body (label, summary, date) has a fixed height and sits at the bottom, so it lines up across the row whatever the number of title lines. --%>
-          <div class="flex flex-col h-full rounded-lg bg-grey5 p-6 lg:pl-8 lg:pr-8 lg:pt-10 lg:pb-10">
+          <div
+            data-testid="announcement-card"
+            class="flex flex-col h-full rounded-lg bg-grey5 p-6 lg:pl-8 lg:pr-8 lg:pt-10 lg:pb-10"
+          >
             <div class="text-title5 font-title5 lg:text-title3 lg:font-title3 text-grey1 break-words">
               <%= item.title %>
             </div>
