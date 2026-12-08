@@ -74,6 +74,13 @@ defmodule MicaSaas.Systems.Storage.BuiltIn.LocalFSTest do
     refute File.exists?(Path.join(Path.dirname(LocalFS.get_root_path()), "escaped.json"))
   end
 
+  test "refuses a key whose .. stays in the folder but renames the file", %{folder: folder} do
+    filename = "participant=2_key=x/../participant=3_key=k.json"
+
+    assert {:error, :unsafe_filename} = LocalFS.store(folder, filename, "{}")
+    assert [] = LocalFS.list_files(folder) |> Enum.filter(&(&1.path =~ "participant=3"))
+  end
+
   describe "export" do
     setup :login_as_member
 

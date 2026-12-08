@@ -10,11 +10,13 @@ defmodule Systems.Storage.BuiltIn.LocalFS do
 
   @impl true
   def store(folder, filename, data) do
-    # A donation key may contain "/" (e.g. "<run>/summary"), which nests the file;
-    # a ".." segment must not lead it out of the endpoint folder.
+    # A donation key may contain "/" (e.g. "<run>/summary"), which nests the file. The
+    # name must already be a plain relative path: a ".." segment, even one that stays in
+    # the endpoint folder, would store the donation under another name, such as another
+    # participant's.
     case Path.safe_relative(filename) do
-      {:ok, relative_path} -> write(Path.join(get_full_path(folder), relative_path), data)
-      :error -> {:error, :unsafe_filename}
+      {:ok, ^filename} -> write(Path.join(get_full_path(folder), filename), data)
+      _ -> {:error, :unsafe_filename}
     end
   end
 
