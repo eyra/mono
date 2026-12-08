@@ -39,6 +39,7 @@ defmodule MicaSaasWeb.Features.PoolResearchersTest do
     |> fill_in(Query.css(@search_input), with: researcher.email)
     |> assert_has(Query.css("[data-testid='people-search-message']"))
     |> assert_has(Query.css("#researchers_editor table", text: researcher.email))
+    |> assert_has(Query.css("#researchers_editor table", text: "Invited by"))
     |> assert_has(Query.css(remove_button))
   end
 end
