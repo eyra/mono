@@ -76,13 +76,16 @@ defmodule Systems.Account.Auth do
   panel's sign-in, never by email, since several members may share one address, such as a
   family.
 
-  - A member the panel's `sub` already belongs to signs in to that account. When the panel's
-    email for them changed since their last sign-in, their address follows it: an account
-    at `<old name>+<sub>@<old domain>` moves to `<name>+<sub>@<domain>`. An account with
-    another email, such as one from before Next derived addresses, keeps it. A panel's
-    import may have enrolled them before they ever signed in (`enroll_member/2`): their
-    first sign-in replaces the import's placeholder with `<name>+<sub>@<domain>`. Both are
-    refused as below when another account holds that address.
+  - A member the panel's `sub` already belongs to signs in to that account. Their address
+    follows the panel's email: an account whose email is the panel's email or
+    `<name>+<sub>@<domain>` from it keeps it, and any other moves to
+    `<name>+<sub>@<domain>` of the panel's current email. Next gives such an account no
+    other email: before it derived addresses, it took the panel's email as it was. So an
+    account with neither is one whose panel email changed since Next set its address, also
+    when the satellite already holds the new email. A panel's import may have enrolled them
+    before they ever signed in (`enroll_member/2`): their first sign-in replaces the
+    import's placeholder with `<name>+<sub>@<domain>`. Both are refused as below when
+    another account holds that address.
   - A new member gets an account of their own, with the address `<name>+<sub>@<domain>`:
     unique in Next and, at most providers, still delivered to the shared inbox.
   - A `sub` with anything but letters, digits, `.`, `_` and `-`, or a `<name>+<sub>` longer
@@ -113,7 +116,7 @@ defmodule Systems.Account.Auth do
         with {:ok, address} <- member_address(userinfo["email"], sub),
              do: claim_enrolled_member(provider, user, userinfo, address)
 
-      panel_email_changed?(provider, user, userinfo) ->
+      not panel_address?(current, userinfo["email"], sub) ->
         with {:ok, address} <- member_address(userinfo["email"], sub),
              do: move_member_address(provider, user, userinfo, address)
 
@@ -124,15 +127,12 @@ defmodule Systems.Account.Auth do
     end
   end
 
-  # The panel's email for the member changed since their last sign-in, and their account
-  # has the address Next derived from the previous one
-  defp panel_email_changed?(provider, %User{email: current} = user, %{"sub" => sub} = userinfo) do
-    with %{email: previous} when is_binary(previous) <- provider.get(user),
-         false <- same_address?(previous, userinfo["email"]),
-         {:ok, derived} <- member_address(previous, sub) do
-      same_address?(derived, current)
-    else
-      _ -> false
+  # Whether the account's email follows the panel's current email: that email itself (an
+  # account from before Next derived addresses) or `<name>+<sub>@<domain>` from it
+  defp panel_address?(current, email, sub) do
+    case member_address(email, sub) do
+      {:ok, derived} -> same_address?(current, derived) or same_address?(current, email)
+      {:error, _} -> same_address?(current, email)
     end
   end
 

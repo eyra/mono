@@ -44,14 +44,35 @@ defmodule Next.Systems.Account.Auth.MemberTest do
     assert [%Centerdata.UserModel{sub: "111"}] = satellites_of(first)
   end
 
-  test "keeps the email of an account found by its sub, also a plain one" do
-    user = Factories.insert!(:member, %{email: "panel@example.nl"})
-    Repo.insert!(%Centerdata.UserModel{user: user, sub: "777", email: "panel@example.nl"})
+  # An account from before Next derived addresses: its email is Centerdata's email as it was
+  defp plain_member(sub, email, satellite_email) do
+    user = Factories.insert!(:member, %{email: email})
+    Repo.insert!(%Centerdata.UserModel{user: user, sub: sub, email: satellite_email})
+    user
+  end
+
+  test "keeps the plain email of an account from before Next derived addresses while the panel's email is the same" do
+    user = plain_member("777", "panel@example.nl", "panel@example.nl")
+
+    assert {:ok, %{user: %{id: id}, first_time?: false}} = sign_in("777", "panel@example.nl")
+    assert id == user.id
+    assert Repo.reload!(user).email == "panel@example.nl"
+  end
+
+  test "moves the plain email of an account from before Next derived addresses when the panel changes it" do
+    user = plain_member("777", "panel@example.nl", "panel@example.nl")
 
     assert {:ok, %{user: %{id: id}, first_time?: false}} = sign_in("777", "new@example.nl")
     assert id == user.id
-    assert Repo.reload!(user).email == "panel@example.nl"
+    assert Repo.reload!(user).email == "new+777@example.nl"
     assert [%Centerdata.UserModel{email: "new@example.nl"}] = satellites_of(user)
+  end
+
+  test "moves a plain email whose change a sign-in before this release already took into the satellite" do
+    user = plain_member("777", "panel@example.nl", "new@example.nl")
+
+    assert {:ok, _} = sign_in("777", "new@example.nl")
+    assert Repo.reload!(user).email == "new+777@example.nl"
   end
 
   test "gives a member an import enrolled their address at their first sign-in, in the same account" do
