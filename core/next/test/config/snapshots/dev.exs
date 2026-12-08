@@ -89,6 +89,15 @@
        }
      ]},
     {:admins, ~r/^(?:[\w_.-]+@eyra\.co)$/},
+    {:android_app_links,
+     [
+       {"co.eyra.next.dev",
+        "36:5F:AF:DB:9D:DD:C5:D8:B5:E6:5F:DC:B3:DC:F3:72:1B:DB:0D:1E:CA:2E:6C:95:33:76:37:66:89:4E:D9:66"},
+       {"co.eyra.next.dev",
+        "4B:82:91:78:B0:47:95:AB:DA:D4:D1:D6:C0:14:C4:A8:BB:60:FE:74:8F:72:91:8C:F8:3E:4A:4E:A5:C8:9C:01"},
+       {"co.eyra.next.dev",
+        "59:2E:A6:DF:53:BB:A9:E2:8D:5A:7C:B0:1A:7F:0B:64:77:85:BE:4D:B3:12:AA:95:14:79:1E:C0:DC:4F:77:44"}
+     ]},
     {:auto_approve_timeout, 14},
     {:base_url, "https://eyra-next-dev.fly.dev"},
     {:content,
