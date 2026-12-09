@@ -1,12 +1,12 @@
 defmodule Systems.License.RefusalView do
   @moduledoc """
-  The dialog shown when `License.Public.check/4` refuses an action: a title
-  per action, every reason it gave, each with who can help, and the way to
+  The dialog shown when `License.Public.check/4` refuses an action: a short
+  title per action, the reason as body text with what to ask the helpdesk
+  for (several reasons as bullets, with one helpdesk line), and the way to
   the helpdesk.
   """
   use MicaWeb, :live_component_fabric
 
-  alias Frameworks.Pixel.AlertBanner
   alias Frameworks.Pixel.Button
   alias Frameworks.Pixel.Text
   alias Systems.License
@@ -58,13 +58,24 @@ defmodule Systems.License.RefusalView do
   def render(assigns) do
     ~H"""
     <div data-testid={"#{@testid}-blocked"}>
-      <Text.title2><%= @title %></Text.title2>
-      <div class="flex flex-col gap-2 mb-6">
-        <%= for reason <- @reasons do %>
-          <AlertBanner.warning class="h-auto min-h-[40px] py-3 justify-start text-left">
-            <span data-testid={"#{@testid}-blocked-reason"}><%= License.Reason.text(reason) %></span>
-          </AlertBanner.warning>
-        <% end %>
+      <Text.title2 testid={"#{@testid}-blocked-title"}><%= @title %></Text.title2>
+      <div class="mb-6">
+        <Text.body>
+          <%= case @reasons do %>
+            <% [] -> %>
+            <% [reason] -> %>
+              <p>
+                <span data-testid={"#{@testid}-blocked-reason"}><%= License.Reason.text(reason) %></span> <span data-testid={"#{@testid}-blocked-help"}><%= License.Reason.help(reason) %></span>
+              </p>
+            <% reasons -> %>
+              <ul class="list-disc pl-6 mb-2">
+                <%= for reason <- reasons do %>
+                  <li data-testid={"#{@testid}-blocked-reason"}><%= License.Reason.text(reason) %></li>
+                <% end %>
+              </ul>
+              <p data-testid={"#{@testid}-blocked-help"}><%= License.Reason.help_several() %></p>
+          <% end %>
+        </Text.body>
       </div>
       <Button.dynamic {@helpdesk_button} />
     </div>
