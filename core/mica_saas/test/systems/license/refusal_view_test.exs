@@ -57,8 +57,8 @@ defmodule MicaSaas.Systems.License.RefusalViewTest do
       reason = {:no_license, :pay_in}
       html = render(:pay_in, [reason])
 
-      assert texts(html, @reason) == [License.Reason.text(reason)]
-      assert texts(html, @help) == [License.Reason.help(reason)]
+      assert texts(html, @reason) == ["You don't have the license to pay in."]
+      assert texts(html, @help) == ["Ask for it through the helpdesk."]
       assert texts(html, "#{@blocked} li") == []
     end
 

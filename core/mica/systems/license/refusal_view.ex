@@ -62,7 +62,6 @@ defmodule Systems.License.RefusalView do
       <div class="mb-6">
         <Text.body>
           <%= case @reasons do %>
-            <% [] -> %>
             <% [reason] -> %>
               <p>
                 <span data-testid={"#{@testid}-blocked-reason"}><%= License.Reason.text(reason) %></span> <span data-testid={"#{@testid}-blocked-help"}><%= License.Reason.help(reason) %></span>

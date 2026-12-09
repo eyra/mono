@@ -37,11 +37,11 @@ msgstr "Je licentie om te publiceren is afgelopen."
 
 #, elixir-autogen, elixir-format
 msgid "reason.no_license.pay_in"
-msgstr "Je hebt niet de licentie om een pay-in te doen."
+msgstr "Je hebt de licentie om een pay-in te doen niet."
 
 #, elixir-autogen, elixir-format
 msgid "reason.no_license.publish"
-msgstr "Je hebt niet de licentie om te publiceren."
+msgstr "Je hebt de licentie om te publiceren niet."
 
 #, elixir-autogen, elixir-format
 msgid "reason.no_research_institute"
