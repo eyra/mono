@@ -64,12 +64,8 @@ defmodule Systems.Pool.ParticipantsView do
         <.spacing value="M" />
 
         <table class="w-full" data-testid="pool-participants-list">
-          <%= for {person, index} <- Enum.with_index(@vm.people) do %>
-            <.live_component
-              module={UserListItem}
-              id={"pool-participant-#{index}"}
-              people_item={person}
-            />
+          <%= for person <- @vm.people do %>
+            <UserListItem.row item={person} />
           <% end %>
         </table>
       </Area.page>
