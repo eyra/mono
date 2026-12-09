@@ -53,6 +53,14 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
     view
   end
 
+  # Each text first appears after the one before it. Strictly after: the
+  # heading "Researchers" is also how the explanation starts, so a heading
+  # below the explanation finds both at the same place.
+  defp assert_in_order(html, texts) do
+    positions = Enum.map(texts, fn text -> html |> :binary.match(text) |> elem(0) end)
+    assert positions == positions |> Enum.uniq() |> Enum.sort()
+  end
+
   # The search bar updates the editor with send_update; render/1 waits for it.
   defp search(view, query) do
     view
@@ -196,11 +204,6 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
 
       refute has_element?(view, "[data-testid='people-editor-empty']")
     end
-  end
-
-  defp assert_in_order(html, texts) do
-    positions = Enum.map(texts, fn text -> html |> :binary.match(text) |> elem(0) end)
-    assert positions == Enum.sort(positions)
   end
 
   describe "removing" do
