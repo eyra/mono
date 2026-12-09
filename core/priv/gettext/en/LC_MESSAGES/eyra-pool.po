@@ -136,7 +136,7 @@ msgstr "No studies found."
 
 #, elixir-autogen, elixir-format
 msgid "researchers.empty.message"
-msgstr "Researchers on this list can create studies in this pool. Add them by their email address."
+msgstr "Researchers on this list can publish studies in this pool. Add them by their email address."
 
 #, elixir-autogen, elixir-format
 msgid "researchers.invited.by.info"

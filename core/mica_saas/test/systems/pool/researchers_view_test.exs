@@ -187,7 +187,7 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
       assert has_element?(
                view,
                "[data-testid='people-editor-empty']",
-               "Researchers on this list can create studies in this pool. Add them by their email address."
+               "Researchers on this list can publish studies in this pool. Add them by their email address."
              )
 
       html = render(view)
@@ -195,7 +195,7 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
 
       assert_in_order(html, [
         "Researchers",
-        "Researchers on this list can create studies",
+        "Researchers on this list can publish studies",
         "Who do you want to add?"
       ])
 
