@@ -85,6 +85,11 @@ defmodule Next.Systems.Announcement.PublicTest do
       end
     end
 
+    test "a draft with a missing title or summary stores them empty", %{author: author} do
+      assert {:ok, %{title: "", summary: ""}} =
+               Announcement.Public.create_announcement(author, %{title: nil, summary: nil})
+    end
+
     test "a body with only a pasted image is stored empty", %{author: author} do
       body =
         ~S|<div><figure data-trix-content-type="image" class="attachment"><img src="https://example.org/s.png"><figcaption class="attachment__caption"></figcaption></figure></div>|

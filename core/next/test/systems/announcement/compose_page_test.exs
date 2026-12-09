@@ -392,7 +392,7 @@ defmodule Next.Systems.Announcement.ComposePageTest do
       assert has_element?(
                view,
                "[data-testid='announcement-audience-error']",
-               "No creators are in this group."
+               "Choose another group or specific people."
              )
 
       assert %{published_at: nil} = stored(draft)
@@ -416,6 +416,17 @@ defmodule Next.Systems.Announcement.ComposePageTest do
       })
 
       assert stored_recipient_ids(draft) == [publisher.id]
+    end
+
+    test "a refused save publishes nothing", %{conn: conn, admin: admin} do
+      draft = written!(admin)
+      view = open(conn, draft)
+
+      publish(view, %{"title" => String.duplicate("x", 256)})
+
+      assert %{published_at: nil, title: "March release"} = stored(draft)
+      assert field_error(view, "title") =~ "should be at most 255 character(s)"
+      refute_enqueued(worker: Announcement.DeliverJob)
     end
 
     test "Enter in a field only saves", %{conn: conn, admin: admin} do

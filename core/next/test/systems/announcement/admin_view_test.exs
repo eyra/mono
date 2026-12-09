@@ -155,6 +155,27 @@ defmodule Next.Systems.Announcement.AdminViewTest do
       refute render(view) =~ "Existing"
       refute has_element?(view, "[data-testid='new-announcement-button']")
     end
+
+    test "New and Copy create nothing once the flag is off", %{conn: conn, admin: admin} do
+      original = create!(admin, "Existing")
+      view = mount_view(conn, admin)
+      set_feature_flag(:announcements, false)
+
+      render_click(view, "new_announcement", %{})
+      render_click(view, "copy_announcement", %{"item" => to_string(original.id)})
+
+      assert [_] = Mica.Repo.all(Announcement.Model)
+    end
+
+    test "Copy of an id that can't exist does nothing", %{conn: conn, admin: admin} do
+      view = mount_view(conn, admin)
+
+      for id <- ["99999999999999999999", "0", "x"] do
+        render_click(view, "copy_announcement", %{"item" => id})
+      end
+
+      assert Mica.Repo.all(Announcement.Model) == []
+    end
   end
 
   describe "other users" do
@@ -179,6 +200,16 @@ defmodule Next.Systems.Announcement.AdminViewTest do
 
       refute render(view) =~ "Existing"
       refute has_element?(view, "[data-testid='new-announcement-button']")
+    end
+
+    test "a creator's crafted New or Copy creates nothing", %{conn: conn} do
+      original = create!(Factories.insert!(:admin), "Existing")
+      view = mount_view(conn, Factories.insert!(:creator))
+
+      render_click(view, "new_announcement", %{})
+      render_click(view, "copy_announcement", %{"item" => to_string(original.id)})
+
+      assert [_] = Mica.Repo.all(Announcement.Model)
     end
   end
 end

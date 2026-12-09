@@ -228,6 +228,20 @@ defmodule Next.Systems.Announcement.PublishTest do
       assert [_] = all_enqueued(worker: Announcement.DeliverJob)
     end
 
+    test "refuses a copy saved since it was loaded, so it publishes what the page shows", ctx do
+      loaded = announcement!(ctx.author)
+
+      {:ok, _} =
+        Announcement.Public.update_announcement(loaded, %{
+          audience: :people,
+          audience_user_ids: [ctx.unlicensed.id]
+        })
+
+      assert {:error, :changed_since_loaded} = Announcement.Public.publish_announcement(loaded)
+      assert %{published_at: nil} = Announcement.Public.get_announcement!(loaded.id)
+      refute_enqueued(worker: Announcement.DeliverJob)
+    end
+
     test "sends no email", %{author: author} do
       publish!(announcement!(author, %{priority: :high}))
 
@@ -323,6 +337,15 @@ defmodule Next.Systems.Announcement.PublishTest do
                  "priority" => "high",
                  "kind" => "release_notes"
                })
+    end
+
+    test "a priority changed before the delivery gives the To-dos that priority", ctx do
+      {:ok, published} = publish(announcement!(ctx.author))
+      {:ok, _} = Announcement.Public.update_announcement(published, %{priority: :high})
+
+      assert :ok = perform_job(Announcement.DeliverJob, %{"announcement_id" => published.id})
+
+      assert [%NextAction.Model{priority: :high}] = to_dos(ctx.publisher)
     end
 
     test "a new priority moves the unread To-dos at once", ctx do

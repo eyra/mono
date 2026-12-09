@@ -47,12 +47,15 @@ defmodule Next.Systems.Announcement.AdminView do
     {:noreply, open(socket, announcement)}
   end
 
+  # Ids are bigints: anything else is an unknown announcement.
+  @max_id 9_223_372_036_854_775_807
+
   defp handle_allowed_event(
          "copy_announcement",
          %{"item" => id},
          %{assigns: %{current_user: user}} = socket
        ) do
-    with {id, ""} <- Integer.parse(to_string(id)),
+    with {id, ""} when id in 1..@max_id <- Integer.parse(to_string(id)),
          %Announcement.Model{} = original <- Announcement.Public.get_announcement(id),
          {:ok, copy} <- Announcement.Public.copy_announcement(user, original) do
       {:noreply, open(socket, copy)}

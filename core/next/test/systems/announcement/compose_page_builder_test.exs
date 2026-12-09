@@ -81,8 +81,7 @@ defmodule Next.Systems.Announcement.ComposePageBuilderTest do
              kinds: [release_notes: "Release notes"],
              priorities: [normal: "Normal", high: "High"],
              audiences: [group: "Group", people: "Specific people"],
-             publish_button: "Publish",
-             priority_hint: "High puts its To-do first in people's lists."
+             publish_button: "Publish"
            } = form
 
     refute Map.has_key?(form, :save_button)
@@ -222,7 +221,7 @@ defmodule Next.Systems.Announcement.ComposePageBuilderTest do
     test "offers Send email and says it wasn't emailed yet", %{admin: admin} do
       assert %{
                published: %{
-                 email_button: %{action: %{event: "send_email"}, face: %{label: "Send email"}},
+                 email_label: "Send email",
                  last_emailed: "Not emailed yet"
                }
              } = composing(admin, %{announcement: published!(admin)})

@@ -89,6 +89,8 @@ defmodule Next.Systems.Announcement.Model do
   def changeset(announcement, attrs) do
     announcement
     |> cast(attrs, @fields, empty_values: [])
+    |> update_change(:title, &(&1 || ""))
+    |> update_change(:summary, &(&1 || ""))
     |> RichText.clean_change(:body)
     |> update_change(:body, &blank_without_text/1)
     |> validate_required([:kind, :priority, :audience])

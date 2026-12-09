@@ -73,10 +73,7 @@ defmodule Next.Systems.Announcement.ComposePageBuilder do
     %{
       text: dgettext("eyra-announcement", "form.published.notice"),
       notice: notice(Map.get(assigns, :compose_notice)),
-      email_button: %{
-        action: %{type: :send, event: "send_email", target: nil},
-        face: %{type: :secondary, label: dgettext("eyra-announcement", "form.email.button")}
-      },
+      email_label: dgettext("eyra-announcement", "form.email.button"),
       last_emailed: last_emailed(announcement, Map.get(assigns, :timezone) || @default_timezone)
     }
   end

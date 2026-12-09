@@ -199,7 +199,7 @@ msgstr "Nog niet gemaild"
 
 #, elixir-autogen, elixir-format
 msgid "form.error.empty_group"
-msgstr "Er zitten geen creators in deze groep. Kies een andere groep of specifieke personen."
+msgstr "Kies een andere groep of specifieke personen."
 
 #, elixir-autogen, elixir-format
 msgid "form.error.no_people"

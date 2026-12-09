@@ -148,8 +148,10 @@ defmodule Next.Systems.Announcement.ComposePage do
   # Publish submits the form, so the latest text is saved before publishing.
   # Enter in a field submits it with the hidden first button, which only saves.
   defp handle_allowed_event("submit_announcement", %{"publish" => _} = params, socket) do
-    socket = save(socket, form_attrs(params))
-    {:noreply, publish(socket)}
+    case store(socket, form_attrs(params)) do
+      {:ok, socket} -> {:noreply, publish(socket)}
+      {:error, socket} -> {:noreply, socket}
+    end
   end
 
   defp handle_allowed_event("submit_announcement", params, socket) do
@@ -197,22 +199,31 @@ defmodule Next.Systems.Announcement.ComposePage do
     end
   end
 
-  defp save(%{assigns: %{announcement: announcement}} = socket, attrs) do
+  defp save(socket, attrs) do
+    {_result, socket} = store(socket, attrs)
+    socket
+  end
+
+  # Saves the changes; `:error` when the save was refused, which leaves
+  # nothing to publish.
+  defp store(%{assigns: %{announcement: announcement}} = socket, attrs) do
     attrs = put_audience(attrs, socket)
 
     case Announcement.Public.update_announcement(announcement, attrs) do
       {:ok, saved} ->
-        socket
-        |> assign(announcement: saved, form: announcement_form(saved), compose_notice: nil)
-        |> update_view_model()
+        {:ok,
+         socket
+         |> assign(announcement: saved, form: announcement_form(saved), compose_notice: nil)
+         |> update_view_model()}
 
       {:error, reason} when reason in [:already_published, :changed_since_loaded] ->
-        socket |> assign(compose_notice: reason) |> update_view_model()
+        {:error, socket |> assign(compose_notice: reason) |> update_view_model()}
 
       {:error, %Ecto.Changeset{} = changeset} ->
-        socket
-        |> assign(form: to_form(%{changeset | action: :validate}, as: :announcement))
-        |> update_view_model()
+        {:error,
+         socket
+         |> assign(form: to_form(%{changeset | action: :validate}, as: :announcement))
+         |> update_view_model()}
     end
   end
 
@@ -226,10 +237,7 @@ defmodule Next.Systems.Announcement.ComposePage do
     })
   end
 
-  # Publishes the announcement as just saved; a save that was refused leaves
-  # nothing to publish.
-  defp publish(%{assigns: %{compose_notice: notice}} = socket) when notice != nil, do: socket
-
+  # Publishes the announcement as just saved.
   defp publish(%{assigns: %{announcement: announcement}} = socket) do
     case Announcement.Public.publish_announcement(announcement) do
       {:ok, %{id: id}} ->
@@ -243,8 +251,8 @@ defmodule Next.Systems.Announcement.ComposePage do
         )
         |> update_view_model()
 
-      {:error, :already_published} ->
-        socket |> assign(compose_notice: :already_published) |> update_view_model()
+      {:error, reason} when reason in [:already_published, :changed_since_loaded] ->
+        socket |> assign(compose_notice: reason) |> update_view_model()
     end
   end
 
@@ -296,7 +304,15 @@ defmodule Next.Systems.Announcement.ComposePage do
             <.notice text={@vm.published.notice} />
             <.spacing value="M" />
             <div class="flex flex-row flex-wrap items-center gap-6">
-              <Button.dynamic {@vm.published.email_button} testid="send-email-button" />
+              <button
+                type="button"
+                phx-click="send_email"
+                phx-disable-with={@vm.published.email_label}
+                class="cursor-pointer"
+                data-testid="send-email-button"
+              >
+                <Button.Face.secondary label={@vm.published.email_label} />
+              </button>
               <Text.body_medium testid="announcement-last-emailed"><%= @vm.published.last_emailed %></Text.body_medium>
             </div>
           <% end %>

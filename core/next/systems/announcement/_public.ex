@@ -69,6 +69,10 @@ defmodule Next.Systems.Announcement.Public do
     end)
     |> Repo.commit()
     |> case do
+      {:ok, %{changeset: %{changes: changes}, announcement: announcement}}
+      when changes == %{} ->
+        {:ok, announcement}
+
       {:ok, %{announcement: announcement}} ->
         Signal.Public.dispatch!({:announcement, :updated}, %{announcement: announcement})
         {:ok, announcement}
@@ -256,25 +260,25 @@ defmodule Next.Systems.Announcement.Public do
   recipient row and a To-do (`deliver_announcement/1`). Publishing sends no
   email (`send_email/1`).
 
+  `announcement` is the copy the page saved last. The row is locked and
+  checked in the same transaction as the publication: returns
+  `{:error, :changed_since_loaded}` when it was saved since that copy, so
+  what is published is what the page shows.
+
   Returns `{:error, changeset}` with an error on each field Publish needs and
   doesn't have (`Next.Systems.Announcement.Model.publish_changeset/2`): an
   empty title, summary or body, or nobody in the audience. Returns
   `{:error, :already_published}` when it was published before.
   """
-  def publish_announcement(%Announcement.Model{published_at: nil} = announcement) do
-    recipient_ids = list_audience_ids(announcement)
-
-    case Announcement.Model.publish_changeset(announcement, length(recipient_ids)) do
-      %Ecto.Changeset{valid?: true} -> publish(announcement, recipient_ids)
-      changeset -> {:error, changeset}
-    end
-  end
-
-  def publish_announcement(%Announcement.Model{}), do: {:error, :already_published}
-
-  defp publish(%Announcement.Model{id: id}, recipient_ids) do
+  def publish_announcement(%Announcement.Model{id: id} = loaded) do
     Multi.new()
-    |> Multi.run(:announcement, fn _repo, _ -> fix_audience(id, recipient_ids) end)
+    |> Multi.run(:current, fn _repo, _ -> lock_announcement(id) end)
+    |> Multi.run(:recipient_ids, fn _repo, %{current: current} ->
+      publishable(current, loaded)
+    end)
+    |> Multi.run(:announcement, fn _repo, %{recipient_ids: recipient_ids} ->
+      fix_audience(id, recipient_ids)
+    end)
     |> Multi.run(:job, fn _repo, _ ->
       %{"announcement_id" => id}
       |> Announcement.DeliverJob.new()
@@ -287,8 +291,25 @@ defmodule Next.Systems.Announcement.Public do
     end
   end
 
-  # Only an unpublished announcement gets an audience, so publishing it twice
-  # at the same moment publishes it once.
+  defp publishable(%Announcement.Model{published_at: %DateTime{}}, _loaded),
+    do: {:error, :already_published}
+
+  defp publishable(_current, %Announcement.Model{published_at: %DateTime{}}),
+    do: {:error, :already_published}
+
+  defp publishable(%Announcement.Model{} = current, %Announcement.Model{} = loaded) do
+    if changed_since_loaded?(current, loaded) do
+      {:error, :changed_since_loaded}
+    else
+      recipient_ids = list_audience_ids(current)
+
+      case Announcement.Model.publish_changeset(current, length(recipient_ids)) do
+        %Ecto.Changeset{valid?: true} -> {:ok, recipient_ids}
+        changeset -> {:error, changeset}
+      end
+    end
+  end
+
   defp fix_audience(id, recipient_ids) do
     published_at = DateTime.utc_now() |> DateTime.truncate(:second)
     updated_at = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
@@ -325,35 +346,47 @@ defmodule Next.Systems.Announcement.Public do
   Recipients who already have a row are skipped, so running it again adds
   nothing. Users deleted since publication are left out. Returns
   `{:ok, count}` with the number of recipients added.
+
+  The announcement is read with a share lock in the same transaction, so a
+  priority change (`update_announcement/2`) waits for the To-dos and then
+  moves them, or comes first and they get the new priority.
   """
   def deliver_announcement(announcement_id) do
-    announcement_query()
-    |> where([announcement: a], a.id == ^announcement_id)
-    |> select_merge([announcement: a], %{recipient_ids: a.recipient_ids})
-    |> Repo.one()
-    |> case do
-      %Announcement.Model{published_at: nil} -> {:ok, 0}
-      %Announcement.Model{} = announcement -> deliver(announcement)
-      nil -> {:ok, 0}
-    end
-  end
-
-  defp deliver(%Announcement.Model{id: id} = announcement) do
     Multi.new()
-    |> Multi.run(:user_ids, fn _repo, _ -> {:ok, insert_recipients(announcement)} end)
-    |> Multi.run(:next_actions, fn _repo, %{user_ids: user_ids} ->
-      {:ok,
-       NextAction.Public.create_next_actions(user_ids, ReadAnnouncement,
-         key: ReadAnnouncement.key(id),
-         params: ReadAnnouncement.params(id),
-         priority: ReadAnnouncement.priority(announcement)
-       )}
+    |> Multi.run(:announcement, fn _repo, _ -> {:ok, lock_for_delivery(announcement_id)} end)
+    |> Multi.run(:user_ids, fn
+      _repo, %{announcement: %Announcement.Model{published_at: %DateTime{}} = announcement} ->
+        {:ok, insert_recipients(announcement)}
+
+      _repo, _ ->
+        {:ok, []}
+    end)
+    |> Multi.run(:next_actions, fn _repo, %{announcement: announcement, user_ids: user_ids} ->
+      {:ok, create_to_dos(announcement, user_ids)}
     end)
     |> Repo.commit()
     |> case do
       {:ok, %{user_ids: user_ids}} -> {:ok, length(user_ids)}
       {:error, _operation, reason, _changes} -> {:error, reason}
     end
+  end
+
+  defp lock_for_delivery(announcement_id) do
+    announcement_query()
+    |> where([announcement: a], a.id == ^announcement_id)
+    |> select_merge([announcement: a], %{recipient_ids: a.recipient_ids})
+    |> lock("FOR SHARE")
+    |> Repo.one()
+  end
+
+  defp create_to_dos(_announcement, []), do: 0
+
+  defp create_to_dos(%Announcement.Model{id: id} = announcement, user_ids) do
+    NextAction.Public.create_next_actions(user_ids, ReadAnnouncement,
+      key: ReadAnnouncement.key(id),
+      params: ReadAnnouncement.params(id),
+      priority: ReadAnnouncement.priority(announcement)
+    )
   end
 
   @email_batch_size 500
