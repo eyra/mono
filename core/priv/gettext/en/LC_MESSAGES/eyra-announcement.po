@@ -52,20 +52,12 @@ msgid "form.body.label"
 msgstr "Text"
 
 #, elixir-autogen, elixir-format
-msgid "form.cancel.button"
-msgstr "Cancel"
-
-#, elixir-autogen, elixir-format
 msgid "form.kind.label"
 msgstr "Kind"
 
 #, elixir-autogen, elixir-format
 msgid "form.priority.label"
 msgstr "Priority"
-
-#, elixir-autogen, elixir-format
-msgid "form.save.button"
-msgstr "Save"
 
 #, elixir-autogen, elixir-format
 msgid "form.summary.label"
@@ -102,8 +94,8 @@ msgstr "Announcement"
 #, elixir-autogen, elixir-format
 msgid "form.audience.count.one"
 msgid_plural "form.audience.count.other"
-msgstr[0] "%{count} creator will receive this announcement."
-msgstr[1] "%{count} creators will receive this announcement."
+msgstr[0] "%{count} creator will receive this."
+msgstr[1] "%{count} creators will receive this."
 
 #, elixir-autogen, elixir-format
 msgid "form.audience.creators"
@@ -115,19 +107,7 @@ msgstr "Audience"
 
 #, elixir-autogen, elixir-format
 msgid "form.audience.none"
-msgstr "No creators match these filters and search."
-
-#, elixir-autogen, elixir-format
-msgid "form.audience.search.placeholder"
-msgstr "Search on email or name"
-
-#, elixir-autogen, elixir-format
-msgid "form.email.high"
-msgstr "Each recipient also gets an email."
-
-#, elixir-autogen, elixir-format
-msgid "form.email.normal"
-msgstr "No email is sent."
+msgstr "No creators are in this group."
 
 #, elixir-autogen, elixir-format
 msgid "form.publish.button"
@@ -146,14 +126,8 @@ msgid "form.notice.already_published"
 msgstr "This announcement was published in the meantime, so your changes were not saved."
 
 #, elixir-autogen, elixir-format
-msgid "form.notice.audience_changed.one"
-msgid_plural "form.notice.audience_changed.other"
-msgstr[0] "The audience changed to %{count} creator. Press Publish again to send it."
-msgstr[1] "The audience changed to %{count} creators. Press Publish again to send it."
-
-#, elixir-autogen, elixir-format
 msgid "form.published.notice"
-msgstr "This announcement is published. Saving shows your changes to its recipients at once; it isn't sent again. Its priority and recipients can't change."
+msgstr "This announcement is published. Changes show to its recipients right away; it isn't sent again. Its recipients can't change."
 
 #, elixir-autogen, elixir-format
 msgid "email.link"
@@ -161,19 +135,7 @@ msgstr "Read this announcement in Next"
 
 #, elixir-autogen, elixir-format
 msgid "form.notice.changed_since_loaded"
-msgstr "This announcement was changed in the meantime, so your changes were not saved. Cancel and open it again to see the latest version."
-
-#, elixir-autogen, elixir-format
-msgid "form.notice.no_recipients"
-msgstr "No creators match these filters and search, so nothing was published. Change the filters or search and press Publish again."
-
-#, elixir-autogen, elixir-format
-msgid "compose.edit"
-msgstr "Edit announcement"
-
-#, elixir-autogen, elixir-format
-msgid "compose.new"
-msgstr "New announcement"
+msgstr "This announcement was changed in the meantime, so your changes were not saved. Reload the page to see the latest version."
 
 #, elixir-autogen, elixir-format
 msgid "desktop.view_all"
@@ -184,5 +146,69 @@ msgid "list.empty"
 msgstr "You have no announcements yet."
 
 #, elixir-autogen, elixir-format
-msgid "form.copy.button"
-msgstr "Copy as new announcement"
+msgid "form.audience.filter.pay_in"
+msgstr "Pay-in license"
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.filter.publish"
+msgstr "Publish license"
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.group"
+msgstr "Group"
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.people"
+msgstr "Specific people"
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.people.count.one"
+msgid_plural "form.audience.people.count.other"
+msgstr[0] "%{count} person will receive this."
+msgstr[1] "%{count} people will receive this."
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.people.none"
+msgstr "Add the people who should receive this."
+
+#, elixir-autogen, elixir-format
+msgid "admin.copy.button"
+msgstr "Copy"
+
+#, elixir-autogen, elixir-format
+msgid "admin.untitled"
+msgstr "Untitled"
+
+#, elixir-autogen, elixir-format
+msgid "compose.title"
+msgstr "Announcement"
+
+#, elixir-autogen, elixir-format
+msgid "form.email.button"
+msgstr "Send email"
+
+#, elixir-autogen, elixir-format
+msgid "form.email.last.one"
+msgid_plural "form.email.last.other"
+msgstr[0] "Last emailed %{date} to %{count} person"
+msgstr[1] "Last emailed %{date} to %{count} people"
+
+#, elixir-autogen, elixir-format
+msgid "form.email.never"
+msgstr "Not emailed yet"
+
+#, elixir-autogen, elixir-format
+msgid "form.error.empty_group"
+msgstr "No creators are in this group. Choose another group or specific people."
+
+#, elixir-autogen, elixir-format
+msgid "form.error.no_people"
+msgstr "Add at least one person."
+
+#, elixir-autogen, elixir-format
+msgid "form.error.required"
+msgstr "This can't be empty."
+
+#, elixir-autogen, elixir-format
+msgid "form.priority.hint"
+msgstr "High puts its To-do first in people's lists."

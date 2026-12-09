@@ -101,14 +101,34 @@ defmodule Next.Systems.Announcement.AdminViewTest do
       refute has_element?(view, "[data-testid='announcement-form']")
     end
 
-    test "New announcement is a link to its own page", %{conn: conn, admin: admin} do
+    test "New announcement creates a draft and opens it", %{conn: conn, admin: admin} do
       view = mount_view(conn, admin)
 
-      assert has_element?(
-               view,
-               "a[data-testid='new-announcement-button'][href='/admin/announcement/new']",
-               "New announcement"
-             )
+      view |> element("[data-testid='new-announcement-button']") |> render_click()
+
+      assert [%Announcement.Model{id: id, published_at: nil, title: "", author_id: author_id}] =
+               Mica.Repo.all(Announcement.Model)
+
+      assert author_id == admin.id
+      assert_redirect(view, "/admin/announcement/#{id}")
+    end
+
+    test "Copy creates a draft with the announcement's text and opens it", %{
+      conn: conn,
+      admin: admin
+    } do
+      original = create!(admin, "March release")
+      view = mount_view(conn, admin)
+
+      view |> element("[data-testid='copy-announcement-#{original.id}']") |> render_click()
+
+      assert [copy] =
+               Mica.Repo.all(Announcement.Model) |> Enum.reject(&(&1.id == original.id))
+
+      assert %{title: "March release", published_at: nil} = copy
+      assert %{summary: "Summary", body: "<div>Text</div>", author_id: author_id} = copy
+      assert author_id == admin.id
+      assert_redirect(view, "/admin/announcement/#{copy.id}")
     end
 
     test "every row opens its announcement; there is no Edit button", %{

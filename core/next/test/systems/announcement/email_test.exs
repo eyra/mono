@@ -49,14 +49,15 @@ defmodule Next.Systems.Announcement.EmailTest do
     announcement
   end
 
-  defp publish!(announcement, query \\ nil) do
-    shown_count = length(Announcement.Public.list_audience_ids([], query))
-
-    {:ok, announcement} =
-      Announcement.Public.publish_announcement(announcement, [], query, shown_count)
-
+  defp publish!(announcement) do
+    {:ok, announcement} = Announcement.Public.publish_announcement(announcement)
     assert :ok = perform_job(Announcement.DeliverJob, %{"announcement_id" => announcement.id})
     announcement
+  end
+
+  defp email!(announcement) do
+    {:ok, emailed} = Announcement.Public.send_email(announcement)
+    emailed
   end
 
   defp dispatcher_jobs, do: all_enqueued(worker: Email.Dispatcher)
@@ -88,15 +89,18 @@ defmodule Next.Systems.Announcement.EmailTest do
     end
   end
 
-  describe "publishing a high-priority announcement" do
-    test "queues one email per recipient", %{author: author} do
-      publish!(announcement!(author))
+  describe "send_email/1" do
+    test "queues one email per recipient and records when and to how many", %{author: author} do
+      announcement = publish!(announcement!(author))
 
+      assert %{last_emailed_at: %DateTime{}, last_emailed_count: 2} = email!(announcement)
       assert queued_addresses() == ["anna@example.org", "bram@example.org"]
+
+      assert %{last_emailed_count: 2} = Announcement.Public.get_announcement!(announcement.id)
     end
 
     test "sends the title, the full body and a link", %{author: author} do
-      %{id: id} = publish!(announcement!(author))
+      %{id: id} = author |> announcement!() |> publish!() |> email!()
       url = NextWeb.Endpoint.url() <> "/announcement/#{id}"
 
       assert [
@@ -120,7 +124,7 @@ defmodule Next.Systems.Announcement.EmailTest do
     end
 
     test "leaves out the summary", %{author: author} do
-      publish!(announcement!(author, %{summary: "A short summary"}))
+      author |> announcement!(%{summary: "A short summary"}) |> publish!() |> email!()
 
       assert [_, %{html_body: html, text_body: text}] = send_emails()
 
@@ -134,33 +138,39 @@ defmodule Next.Systems.Announcement.EmailTest do
       assert text =~ "Read this announcement in Next:\n"
     end
 
-    test "running the delivery again queues no second email", %{author: author} do
-      announcement = publish!(announcement!(author))
+    test "sends the current text, and again each time", %{author: author} do
+      published = author |> announcement!() |> publish!()
+      email!(published)
 
-      assert :ok = perform_job(Announcement.DeliverJob, %{"announcement_id" => announcement.id})
-      assert {:ok, 0} = Announcement.Public.deliver_announcement(announcement.id)
+      {:ok, changed} =
+        Announcement.Public.update_announcement(published, %{title: "Release notes, v2"})
 
-      assert [_] = dispatcher_jobs()
+      assert %{last_emailed_count: 2} = email!(changed)
+
+      assert ["Release notes", "Release notes", "Release notes, v2", "Release notes, v2"] =
+               send_emails() |> Enum.map(& &1.subject) |> Enum.sort()
+    end
+
+    test "is the same for a normal and a high priority", %{author: author} do
+      author |> announcement!(%{priority: :normal}) |> publish!() |> email!()
+
       assert queued_addresses() == ["anna@example.org", "bram@example.org"]
     end
 
-    test "a recipient added on a later run gets only their own email", ctx do
-      {:ok, announcement} =
-        Announcement.Public.publish_announcement(announcement!(ctx.author), [], nil, 2)
+    test "skips recipients whose account is gone", %{author: author, anna: anna} do
+      published = author |> announcement!() |> publish!()
+      gone_id = Repo.aggregate(Account.User, :max, :id) + 1
 
-      # A first run that reached only Anna, as if it stopped before Bram.
-      from(a in Announcement.Model, where: a.id == ^announcement.id)
-      |> Repo.update_all(set: [recipient_ids: [ctx.anna.id]])
+      from(a in Announcement.Model, where: a.id == ^published.id)
+      |> Repo.update_all(set: [recipient_ids: [anna.id, gone_id]])
 
-      assert :ok = perform_job(Announcement.DeliverJob, %{"announcement_id" => announcement.id})
+      assert %{last_emailed_count: 1} = email!(published)
+      assert queued_addresses() == ["anna@example.org"]
+    end
 
-      from(a in Announcement.Model, where: a.id == ^announcement.id)
-      |> Repo.update_all(set: [recipient_ids: [ctx.anna.id, ctx.bram.id]])
-
-      assert :ok = perform_job(Announcement.DeliverJob, %{"announcement_id" => announcement.id})
-
-      assert [["anna@example.org"], ["bram@example.org"]] =
-               dispatcher_jobs() |> Enum.map(& &1.args["to"]) |> Enum.sort()
+    test "refuses a draft", %{author: author} do
+      assert {:error, :not_published} = Announcement.Public.send_email(announcement!(author))
+      assert dispatcher_jobs() == []
     end
 
     test "reaches a large audience in batches, once each", %{author: author} do
@@ -178,7 +188,7 @@ defmodule Next.Systems.Announcement.EmailTest do
         end
 
       {1_200, _} = Repo.insert_all(Account.User, rows)
-      publish!(announcement!(author))
+      assert %{last_emailed_count: 1_202} = author |> announcement!() |> publish!() |> email!()
 
       assert length(dispatcher_jobs()) == 3
 
@@ -187,18 +197,8 @@ defmodule Next.Systems.Announcement.EmailTest do
       assert addresses == Enum.uniq(addresses)
     end
 
-    test "publishing to yourself emails only you", %{author: author} do
-      admin = Repo.update!(Ecto.Changeset.change(author, creator: true))
-      publish!(announcement!(admin), [admin.email])
-
-      assert queued_addresses() == [admin.email]
-
-      assert [%{to: [nil: address]}] = send_emails()
-      assert address == admin.email
-    end
-
     test "sending the emails leaves the announcement unread", %{author: author, anna: anna} do
-      announcement = publish!(announcement!(author))
+      announcement = author |> announcement!() |> publish!() |> email!()
       send_emails()
 
       for recipient <- Announcement.Public.list_recipients(announcement) do
@@ -209,12 +209,13 @@ defmodule Next.Systems.Announcement.EmailTest do
     end
   end
 
-  describe "publishing a normal-priority announcement" do
-    test "queues no email", %{author: author} do
-      announcement = publish!(announcement!(author, %{priority: :normal}))
+  describe "publishing" do
+    test "queues no email, whatever the priority", %{author: author} do
+      announcement = publish!(announcement!(author, %{priority: :high}))
 
       assert length(Announcement.Public.list_recipients(announcement)) == 2
       assert dispatcher_jobs() == []
+      assert %{last_emailed_at: nil} = Announcement.Public.get_announcement!(announcement.id)
     end
   end
 

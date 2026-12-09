@@ -20,10 +20,14 @@ defmodule Systems.Account.PeopleEditorComponent do
       />
 
   ## Optional assigns
+  - `title` - the heading above the people, with their count; without it
+    there is no heading
   - `info` - a map of user id to a short text shown next to that person
   - `keep_last` - when true (the default), the last person can't be removed
   - `show_match_profile` - when false, a person found by email shows only that
     email, without name or photo, until they're added (default true)
+  - `confirm_self_removal` - when true (the default), removing yourself asks
+    for confirmation first
 
   ## Events sent to parent
   - `{:add_user, %{user: user}}` - when a user is added; the parent saves it
@@ -57,10 +61,12 @@ defmodule Systems.Account.PeopleEditorComponent do
     socket =
       socket
       |> assign(assigns)
+      |> assign_new(:title, fn -> nil end)
       |> assign_new(:total_count, fn -> nil end)
       |> assign_new(:info, fn -> %{} end)
       |> assign_new(:keep_last, fn -> true end)
       |> assign_new(:show_match_profile, fn -> true end)
+      |> assign_new(:confirm_self_removal, fn -> true end)
       |> assign_new(:query_string, fn -> "" end)
       |> assign_new(:confirm_removal_user_ids, fn -> MapSet.new() end)
       |> assign_new(:user_item, fn -> nil end)
@@ -98,13 +104,14 @@ defmodule Systems.Account.PeopleEditorComponent do
   def handle_event("remove", %{"item" => user_id_string}, socket) do
     user_id = String.to_integer(user_id_string)
     %{people: people, current_user: me, confirm_removal_user_ids: ids} = socket.assigns
+    %{confirm_self_removal: confirm_self_removal} = socket.assigns
 
     case Enum.find(people, &(&1.id == user_id)) do
       nil ->
         {:noreply, socket}
 
       user ->
-        if user.id == me.id and not MapSet.member?(ids, user.id) do
+        if confirm_self_removal and user.id == me.id and not MapSet.member?(ids, user.id) do
           # First click on self: show confirmation
           {:noreply,
            socket
@@ -250,7 +257,9 @@ defmodule Systems.Account.PeopleEditorComponent do
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col h-full">
-      <Text.title2><%= @title %> <span class="text-primary"><%= @total_count || Enum.count(@people) %></span></Text.title2>
+      <%= if @title do %>
+        <Text.title2><%= @title %> <span class="text-primary"><%= @total_count || Enum.count(@people) %></span></Text.title2>
+      <% end %>
 
       <div class="flex flex-col gap-8">
         <%= if @people_items != [] do %>

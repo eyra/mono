@@ -66,16 +66,30 @@ defmodule Next.Systems.Announcement.PublishTest do
     announcement
   end
 
-  # Publishes with the count the admin would have seen.
-  defp publish(announcement, filters, query) do
-    shown_count = length(Announcement.Public.list_audience_ids(filters, query))
-    Announcement.Public.publish_announcement(announcement, filters, query, shown_count)
+  @publish_license %{audience_filters: [:publish]}
+
+  # Saves the audience on the announcement and publishes it.
+  defp publish(announcement, audience \\ %{}) do
+    announcement
+    |> with_audience(audience)
+    |> Announcement.Public.publish_announcement()
   end
 
-  defp publish!(announcement, filters \\ [], query \\ nil) do
-    {:ok, announcement} = publish(announcement, filters, query)
+  defp publish!(announcement, audience \\ %{}) do
+    {:ok, announcement} = publish(announcement, audience)
     assert :ok = perform_job(Announcement.DeliverJob, %{"announcement_id" => announcement.id})
     announcement
+  end
+
+  defp with_audience(announcement, audience) when audience == %{}, do: announcement
+
+  defp with_audience(announcement, audience) do
+    {:ok, announcement} = Announcement.Public.update_announcement(announcement, audience)
+    announcement
+  end
+
+  defp audience_ids(audience) do
+    struct(Announcement.Model, audience) |> Announcement.Public.list_audience_ids()
   end
 
   defp recipient_ids(%Announcement.Model{} = announcement) do
@@ -96,44 +110,45 @@ defmodule Next.Systems.Announcement.PublishTest do
 
   defp ids(users), do: users |> Enum.map(& &1.id) |> Enum.sort()
 
-  describe "list_audience_ids/2" do
+  describe "list_audience_ids/1 for a group" do
     test "has every creator with a confirmed account", ctx do
-      assert Enum.sort(Announcement.Public.list_audience_ids([], nil)) ==
+      assert Enum.sort(audience_ids(%{audience: :group})) ==
                ids([ctx.publisher, ctx.unlicensed])
     end
 
-    test "Publish narrows it to creators with a Publish license", %{publisher: publisher} do
-      assert Announcement.Public.list_audience_ids([:publish], nil) == [publisher.id]
-    end
-
-    test "search matches the email or the full name, every word", ctx do
-      assert Announcement.Public.list_audience_ids([], ["ANNA"]) == [ctx.publisher.id]
-      assert Announcement.Public.list_audience_ids([], ["jansen"]) == [ctx.unlicensed.id]
-
-      assert Announcement.Public.list_audience_ids([], ["bram", "unlicensed"]) == [
-               ctx.unlicensed.id
-             ]
-
-      assert Announcement.Public.list_audience_ids([:publish], ["bram"]) == []
-    end
-
-    test "search never reaches deactivated accounts or non-creators" do
-      assert Announcement.Public.list_audience_ids([], ["carla"]) == []
-      assert Announcement.Public.list_audience_ids([], ["dirk"]) == []
-    end
-
-    test "ignores the participant filters", ctx do
-      assert Enum.sort(Announcement.Public.list_audience_ids([:affiliate, :in_pool], nil)) ==
-               ids([ctx.publisher, ctx.unlicensed])
+    test "Publish license narrows it to creators with a Publish license", %{publisher: publisher} do
+      assert audience_ids(%{audience: :group, audience_filters: [:publish]}) == [publisher.id]
     end
   end
 
-  describe "publish_announcement/3" do
+  describe "list_audience_ids/1 for specific people" do
+    test "has exactly the people added, in the order they were added", ctx do
+      assert audience_ids(%{
+               audience: :people,
+               audience_user_ids: [ctx.unlicensed.id, ctx.publisher.id]
+             }) == [ctx.unlicensed.id, ctx.publisher.id]
+    end
+
+    test "leaves out deactivated accounts, non-creators and accounts that are gone", ctx do
+      gone_id = Repo.aggregate(Account.User, :max, :id) + 1
+
+      assert audience_ids(%{
+               audience: :people,
+               audience_user_ids: [ctx.deactivated.id, ctx.member.id, gone_id, ctx.publisher.id]
+             }) == [ctx.publisher.id]
+    end
+
+    test "is empty when nobody was added" do
+      assert audience_ids(%{audience: :people, audience_user_ids: []}) == []
+    end
+  end
+
+  describe "publish_announcement/1" do
     test "fixes the audience and queues the delivery", %{author: author, publisher: publisher} do
       announcement = announcement!(author)
 
       assert {:ok, %Announcement.Model{published_at: %DateTime{}, recipient_ids: recipient_ids}} =
-               publish(announcement, [:publish], nil)
+               publish(announcement, @publish_license)
 
       assert recipient_ids == [publisher.id]
 
@@ -146,55 +161,111 @@ defmodule Next.Systems.Announcement.PublishTest do
       assert stored_recipient_ids(announcement) == [publisher.id]
     end
 
-    test "an empty audience leaves it unpublished", %{author: author} do
+    test "publishes to exactly the people added", ctx do
+      announcement = announcement!(ctx.author)
+
+      assert {:ok, %Announcement.Model{recipient_ids: recipient_ids}} =
+               publish(announcement, %{audience: :people, audience_user_ids: [ctx.unlicensed.id]})
+
+      assert recipient_ids == [ctx.unlicensed.id]
+    end
+
+    test "nobody added leaves it unpublished, with the error on the people", %{author: author} do
       announcement = announcement!(author)
 
-      assert {:error, :no_recipients} =
-               publish(announcement, [], ["nobody"])
+      assert {:error, %Ecto.Changeset{} = changeset} =
+               publish(announcement, %{audience: :people, audience_user_ids: []})
 
+      assert errors_on(changeset) == %{audience_user_ids: ["Add at least one person."]}
       assert %{published_at: nil} = Announcement.Public.get_announcement!(announcement.id)
       assert stored_recipient_ids(announcement) == []
 
       refute_enqueued(worker: Announcement.DeliverJob)
     end
 
-    test "publishes once", %{author: author} do
+    test "a group without anyone in it leaves it unpublished, with the error on the group", %{
+      author: author
+    } do
       announcement = announcement!(author)
-      {:ok, published} = publish(announcement, [], nil)
 
-      assert {:error, :already_published} =
-               publish(published, [], nil)
+      assert {:error, changeset} = publish(announcement, %{audience_filters: [:publish, :pay_in]})
 
-      assert {:error, :already_published} =
-               publish(announcement, [], nil)
-
-      assert [_] = all_enqueued(worker: Announcement.DeliverJob)
-    end
-  end
-
-  describe "publish_announcement/4 with the count the admin saw" do
-    test "doesn't publish when the audience changed since", %{author: author} do
-      announcement = announcement!(author)
-      shown_count = length(Announcement.Public.list_audience_ids([], nil))
-      creator!("eva.new@example.org", "Eva New")
-
-      assert {:error, {:audience_changed, count}} =
-               Announcement.Public.publish_announcement(announcement, [], nil, shown_count)
-
-      assert count == shown_count + 1
-      assert %{published_at: nil} = Announcement.Public.get_announcement!(announcement.id)
+      assert %{audience: [_]} = errors_on(changeset)
       refute_enqueued(worker: Announcement.DeliverJob)
     end
 
-    test "publishes with the new count", %{author: author} do
+    test "an empty title, summary or text leaves it unpublished, with an error on each", %{
+      author: author
+    } do
+      {:ok, draft} = Announcement.Public.create_announcement(author)
+
+      assert {:error, changeset} = publish(draft)
+
+      assert errors_on(changeset) == %{
+               title: ["This can't be empty."],
+               summary: ["This can't be empty."],
+               body: ["This can't be empty."]
+             }
+
+      assert %{published_at: nil} = Announcement.Public.get_announcement!(draft.id)
+      refute_enqueued(worker: Announcement.DeliverJob)
+    end
+
+    test "a title of only spaces counts as empty", %{author: author} do
+      draft = announcement!(author, %{title: "   "})
+
+      assert {:error, changeset} = publish(draft)
+      assert %{title: [_]} = errors_on(changeset)
+    end
+
+    test "publishes once", %{author: author} do
       announcement = announcement!(author)
-      creator!("eva.new@example.org", "Eva New")
-      count = length(Announcement.Public.list_audience_ids([], nil))
+      {:ok, published} = publish(announcement)
 
-      assert {:ok, %{recipient_ids: ids}} =
-               Announcement.Public.publish_announcement(announcement, [], nil, count)
+      assert {:error, :already_published} = publish(published)
+      assert {:error, :already_published} = publish(announcement)
 
-      assert length(ids) == count
+      assert [_] = all_enqueued(worker: Announcement.DeliverJob)
+    end
+
+    test "sends no email", %{author: author} do
+      publish!(announcement!(author, %{priority: :high}))
+
+      assert all_enqueued(worker: Systems.Email.Dispatcher) == []
+    end
+  end
+
+  describe "the audience of a draft" do
+    test "is a group of all creators unless chosen", %{author: author} do
+      assert %{audience: :group, audience_filters: [], audience_user_ids: []} =
+               announcement!(author)
+    end
+
+    test "may be saved without any text", %{author: author} do
+      assert {:ok, %{title: "", summary: "", body: "", published_at: nil}} =
+               Announcement.Public.create_announcement(author)
+    end
+
+    test "is kept as saved", ctx do
+      draft = announcement!(ctx.author)
+
+      {:ok, _} =
+        Announcement.Public.update_announcement(draft, %{
+          audience: :people,
+          audience_user_ids: [ctx.publisher.id, ctx.unlicensed.id]
+        })
+
+      assert %{audience: :people, audience_user_ids: user_ids} =
+               Announcement.Public.get_announcement!(draft.id)
+
+      assert user_ids == [ctx.publisher.id, ctx.unlicensed.id]
+    end
+
+    test "is not copied into a new announcement", ctx do
+      draft =
+        announcement!(ctx.author, %{audience: :people, audience_user_ids: [ctx.publisher.id]})
+
+      assert %{audience: :group, audience_user_ids: []} = Announcement.Model.copy(draft)
     end
   end
 
@@ -244,16 +315,38 @@ defmodule Next.Systems.Announcement.PublishTest do
       assert_no_emails_delivered()
     end
 
-    test "refuses a new priority or kind once it is published", %{author: author} do
+    test "changes the priority and kind of a published announcement", %{author: author} do
       published = publish!(announcement!(author))
 
-      for attrs <- [%{priority: :high}, %{"priority" => "high", "title" => "Corrected"}] do
-        assert {:error, :already_published} =
-                 Announcement.Public.update_announcement(published, attrs)
-      end
+      assert {:ok, %{priority: :high}} =
+               Announcement.Public.update_announcement(published, %{
+                 "priority" => "high",
+                 "kind" => "release_notes"
+               })
+    end
 
-      assert %{title: "Release notes", priority: :normal} =
-               Announcement.Public.get_announcement!(published.id)
+    test "a new priority moves the unread To-dos at once", ctx do
+      published = publish!(announcement!(ctx.author))
+      assert [%NextAction.Model{priority: :low}] = to_dos(ctx.publisher)
+
+      {:ok, published} = Announcement.Public.update_announcement(published, %{priority: :high})
+      assert [%NextAction.Model{priority: :high}] = to_dos(ctx.publisher)
+
+      {:ok, _} = Announcement.Public.update_announcement(published, %{priority: :normal})
+      assert [%NextAction.Model{priority: :low}] = to_dos(ctx.publisher)
+    end
+
+    test "a published announcement can't lose its title, summary or text", %{author: author} do
+      published = publish!(announcement!(author))
+
+      assert {:error, %Ecto.Changeset{} = changeset} =
+               Announcement.Public.update_announcement(published, %{
+                 title: "",
+                 body: "<div></div>"
+               })
+
+      assert %{title: [_], body: [_]} = errors_on(changeset)
+      assert %{title: "Release notes"} = Announcement.Public.get_announcement!(published.id)
     end
 
     test "accepts the priority and kind it already has", %{author: author} do
@@ -302,8 +395,8 @@ defmodule Next.Systems.Announcement.PublishTest do
                Announcement.Public.get_announcement!(loaded.id)
     end
 
-    test "never changes the audience", %{author: author, publisher: publisher, member: member} do
-      published = publish!(announcement!(author), [:publish])
+    test "never changes who received it", %{author: author, publisher: publisher, member: member} do
+      published = publish!(announcement!(author), @publish_license)
 
       {:ok, _} =
         Announcement.Public.update_announcement(published, %{
@@ -315,9 +408,22 @@ defmodule Next.Systems.Announcement.PublishTest do
       assert %{published_at: %DateTime{}} = Announcement.Public.get_announcement!(published.id)
     end
 
+    test "refuses a new audience once it is published", %{author: author, member: member} do
+      published = publish!(announcement!(author), @publish_license)
+
+      assert {:error, :already_published} =
+               Announcement.Public.update_announcement(published, %{
+                 audience: :people,
+                 audience_user_ids: [member.id]
+               })
+
+      assert %{audience: :group, audience_filters: [:publish], audience_user_ids: []} =
+               Announcement.Public.get_announcement!(published.id)
+    end
+
     test "refuses a copy loaded before it was published", %{author: author} do
       announcement = announcement!(author)
-      {:ok, _} = publish(announcement, [], nil)
+      {:ok, _} = publish(announcement)
 
       assert {:error, :already_published} =
                Announcement.Public.update_announcement(announcement, %{
@@ -375,20 +481,20 @@ defmodule Next.Systems.Announcement.PublishTest do
     end
 
     test "the recipient count shown before publishing is the number of recipients", ctx do
-      count = length(Announcement.Public.list_audience_ids([:publish], nil))
-      announcement = publish!(announcement!(ctx.author), [:publish])
+      count = length(audience_ids(Map.put(@publish_license, :audience, :group)))
+      announcement = publish!(announcement!(ctx.author), @publish_license)
 
       assert length(recipient_ids(announcement)) == count
     end
 
     test "a high announcement's To-do has high priority", ctx do
-      publish!(announcement!(ctx.author, %{priority: :high}), [:publish])
+      publish!(announcement!(ctx.author, %{priority: :high}), @publish_license)
 
       assert [%NextAction.Model{priority: :high}] = to_dos(ctx.publisher)
     end
 
     test "a normal announcement's To-do has low priority", ctx do
-      publish!(announcement!(ctx.author, %{priority: :normal}), [:publish])
+      publish!(announcement!(ctx.author, %{priority: :normal}), @publish_license)
 
       assert [%NextAction.Model{priority: :low}] = to_dos(ctx.publisher)
     end
@@ -396,8 +502,8 @@ defmodule Next.Systems.Announcement.PublishTest do
     test "other To-dos keep their priority", ctx do
       NextAction.Public.create_next_action(ctx.publisher, PendingContributions, key: "other")
 
-      publish!(announcement!(ctx.author, %{priority: :high}), [:publish])
-      publish!(announcement!(ctx.author, %{priority: :normal}), [:publish])
+      publish!(announcement!(ctx.author, %{priority: :high}), @publish_license)
+      publish!(announcement!(ctx.author, %{priority: :normal}), @publish_license)
 
       assert %NextAction.Model{priority: :normal} =
                Repo.get_by!(NextAction.Model, user_id: ctx.publisher.id, key: "other")
@@ -405,15 +511,17 @@ defmodule Next.Systems.Announcement.PublishTest do
 
     test "publishing to yourself reaches only your account", %{author: author} do
       admin = Repo.update!(Ecto.Changeset.change(author, creator: true))
-      announcement = publish!(announcement!(admin), [], [admin.email])
+
+      announcement =
+        publish!(announcement!(admin), %{audience: :people, audience_user_ids: [admin.id]})
 
       assert recipient_ids(announcement) == [admin.id]
       assert [_] = to_dos(admin)
     end
 
     test "publishing twice to the same audience gives two To-dos", ctx do
-      first = publish!(announcement!(ctx.author, %{title: "First"}), [:publish])
-      second = publish!(announcement!(ctx.author, %{title: "Second"}), [:publish])
+      first = publish!(announcement!(ctx.author, %{title: "First"}), @publish_license)
+      second = publish!(announcement!(ctx.author, %{title: "Second"}), @publish_license)
 
       assert Enum.map(to_dos(ctx.publisher), & &1.key) ==
                Enum.sort([ReadAnnouncement.key(first.id), ReadAnnouncement.key(second.id)])
@@ -427,7 +535,7 @@ defmodule Next.Systems.Announcement.PublishTest do
 
     test "a creator who signs up later gets nothing", %{author: author} do
       {:ok, announcement} =
-        publish(announcement!(author), [], nil)
+        publish(announcement!(author))
 
       later = creator!("eva.later@example.org", "Eva Later")
 
@@ -439,7 +547,7 @@ defmodule Next.Systems.Announcement.PublishTest do
 
     test "skips recipients whose account is gone", %{author: author, publisher: publisher} do
       {:ok, announcement} =
-        publish(announcement!(author), [:publish], nil)
+        publish(announcement!(author), @publish_license)
 
       gone_id = Repo.aggregate(Account.User, :max, :id) + 1
 
