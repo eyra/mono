@@ -49,10 +49,13 @@ defmodule Systems.Assignment.PanelImport do
   @doc """
   The panel whose members the assignment enrolls: the sign-in of the Alliance its
   questionnaire tasks go to, when that sign-in finds members by `sub` (a provider with
-  `get_user_by_sub/1`). `{:error, :no_panel}` when no task goes to such an Alliance,
-  `{:error, :several_panels}` when tasks go to more than one panel.
+  `get_user_by_sub/1`). `{:error, :no_panel}` when no task goes to such an Alliance, also
+  for an assignment without a workflow, `{:error, :several_panels}` when tasks go to more
+  than one panel.
   """
   @spec panel(Ecto.Schema.t()) :: {:ok, panel()} | {:error, :no_panel | :several_panels}
+  def panel(%Assignment.Model{workflow_id: nil}), do: {:error, :no_panel}
+
   def panel(%Assignment.Model{workflow_id: workflow_id}) do
     from(item in Workflow.ItemModel,
       join: tool_ref in Workflow.ToolRefModel,
@@ -108,6 +111,37 @@ defmodule Systems.Assignment.PanelImport do
   end
 
   def may_import?(_user, _assignment, _panel), do: false
+
+  @doc """
+  The ids the assignment's data knows its panel members by: for each member an import
+  enrolled, their `sub` at the panel, the id the panel's own sign-in gives them, as
+  `%{user_id, sub}`. Also for a member an import deactivated since: their data keeps its id.
+  `nil` when the assignment has no panel (`panel/1`). The participant export and the names
+  of donated files both use it (`Assignment.Public.participant_identifier/2`).
+  """
+  @spec member_subs(Ecto.Schema.t()) :: Ecto.Query.t() | nil
+  def member_subs(%Assignment.Model{id: assignment_id} = assignment) do
+    case panel(assignment) do
+      {:ok, %{method: method}} ->
+        from(p in Assignment.PanelParticipantModel,
+          join: s in ^Methods.satellite(method),
+          on: s.user_id == p.user_id,
+          where: p.assignment_id == ^assignment_id,
+          select: %{user_id: p.user_id, sub: s.sub}
+        )
+
+      {:error, _} ->
+        nil
+    end
+  end
+
+  @doc "The `sub` of `user_id` among `member_subs/1`, `nil` for anyone else."
+  @spec member_sub(Ecto.Schema.t(), integer()) :: String.t() | nil
+  def member_sub(%Assignment.Model{} = assignment, user_id) do
+    if query = member_subs(assignment) do
+      Repo.one(from(m in subquery(query), where: m.user_id == ^user_id, select: m.sub))
+    end
+  end
 
   # Parsing
 

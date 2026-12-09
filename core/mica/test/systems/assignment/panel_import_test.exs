@@ -457,4 +457,50 @@ defmodule Systems.Assignment.PanelImportTest do
                Crew.Public.get_member_including_expired(ctx.assignment.crew, outsider)
     end
   end
+
+  # The participant column of the export, a row per participant
+  defp export_ids(assignment) do
+    [_header | rows] = Assignment.Controller.progress_csv_data(assignment)
+    Enum.map(rows, &(&1 |> String.split(",") |> hd()))
+  end
+
+  # The participant export and the names of donated files use the same id
+  # (`Assignment.Public.participant_identifier/2`)
+  describe "the id the assignment's data knows a member by" do
+    test "is the sub at the panel for a member the import enrolled", ctx do
+      import!(ctx.assignment, ctx.panel, "sub,label\na.1,batch A\n")
+      user = user_by_sub("a.1")
+
+      assert {:ok, "a.1"} = Assignment.Public.participant_identifier(ctx.assignment, user)
+      assert ["a.1"] = export_ids(ctx.assignment)
+    end
+
+    test "stays the sub after an import deactivated the member", ctx do
+      import!(ctx.assignment, ctx.panel, "sub\n111\n")
+      import!(ctx.assignment, ctx.panel, "sub\n222\n")
+      user = user_by_sub("111")
+
+      assert %Crew.MemberModel{expired: true} = member(ctx.assignment, "111")
+      assert {:ok, "111"} = Assignment.Public.participant_identifier(ctx.assignment, user)
+    end
+
+    test "is the crew member id for a panel member who joined another way", ctx do
+      {:ok, %{user: user}} = Account.Auth.enroll_member(:centerdata, "999")
+      Assignment.Public.add_participant!(ctx.assignment, user)
+      {:ok, public_id} = Assignment.Public.participant_id(ctx.assignment, user)
+
+      assert {:ok, ^public_id} = Assignment.Public.participant_identifier(ctx.assignment, user)
+      assert [to_string(public_id)] == export_ids(ctx.assignment)
+    end
+
+    test "is the sub only on the assignment whose import enrolled the member", ctx do
+      import!(ctx.assignment, ctx.panel, "sub\n111\n")
+      user = user_by_sub("111")
+      other = panel_assignment(ctx.org)
+      Assignment.Public.add_participant!(other, user)
+      {:ok, public_id} = Assignment.Public.participant_id(other, user)
+
+      assert {:ok, ^public_id} = Assignment.Public.participant_identifier(other, user)
+    end
+  end
 end
