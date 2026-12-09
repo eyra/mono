@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -323,6 +323,18 @@ name is enabled (<a href="Mica.ObanConfig.html"><code class="inline">Mica.ObanCo
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#c:override_bff_pages/0" data-no-tooltip="" translate="no">override_bff_pages()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>BFF pages the system serves in place of another system's, as <code class="inline">bff_pages/0</code> lists
+them: a SaaS's system replaces Mica's <code class="inline">home</code> this way, as <code class="inline">override_routes/0</code>
+replaces routes. Two systems replacing the same page fail at boot.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#c:override_routes/0" data-no-tooltip="" translate="no">override_routes()</a>
 
       </div>
@@ -554,7 +566,7 @@ mica-bff spec lists it (<a href="Systems.BFF.Blocks.html#pages/0"><code class="i
       <h1 class="signature" translate="no">children()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L141" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -644,7 +656,7 @@ pool or promotion names one of them; <a href="Mica.Directors.html"><code class="
       <h1 class="signature" translate="no">feature_flags()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L165" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L172" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -709,7 +721,7 @@ is logged at boot.</p>
       <h1 class="signature" translate="no">migrations_path()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L187" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -795,7 +807,7 @@ tables are in Mica's migrations. Migrated with Mica's, see
       <h1 class="signature" translate="no">oban_crons()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L152" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L159" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -827,7 +839,7 @@ name is enabled (<a href="Mica.ObanConfig.html"><code class="inline">Mica.ObanCo
       <h1 class="signature" translate="no">oban_queues()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L144" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -843,6 +855,36 @@ name is enabled (<a href="Mica.ObanConfig.html"><code class="inline">Mica.ObanCo
       </div>
 
 <p>The Oban queues the system's workers use, with their limits: <code class="inline">[email_delivery: 1]</code>.</p>
+  </section>
+</section>
+<section class="detail" id="c:override_bff_pages/0">
+
+  <div class="detail-header">
+    <a href="#c:override_bff_pages/0" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">override_bff_pages()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L142" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> override_bff_pages() :: %{required(<a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>()) =&gt; <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>()}</pre>
+
+      </div>
+
+<p>BFF pages the system serves in place of another system's, as <code class="inline">bff_pages/0</code> lists
+them: a SaaS's system replaces Mica's <code class="inline">home</code> this way, as <code class="inline">override_routes/0</code>
+replaces routes. Two systems replacing the same page fail at boot.</p>
   </section>
 </section>
 <section class="detail" id="c:override_routes/0">
@@ -914,7 +956,7 @@ Each type name is unique in the composition; <a href="Mica.ProjectItems.html"><c
       <h1 class="signature" translate="no">rate_quotas()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L158" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L165" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -972,7 +1014,7 @@ lists: <code class="inline">[service: :signup, limit: 5, unit: :call, window: :m
       <h1 class="signature" translate="no">seeds(deploy_env)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L173" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

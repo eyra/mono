@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -150,6 +150,19 @@ end date has passed.</p>
       </div>
 
         <div class="summary-synopsis"><p>Whether <code class="inline">user</code> has <code class="inline">license</code> at <code class="inline">now</code>: given, not switched off, not past its end date.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#check/4" data-no-tooltip="" translate="no">check(user, action, target, now \\ DateTime.utc_now())</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether <code class="inline">user</code>, the person who acts, may do <code class="inline">action</code> on <code class="inline">target</code> at <code class="inline">now</code>.
+Every pay-in, publish and advert in a pool asks this, and checks nothing
+itself. Returns <code class="inline">{:ok, grounds}</code>, or <code class="inline">{:error, reasons}</code> with every
+condition that fails, for <code class="inline">License.Reason.text/1</code>.</p></div>
 
     </div>
 
@@ -342,7 +355,7 @@ switches off while the job runs keeps the To-do the save told. Returns
       <h1 class="signature" translate="no">active?(user, license, now \\ DateTime.utc_now())</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L57" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -352,6 +365,40 @@ switches off while the job runs keeps the To-do the save told. Returns
   <section class="docstring">
 
 <p>Whether <code class="inline">user</code> has <code class="inline">license</code> at <code class="inline">now</code>: given, not switched off, not past its end date.</p>
+  </section>
+</section>
+<section class="detail" id="check/4">
+
+    <span id="check/3"></span>
+
+  <div class="detail-header">
+    <a href="#check/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">check(user, action, target, now \\ DateTime.utc_now())</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L84" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Whether <code class="inline">user</code>, the person who acts, may do <code class="inline">action</code> on <code class="inline">target</code> at <code class="inline">now</code>.
+Every pay-in, publish and advert in a pool asks this, and checks nothing
+itself. Returns <code class="inline">{:ok, grounds}</code>, or <code class="inline">{:error, reasons}</code> with every
+condition that fails, for <code class="inline">License.Reason.text/1</code>.</p><p><code class="inline">:pay_in</code>, on <code class="inline">%{pool: pool | nil}</code>, the pool the study recruits from:
+the user is a member of a research institute (<code class="inline">:no_research_institute</code>)
+and has the Pay-in license on (<code class="inline">{:no_license, :pay_in}</code> when never given or
+switched off, <code class="inline">{:license_ended, :pay_in}</code> past its end date). The grounds
+are what the pay-in rests on: <code class="inline">%{license: License.Model, membership: Org.MembershipModel}</code>, the oldest current research-institute membership.</p><p><code class="inline">:publish</code>, on any target, for a study, an advert's own publish and a
+leaderboard: the user has the Publish license on (<code class="inline">{:no_license, :publish}</code>,
+<code class="inline">{:license_ended, :publish}</code>). Membership of a research institute and a
+place on a pool's list aren't needed. The grounds are <code class="inline">%{license: License.Model}</code>.</p>
   </section>
 </section>
 <section class="detail" id="end_date/2">
@@ -366,7 +413,7 @@ switches off while the job runs keeps the To-do the save told. Returns
       <h1 class="signature" translate="no">end_date(period, today \\ today())</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L47" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -388,7 +435,7 @@ switches off while the job runs keeps the To-do the save told. Returns
       <h1 class="signature" translate="no">format_date(date)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -412,7 +459,7 @@ switches off while the job runs keeps the To-do the save told. Returns
       <h1 class="signature" translate="no">get_current(user, license, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L65" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L120" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -436,7 +483,7 @@ switches off while the job runs keeps the To-do the save told. Returns
       <h1 class="signature" translate="no">grant(user, license, valid_until, granted_by \\ nil)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L163" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -460,7 +507,7 @@ gives it; support goes through <a href="#save/4"><code class="inline">save/4</co
       <h1 class="signature" translate="no">licenses()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L34" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L35" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -484,7 +531,7 @@ gives it; support goes through <a href="#save/4"><code class="inline">save/4</co
       <h1 class="signature" translate="no">list_records(user, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L76" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L131" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -508,7 +555,7 @@ gives it; support goes through <a href="#save/4"><code class="inline">save/4</co
       <h1 class="signature" translate="no">list_user_ids(license, now \\ DateTime.utc_now())</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L86" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L141" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -530,7 +577,7 @@ gives it; support goes through <a href="#save/4"><code class="inline">save/4</co
       <h1 class="signature" translate="no">periods()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -554,7 +601,7 @@ gives it; support goes through <a href="#save/4"><code class="inline">save/4</co
       <h1 class="signature" translate="no">remind(now \\ DateTime.utc_now())</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L333" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L388" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -582,7 +629,7 @@ returns the number of users reminded.</p>
       <h1 class="signature" translate="no">save(by, user, changes, now \\ DateTime.utc_now())</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L129" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L184" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -614,7 +661,7 @@ the save is committed, and not at all when the save is rolled back.</p>
       <h1 class="signature" translate="no">tell_current(user, license, by \\ nil)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L213" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -643,7 +690,7 @@ it twice tells once.</p>
       <h1 class="signature" translate="no">tell_ended(now \\ DateTime.utc_now())</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L349" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L404" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -669,7 +716,7 @@ license support switched off isn't told again. Run daily by
       <h1 class="signature" translate="no">tell_if_current(user, license, record_id, message)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L251" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L306" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -698,7 +745,7 @@ switches off while the job runs keeps the To-do the save told. Returns
       <h1 class="signature" translate="no">today(now \\ DateTime.utc_now())</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L39" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/_public.ex#L40" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

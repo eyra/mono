@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -192,6 +192,13 @@ mica
         <a href="#complete_task/1" data-no-tooltip="" translate="no">complete_task(task)</a>
 
       </div>
+
+        <div class="summary-synopsis"><p>Completes a pending task, for every participant-driven completion: a tool that reports
+it done, a callback page, a click. A task at an Alliance is refused
+(<code class="inline">{:error, :signed_result_required}</code>): only the result the Alliance signed completes it,
+through <code class="inline">complete_task(task, :signed_result)</code> from <a href="Systems.Alliance.Public.html#record_result/2"><code class="inline">Systems.Alliance.Public.record_result/2</code></a>.
+Every way to complete a task comes through here, so no page or event can complete such a
+task without a verified result.</p></div>
 
     </div>
 
@@ -406,6 +413,17 @@ repeatedly and concurrently: existing rows are kept as they are.</p></div>
         <a href="#list_tasks_for_user/3" data-no-tooltip="" translate="no">list_tasks_for_user(crew, user_ref, order_by \\ {:desc, :id})</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#make_task_unavailable/1" data-no-tooltip="" translate="no">make_task_unavailable(task)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Ends a pending task without completing it: the participant can't start it again, and it
+doesn't count as finished. A task that isn't pending stays as it is.</p></div>
 
     </div>
 
@@ -627,7 +645,7 @@ Missing keys mean zero.</p></div>
       <h1 class="signature" translate="no">apply_member(crew, user, identifier, expire_at \\ nil, reset_opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L274" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L303" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -655,7 +673,7 @@ Missing keys mean zero.</p></div>
       <h1 class="signature" translate="no">apply_member_with_role(crew, user, role \\ :participant, expire_at \\ nil, reset_opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L326" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -699,7 +717,7 @@ Missing keys mean zero.</p></div>
       <h1 class="signature" translate="no">cancel(crew, user_ref)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L217" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -721,7 +739,7 @@ Missing keys mean zero.</p></div>
       <h1 class="signature" translate="no">cancel(multi, crew, user_ref)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L223" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L252" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -765,7 +783,7 @@ Missing keys mean zero.</p></div>
       <h1 class="signature" translate="no">complete_task(task)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L158" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L166" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -774,7 +792,12 @@ Missing keys mean zero.</p></div>
 
   <section class="docstring">
 
-
+<p>Completes a pending task, for every participant-driven completion: a tool that reports
+it done, a callback page, a click. A task at an Alliance is refused
+(<code class="inline">{:error, :signed_result_required}</code>): only the result the Alliance signed completes it,
+through <code class="inline">complete_task(task, :signed_result)</code> from <a href="Systems.Alliance.Public.html#record_result/2"><code class="inline">Systems.Alliance.Public.record_result/2</code></a>.
+Every way to complete a task comes through here, so no page or event can complete such a
+task without a verified result.</p>
   </section>
 </section>
 <section class="detail" id="complete_task!/1">
@@ -787,7 +810,7 @@ Missing keys mean zero.</p></div>
       <h1 class="signature" translate="no">complete_task!(task)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L185" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L214" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -831,7 +854,7 @@ Missing keys mean zero.</p></div>
       <h1 class="signature" translate="no">count_members(crew)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L232" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L261" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -853,7 +876,7 @@ Missing keys mean zero.</p></div>
       <h1 class="signature" translate="no">count_participants(crew)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L239" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -875,7 +898,7 @@ Missing keys mean zero.</p></div>
       <h1 class="signature" translate="no">count_participants_finished(crew)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L275" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -989,7 +1012,7 @@ Missing keys mean zero.</p></div>
       <h1 class="signature" translate="no">delete_task(task)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L209" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L238" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1013,7 +1036,7 @@ Missing keys mean zero.</p></div>
       <h1 class="signature" translate="no">ensure_member_with_role(crew, user, role, reset_opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L319" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L348" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1036,7 +1059,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">expire_member(multi, member)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L334" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L363" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1081,7 +1104,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">expired_member?(crew, user_ref)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L477" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L506" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1151,7 +1174,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">get_expired_member(crew, user_ref, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L400" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L429" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1175,7 +1198,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">get_member(crew, user_ref, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L262" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L291" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1199,7 +1222,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">get_member!(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L258" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L287" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1223,7 +1246,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">get_member_including_expired(crew, user_ref, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L268" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1315,7 +1338,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">list_members(crew)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L406" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L435" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1375,6 +1398,29 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
 
   </section>
 </section>
+<section class="detail" id="make_task_unavailable/1">
+
+  <div class="detail-header">
+    <a href="#make_task_unavailable/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">make_task_unavailable(task)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L209" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Ends a pending task without completing it: the participant can't start it again, and it
+doesn't count as finished. A task that isn't pending stays as it is.</p>
+  </section>
+</section>
 <section class="detail" id="mark_expired/0">
 
   <div class="detail-header">
@@ -1385,7 +1431,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">mark_expired()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L496" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L525" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1407,7 +1453,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">mark_expired_debug(crew, expiration_timeout, force)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L517" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L546" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1429,7 +1475,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">member(crew, user_ref)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L467" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L496" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1451,7 +1497,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">member?(crew, user_ref)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L472" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L501" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1475,7 +1521,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">multi_update(multi, atom, changeset, event \\ :updated)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L203" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L232" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1497,7 +1543,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">multi_update(multi, atom, task, attrs, event)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L227" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1519,7 +1565,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">pending_tasks_query(crew)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L513" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L542" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1587,7 +1633,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">public_id(crew, user_ref)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L253" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L282" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1609,7 +1655,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">reset_member(member, expire_at, opts)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L417" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L446" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1631,7 +1677,7 @@ repeatedly and concurrently: existing rows are kept as they are.</p>
       <h1 class="signature" translate="no">reset_member(multi, member, expire_at, opts)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L423" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L452" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1654,7 +1700,7 @@ tasks it returns true for; the others stay expired.</p>
       <h1 class="signature" translate="no">reset_member!(member, expire_at, opts)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L412" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L441" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1698,7 +1744,7 @@ tasks it returns true for; the others stay expired.</p>
       <h1 class="signature" translate="no">started?(member)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L352" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L381" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1720,7 +1766,7 @@ tasks it returns true for; the others stay expired.</p>
       <h1 class="signature" translate="no">subject(crew, public_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L482" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L511" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1766,7 +1812,7 @@ Missing keys mean zero.</p>
       <h1 class="signature" translate="no">tasks_finished?(task_ids)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L360" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L389" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1788,7 +1834,7 @@ Missing keys mean zero.</p>
       <h1 class="signature" translate="no">update_task(task, attrs, event)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L192" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/_public.ex#L221" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

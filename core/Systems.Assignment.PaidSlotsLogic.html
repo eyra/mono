@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -124,7 +124,9 @@ ParticipantsView):</p><ul><li><code class="inline">use</code> injects the LiveCo
 <code class="inline">handle_event/3</code> clauses) so the parent gets the modal lifecycle
 and payment-resume flow for free.</li><li>Public helpers (<a href="#assign_paid_slots_state/1"><code class="inline">assign_paid_slots_state/1</code></a>, <a href="#list_transactions/1"><code class="inline">list_transactions/1</code></a>,
 <a href="#format_cents/1"><code class="inline">format_cents/1</code></a>, etc.) are called directly from the parent's
-<code class="inline">update/2</code> and render.</li></ul><p>All state lives on the parent component's socket; this module owns
+<code class="inline">update/2</code> and render.</li></ul><p>Adding participants, resuming a payment and confirming a pay-in each ask
+<code class="inline">License.Public.check/4</code> for the signed-in user first; when it refuses,
+a dialog shows every reason (<code class="inline">License.RefusalView</code>) and nothing goes ahead.</p><p>All state lives on the parent component's socket; this module owns
 none.</p>
     </section>
 
@@ -192,6 +194,16 @@ none.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#check_pay_in/1" data-no-tooltip="" translate="no">check_pay_in(map)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether the signed-in user, who acts, may pay in for this study now.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#format_cents/1" data-no-tooltip="" translate="no">format_cents(value)</a>
 
       </div>
@@ -246,7 +258,7 @@ none.</p>
       <h1 class="signature" translate="no">active_currency(arg1)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L152" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L207" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -268,7 +280,7 @@ none.</p>
       <h1 class="signature" translate="no">assign_active_currency(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L124" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L179" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -290,7 +302,7 @@ none.</p>
       <h1 class="signature" translate="no">assign_add_button(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L128" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L183" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -312,7 +324,7 @@ none.</p>
       <h1 class="signature" translate="no">assign_paid_slots_state(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L111" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L161" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -334,7 +346,7 @@ none.</p>
       <h1 class="signature" translate="no">assign_transactions(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L120" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L175" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -356,7 +368,7 @@ none.</p>
       <h1 class="signature" translate="no">budget_description(subject_count, subject_reward)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L157" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L212" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -366,6 +378,28 @@ none.</p>
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="check_pay_in/1">
+
+  <div class="detail-header">
+    <a href="#check_pay_in/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">check_pay_in(map)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Whether the signed-in user, who acts, may pay in for this study now.</p>
   </section>
 </section>
 <section class="detail" id="format_cents/1">
@@ -378,7 +412,7 @@ none.</p>
       <h1 class="signature" translate="no">format_cents(value)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L155" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L210" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -400,7 +434,7 @@ none.</p>
       <h1 class="signature" translate="no">list_transactions(map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L146" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L201" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -422,7 +456,7 @@ none.</p>
       <h1 class="signature" translate="no">refresh_assignment(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L141" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L196" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -444,7 +478,7 @@ none.</p>
       <h1 class="signature" translate="no">status_tag(atom)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L164" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/paid_slots_logic.ex#L219" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

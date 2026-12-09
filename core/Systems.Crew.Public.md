@@ -17,6 +17,13 @@
 
 # `complete_task`
 
+Completes a pending task, for every participant-driven completion: a tool that reports
+it done, a callback page, a click. A task at an Alliance is refused
+(`{:error, :signed_result_required}`): only the result the Alliance signed completes it,
+through `complete_task(task, :signed_result)` from `Systems.Alliance.Public.record_result/2`.
+Every way to complete a task comes through here, so no page or event can complete such a
+task without a verified result.
+
 # `complete_task!`
 
 # `completed_tasks`
@@ -74,6 +81,11 @@ Expires all tasks of the crew whose identifier contains every element of
 # `list_tasks`
 
 # `list_tasks_for_user`
+
+# `make_task_unavailable`
+
+Ends a pending task without completing it: the participant can't start it again, and it
+doesn't count as finished. A task that isn't pending stays as it is.
 
 # `mark_expired`
 

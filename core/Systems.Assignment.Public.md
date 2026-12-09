@@ -43,10 +43,20 @@ transaction; a failure anywhere rolls the whole thing back.
 
 Idempotent on `completed_at`: a second call is a no-op.
 
+Refused with `{:error, :signed_result_required}` while a counted task of the member at
+an Alliance isn't completed: only the Alliance's signed result completes such a task,
+so "I'm done" doesn't complete, or reward, a participation whose questionnaire the
+Alliance never reported as completed (never launched, still open, or `unavailable`).
+
 Downstream housekeeping (owner next-action, view refreshes) lives in
 `Assignment.Switch` and runs after the transaction commits.
 
 # `complete_task`
+
+# `consent_signed?`
+
+Whether `user` signed `assignment`'s consent. A tester previews it: they signed when their
+signature is on the latest version.
 
 # `copy`
 
@@ -222,6 +232,11 @@ The id a crew member is known by in the assignment's data, as in the participant
 export: their identifier at the assignment's affiliate, else their crew member id.
 Returns `:error` when the user is not a member of the crew.
 
+# `participant_task`
+
+The task of `user` for the workflow item of `tool`, in the tool's assignment; nil when
+the user isn't a member there or the item has no task for them.
+
 # `prepare`
 
 # `prepare_info`
@@ -248,6 +263,13 @@ Returns `:error` when the user is not a member of the crew.
 
 # `ready?`
 
+# `ready_for_work?`
+
+Whether `user` may start work on `assignment`, by the crew page's rules: the assignment
+is online (or the user is a tester), the user signed its consent, and their account is
+activated (not needed for a tester). Needs the assignment's crew, consent agreement and
+consent periods.
+
 # `reject_participation`
 
 Marks a participation as rejected — the owner declined the contribution.
@@ -260,6 +282,15 @@ Returns `{:error, :participation_already_accepted}` when the
 participation was previously accepted. Business rule: once accepted
 the reward has been approved and paid out; reversing that requires
 admin intervention at the Fund layer, not a routine reject.
+
+# `release_member_after_unavailable`
+
+After an Alliance ended `task` without completion (`unavailable`: screened out, quota
+full): when the task counts for finishing, the member can't finish any more, so their
+spot opens for someone else and the reward reserved for them goes back to the fund. The
+member is expired, which frees the spot; their tasks stay as they are, so the
+unavailable task can't be started again, also not after the member is reset when they
+join again (a reset revives expired tasks only). An optional task changes nothing.
 
 # `required_tasks_finished?`
 

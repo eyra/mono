@@ -49,6 +49,10 @@ Ends a sign-in through `provider` that did not sign in (`:failed` or
 `:cancelled`): the first handoff that takes it answers, otherwise `otherwise`
 does.
 
+# `put_sign_in_method`
+
+Marks `conn` as a sign-in through `provider`, for the session it starts.
+
 # `sign_in`
 
 Ends a sign-in through `provider` that signed `user` in: the first handoff

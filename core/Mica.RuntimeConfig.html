@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -208,7 +208,8 @@ adapter, S3 endpoint and cluster size. Warns about unknown Oban plugin names.</p
       </div>
 
         <div class="summary-synopsis"><p>Mailer options: Mailgun when <code class="inline">MAILGUN_API_KEY</code> is set, otherwise Amazon SES
-(with the keys and region from <a href="#s3/1"><code class="inline">s3/1</code></a>).</p></div>
+(with the keys and region from <a href="#s3/1"><code class="inline">s3/1</code></a>). Both send <code class="inline">deliver_later</code> emails
+through <a href="Systems.Email.TaskStrategy.html"><code class="inline">Systems.Email.TaskStrategy</code></a>.</p></div>
 
     </div>
 
@@ -258,7 +259,7 @@ required and the region defaults to <code class="inline">auto</code>).</p></div>
       <h1 class="signature" translate="no">dist_hosts(env)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/runtime_config.ex#L162" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/runtime_config.ex#L165" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -280,7 +281,7 @@ required and the region defaults to <code class="inline">auto</code>).</p></div>
       <h1 class="signature" translate="no">features(env, deploy_env)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/runtime_config.ex#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/runtime_config.ex#L122" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -326,7 +327,7 @@ exactly as before, empty items included (they become the flag <code class="inlin
       <h1 class="signature" translate="no">inside?(path, root)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/runtime_config.ex#L134" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/runtime_config.ex#L137" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -371,7 +372,7 @@ resolving symbolic links in their existing parts.</p>
       <h1 class="signature" translate="no">log_choices()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/runtime_config.ex#L172" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/runtime_config.ex#L175" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -394,7 +395,7 @@ adapter, S3 endpoint and cluster size. Warns about unknown Oban plugin names.</p
       <h1 class="signature" translate="no">mailer(env, opts)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/runtime_config.ex#L86" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/runtime_config.ex#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -404,7 +405,8 @@ adapter, S3 endpoint and cluster size. Warns about unknown Oban plugin names.</p
   <section class="docstring">
 
 <p>Mailer options: Mailgun when <code class="inline">MAILGUN_API_KEY</code> is set, otherwise Amazon SES
-(with the keys and region from <a href="#s3/1"><code class="inline">s3/1</code></a>).</p><p>Options: <code class="inline">:name</code> and <code class="inline">:domain</code> of the app, <code class="inline">:mail_domain</code> to send from and
+(with the keys and region from <a href="#s3/1"><code class="inline">s3/1</code></a>). Both send <code class="inline">deliver_later</code> emails
+through <a href="Systems.Email.TaskStrategy.html"><code class="inline">Systems.Email.TaskStrategy</code></a>.</p><p>Options: <code class="inline">:name</code> and <code class="inline">:domain</code> of the app, <code class="inline">:mail_domain</code> to send from and
 <code class="inline">:mailgun_base_uri</code>.</p>
   </section>
 </section>

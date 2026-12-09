@@ -7,6 +7,10 @@
 
 # `handle_publish`
 
+Puts the content online when `License.Public.check/4` lets the signed-in
+user, who acts, do `action` on `target`; otherwise shows every reason.
+Each page builder names its action.
+
 # `handle_retract`
 
 # `view_model`

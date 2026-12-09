@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -180,6 +180,19 @@ existing one.</li></ol><p>Plugs/controllers call <a href="#authenticate/2"><code
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#authenticate_member/2" data-no-tooltip="" translate="no">authenticate_member(provider, userinfo)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Authenticates a sign-in through a panel, by the panel contract
+(<code class="inline">core/docs/architecture/panels/contract.md</code>, §2): the member is found by the <code class="inline">sub</code> of the
+panel's sign-in, never by email, since several members may share one address, such as a
+family.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#authenticate_or_transfer/3" data-no-tooltip="" translate="no">authenticate_or_transfer(provider, userinfo, register_overrides \\ %{})</a>
 
       </div>
@@ -226,7 +239,7 @@ existing one.</li></ol><p>Plugs/controllers call <a href="#authenticate/2"><code
       <h1 class="signature" translate="no">result()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L39" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -254,7 +267,7 @@ existing one.</li></ol><p>Plugs/controllers call <a href="#authenticate/2"><code
       <h1 class="signature" translate="no">user_attrs()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L35" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -297,7 +310,7 @@ existing one.</li></ol><p>Plugs/controllers call <a href="#authenticate/2"><code
       <h1 class="signature" translate="no">authenticate(provider, userinfo, register_overrides \\ %{})</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L63" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -330,6 +343,43 @@ signup flow they came from. Has no effect when the user already
 exists.</p>
   </section>
 </section>
+<section class="detail" id="authenticate_member/2">
+
+  <div class="detail-header">
+    <a href="#authenticate_member/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">authenticate_member(provider, userinfo)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L93" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> authenticate_member(provider :: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), userinfo :: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()) ::
+  {:ok, <a href="#t:result/0">result</a>()} | {:error, <a href="https://ecto.hexdocs.pm/3.14.3/Ecto.Changeset.html#t:t/0">Ecto.Changeset.t</a>() | :invalid_sub | :address_taken}</pre>
+
+      </div>
+
+<p>Authenticates a sign-in through a panel, by the panel contract
+(<code class="inline">core/docs/architecture/panels/contract.md</code>, §2): the member is found by the <code class="inline">sub</code> of the
+panel's sign-in, never by email, since several members may share one address, such as a
+family.</p><ul><li>A member the panel's <code class="inline">sub</code> already belongs to signs in to that account. Their email in
+Next stays as it is.</li><li>A new member gets an account of their own, with the address <code class="inline">&lt;name&gt;+&lt;sub&gt;@&lt;domain&gt;</code>:
+unique in Next and, at most providers, still delivered to the shared inbox.</li><li>A <code class="inline">sub</code> with anything but letters, digits, <code class="inline">.</code>, <code class="inline">_</code> and <code class="inline">-</code>, or a <code class="inline">&lt;name&gt;+&lt;sub&gt;</code> longer
+than 64 characters, is refused (<code class="inline">{:error, :invalid_sub}</code>).</li><li>When the <code class="inline">&lt;name&gt;+&lt;sub&gt;</code> address belongs to another account, the sign-in is refused
+(<code class="inline">{:error, :address_taken}</code>) and nothing is linked: anyone can sign up with that
+address, since its confirmation lands in the shared inbox.</li></ul><p>The provider implements <code class="inline">get_user_by_sub/1</code>.</p>
+  </section>
+</section>
 <section class="detail" id="authenticate_or_transfer/3">
 
     <span id="authenticate_or_transfer/2"></span>
@@ -342,7 +392,7 @@ exists.</p>
       <h1 class="signature" translate="no">authenticate_or_transfer(provider, userinfo, register_overrides \\ %{})</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L72" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L158" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -364,7 +414,7 @@ exists.</p>
       <h1 class="signature" translate="no">remove_auth_methods(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L115" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L201" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -386,7 +436,7 @@ exists.</p>
       <h1 class="signature" translate="no">transfer(provider, satellite_key, user, userinfo)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L88" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L174" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

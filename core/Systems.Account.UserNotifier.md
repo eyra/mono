@@ -1,6 +1,10 @@
 # `Systems.Account.UserNotifier`
 [🔗](https://github.com/eyra/mono/blob/main/mica/systems/account/user_notifier.ex#L1)
 
+# `deliver_account_created`
+
+Deliver the welcome email to a new account.
+
 # `deliver_already_activated_notification`
 
 Deliver instructions to users that are already activated.

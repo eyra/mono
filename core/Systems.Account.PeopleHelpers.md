@@ -5,7 +5,8 @@ Shared helpers for building people/user display items with confirmation rows.
 
 # `build_confirm_row`
 
-Builds a confirmation row map for self-removal UI.
+Builds a confirmation row map for removal UI. Without `text`, it asks to
+confirm removing yourself.
 
 Returns a map with:
 - confirm_row_visible?: true

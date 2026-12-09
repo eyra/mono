@@ -175,6 +175,16 @@ name is enabled (`Mica.ObanConfig`).
 
 The Oban queues the system's workers use, with their limits: `[email_delivery: 1]`.
 
+# `override_bff_pages`
+
+```elixir
+@callback override_bff_pages() :: %{required(atom()) =&gt; module()}
+```
+
+BFF pages the system serves in place of another system's, as `bff_pages/0` lists
+them: a SaaS's system replaces Mica's `home` this way, as `override_routes/0`
+replaces routes. Two systems replacing the same page fail at boot.
+
 # `override_routes`
 
 ```elixir

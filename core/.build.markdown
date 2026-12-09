@@ -129,6 +129,8 @@ Frameworks.Utility.Query.md
 Frameworks.Utility.Schema.md
 Frameworks.Utility.ViewModel.md
 Frameworks.Utility.ViewModelBuilder.md
+Frameworks.Utility.ZipDownload.md
+Mica.AppSignal.LiveView.md
 Mica.AppSignal.TelemetryHandler.md
 Mica.Authentication.Actor.md
 Mica.Authentication.Entity.md
@@ -164,6 +166,8 @@ Mica.ObanConfig.md
 Mica.Persister.md
 Mica.ProjectItem.md
 Mica.ProjectItems.md
+Mica.Registry.Integrity.md
+Mica.Registry.IntegrityWorker.md
 Mica.Release.md
 Mica.Repo.md
 Mica.RuntimeConfig.Check.md
@@ -266,6 +270,7 @@ MicaWeb.Live.Hook.Language.md
 MicaWeb.Live.Hook.Locale.md
 MicaWeb.Live.Hook.Menus.md
 MicaWeb.Live.Hook.Model.md
+MicaWeb.Live.Hook.Platform.md
 MicaWeb.Live.Hook.RemoteIp.md
 MicaWeb.Live.Hook.Timezone.md
 MicaWeb.Live.Hook.Uri.md
@@ -286,6 +291,7 @@ MicaWeb.Meta.md
 MicaWeb.Path.md
 MicaWeb.PathCheck.md
 MicaWeb.Pipelines.md
+MicaWeb.Platform.md
 MicaWeb.Plug.PersistLocale.md
 MicaWeb.Plug.RemoteIp.md
 MicaWeb.Plug.ResolveLocale.md
@@ -326,6 +332,7 @@ MicaWeb.Web.md
 MicaWeb.md
 Mix.Tasks.Config.Snapshot.md
 Mix.Tasks.E2e.md
+Mix.Tasks.Mica.Registry.Check.md
 Mix.Tasks.Next.Graphite.Del.Submissions.md
 Mix.Tasks.Next.Graphite.Gen.Submissions.md
 Mix.Tasks.Nova.Snapshot.md
@@ -436,6 +443,13 @@ Next.Systems.Graphite.ToolForm.md
 Next.Systems.Graphite.ToolModel.md
 Next.Systems.Graphite.ToolView.md
 Next.Systems.Graphite.ToolViewBuilder.md
+Next.Systems.Liss.BFFBlocks.md
+Next.Systems.Liss.HelpdeskBFFPage.md
+Next.Systems.Liss.HomeBFFPage.md
+Next.Systems.Liss.PanelBFFPage.md
+Next.Systems.Liss.Public.md
+Next.Systems.Liss.Switch.md
+Next.Systems.Liss.System.md
 Next.Systems.Ontology.ConceptModel.md
 Next.Systems.Ontology.Constants.md
 Next.Systems.Ontology.Element.md
@@ -561,6 +575,7 @@ Systems.Account.Auth.Google.UserModel.md
 Systems.Account.Auth.Google.md
 Systems.Account.Auth.IdentityProviderTransferController.md
 Systems.Account.Auth.IdentityProviderTransferPage.md
+Systems.Account.Auth.KeySetController.md
 Systems.Account.Auth.Methods.md
 Systems.Account.Auth.Mock.CallbackController.md
 Systems.Account.Auth.Mock.InitiatorPlug.md
@@ -570,6 +585,7 @@ Systems.Account.Auth.Mock.UserModel.md
 Systems.Account.Auth.Mock.md
 Systems.Account.Auth.Provider.md
 Systems.Account.Auth.SSOHelpers.md
+Systems.Account.Auth.SigningKey.md
 Systems.Account.Auth.Surfconext.AuthorizePlug.md
 Systems.Account.Auth.Surfconext.CallbackController.md
 Systems.Account.Auth.Surfconext.PlugUtils.md
@@ -705,8 +721,17 @@ Systems.Alliance.CallbackPage.md
 Systems.Alliance.ContentPage.md
 Systems.Alliance.ContentPageBuilder.md
 Systems.Alliance.Controller.md
+Systems.Alliance.KeySet.Fetcher.md
+Systems.Alliance.KeySet.md
+Systems.Alliance.LaunchController.md
+Systems.Alliance.LaunchModel.md
+Systems.Alliance.Model.md
+Systems.Alliance.NoSigningKeyError.md
 Systems.Alliance.Presenter.md
 Systems.Alliance.Public.md
+Systems.Alliance.ResultController.md
+Systems.Alliance.ResultModel.md
+Systems.Alliance.ResultToken.md
 Systems.Alliance.Routes.md
 Systems.Alliance.Switch.md
 Systems.Alliance.System.md
@@ -814,12 +839,15 @@ Systems.Assignment.Templates.md
 Systems.Assignment.TicketView.md
 Systems.Assignment.ToolViewFactory.md
 Systems.Assignment.WorkflowItemSpecials.md
+Systems.Audience.md
 Systems.BFF.Blocks.Advert.md
 Systems.BFF.Blocks.Background.md
 Systems.BFF.Blocks.Border.md
 Systems.BFF.Blocks.Filter.md
 Systems.BFF.Blocks.FilterOption.md
+Systems.BFF.Blocks.Image.md
 Systems.BFF.Blocks.NextBestAction.md
+Systems.BFF.Blocks.PageTitle.md
 Systems.BFF.Blocks.Part.md
 Systems.BFF.Blocks.Participation.md
 Systems.BFF.Blocks.RewardAmount.md
@@ -916,6 +944,7 @@ Systems.Email.Mailer.md
 Systems.Email.Model.md
 Systems.Email.Public.md
 Systems.Email.System.md
+Systems.Email.TaskStrategy.md
 Systems.Feldspar.AppPage.md
 Systems.Feldspar.AppView.md
 Systems.Feldspar.ContentPage.md
@@ -1033,6 +1062,8 @@ Systems.License.NextActions.SwitchedOff.md
 Systems.License.NextActions.md
 Systems.License.Notify.md
 Systems.License.Public.md
+Systems.License.Reason.md
+Systems.License.RefusalView.md
 Systems.License.ReminderWorker.md
 Systems.License.System.md
 Systems.License.TellWorker.md
@@ -1165,6 +1196,7 @@ Systems.Pool.MarketplacePageBuilder.md
 Systems.Pool.MarketplaceView.md
 Systems.Pool.MarketplaceViewBuilder.md
 Systems.Pool.Model.md
+Systems.Pool.NextActions.CreateStudies.md
 Systems.Pool.OnboardingPage.md
 Systems.Pool.OnboardingPageBuilder.md
 Systems.Pool.ParticipantItemBuilder.md
@@ -1176,6 +1208,9 @@ Systems.Pool.Presenter.md
 Systems.Pool.Public.md
 Systems.Pool.Queries.md
 Systems.Pool.ResearcherItemBuilder.md
+Systems.Pool.ResearcherModel.md
+Systems.Pool.ResearchersView.md
+Systems.Pool.ResearchersViewBuilder.md
 Systems.Pool.ReviewSubmission.md
 Systems.Pool.Routes.md
 Systems.Pool.SettingsView.md

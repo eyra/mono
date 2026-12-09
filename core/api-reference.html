@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -1166,12 +1166,34 @@ Reduces code duplication across view builders that need pagination.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Frameworks.Utility.ZipDownload.html" translate="no">Frameworks.<wbr />Utility.<wbr />ZipDownload</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Sends a Packmatic zip stream as a chunked download, like
+<a href="https://packmatic.hexdocs.pm/2.1.0/Packmatic.Conn.html#send_chunked/3"><code class="inline">Packmatic.Conn.send_chunked/3</code></a>, and reports an error while streaming to
+AppSignal before re-raising it.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Mica.html" translate="no">Mica</a>
 
   </div>
 
     <div class="summary-synopsis"><p>Mica keeps the contexts that define your domain
 and business logic.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Mica.AppSignal.LiveView.html" translate="no">Mica.<wbr />AppSignal.<wbr />LiveView</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Attaches AppSignal's LiveView instrumentation (<a href="https://appsignal-phoenix.hexdocs.pm/2.8.2/Appsignal.Phoenix.LiveView.html"><code class="inline">Appsignal.Phoenix.LiveView</code></a>),
+so a crash in mount, handle_params, handle_event or render, or in a live
+component, is reported with the view it happened in.</p></div>
 
 </div>
 <div class="summary-row">
@@ -1471,6 +1493,29 @@ by its system's <a href="Mica.System.html#c:project_items/0"><code class="inline
   </div>
 
     <div class="summary-synopsis"><p>The project item types of the composition (<a href="Mica.System.html#c:project_items/0"><code class="inline">Mica.System.project_items/0</code></a>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Mica.Registry.Integrity.html" translate="no">Mica.<wbr />Registry.<wbr />Integrity</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Counts the tool refs and project items whose reference doesn't hold. Without one
+foreign key per type (code-registry), this check is what finds them. It only
+reports: it never removes anything, so a future archive feature can keep
+references to archived targets (d-0030).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Mica.Registry.IntegrityWorker.html" translate="no">Mica.<wbr />Registry.<wbr />IntegrityWorker</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Runs <a href="Mica.Registry.Integrity.html#check/0"><code class="inline">Mica.Registry.Integrity.check/0</code></a> once a day (the <code class="inline">registry_integrity</code> cron
+of <a href="Systems.Workflow.System.html"><code class="inline">Systems.Workflow.System</code></a>). It logs the counts, as an error when a reference
+doesn't hold, and never removes anything.</p></div>
 
 </div>
 <div class="summary-row">
@@ -2344,6 +2389,17 @@ parent's current process locale into the session passed to the embedded view.</p
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="MicaWeb.Live.Hook.Platform.html" translate="no">MicaWeb.<wbr />Live.<wbr />Hook.<wbr />Platform</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Assigns <code class="inline">platform</code>, the operating system class of the user agent (<a href="MicaWeb.Platform.html"><code class="inline">MicaWeb.Platform</code></a>).
+Only a root LiveView can read the connect info, so it passes the class on to its nested
+views, for instance in their live context.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="MicaWeb.Live.Hook.RemoteIp.html" translate="no">MicaWeb.<wbr />Live.<wbr />Hook.<wbr />RemoteIp</a>
 
   </div>
@@ -2499,6 +2555,17 @@ framework.</p></div>
   </div>
 
     <div class="summary-synopsis"><p>The pipelines Mica's routes <code class="inline">pipe_through</code>, for a SaaS router</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="MicaWeb.Platform.html" translate="no">MicaWeb.<wbr />Platform</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The operating system class of a user agent, for logs: <code class="inline">:ios</code>, <code class="inline">:android</code>, <code class="inline">:desktop</code> or
+<code class="inline">:unknown</code>. The user agent itself is neither stored nor logged. A root LiveView that mounts
+<a href="MicaWeb.Live.Hook.Platform.html"><code class="inline">MicaWeb.Live.Hook.Platform</code></a> gets it as <code class="inline">@platform</code>.</p></div>
 
 </div>
 <div class="summary-row">
@@ -3675,6 +3742,77 @@ fixtures. The controller answers only when the <code class="inline">:e2e</code> 
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Next.Systems.Liss.BFFBlocks.html" translate="no">Next.<wbr />Systems.<wbr />Liss.<wbr />BFFBlocks</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The blocks the LISS Home and panel page share.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Liss.HelpdeskBFFPage.html" translate="no">Next.<wbr />Systems.<wbr />Liss.<wbr />HelpdeskBFFPage</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The <code class="inline">helpdesk</code> page for <code class="inline">panel=liss</code>: how to reach the LISS helpdesk, by email or
+phone, and when. The app shows it in a sheet. Empty for another panel.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Liss.HomeBFFPage.html" translate="no">Next.<wbr />Systems.<wbr />Liss.<wbr />HomeBFFPage</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The app's Home in Next, built from the user's profiles. It replaces Mica's
+(<a href="Systems.Home.BFFPage.html"><code class="inline">Systems.Home.BFFPage</code></a>), which mirrors the web Home; the web Home is unchanged.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Liss.PanelBFFPage.html" translate="no">Next.<wbr />Systems.<wbr />Liss.<wbr />PanelBFFPage</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The <code class="inline">panel</code> page for <code class="inline">panel=liss</code>: the LISS panel's title and logo, a link to its
+helpdesk (in a sheet), the questionnaires to start and the finished ones. Empty for
+another panel and for a user without the <code class="inline">liss</code> profile.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Liss.Public.html" translate="no">Next.<wbr />Systems.<wbr />Liss.<wbr />Public</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The <code class="inline">liss</code> profile and the questionnaires of a LISS member.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Liss.Switch.html" translate="no">Next.<wbr />Systems.<wbr />Liss.<wbr />Switch</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Gives the <code class="inline">liss</code> profile at every sign-in through Centerdata.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Liss.System.html" translate="no">Next.<wbr />Systems.<wbr />Liss.<wbr />System</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The LISS panel in the native app. A user who signs in through Centerdata gets the
+<code class="inline">liss</code> profile and keeps it. The app's Home is built from the user's profiles
+(<code class="inline">Liss.HomeBFFPage</code>, in place of Mica's Home); the <code class="inline">panel</code> page lists the LISS
+questionnaires, available and finished, and the <code class="inline">helpdesk</code> page says how to reach
+the LISS helpdesk.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Next.Systems.Ontology.ConceptModel.html" translate="no">Next.<wbr />Systems.<wbr />Ontology.<wbr />ConceptModel</a>
 
   </div>
@@ -4651,6 +4789,15 @@ lives in <a href="Systems.Account.Auth.html"><code class="inline">Systems.Accoun
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Systems.Account.Auth.KeySetController.html" translate="no">Systems.<wbr />Account.<wbr />Auth.<wbr />KeySetController</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Serves the host's public signing keys at <code class="inline">/.well-known/jwks.json</code>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Systems.Account.Auth.Methods.html" translate="no">Systems.<wbr />Account.<wbr />Auth.<wbr />Methods</a>
 
   </div>
@@ -4714,6 +4861,17 @@ lives in <a href="Systems.Account.Auth.html"><code class="inline">Systems.Accoun
   </div>
 
     <div class="summary-synopsis"><p>Shared helpers for SSO registration across different providers.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Account.Auth.SigningKey.html" translate="no">Systems.<wbr />Account.<wbr />Auth.<wbr />SigningKey</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The host's signing keys: it signs tokens it hands to other parties about a user (such as
+a questionnaire launch for a survey host) and publishes the public keys at
+<code class="inline">/.well-known/jwks.json</code>, so they can check them.</p></div>
 
 </div>
 <div class="summary-row">
@@ -5784,6 +5942,66 @@ pass.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Systems.Alliance.KeySet.html" translate="no">Systems.<wbr />Alliance.<wbr />KeySet</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The public keys that verify an Alliance's result tokens: the JWK Set Eyra stored for it,
+or the one it publishes at <code class="inline">result_jwks_url</code>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Alliance.KeySet.Fetcher.html" translate="no">Systems.<wbr />Alliance.<wbr />KeySet.<wbr />Fetcher</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Runs <code class="inline">KeySet.refresh/2</code> one at a time per Alliance on this node. A caller asks for a
+refresh and waits for it; one that asks while that Alliance's refresh runs waits for the
+same one, and every waiting caller gets its keys the moment it ends.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Alliance.LaunchController.html" translate="no">Systems.<wbr />Alliance.<wbr />LaunchController</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Starts a participant's task at its Alliance: signs a launch token at the moment of the
+click and redirects the browser to the Alliance's launch URL with it (contract §3).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Alliance.LaunchModel.html" translate="no">Systems.<wbr />Alliance.<wbr />LaunchModel</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>One launch of a participant's task at an Alliance: the launch token's <code class="inline">jti</code>, the <code class="inline">sub</code> and
+questionnaire it named, and when it expires. A result names its launch, so Next can check
+that the result comes from the Alliance it launched and is about the same participant.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Alliance.Model.html" translate="no">Systems.<wbr />Alliance.<wbr />Model</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>An organisation's external platform that is also its members' sign-in: Next sends a
+participant there with a launch token it signed and gets a result back that the platform
+signed (<code class="inline">core/docs/architecture/panels/contract.md</code>, a &quot;survey host&quot;).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Alliance.NoSigningKeyError.html" translate="no">Systems.<wbr />Alliance.<wbr />NoSigningKeyError</a>
+
+  </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Systems.Alliance.Presenter.html" translate="no">Systems.<wbr />Alliance.<wbr />Presenter</a>
 
   </div>
@@ -5797,6 +6015,37 @@ pass.</p></div>
 
     <div class="summary-synopsis"><p>Alliance tools allow a researcher to setup a link to an external web
 tool. The participant goes through the flow described below</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Alliance.ResultController.html" translate="no">Systems.<wbr />Alliance.<wbr />ResultController</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Takes an Alliance's signed result (contract §4): <a href="#return/2"><code class="inline">return/2</code></a> when the Alliance sends the
+participant back with it, <a href="#create/2"><code class="inline">create/2</code></a> when it posts it to the webhook. Both record it
+with <code class="inline">Alliance.Public.record_result/2</code>, once per launch and status.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Alliance.ResultModel.html" translate="no">Systems.<wbr />Alliance.<wbr />ResultModel</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>A result an Alliance reported for a launch: <code class="inline">completed</code>, <code class="inline">incomplete</code> or <code class="inline">unavailable</code>,
+with the platform's own <code class="inline">reason</code>. One per launch and status, so a result that arrives by
+return and by webhook is kept once; <code class="inline">jti</code> is the result token's, kept against replay.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Alliance.ResultToken.html" translate="no">Systems.<wbr />Alliance.<wbr />ResultToken</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Checks a result token an Alliance sent back (contract §4.1), in the contract's order</p></div>
 
 </div>
 <div class="summary-row">
@@ -6153,7 +6402,8 @@ modal as the vertical task list, through the participant's <code class="inline">
 
     <div class="summary-synopsis"><p>Renders the pages shown when a participant follows a link that leads nowhere:
 the assignment has no budget capacity left, the assignment is not published,
-or an external survey returns to a task the researcher has removed.</p></div>
+or an external survey returns to a task the researcher has removed or that
+the participant no longer has (no member, an expired member or no task).</p></div>
 
 </div>
 <div class="summary-row">
@@ -6646,6 +6896,15 @@ Currently has no flags defined.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Systems.Audience.html" translate="no">Systems.<wbr />Audience</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Who something is for: a list of conditions on the user, which all must hold.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Systems.BFF.Blocks.html" translate="no">Systems.<wbr />BFF.<wbr />Blocks</a>
 
   </div>
@@ -6700,11 +6959,29 @@ Currently has no flags defined.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Systems.BFF.Blocks.Image.html" translate="no">Systems.<wbr />BFF.<wbr />Blocks.<wbr />Image</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Block <code class="inline">image</code>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Systems.BFF.Blocks.NextBestAction.html" translate="no">Systems.<wbr />BFF.<wbr />Blocks.<wbr />NextBestAction</a>
 
   </div>
 
     <div class="summary-synopsis"><p>Block <code class="inline">next_best_action</code>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.BFF.Blocks.PageTitle.html" translate="no">Systems.<wbr />BFF.<wbr />Blocks.<wbr />PageTitle</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Block <code class="inline">page_title</code>.</p></div>
 
 </div>
 <div class="summary-row">
@@ -7344,6 +7621,8 @@ before them when <a href="#c:placement/0"><code class="inline">placement/0</code
 
   </div>
 
+    <div class="summary-synopsis"><p>Sends one queued notification email.</p></div>
+
 </div>
 <div class="summary-row">
   <div class="summary-signature">
@@ -7425,6 +7704,15 @@ sends to the delivering process during tests.</p></div>
     <a href="Systems.Email.System.html" translate="no">Systems.<wbr />Email.<wbr />System</a>
 
   </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Email.TaskStrategy.html" translate="no">Systems.<wbr />Email.<wbr />TaskStrategy</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Sends an email in the background, like <a href="https://bamboo.hexdocs.pm/2.5.1/Bamboo.TaskSupervisorStrategy.html"><code class="inline">Bamboo.TaskSupervisorStrategy</code></a>.</p></div>
 
 </div>
 <div class="summary-row">
@@ -7735,7 +8023,7 @@ single provider charge, waiving the right to have them paid out.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>Form-object for <code class="inline">Fund.Public.create_pay_in/3</code>. Holds the researcher's
+    <div class="summary-synopsis"><p>Form-object for <code class="inline">Fund.Public.create_pay_in/4</code>. Holds the researcher's
 input in the &quot;Add participants&quot; modal: how many participants they want
 to fund, at what fee, plus the (persisted) study aim.</p></div>
 
@@ -8361,6 +8649,27 @@ shown as a next action on the Actions channel (<code class="inline">:na</code>).
 unless support switched it off; after that it is off until support gives it
 again. A license until 30 November is on through 30 November 23:59 and off
 from 1 December 00:00, Amsterdam time.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.Reason.html" translate="no">Systems.<wbr />License.<wbr />Reason</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The reasons <code class="inline">License.Public.check/4</code> refuses an action with, as the person
+who acts reads them: what is missing and who can help.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.License.RefusalView.html" translate="no">Systems.<wbr />License.<wbr />RefusalView</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The dialog shown when <code class="inline">License.Public.check/4</code> refuses an action: a title
+per action, every reason it gave, each with who can help, and the way to
+the helpdesk.</p></div>
 
 </div>
 <div class="summary-row">
@@ -9435,6 +9744,18 @@ themselves LiveViews.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Systems.Pool.NextActions.CreateStudies.html" translate="no">Systems.<wbr />Pool.<wbr />NextActions.<wbr />CreateStudies</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The To-do that tells a researcher they are on a pool's researcher list and can
+now create studies in that pool. Created when the pool manager adds them
+(<code class="inline">Pool.Public.add_researcher/3</code>), cleared when they are removed
+(<code class="inline">Pool.Public.remove_researcher/3</code>), keyed by the pool's id.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Systems.Pool.OnboardingPage.html" translate="no">Systems.<wbr />Pool.<wbr />OnboardingPage</a>
 
   </div>
@@ -9519,6 +9840,39 @@ so both pages can share render conventions.</p></div>
     <a href="Systems.Pool.ResearcherItemBuilder.html" translate="no">Systems.<wbr />Pool.<wbr />ResearcherItemBuilder</a>
 
   </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Pool.ResearcherModel.html" translate="no">Systems.<wbr />Pool.<wbr />ResearcherModel</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Records who invited a researcher to a pool's researcher list and when, and
+once the researcher is removed, who removed them and when. The <code class="inline">:beneficiary</code>
+role on the pool's auth node is the place on the list itself; this record is
+its history. A researcher invited again gets a new record.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Pool.ResearchersView.html" translate="no">Systems.<wbr />Pool.<wbr />ResearchersView</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Embedded LiveView for the Researchers tab on the pool admin page: the pool's
+researcher list, with invite by exact email address and remove (after a
+confirmation) through <code class="inline">Account.PeopleEditorComponent</code>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Pool.ResearchersViewBuilder.html" translate="no">Systems.<wbr />Pool.<wbr />ResearchersViewBuilder</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>ViewBuilder for <code class="inline">Pool.ResearchersView</code>, the Researchers tab on the pool admin
+page. Feeds <code class="inline">Account.PeopleEditorComponent</code></p></div>
 
 </div>
 <div class="summary-row">
@@ -10684,6 +11038,17 @@ with the committed snapshots in <code class="inline">next/test/config/snapshots/
   </div>
 
     <div class="summary-synopsis"><p>Run Playwright E2E tests in <code class="inline">core/test/e2e/</code> against any environment.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Mix.Tasks.Mica.Registry.Check.html" translate="no">mix mica.<wbr />registry.<wbr />check</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Prints <a href="Mica.Registry.Integrity.html#check/0"><code class="inline">Mica.Registry.Integrity.check/0</code></a> and exits with status 1 when a reference
+doesn't hold (a missing target or an unknown type). It reads only; it never
+removes anything.</p></div>
 
 </div>
 <div class="summary-row">

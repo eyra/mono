@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -137,11 +137,12 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#build_confirm_row/2" data-no-tooltip="" translate="no">build_confirm_row(user_id, target)</a>
+        <a href="#build_confirm_row/3" data-no-tooltip="" translate="no">build_confirm_row(user_id, target, text \\ nil)</a>
 
       </div>
 
-        <div class="summary-synopsis"><p>Builds a confirmation row map for self-removal UI.</p></div>
+        <div class="summary-synopsis"><p>Builds a confirmation row map for removal UI. Without <code class="inline">text</code>, it asks to
+confirm removing yourself.</p></div>
 
     </div>
 
@@ -159,17 +160,19 @@ mica
     </h2>
 
     <div class="functions-list">
-<section class="detail" id="build_confirm_row/2">
+<section class="detail" id="build_confirm_row/3">
+
+    <span id="build_confirm_row/2"></span>
 
   <div class="detail-header">
-    <a href="#build_confirm_row/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#build_confirm_row/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">build_confirm_row(user_id, target)</h1>
+      <h1 class="signature" translate="no">build_confirm_row(user_id, target, text \\ nil)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/people_helpers.ex#L15" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/people_helpers.ex#L16" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -178,7 +181,8 @@ mica
 
   <section class="docstring">
 
-<p>Builds a confirmation row map for self-removal UI.</p><p>Returns a map with:</p><ul><li>confirm_row_visible?: true</li><li>confirm_row_text: localized confirmation text</li><li>confirm_row_action_buttons: confirm and cancel buttons</li></ul>
+<p>Builds a confirmation row map for removal UI. Without <code class="inline">text</code>, it asks to
+confirm removing yourself.</p><p>Returns a map with:</p><ul><li>confirm_row_visible?: true</li><li>confirm_row_text: localized confirmation text</li><li>confirm_row_action_buttons: confirm and cancel buttons</li></ul>
   </section>
 </section>
 

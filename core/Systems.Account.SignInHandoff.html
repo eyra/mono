@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -198,6 +198,16 @@ does.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#put_sign_in_method/2" data-no-tooltip="" translate="no">put_sign_in_method(conn, provider)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Marks <code class="inline">conn</code> as a sign-in through <code class="inline">provider</code>, for the session it starts.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#sign_in/5" data-no-tooltip="" translate="no">sign_in(conn, provider, user, first_time?, log_in_user)</a>
 
       </div>
@@ -352,7 +362,7 @@ provider or the registration failed) or <code class="inline">:cancelled</code> (
       <h1 class="signature" translate="no">end_sign_in(conn, provider, result, otherwise)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/sign_in_handoff.ex#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/sign_in_handoff.ex#L52" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -364,6 +374,28 @@ provider or the registration failed) or <code class="inline">:cancelled</code> (
 <p>Ends a sign-in through <code class="inline">provider</code> that did not sign in (<code class="inline">:failed</code> or
 <code class="inline">:cancelled</code>): the first handoff that takes it answers, otherwise <code class="inline">otherwise</code>
 does.</p>
+  </section>
+</section>
+<section class="detail" id="put_sign_in_method/2">
+
+  <div class="detail-header">
+    <a href="#put_sign_in_method/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">put_sign_in_method(conn, provider)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/sign_in_handoff.ex#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Marks <code class="inline">conn</code> as a sign-in through <code class="inline">provider</code>, for the session it starts.</p>
   </section>
 </section>
 <section class="detail" id="sign_in/5">

@@ -49,6 +49,16 @@ Insert a new satellite row linked to `user` from `userinfo`.
 
 Return the satellite row for `user`, or `nil` if none exists.
 
+# `get_user_by_sub`
+*optional* 
+
+```elixir
+@callback get_user_by_sub(sub :: String.t()) :: Systems.Account.User.t() | nil
+```
+
+The user whose satellite row has `sub`, or `nil`: how a panel's sign-in finds its member
+(`Systems.Account.Auth.authenticate_member/2`).
+
 # `refresh`
 
 ```elixir

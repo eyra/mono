@@ -27,6 +27,7 @@ https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
   phone: String.t() | nil,
   profile:
     Systems.Account.UserProfileModel.t() | Ecto.Association.NotLoaded.t() | nil,
+  profiles: [String.t()],
   updated_at: NaiveDateTime.t(),
   visited_pages: [String.t()] | nil
 }

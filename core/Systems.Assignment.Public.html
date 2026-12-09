@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -232,6 +232,17 @@ transaction; a failure anywhere rolls the whole thing back.</p></div>
         <a href="#complete_task/2" data-no-tooltip="" translate="no">complete_task(crew, identifier)</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#consent_signed?/3" data-no-tooltip="" translate="no">consent_signed?(assignment, user, bool)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether <code class="inline">user</code> signed <code class="inline">assignment</code>'s consent. A tester previews it: they signed when their
+signature is on the latest version.</p></div>
 
     </div>
 
@@ -732,6 +743,17 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#participant_task/2" data-no-tooltip="" translate="no">participant_task(tool, user)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The task of <code class="inline">user</code> for the workflow item of <code class="inline">tool</code>, in the tool's assignment; nil when
+the user isn't a member there or the item has no task for them.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#prepare/9" data-no-tooltip="" translate="no">prepare(attrs, crew, info, affiliate, page_refs, workflow, fund, consent_agreement, auth_node)</a>
 
       </div>
@@ -836,6 +858,19 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#ready_for_work?/2" data-no-tooltip="" translate="no">ready_for_work?(assignment, user)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether <code class="inline">user</code> may start work on <code class="inline">assignment</code>, by the crew page's rules: the assignment
+is online (or the user is a tester), the user signed its consent, and their account is
+activated (not needed for a tester). Needs the assignment's crew, consent agreement and
+consent periods.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#reject_participation/2" data-no-tooltip="" translate="no">reject_participation(id, message)</a>
 
       </div>
@@ -845,6 +880,21 @@ Sets <code class="inline">rejected_at</code> + <code class="inline">rejected_mes
 (rolling the deposit back into the fund) if any, and dispatches
 <code class="inline">{:assignment_participation, :rejected}</code>. All in one transaction.
 Idempotent on <code class="inline">rejected_at</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#release_member_after_unavailable/2" data-no-tooltip="" translate="no">release_member_after_unavailable(assignment, task)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>After an Alliance ended <code class="inline">task</code> without completion (<code class="inline">unavailable</code>: screened out, quota
+full): when the task counts for finishing, the member can't finish any more, so their
+spot opens for someone else and the reward reserved for them goes back to the fund. The
+member is expired, which frees the spot; their tasks stay as they are, so the
+unavailable task can't be started again, also not after the member is reset when they
+join again (a reset revives expired tasks only). An optional task changes nothing.</p></div>
 
     </div>
 
@@ -958,7 +1008,7 @@ otherwise the participant can never finish again.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#status/2" data-no-tooltip="" translate="no">status(map, user)</a>
+        <a href="#status/2" data-no-tooltip="" translate="no">status(assignment, user)</a>
 
       </div>
 
@@ -1052,7 +1102,7 @@ otherwise the participant can never finish again.</p></div>
       <h1 class="signature" translate="no">accept_member(model, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L740" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L805" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1074,7 +1124,7 @@ otherwise the participant can never finish again.</p></div>
       <h1 class="signature" translate="no">accept_participation(id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1288" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1429" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1103,7 +1153,7 @@ outside the system.</p>
       <h1 class="signature" translate="no">add_participant!(assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L539" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L555" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1125,7 +1175,7 @@ outside the system.</p>
       <h1 class="signature" translate="no">apply_member(id, user, identifier, reward_amount)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L718" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L783" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1147,7 +1197,7 @@ outside the system.</p>
       <h1 class="signature" translate="no">assign_tester_role(tool, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L638" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L654" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1169,7 +1219,7 @@ outside the system.</p>
       <h1 class="signature" translate="no">attention_list_enabled?(map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L899" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L975" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1213,7 +1263,7 @@ outside the system.</p>
       <h1 class="signature" translate="no">cancel(assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L798" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L863" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1235,7 +1285,7 @@ outside the system.</p>
       <h1 class="signature" translate="no">complete_participation(p)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1238" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1379" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1257,7 +1307,7 @@ outside the system.</p>
       <h1 class="signature" translate="no">complete_participation(assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1227" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1362" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1271,7 +1321,10 @@ work (either by finishing the last task, or by explicitly clicking &quot;I'm
 done&quot;). Sets <code class="inline">completed_at</code>, flips the associated reward to
 <code class="inline">:pending_approval</code> (if any), and dispatches
 <code class="inline">{:assignment_participation, :completed}</code>. All three happen in one
-transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on <code class="inline">completed_at</code>: a second call is a no-op.</p><p>Downstream housekeeping (owner next-action, view refreshes) lives in
+transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on <code class="inline">completed_at</code>: a second call is a no-op.</p><p>Refused with <code class="inline">{:error, :signed_result_required}</code> while a counted task of the member at
+an Alliance isn't completed: only the Alliance's signed result completes such a task,
+so &quot;I'm done&quot; doesn't complete, or reward, a participation whose questionnaire the
+Alliance never reported as completed (never launched, still open, or <code class="inline">unavailable</code>).</p><p>Downstream housekeeping (owner next-action, view refreshes) lives in
 <code class="inline">Assignment.Switch</code> and runs after the transaction commits.</p>
   </section>
 </section>
@@ -1285,7 +1338,7 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
       <h1 class="signature" translate="no">complete_task(crew, identifier)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L872" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L937" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1295,6 +1348,29 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="consent_signed?/3">
+
+  <div class="detail-header">
+    <a href="#consent_signed?/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">consent_signed?(assignment, user, bool)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L753" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Whether <code class="inline">user</code> signed <code class="inline">assignment</code>'s consent. A tester previews it: they signed when their
+signature is on the latest version.</p>
   </section>
 </section>
 <section class="detail" id="copy/5">
@@ -1307,7 +1383,7 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
       <h1 class="signature" translate="no">copy(assignment, info, workflow, fund, auth_node)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L465" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L481" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1329,7 +1405,7 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
       <h1 class="signature" translate="no">copy_info(info)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L485" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L501" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1351,7 +1427,7 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
       <h1 class="signature" translate="no">copy_workflow(workflow)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L491" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L507" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1373,7 +1449,7 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
       <h1 class="signature" translate="no">count_participants(assignment)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L694" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L728" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1395,7 +1471,7 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
       <h1 class="signature" translate="no">count_participants_finished(assignment)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L698" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L732" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1417,7 +1493,7 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
       <h1 class="signature" translate="no">create_page_ref(assignment, key)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L330" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L346" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1439,7 +1515,7 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
       <h1 class="signature" translate="no">delete_page_ref(page_ref)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L341" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L357" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1461,7 +1537,7 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
       <h1 class="signature" translate="no">delete_storage_endpoint!(assignment)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L360" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L376" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1483,7 +1559,7 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
       <h1 class="signature" translate="no">disable_consent(model)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L396" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L412" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1505,7 +1581,7 @@ transaction; a failure anywhere rolls the whole thing back.</p><p>Idempotent on 
       <h1 class="signature" translate="no">enable_consent(model)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L389" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L405" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1528,7 +1604,7 @@ signatures come back; creates one when the assignment has none yet.</p>
       <h1 class="signature" translate="no">ensure_tester(assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L714" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L779" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1552,7 +1628,7 @@ concurrently.</p>
       <h1 class="signature" translate="no">exclude(assignment1, assignment2)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L497" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L513" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1574,7 +1650,7 @@ concurrently.</p>
       <h1 class="signature" translate="no">excluded?(assignment, map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L883" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L959" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1596,7 +1672,7 @@ concurrently.</p>
       <h1 class="signature" translate="no">expiration_timestamp(map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L660" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L676" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1618,7 +1694,7 @@ concurrently.</p>
       <h1 class="signature" translate="no">expire_member(model, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L746" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L811" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1640,7 +1716,7 @@ concurrently.</p>
       <h1 class="signature" translate="no">expired_user_assignments(from)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1161" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1291" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1662,7 +1738,7 @@ concurrently.</p>
       <h1 class="signature" translate="no">finish_if_required_tasks_finished(assignment, member)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1041" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1117" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1688,7 +1764,7 @@ so nothing would stop every visit from notifying them again.</p>
       <h1 class="signature" translate="no">finish_if_required_tasks_finished_by(assignment, task_before)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1019" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1095" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1714,7 +1790,7 @@ completions in overlapping transactions the later one sees the other's task fini
       <h1 class="signature" translate="no">funded?(model)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L55" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1741,7 +1817,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L37" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1765,7 +1841,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get!(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L32" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1789,7 +1865,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_by(association, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L79" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L80" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1811,7 +1887,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_by(field_name, id, preload)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L97" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1835,7 +1911,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_by_content_page(page, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1859,7 +1935,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_by_tool(tool, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L118" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1883,7 +1959,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_by_tool_ref(workflow, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L109" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L110" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1907,7 +1983,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_by_workflow_item_id(workflow_item_id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L103" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1929,7 +2005,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_crew(assignment)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L974" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1050" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1953,7 +2029,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_member_by_task(task, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L982" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1058" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1975,7 +2051,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_participation(assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L178" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L194" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1999,7 +2075,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_reward(assignment, user, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1210" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1340" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2021,7 +2097,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_task(tool, identifier)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L835" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L900" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2045,7 +2121,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">get_workflow!(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L57" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2067,7 +2143,7 @@ that money is actually involved.</p>
       <h1 class="signature" translate="no">has_budget_capacity?(assignment)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L940" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1016" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2094,7 +2170,7 @@ only the genuinely unreserved balance.</p>
       <h1 class="signature" translate="no">has_open_spots?(assignment)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L909" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L985" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2116,7 +2192,7 @@ only the genuinely unreserved balance.</p>
       <h1 class="signature" translate="no">include(assignment1, assignment2)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L504" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L520" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2140,7 +2216,7 @@ only the genuinely unreserved balance.</p>
       <h1 class="signature" translate="no">list_accepted_participations(assignment, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L215" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L231" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2165,7 +2241,7 @@ section. Most-recently-accepted first.</p>
       <h1 class="signature" translate="no">list_by_crew(crew, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L63" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2189,7 +2265,7 @@ section. Most-recently-accepted first.</p>
       <h1 class="signature" translate="no">list_by_participant(user, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L72" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L73" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2211,7 +2287,7 @@ section. Most-recently-accepted first.</p>
       <h1 class="signature" translate="no">list_participants(assignment)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L817" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L882" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2236,7 +2312,7 @@ section. Most-recently-accepted first.</p>
       <h1 class="signature" translate="no">list_participations(assignment, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L186" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L202" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2260,7 +2336,7 @@ section. Most-recently-accepted first.</p>
       <h1 class="signature" translate="no">list_pending_participations(assignment, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L200" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L216" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2286,7 +2362,7 @@ reviewer works through them FIFO.</p>
       <h1 class="signature" translate="no">list_rejected_participations(assignment, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L244" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2309,7 +2385,7 @@ section. Most-recently-rejected first.</p>
       <h1 class="signature" translate="no">list_signatures(assignment)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L822" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L887" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2331,7 +2407,7 @@ section. Most-recently-rejected first.</p>
       <h1 class="signature" translate="no">list_tasks(model)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L831" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L896" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2353,7 +2429,7 @@ section. Most-recently-rejected first.</p>
       <h1 class="signature" translate="no">list_user_ids(assignment_ids)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L253" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2375,7 +2451,7 @@ section. Most-recently-rejected first.</p>
       <h1 class="signature" translate="no">mark_expired_debug(assignment, force)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L968" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1044" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2397,7 +2473,7 @@ section. Most-recently-rejected first.</p>
       <h1 class="signature" translate="no">member?(map, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L690" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L724" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2419,7 +2495,7 @@ section. Most-recently-rejected first.</p>
       <h1 class="signature" translate="no">obtain_participation(assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L157" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L173" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2441,7 +2517,7 @@ section. Most-recently-rejected first.</p>
       <h1 class="signature" translate="no">obtain_participation!(assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L152" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L168" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2463,7 +2539,7 @@ section. Most-recently-rejected first.</p>
       <h1 class="signature" translate="no">open_spot_count(map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L918" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L994" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2485,7 +2561,7 @@ section. Most-recently-rejected first.</p>
       <h1 class="signature" translate="no">owner!(assignment)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L635" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L651" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2509,7 +2585,7 @@ section. Most-recently-rejected first.</p>
       <h1 class="signature" translate="no">owners(assignment, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1394" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1535" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2533,7 +2609,7 @@ assignments; inheritance is via the project node.</p>
       <h1 class="signature" translate="no">participant_id(model, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L609" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L625" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2555,7 +2631,7 @@ assignments; inheritance is via the project node.</p>
       <h1 class="signature" translate="no">participant_identifier(assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L621" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L637" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2569,6 +2645,29 @@ export: their identifier at the assignment's affiliate, else their crew member i
 Returns <code class="inline">:error</code> when the user is not a member of the crew.</p>
   </section>
 </section>
+<section class="detail" id="participant_task/2">
+
+  <div class="detail-header">
+    <a href="#participant_task/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">participant_task(tool, user)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The task of <code class="inline">user</code> for the workflow item of <code class="inline">tool</code>, in the tool's assignment; nil when
+the user isn't a member there or the item has no task for them.</p>
+  </section>
+</section>
 <section class="detail" id="prepare/9">
 
   <div class="detail-header">
@@ -2579,7 +2678,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">prepare(attrs, crew, info, affiliate, page_refs, workflow, fund, consent_agreement, auth_node)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L249" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L265" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2601,7 +2700,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">prepare_info(attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L279" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L295" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2623,7 +2722,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">prepare_page_ref(auth_node, key)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L320" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L336" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2645,7 +2744,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">prepare_page_refs(template, auth_node)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L314" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L330" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2667,7 +2766,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">prepare_participation(assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L272" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L288" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2689,7 +2788,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">prepare_tool_ref(special, tool)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L309" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L325" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2711,7 +2810,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">prepare_workflow(special, items, auth_node)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L284" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L300" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2735,7 +2834,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">prepare_workflow_item(tool_ref, attrs \\ %{})</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L303" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L319" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2757,7 +2856,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">prepare_workflow_items(tool_refs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L313" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2801,7 +2900,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">query_by_tool(field_name, id, preload)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L127" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2823,7 +2922,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">query_by_tool_ref(tool_ref_id, preload)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L140" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L156" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2845,7 +2944,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">ready?(map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1139" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1269" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2855,6 +2954,31 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="ready_for_work?/2">
+
+  <div class="detail-header">
+    <a href="#ready_for_work?/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">ready_for_work?(assignment, user)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L742" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Whether <code class="inline">user</code> may start work on <code class="inline">assignment</code>, by the crew page's rules: the assignment
+is online (or the user is a tester), the user signed its consent, and their account is
+activated (not needed for a tester). Needs the assignment's crew, consent agreement and
+consent periods.</p>
   </section>
 </section>
 <section class="detail" id="reject_participation/2">
@@ -2867,7 +2991,7 @@ Returns <code class="inline">:error</code> when the user is not a member of the 
       <h1 class="signature" translate="no">reject_participation(id, message)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1332" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1473" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2886,6 +3010,33 @@ the reward has been approved and paid out; reversing that requires
 admin intervention at the Fund layer, not a routine reject.</p>
   </section>
 </section>
+<section class="detail" id="release_member_after_unavailable/2">
+
+  <div class="detail-header">
+    <a href="#release_member_after_unavailable/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">release_member_after_unavailable(assignment, task)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1237" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>After an Alliance ended <code class="inline">task</code> without completion (<code class="inline">unavailable</code>: screened out, quota
+full): when the task counts for finishing, the member can't finish any more, so their
+spot opens for someone else and the reward reserved for them goes back to the fund. The
+member is expired, which frees the spot; their tasks stay as they are, so the
+unavailable task can't be started again, also not after the member is reset when they
+join again (a reset revives expired tasks only). An optional task changes nothing.</p>
+  </section>
+</section>
 <section class="detail" id="required_tasks_finished?/2">
 
   <div class="detail-header">
@@ -2896,7 +3047,7 @@ admin intervention at the Fund layer, not a routine reject.</p>
       <h1 class="signature" translate="no">required_tasks_finished?(assignment, member)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1000" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1076" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2920,7 +3071,7 @@ A workflow without required items counts all its items; an empty one is never fi
       <h1 class="signature" translate="no">required_tasks_finished_by?(assignment, task_before)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1097" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1173" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2946,7 +3097,7 @@ now all of them are finished.</p>
       <h1 class="signature" translate="no">reset_member(assignment, user, opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L778" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L843" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2968,7 +3119,7 @@ now all of them are finished.</p>
       <h1 class="signature" translate="no">reset_opts(model)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L793" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L858" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2992,7 +3143,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">rewarded_amount(model, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1398" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1539" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3014,7 +3165,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">rollback_deposit(multi, assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1193" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1323" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3036,7 +3187,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">rollback_expired_deposits()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1172" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1302" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3058,7 +3209,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">rollback_expired_deposits(from)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1178" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1308" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3080,7 +3231,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">run_apply_member(crew, user, identifier, expire_at, reset_opts)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L771" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L836" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3102,7 +3253,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">search_subject(tool, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1143" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L1273" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3124,7 +3275,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">start_task(task)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L844" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L909" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3146,7 +3297,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">start_task(tool, identifier)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L840" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L905" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3165,10 +3316,10 @@ otherwise the participant can never finish again.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">status(map, user)</h1>
+      <h1 class="signature" translate="no">status(assignment, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L667" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L683" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3190,7 +3341,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">task_labels(map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L904" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L980" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3212,7 +3363,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">tester?(arg1, user_ref)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L702" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L767" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3234,7 +3385,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">timestamp(arg1)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L687" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L721" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3256,7 +3407,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">timestamp(map, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L680" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L714" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3278,7 +3429,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">update(assignment, attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L511" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L527" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3300,7 +3451,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">update!(assignment, attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L516" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L532" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3322,7 +3473,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">update_fund(assignment, fund)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L523" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L539" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -3344,7 +3495,7 @@ otherwise the participant can never finish again.</p>
       <h1 class="signature" translate="no">update_storage_endpoint(assignment, storage_endpoint)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L531" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/_public.ex#L547" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

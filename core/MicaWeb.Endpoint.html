@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -142,6 +142,20 @@ last plug. Its config is the SaaS's: <code class="inline">config :mica, NextWeb.
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#log_level/1" data-no-tooltip="" translate="no">log_level(conn)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The level of the request log lines (<code class="inline">GET /path</code>, <code class="inline">Sent 200 in 1ms</code>) for <code class="inline">conn</code>.
+A passing health check isn't logged: each host's local proxy calls it about 149
+times a minute, which would make it nearly all of the request log. A failing
+one (500 or higher) logs its <code class="inline">Sent</code> line as an error; the <code class="inline">GET</code> line is written
+before the status is known, so it never is.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#session_options/0" data-no-tooltip="" translate="no">session_options()</a>
 
       </div>
@@ -165,6 +179,32 @@ cookie and signed: its contents can be read but not tampered with.</p></div>
     </h2>
 
     <div class="functions-list">
+<section class="detail" id="log_level/1">
+
+  <div class="detail-header">
+    <a href="#log_level/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">log_level(conn)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/endpoint.ex#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The level of the request log lines (<code class="inline">GET /path</code>, <code class="inline">Sent 200 in 1ms</code>) for <code class="inline">conn</code>.
+A passing health check isn't logged: each host's local proxy calls it about 149
+times a minute, which would make it nearly all of the request log. A failing
+one (500 or higher) logs its <code class="inline">Sent</code> line as an error; the <code class="inline">GET</code> line is written
+before the status is known, so it never is.</p>
+  </section>
+</section>
 <section class="detail" id="session_options/0">
 
   <div class="detail-header">

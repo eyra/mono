@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -118,7 +118,8 @@ mica
 
 
     <section id="moduledoc">
-<p>Reusable LiveComponent for managing a list of people (add/remove).</p><p>Features:</p><ul><li>Display list of current people with remove buttons</li><li>Search by email to add new people</li><li>Self-removal confirmation (when removing yourself)</li><li>Sends <code class="inline">add_user</code> and <code class="inline">remove_user</code> events to parent</li></ul><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="o">&lt;</span><span class="o">.</span><span class="n">live_component</span><span class="w">
+<p>Reusable LiveComponent for managing a list of people (add/remove).</p><p>Features:</p><ul><li>Display list of current people with remove buttons</li><li>Search by email to add new people</li><li>Removal confirmation (when removing yourself, or for everyone with
+<code class="inline">confirm_remove_text</code>)</li><li>Sends <code class="inline">add_user</code> and <code class="inline">remove_user</code> events to parent</li></ul><h2 id="module-usage" class="section-heading"><a href="#module-usage" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Usage</span></h2><pre><code class="makeup elixir" translate="no"><span class="o">&lt;</span><span class="o">.</span><span class="n">live_component</span><span class="w">
   </span><span class="n">module</span><span class="o">=</span><span class="p" data-group-id="group-1">{</span><span class="nc">Account.PeopleEditorComponent</span><span class="p" data-group-id="group-1">}</span><span class="w">
   </span><span class="n">id</span><span class="o">=</span><span class="s">&quot;people_editor&quot;</span><span class="w">
   </span><span class="n">title</span><span class="o">=</span><span class="s">&quot;Members&quot;</span><span class="w">
@@ -126,7 +127,13 @@ mica
   </span><span class="n">users</span><span class="o">=</span><span class="p" data-group-id="group-3">{</span><span class="na">@available_users</span><span class="p" data-group-id="group-3">}</span><span class="w">
   </span><span class="n">current_user</span><span class="o">=</span><span class="p" data-group-id="group-4">{</span><span class="na">@current_user</span><span class="p" data-group-id="group-4">}</span><span class="w">
 </span><span class="o">/</span><span class="o">&gt;</span></code></pre><h2 id="module-optional-assigns" class="section-heading"><a href="#module-optional-assigns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Optional assigns</span></h2><ul><li><code class="inline">info</code> - a map of user id to a short text shown next to that person</li><li><code class="inline">keep_last</code> - when true (the default), the last person can't be removed</li><li><code class="inline">show_match_profile</code> - when false, a person found by email shows only that
-email, without name or photo, until they're added (default true)</li></ul><h2 id="module-events-sent-to-parent" class="section-heading"><a href="#module-events-sent-to-parent" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Events sent to parent</span></h2><ul><li><code class="inline">{:add_user, %{user: user}}</code> - when a user is added; the parent saves it
+email, without name or photo, until they're added (default true)</li><li><code class="inline">find_user</code> - a function that takes the full email address typed in the
+search and returns the account with that address, <code class="inline">nil</code> when there is
+none, or <code class="inline">{:error, message}</code> when that account can't be added; the
+message shows in the place of the account. Use it to look the address
+up on the server instead of passing every account as <code class="inline">users</code>. By
+default the address is matched against <code class="inline">users</code>.</li><li><code class="inline">confirm_remove_text</code> - when given, every removal asks to confirm with
+this text; by default only removing yourself asks</li></ul><h2 id="module-events-sent-to-parent" class="section-heading"><a href="#module-events-sent-to-parent" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Events sent to parent</span></h2><ul><li><code class="inline">{:add_user, %{user: user}}</code> - when a user is added; the parent saves it
 and passes the new <code class="inline">people</code> and <code class="inline">users</code></li><li><code class="inline">{:remove_user, %{user: user}}</code> - when a user is removed; the parent saves
 it and passes the new <code class="inline">people</code> and <code class="inline">users</code></li></ul>
     </section>

@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -167,17 +167,6 @@ with a synthetic email).</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#opt_out/1" data-no-tooltip="" translate="no">opt_out(user)</a>
-
-      </div>
-
-        <div class="summary-synopsis"><p>Hard-deletes the user. Cascade deletes the satellite row.
-Use for GDPR opt-out requests.</p></div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
         <a href="#provisional?/1" data-no-tooltip="" translate="no">provisional?(user)</a>
 
       </div>
@@ -256,29 +245,6 @@ no real password set and not confirmed.</p></div>
 
 <p>Links a real email to an existing user (e.g. one created via Systems.Account.Auth.External
 with a synthetic email).</p><ol><li>Validates email format</li><li>Checks uniqueness</li><li>Calls UserCheck for validation (fails open on timeout/error)</li><li>Applies rejection policy</li><li>Updates user email + creates Systems.Account.Auth.Email.UserModel satellite</li></ol><h2 id="link/3-options" class="section-heading"><a href="#link/3-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h2><ul><li><code class="inline">:policy</code> - rejection policy module (default: <a href="Systems.Account.Auth.Email.DefaultRejectionPolicy.html"><code class="inline">Systems.Account.Auth.Email.DefaultRejectionPolicy</code></a>)</li></ul>
-  </section>
-</section>
-<section class="detail" id="opt_out/1">
-
-  <div class="detail-header">
-    <a href="#opt_out/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">opt_out(user)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/email.ex#L99" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-<p>Hard-deletes the user. Cascade deletes the satellite row.
-Use for GDPR opt-out requests.</p>
   </section>
 </section>
 <section class="detail" id="provisional?/1">

@@ -8,8 +8,6 @@
   Phoenix.LiveView.Socket.t()
 ```
 
-# `handle_request_verification`
-
 ---
 
 *Consult [api-reference.md](api-reference.md) for complete listing*

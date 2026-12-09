@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -116,6 +116,15 @@ mica
 
   </div>
 
+
+    <section id="moduledoc">
+<p>Sends one queued notification email.</p><p>A failed delivery fails the job, so Oban retries it. Five attempts, waiting
+1, 4, 10 and 15 minutes in between, put the last try about 30 minutes after
+the first: long enough to ride out an outage at the mail provider, short
+enough that the mail doesn't arrive days late. After the last try the job
+is discarded.</p><p>The reason a delivery failed is logged and kept on the job without the
+recipient or the content of the email.</p>
+    </section>
 
 </div>
 

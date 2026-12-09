@@ -14,6 +14,14 @@ last plug. Its config is the SaaS's: `config :mica, NextWeb.Endpoint, ...`.
 
 Mica reaches the endpoint of the running SaaS through `Mica.SaaS.endpoint/0`.
 
+# `log_level`
+
+The level of the request log lines (`GET /path`, `Sent 200 in 1ms`) for `conn`.
+A passing health check isn't logged: each host's local proxy calls it about 149
+times a minute, which would make it nearly all of the request log. A failing
+one (500 or higher) logs its `Sent` line as an error; the `GET` line is written
+before the status is known, so it never is.
+
 # `session_options`
 
 The session options of every SaaS endpoint. The session is stored in the

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="project" content="mica v0.1.0">
+
+
+    <title>Systems.Account.Auth.SigningKey — mica v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-MI33G4N7.js"></script>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+        <a href="readme.html" class="sidebar-projectImage">
+          <img src="assets/logo.svg" alt="mica" />
+        </a>
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+mica
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of mica</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Systems.<wbr />Account.<wbr />Auth.<wbr />SigningKey</span> 
+      <small class="app-vsn" translate="no">(mica v0.1.0)</small>
+
+    </h1>
+
+<a href="Systems.Account.Auth.SigningKey.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+  <i class="ri-markdown-line" aria-hidden="true"></i>
+  <span class="sr-only">Copy Markdown</span>
+</a>
+
+
+
+      <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/signing_key.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>The host's signing keys: it signs tokens it hands to other parties about a user (such as
+a questionnaire launch for a survey host) and publishes the public keys at
+<code class="inline">/.well-known/jwks.json</code>, so they can check them.</p><p>Keys are configured as PEM-encoded EC P-256 private keys (<code class="inline">ES256</code>), current first:</p><pre><code class="makeup elixir" translate="no"><span class="n">config</span><span class="w"> </span><span class="ss">:mica</span><span class="p">,</span><span class="w"> </span><span class="nc">Systems.Account.Auth.SigningKey</span><span class="p">,</span><span class="w"> </span><span class="ss">keys</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">[</span><span class="n">current_pem</span><span class="p">,</span><span class="w"> </span><span class="n">previous_pem</span><span class="p" data-group-id="group-1">]</span></code></pre><p>The host signs with the current key and publishes all of them, so a token signed just
+before a rotation still checks out. Without keys the key set is empty and <a href="#sign/1"><code class="inline">sign/1</code></a>
+returns <code class="inline">{:error, :no_signing_key}</code>. Development and tests configure <code class="inline">keys: :generated</code>:
+one random key, made on first use and kept until the app stops.</p><p>A key's ID is the RFC 7638 thumbprint of its public JWK, so it follows from the key and
+needs no configuration. The private key never leaves the struct: <a href="https://elixir.hexdocs.pm/Kernel.html#inspect/2"><code class="inline">inspect/2</code></a> hides it.</p>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:t/0" data-no-tooltip="" translate="no">t()</a>
+
+      </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#from_pem!/1" data-no-tooltip="" translate="no">from_pem!(pem)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Like <a href="#parse_pem/1"><code class="inline">parse_pem/1</code></a>, but raises for anything but an EC P-256 private key.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#generate/0" data-no-tooltip="" translate="no">generate()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A new random key, for development and tests.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#key_set/0" data-no-tooltip="" translate="no">key_set()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The public keys as a JWK Set (RFC 7517).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#keys/0" data-no-tooltip="" translate="no">keys()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The configured keys, current first.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse_pem/1" data-no-tooltip="" translate="no">parse_pem(pem)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A key from one PEM-encoded EC P-256 private key (SEC 1 <code class="inline">EC PRIVATE KEY</code> or PKCS #8
+<code class="inline">PRIVATE KEY</code>), or <code class="inline">:error</code> for anything else.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sign/2" data-no-tooltip="" translate="no">sign(claims, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A JWT with <code class="inline">claims</code>, signed with the current key. Its header names the key's <code class="inline">kid</code> and
+the token's type: <code class="inline">typ</code> (default <code class="inline">&quot;JWT&quot;</code>), so a party can tell one kind of token from
+another (RFC 8725, explicit typing).</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:t/0">
+
+  <div class="detail-header">
+    <a href="#t:t/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">t()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/signing_key.ex#L23" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> t() :: %Systems.Account.Auth.SigningKey{
+  kid: <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>(),
+  private_key_pem: <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>(),
+  public_jwk: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()
+}</pre>
+
+      </div>
+
+
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="from_pem!/1">
+
+  <div class="detail-header">
+    <a href="#from_pem!/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">from_pem!(pem)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/signing_key.ex#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> from_pem!(<a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()) :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>Like <a href="#parse_pem/1"><code class="inline">parse_pem/1</code></a>, but raises for anything but an EC P-256 private key.</p>
+  </section>
+</section>
+<section class="detail" id="generate/0">
+
+  <div class="detail-header">
+    <a href="#generate/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">generate()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/signing_key.ex#L114" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> generate() :: <a href="#t:t/0">t</a>()</pre>
+
+      </div>
+
+<p>A new random key, for development and tests.</p>
+  </section>
+</section>
+<section class="detail" id="key_set/0">
+
+  <div class="detail-header">
+    <a href="#key_set/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">key_set()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/signing_key.ex#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> key_set() :: %{required(<a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()) =&gt; [<a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()]}</pre>
+
+      </div>
+
+<p>The public keys as a JWK Set (RFC 7517).</p>
+  </section>
+</section>
+<section class="detail" id="keys/0">
+
+  <div class="detail-header">
+    <a href="#keys/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">keys()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/signing_key.ex#L32" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> keys() :: [<a href="#t:t/0">t</a>()]</pre>
+
+      </div>
+
+<p>The configured keys, current first.</p>
+  </section>
+</section>
+<section class="detail" id="parse_pem/1">
+
+  <div class="detail-header">
+    <a href="#parse_pem/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse_pem(pem)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/signing_key.ex#L94" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> parse_pem(<a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()) :: <a href="#t:t/0">t</a>() | :error</pre>
+
+      </div>
+
+<p>A key from one PEM-encoded EC P-256 private key (SEC 1 <code class="inline">EC PRIVATE KEY</code> or PKCS #8
+<code class="inline">PRIVATE KEY</code>), or <code class="inline">:error</code> for anything else.</p>
+  </section>
+</section>
+<section class="detail" id="sign/2">
+
+    <span id="sign/1"></span>
+
+  <div class="detail-header">
+    <a href="#sign/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sign(claims, opts \\ [])</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/signing_key.ex#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> sign(<a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>(), <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">keyword</a>()) :: {:ok, <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()} | {:error, <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>A JWT with <code class="inline">claims</code>, signed with the current key. Its header names the key's <code class="inline">kid</code> and
+the token's type: <code class="inline">typ</code> (default <code class="inline">&quot;JWT&quot;</code>), so a party can tell one kind of token from
+another (RFC 8725, explicit typing).</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+              <a href="llms.txt" target="_blank">
+                View llms.txt
+              </a>
+
+
+              <a href="mica.epub">
+                Download ePub version
+              </a>
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+
+  </body>
+</html>

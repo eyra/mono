@@ -19,6 +19,7 @@ The Unique Selling Point Card highlights a reason for taking an action.
 * `id` (`:integer`) (required)
 * `bg_color` (`:string`) - Defaults to `"grey6"`.
 * `size` (`:string`) - Defaults to `"h-full"`.
+* `subgrid` (`:boolean`) - Defaults to `false`.
 * `left_actions` (`:list`) - Defaults to `[]`.
 * `right_actions` (`:list`) - Defaults to `[]`.
 * `target` (`:any`) - Defaults to `""`.
@@ -39,6 +40,8 @@ The Unique Selling Point Card highlights a reason for taking an action.
 ## Attributes
 
 * `card_id` (`:any`) (required)
+
+# `subgrid_rows`
 
 ---
 

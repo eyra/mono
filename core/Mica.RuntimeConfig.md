@@ -41,7 +41,8 @@ adapter, S3 endpoint and cluster size. Warns about unknown Oban plugin names.
 # `mailer`
 
 Mailer options: Mailgun when `MAILGUN_API_KEY` is set, otherwise Amazon SES
-(with the keys and region from `s3/1`).
+(with the keys and region from `s3/1`). Both send `deliver_later` emails
+through `Systems.Email.TaskStrategy`.
 
 Options: `:name` and `:domain` of the app, `:mail_domain` to send from and
 `:mailgun_base_uri`.

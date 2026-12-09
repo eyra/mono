@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -136,6 +136,17 @@ mica
         <a href="#activated?/1" data-no-tooltip="" translate="no">activated?(user_id)</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#add_profile/2" data-no-tooltip="" translate="no">add_profile(user, name)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Gives the user the profile <code class="inline">name</code>, a name the SaaS chooses. A user keeps a profile,
+and giving one they have changes nothing.</p></div>
 
     </div>
 
@@ -293,7 +304,7 @@ limits of <code class="inline">Account.AuthCodeLimits</code> count by.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#generate_user_session_token/2" data-no-tooltip="" translate="no">generate_user_session_token(user, type \\ :browser)</a>
+        <a href="#generate_user_session_token/3" data-no-tooltip="" translate="no">generate_user_session_token(user, type \\ :browser, sign_in_method \\ nil)</a>
 
       </div>
 
@@ -391,6 +402,14 @@ route a bank-account/merchant KYC change back to the owning participant.</p></di
       </div>
 
         <div class="summary-synopsis"><p>Gets the user with the given signed token.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#has_profile?/2" data-no-tooltip="" translate="no">has_profile?(user, name)</a>
+
+      </div>
 
     </div>
 
@@ -552,6 +571,17 @@ Dispatches <code class="inline">{:user, :created}</code>. It gives no licenses (
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#session_sign_in_method/1" data-no-tooltip="" translate="no">session_sign_in_method(token)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The identity provider that started the session of <code class="inline">token</code> (such as <code class="inline">&quot;centerdata&quot;</code>), or
+nil for a session started another way, or an unknown token.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#show_profile_menu_item?/1" data-no-tooltip="" translate="no">show_profile_menu_item?(user)</a>
 
       </div>
@@ -665,7 +695,7 @@ deletes it gets the user.</p></div>
       <h1 class="signature" translate="no">activated?(user_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L195" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -675,6 +705,29 @@ deletes it gets the user.</p></div>
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="add_profile/2">
+
+  <div class="detail-header">
+    <a href="#add_profile/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_profile(user, name)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L139" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Gives the user the profile <code class="inline">name</code>, a name the SaaS chooses. A user keeps a profile,
+and giving one they have changes nothing.</p>
   </section>
 </section>
 <section class="detail" id="admin_update_user/2">
@@ -710,7 +763,7 @@ deletes it gets the user.</p></div>
       <h1 class="signature" translate="no">affiliate?(user_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L150" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -756,7 +809,7 @@ deletes it gets the user.</p></div>
       <h1 class="signature" translate="no">change_user_password(user, attrs \\ %{})</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L350" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L365" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -781,7 +834,7 @@ deletes it gets the user.</p></div>
       <h1 class="signature" translate="no">change_user_registration(user, attrs \\ %{})</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L335" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L350" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -804,7 +857,7 @@ deletes it gets the user.</p></div>
       <h1 class="signature" translate="no">cleanup_expired_auth_codes()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L464" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L494" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -827,7 +880,7 @@ so the rows are dead weight. Returns the number of rows deleted.</p>
       <h1 class="signature" translate="no">confirm_user(token)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L558" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L588" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -850,7 +903,7 @@ and the token is deleted.</p>
       <h1 class="signature" translate="no">confirmed?(arg1)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L177" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L192" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -894,7 +947,7 @@ and the token is deleted.</p>
       <h1 class="signature" translate="no">delete_session_token(token)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L383" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L413" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -916,7 +969,7 @@ and the token is deleted.</p>
       <h1 class="signature" translate="no">deliver_already_activated_notification(user, login_url)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L548" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L578" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -938,7 +991,7 @@ and the token is deleted.</p>
       <h1 class="signature" translate="no">deliver_user_confirmation_instructions(user, confirmation_url_fun)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L533" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L563" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -964,7 +1017,7 @@ and the token is deleted.</p>
       <h1 class="signature" translate="no">deliver_user_reset_password_instructions(user, reset_password_url_fun)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L588" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L618" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -987,7 +1040,7 @@ and the token is deleted.</p>
       <h1 class="signature" translate="no">external?(user_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L150" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L165" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1009,7 +1062,7 @@ and the token is deleted.</p>
       <h1 class="signature" translate="no">generate_one_time_token(user, context)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L394" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L424" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1032,7 +1085,7 @@ earlier token of that context. Redeem it with <a href="#take_one_time_token/3"><
       <h1 class="signature" translate="no">generate_otp(email, remote_ip)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L431" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L461" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1046,19 +1099,21 @@ earlier token of that context. Redeem it with <a href="#take_one_time_token/3"><
 limits of <code class="inline">Account.AuthCodeLimits</code> count by.</p>
   </section>
 </section>
-<section class="detail" id="generate_user_session_token/2">
+<section class="detail" id="generate_user_session_token/3">
 
     <span id="generate_user_session_token/1"></span>
 
+    <span id="generate_user_session_token/2"></span>
+
   <div class="detail-header">
-    <a href="#generate_user_session_token/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#generate_user_session_token/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">generate_user_session_token(user, type \\ :browser)</h1>
+      <h1 class="signature" translate="no">generate_user_session_token(user, type \\ :browser, sign_in_method \\ nil)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L359" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L374" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1126,7 +1181,7 @@ limits of <code class="inline">Account.AuthCodeLimits</code> count by.</p>
       <h1 class="signature" translate="no">get_features(user_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L645" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L675" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1172,7 +1227,7 @@ limits of <code class="inline">Account.AuthCodeLimits</code> count by.</p>
       <h1 class="signature" translate="no">get_user!(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L258" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L273" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1198,7 +1253,7 @@ limits of <code class="inline">Account.AuthCodeLimits</code> count by.</p>
       <h1 class="signature" translate="no">get_user_by_email(email)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L205" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L220" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1224,7 +1279,7 @@ limits of <code class="inline">Account.AuthCodeLimits</code> count by.</p>
       <h1 class="signature" translate="no">get_user_by_email_and_password(email, password)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L236" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L251" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1250,7 +1305,7 @@ limits of <code class="inline">Account.AuthCodeLimits</code> count by.</p>
       <h1 class="signature" translate="no">get_user_by_merchant_uid(merchant_uid)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L213" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L228" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1273,7 +1328,7 @@ route a bank-account/merchant KYC change back to the owning participant.</p>
       <h1 class="signature" translate="no">get_user_by_reset_password_token(token)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L611" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L641" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1299,7 +1354,7 @@ route a bank-account/merchant KYC change back to the owning participant.</p>
       <h1 class="signature" translate="no">get_user_by_session_token(token)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L368" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L398" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1309,6 +1364,28 @@ route a bank-account/merchant KYC change back to the owning participant.</p>
   <section class="docstring">
 
 <p>Gets the user with the given signed token.</p>
+  </section>
+</section>
+<section class="detail" id="has_profile?/2">
+
+  <div class="detail-header">
+    <a href="#has_profile?/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">has_profile?(user, name)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L146" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+
   </section>
 </section>
 <section class="detail" id="internal?/1">
@@ -1321,7 +1398,7 @@ route a bank-account/merchant KYC change back to the owning participant.</p>
       <h1 class="signature" translate="no">internal?(user_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L164" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L179" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1487,7 +1564,7 @@ route a bank-account/merchant KYC change back to the owning participant.</p>
       <h1 class="signature" translate="no">mark_as_visited(user, page)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L674" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L704" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1509,7 +1586,7 @@ route a bank-account/merchant KYC change back to the owning participant.</p>
       <h1 class="signature" translate="no">passwordless?(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L186" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L201" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1553,7 +1630,7 @@ route a bank-account/merchant KYC change back to the owning participant.</p>
       <h1 class="signature" translate="no">reconcile_orphaned_merchants(opts, state)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L221" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L236" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1576,7 +1653,7 @@ See <a href="Systems.Account.MerchantOrphanReconciliation.html"><code class="inl
       <h1 class="signature" translate="no">register_user(attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L277" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L292" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1604,7 +1681,7 @@ See <a href="Systems.Account.MerchantOrphanReconciliation.html"><code class="inl
       <h1 class="signature" translate="no">register_user_with_email(email, creator? \\ true)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L318" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L333" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1630,7 +1707,7 @@ licenses (<code class="inline">Systems.License</code>).</p>
       <h1 class="signature" translate="no">register_via_sso(attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L294" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L309" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1658,7 +1735,7 @@ concern handled here, not something the IdP has to know about. See
       <h1 class="signature" translate="no">renew_mobile_session_token(token)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L376" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L406" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1680,7 +1757,7 @@ concern handled here, not something the IdP has to know about. See
       <h1 class="signature" translate="no">reset_user_password(user, attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L632" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L662" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1720,6 +1797,29 @@ concern handled here, not something the IdP has to know about. See
 
   </section>
 </section>
+<section class="detail" id="session_sign_in_method/1">
+
+  <div class="detail-header">
+    <a href="#session_sign_in_method/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">session_sign_in_method(token)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L384" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The identity provider that started the session of <code class="inline">token</code> (such as <code class="inline">&quot;centerdata&quot;</code>), or
+nil for a session started another way, or an unknown token.</p>
+  </section>
+</section>
 <section class="detail" id="show_profile_menu_item?/1">
 
   <div class="detail-header">
@@ -1730,7 +1830,7 @@ concern handled here, not something the IdP has to know about. See
       <h1 class="signature" translate="no">show_profile_menu_item?(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L189" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L204" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1796,7 +1896,7 @@ concern handled here, not something the IdP has to know about. See
       <h1 class="signature" translate="no">take_one_time_token(token, context, max_age)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L414" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L444" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1820,7 +1920,7 @@ deletes it gets the user.</p>
       <h1 class="signature" translate="no">update_features(features, changeset)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L660" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L690" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1909,7 +2009,7 @@ deletes it gets the user.</p>
       <h1 class="signature" translate="no">verify_otp(email, code, remote_ip)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L474" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L504" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1933,7 +2033,7 @@ deletes it gets the user.</p>
       <h1 class="signature" translate="no">visited?(user, page_key)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L701" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/_public.ex#L731" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

@@ -43,6 +43,15 @@ Gets a single alliance_tool.
 
 Raises `Ecto.NoResultsError` if the Alliance tool does not exist.
 
+# `launch`
+
+The URL that starts `task` at the tool's Alliance for `user`: the Alliance's launch URL
+with a launch token Next signed (contract §3.2). `context` carries Next's `issuer` and
+the `return_url` the Alliance sends the participant back to.
+
+Refuses a task that already ended, and a user who didn't sign in with the Alliance's
+own sign-in, since the token's `sub` is the one that sign-in issued.
+
 # `list_tools`
 
 Returns the list of alliance_tools.
@@ -54,6 +63,18 @@ Creates a alliance_tool.
 # `print_auth_roles`
 
 # `ready?`
+
+# `record_result`
+
+Records a result token an Alliance sent, by return or by webhook, and applies it to the
+task (contract §4.5): `completed` and `unavailable` are final and the first one ends the
+task; `incomplete` leaves it open. A result Next already has for that launch and status
+is acknowledged as it is; a reused `jti` is refused.
+
+# `signed_result_required?`
+
+Whether `task` is a task at an Alliance: one that only a result the Alliance signed may
+complete (`Crew.Public.complete_task/1` asks).
 
 # `update_tool`
 

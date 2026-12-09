@@ -66,6 +66,30 @@ identity can be a researcher or a participant depending on which
 signup flow they came from. Has no effect when the user already
 exists.
 
+# `authenticate_member`
+
+```elixir
+@spec authenticate_member(provider :: module(), userinfo :: map()) ::
+  {:ok, result()} | {:error, Ecto.Changeset.t() | :invalid_sub | :address_taken}
+```
+
+Authenticates a sign-in through a panel, by the panel contract
+(`core/docs/architecture/panels/contract.md`, §2): the member is found by the `sub` of the
+panel's sign-in, never by email, since several members may share one address, such as a
+family.
+
+- A member the panel's `sub` already belongs to signs in to that account. Their email in
+  Next stays as it is.
+- A new member gets an account of their own, with the address `<name>+<sub>@<domain>`:
+  unique in Next and, at most providers, still delivered to the shared inbox.
+- A `sub` with anything but letters, digits, `.`, `_` and `-`, or a `<name>+<sub>` longer
+  than 64 characters, is refused (`{:error, :invalid_sub}`).
+- When the `<name>+<sub>` address belongs to another account, the sign-in is refused
+  (`{:error, :address_taken}`) and nothing is linked: anyone can sign up with that
+  address, since its confirmation lands in the shared inbox.
+
+The provider implements `get_user_by_sub/1`.
+
 # `authenticate_or_transfer`
 
 # `remove_auth_methods`

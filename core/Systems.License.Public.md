@@ -19,6 +19,26 @@ end date has passed.
 
 Whether `user` has `license` at `now`: given, not switched off, not past its end date.
 
+# `check`
+
+Whether `user`, the person who acts, may do `action` on `target` at `now`.
+Every pay-in, publish and advert in a pool asks this, and checks nothing
+itself. Returns `{:ok, grounds}`, or `{:error, reasons}` with every
+condition that fails, for `License.Reason.text/1`.
+
+`:pay_in`, on `%{pool: pool | nil}`, the pool the study recruits from:
+the user is a member of a research institute (`:no_research_institute`)
+and has the Pay-in license on (`{:no_license, :pay_in}` when never given or
+switched off, `{:license_ended, :pay_in}` past its end date). The grounds
+are what the pay-in rests on: `%{license: License.Model, membership:
+Org.MembershipModel}`, the oldest current research-institute membership.
+
+`:publish`, on any target, for a study, an advert's own publish and a
+leaderboard: the user has the Publish license on (`{:no_license, :publish}`,
+`{:license_ended, :publish}`). Membership of a research institute and a
+place on a pool's list aren't needed. The grounds are `%{license:
+License.Model}`.
+
 # `end_date`
 
 The end date of a license given on `today` for `period`.

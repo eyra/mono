@@ -31,6 +31,8 @@ Self's sign-in pages, which shadow Mica's sign-in routes.
 
 # `oban_queues`
 
+# `override_bff_pages`
+
 # `override_routes`
 
 # `project_items`

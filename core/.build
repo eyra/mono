@@ -130,6 +130,8 @@ Frameworks.Utility.Query.html
 Frameworks.Utility.Schema.html
 Frameworks.Utility.ViewModel.html
 Frameworks.Utility.ViewModelBuilder.html
+Frameworks.Utility.ZipDownload.html
+Mica.AppSignal.LiveView.html
 Mica.AppSignal.TelemetryHandler.html
 Mica.Authentication.Actor.html
 Mica.Authentication.Entity.html
@@ -165,6 +167,8 @@ Mica.ObanConfig.html
 Mica.Persister.html
 Mica.ProjectItem.html
 Mica.ProjectItems.html
+Mica.Registry.Integrity.html
+Mica.Registry.IntegrityWorker.html
 Mica.Release.html
 Mica.Repo.html
 Mica.RuntimeConfig.Check.html
@@ -267,6 +271,7 @@ MicaWeb.Live.Hook.Language.html
 MicaWeb.Live.Hook.Locale.html
 MicaWeb.Live.Hook.Menus.html
 MicaWeb.Live.Hook.Model.html
+MicaWeb.Live.Hook.Platform.html
 MicaWeb.Live.Hook.RemoteIp.html
 MicaWeb.Live.Hook.Timezone.html
 MicaWeb.Live.Hook.Uri.html
@@ -287,6 +292,7 @@ MicaWeb.Meta.html
 MicaWeb.Path.html
 MicaWeb.PathCheck.html
 MicaWeb.Pipelines.html
+MicaWeb.Platform.html
 MicaWeb.Plug.PersistLocale.html
 MicaWeb.Plug.RemoteIp.html
 MicaWeb.Plug.ResolveLocale.html
@@ -327,6 +333,7 @@ MicaWeb.Web.html
 MicaWeb.html
 Mix.Tasks.Config.Snapshot.html
 Mix.Tasks.E2e.html
+Mix.Tasks.Mica.Registry.Check.html
 Mix.Tasks.Next.Graphite.Del.Submissions.html
 Mix.Tasks.Next.Graphite.Gen.Submissions.html
 Mix.Tasks.Nova.Snapshot.html
@@ -437,6 +444,13 @@ Next.Systems.Graphite.ToolForm.html
 Next.Systems.Graphite.ToolModel.html
 Next.Systems.Graphite.ToolView.html
 Next.Systems.Graphite.ToolViewBuilder.html
+Next.Systems.Liss.BFFBlocks.html
+Next.Systems.Liss.HelpdeskBFFPage.html
+Next.Systems.Liss.HomeBFFPage.html
+Next.Systems.Liss.PanelBFFPage.html
+Next.Systems.Liss.Public.html
+Next.Systems.Liss.Switch.html
+Next.Systems.Liss.System.html
 Next.Systems.Ontology.ConceptModel.html
 Next.Systems.Ontology.Constants.html
 Next.Systems.Ontology.Element.html
@@ -562,6 +576,7 @@ Systems.Account.Auth.Google.UserModel.html
 Systems.Account.Auth.Google.html
 Systems.Account.Auth.IdentityProviderTransferController.html
 Systems.Account.Auth.IdentityProviderTransferPage.html
+Systems.Account.Auth.KeySetController.html
 Systems.Account.Auth.Methods.html
 Systems.Account.Auth.Mock.CallbackController.html
 Systems.Account.Auth.Mock.InitiatorPlug.html
@@ -571,6 +586,7 @@ Systems.Account.Auth.Mock.UserModel.html
 Systems.Account.Auth.Mock.html
 Systems.Account.Auth.Provider.html
 Systems.Account.Auth.SSOHelpers.html
+Systems.Account.Auth.SigningKey.html
 Systems.Account.Auth.Surfconext.AuthorizePlug.html
 Systems.Account.Auth.Surfconext.CallbackController.html
 Systems.Account.Auth.Surfconext.PlugUtils.html
@@ -706,8 +722,17 @@ Systems.Alliance.CallbackPage.html
 Systems.Alliance.ContentPage.html
 Systems.Alliance.ContentPageBuilder.html
 Systems.Alliance.Controller.html
+Systems.Alliance.KeySet.Fetcher.html
+Systems.Alliance.KeySet.html
+Systems.Alliance.LaunchController.html
+Systems.Alliance.LaunchModel.html
+Systems.Alliance.Model.html
+Systems.Alliance.NoSigningKeyError.html
 Systems.Alliance.Presenter.html
 Systems.Alliance.Public.html
+Systems.Alliance.ResultController.html
+Systems.Alliance.ResultModel.html
+Systems.Alliance.ResultToken.html
 Systems.Alliance.Routes.html
 Systems.Alliance.Switch.html
 Systems.Alliance.System.html
@@ -815,12 +840,15 @@ Systems.Assignment.Templates.html
 Systems.Assignment.TicketView.html
 Systems.Assignment.ToolViewFactory.html
 Systems.Assignment.WorkflowItemSpecials.html
+Systems.Audience.html
 Systems.BFF.Blocks.Advert.html
 Systems.BFF.Blocks.Background.html
 Systems.BFF.Blocks.Border.html
 Systems.BFF.Blocks.Filter.html
 Systems.BFF.Blocks.FilterOption.html
+Systems.BFF.Blocks.Image.html
 Systems.BFF.Blocks.NextBestAction.html
+Systems.BFF.Blocks.PageTitle.html
 Systems.BFF.Blocks.Part.html
 Systems.BFF.Blocks.Participation.html
 Systems.BFF.Blocks.RewardAmount.html
@@ -917,6 +945,7 @@ Systems.Email.Mailer.html
 Systems.Email.Model.html
 Systems.Email.Public.html
 Systems.Email.System.html
+Systems.Email.TaskStrategy.html
 Systems.Feldspar.AppPage.html
 Systems.Feldspar.AppView.html
 Systems.Feldspar.ContentPage.html
@@ -1034,6 +1063,8 @@ Systems.License.NextActions.SwitchedOff.html
 Systems.License.NextActions.html
 Systems.License.Notify.html
 Systems.License.Public.html
+Systems.License.Reason.html
+Systems.License.RefusalView.html
 Systems.License.ReminderWorker.html
 Systems.License.System.html
 Systems.License.TellWorker.html
@@ -1166,6 +1197,7 @@ Systems.Pool.MarketplacePageBuilder.html
 Systems.Pool.MarketplaceView.html
 Systems.Pool.MarketplaceViewBuilder.html
 Systems.Pool.Model.html
+Systems.Pool.NextActions.CreateStudies.html
 Systems.Pool.OnboardingPage.html
 Systems.Pool.OnboardingPageBuilder.html
 Systems.Pool.ParticipantItemBuilder.html
@@ -1177,6 +1209,9 @@ Systems.Pool.Presenter.html
 Systems.Pool.Public.html
 Systems.Pool.Queries.html
 Systems.Pool.ResearcherItemBuilder.html
+Systems.Pool.ResearcherModel.html
+Systems.Pool.ResearchersView.html
+Systems.Pool.ResearchersViewBuilder.html
 Systems.Pool.ReviewSubmission.html
 Systems.Pool.Routes.html
 Systems.Pool.SettingsView.html
@@ -1342,8 +1377,8 @@ dist/lato-latin-700-normal-2XVSBPG4.woff2
 dist/lato-latin-ext-400-normal-N27NCBWW.woff2
 dist/lato-latin-ext-700-normal-Q2L5DVMW.woff2
 dist/remixicon-ZWU5GQ4X.woff2
-dist/search_data-10581797.js
-dist/sidebar_items-FA8B01A9.js
+dist/search_data-7631E0C5.js
+dist/sidebar_items-D86D3B4D.js
 index.html
 readme.html
 search.html

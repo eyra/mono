@@ -55,6 +55,10 @@ Creates a pending transaction and initiates payment with the payment provider.
 Lazily creates an OPP merchant for the user if needed.
 Returns {:ok, %{transaction: transaction, payment_url: url}} or {:error, reason}.
 
+`grounds` are what `License.Public.check/4` allowed the pay-in on: the
+transaction records its license and research-institute membership. Fund
+checks nothing itself; the caller runs the check.
+
 # `create_reward`
 
 # `create_reward`
@@ -128,6 +132,9 @@ All payouts (withdrawal requests) for a participant, newest first. Powers the
 # `make_deposit`
 
 # `make_test_deposit`
+
+Credits a fund from its currency's bank account without a payment. Only a
+system admin may do this: the balance is what funding and budget checks read.
 
 # `mark_pending_approval`
 

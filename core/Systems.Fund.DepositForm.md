@@ -22,7 +22,7 @@
 ## Attributes
 
 * `fund` (`:map`) (required)
-* `target` (`:any`)
+* `user` (`:map`) (required)
 
 # `reset_fabric`
 

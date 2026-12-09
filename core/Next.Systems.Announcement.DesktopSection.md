@@ -14,7 +14,7 @@ is opened (`Systems.Desktop.Switch`) and on `{:announcement, :updated}`
 
 # `count`
 
-Counts the cards shown, like Recent items does.
+Counts the cards shown: at most six on Desktop, every received one on the full list.
 
 # `handle_info`
 

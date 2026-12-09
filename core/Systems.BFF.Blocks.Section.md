@@ -11,6 +11,8 @@ Block `section`.
   count: integer() | nil,
   id: String.t(),
   image_url: String.t() | nil,
+  present: (:push | :sheet) | nil,
+  style: (:plain | :card | :tinted | :muted) | nil,
   title: String.t() | nil,
   to: String.t() | nil
 }

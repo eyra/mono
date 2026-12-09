@@ -61,6 +61,12 @@ Returns users that could be suggested for membership based on email domain match
 
 # `get_node!`
 
+# `get_research_institute_membership`
+
+The user's oldest current membership (`Org.MembershipModel`) of a research
+institute, counted as `list_research_institutes/2` does, or `nil` when the
+user is a member of none.
+
 # `list_all_nodes`
 
 Lists all nodes including archived ones. Use sparingly.

@@ -3,6 +3,11 @@
 
 # `activated?`
 
+# `add_profile`
+
+Gives the user the profile `name`, a name the SaaS chooses. A user keeps a profile,
+and giving one they have changes nothing.
+
 # `admin_update_user`
 
 Saves an admin's change to a user (creator, verified, activated) and signals
@@ -159,6 +164,8 @@ Gets the user by reset password token.
 
 Gets the user with the given signed token.
 
+# `has_profile?`
+
 # `internal?`
 
 # `list_affiliate_users`
@@ -233,6 +240,11 @@ Resets the user password.
     {:error, %Ecto.Changeset{}}
 
 # `search`
+
+# `session_sign_in_method`
+
+The identity provider that started the session of `token` (such as `"centerdata"`), or
+nil for a session started another way, or an unknown token.
 
 # `show_profile_menu_item?`
 

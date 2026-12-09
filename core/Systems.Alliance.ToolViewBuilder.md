@@ -9,7 +9,7 @@ Alliance is an abstract concept of an external platform. It only knows
 about url, title, and description - all provided via LiveContext.
 
 ## Parameters
-- tool: The Alliance tool model (not used, url comes from context)
+- tool: The Alliance tool model; with an Alliance, Start is a plain link
 - assigns: Contains title, description, and url from LiveContext
 
 ---

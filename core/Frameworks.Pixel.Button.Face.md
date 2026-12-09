@@ -89,6 +89,7 @@ a line of their own (`flex`), so no line box adds height around them.
 * `label` (`:string`) (required)
 * `bg_color` (`:string`) - Defaults to `nil`.
 * `text_color` (`:string`) - Defaults to `nil`.
+* `tone` (`:atom`) - Defaults to `:accent`.
 * `loading` (`:boolean`) - Defaults to `false`.
 * `full_width` (`:boolean`) - Defaults to `false`.
 

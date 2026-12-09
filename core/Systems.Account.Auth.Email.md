@@ -39,11 +39,6 @@ with a synthetic email).
 
   * `:policy` - rejection policy module (default: `Systems.Account.Auth.Email.DefaultRejectionPolicy`)
 
-# `opt_out`
-
-Hard-deletes the user. Cascade deletes the satellite row.
-Use for GDPR opt-out requests.
-
 # `provisional?`
 
 Returns true if the user is currently in a provisional state:

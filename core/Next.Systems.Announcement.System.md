@@ -36,6 +36,8 @@ first. The flag is off by default (`Next.SaaS.feature_flags/0`).
 
 # `oban_queues`
 
+# `override_bff_pages`
+
 # `override_routes`
 
 # `project_items`

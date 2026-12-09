@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -141,6 +141,16 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#donated?/2" data-no-tooltip="" translate="no">donated?(workflow_item, user_ref)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether a donation from the user for the workflow item was ever stored.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#get_public_url/1" data-no-tooltip="" translate="no">get_public_url(id)</a>
 
       </div>
@@ -152,6 +162,17 @@ mica
         <a href="#get_tool!/2" data-no-tooltip="" translate="no">get_tool!(id, preload \\ [])</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#log_donated/2" data-no-tooltip="" translate="no">log_donated(workflow_item, user_ref)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Logs the Monitor event that the user's donation for the workflow item is stored.
+The caller skips testers, as for the other performance events.</p></div>
 
     </div>
 
@@ -184,6 +205,19 @@ mica
         <a href="#store/2" data-no-tooltip="" translate="no">store(zip_file, original_filename)</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#warn_if_no_donation/4" data-no-tooltip="" translate="no">warn_if_no_donation(assignment_id, workflow_item_id, user, platform)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Logs a warning when the user's Feldspar app for the workflow item ended normally while no
+donation of theirs for it was ever stored. Testers are skipped. The line names the
+assignment, the workflow item, the platform class and the number of participants who
+started the item in the last 24 hours, never the participant.</p></div>
 
     </div>
 
@@ -223,6 +257,28 @@ mica
 
   </section>
 </section>
+<section class="detail" id="donated?/2">
+
+  <div class="detail-header">
+    <a href="#donated?/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">donated?(workflow_item, user_ref)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L51" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Whether a donation from the user for the workflow item was ever stored.</p>
+  </section>
+</section>
 <section class="detail" id="get_public_url/1">
 
   <div class="detail-header">
@@ -233,7 +289,7 @@ mica
       <h1 class="signature" translate="no">get_public_url(id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L27" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L34" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -257,7 +313,7 @@ mica
       <h1 class="signature" translate="no">get_tool!(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L12" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L19" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -267,6 +323,29 @@ mica
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="log_donated/2">
+
+  <div class="detail-header">
+    <a href="#log_donated/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">log_donated(workflow_item, user_ref)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Logs the Monitor event that the user's donation for the workflow item is stored.
+The caller skips testers, as for the other performance events.</p>
   </section>
 </section>
 <section class="detail" id="prepare_tool/2">
@@ -281,7 +360,7 @@ mica
       <h1 class="signature" translate="no">prepare_tool(attrs, auth_node \\ auth_module().prepare_node())</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L17" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -325,7 +404,7 @@ mica
       <h1 class="signature" translate="no">remove(id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L31" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -347,7 +426,7 @@ mica
       <h1 class="signature" translate="no">store(zip_file, original_filename)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L23" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L30" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -357,6 +436,31 @@ mica
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="warn_if_no_donation/4">
+
+  <div class="detail-header">
+    <a href="#warn_if_no_donation/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">warn_if_no_donation(assignment_id, workflow_item_id, user, platform)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/feldspar/_public.ex#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Logs a warning when the user's Feldspar app for the workflow item ended normally while no
+donation of theirs for it was ever stored. Testers are skipped. The line names the
+assignment, the workflow item, the platform class and the number of participants who
+started the item in the last 24 hours, never the participant.</p>
   </section>
 </section>
 

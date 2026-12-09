@@ -32,6 +32,8 @@ fixtures. The controller answers only when the `:e2e` feature is on.
 
 # `oban_queues`
 
+# `override_bff_pages`
+
 # `override_routes`
 
 # `project_items`

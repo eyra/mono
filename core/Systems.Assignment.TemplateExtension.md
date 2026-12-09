@@ -11,6 +11,16 @@ A system offers its templates with `c:Mica.System.assignment_templates/0`:
 Each module defines the template struct (`defstruct [:id]`), implements
 `Systems.Assignment.Template` for it and implements this behaviour.
 
+# `default_language`
+*optional* 
+
+```elixir
+@callback default_language() :: atom()
+```
+
+The language a new assignment from this template starts with. Without it the
+assignment starts with `Systems.Assignment.Languages.default/0`.
+
 # `enabled?`
 
 ```elixir
@@ -37,6 +47,8 @@ Start screen description of a task with this workflow item special, or nil
 to keep the tool's default.
 
 # `all`
+
+# `default_language`
 
 # `enabled`
 

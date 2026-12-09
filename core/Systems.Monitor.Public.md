@@ -30,6 +30,10 @@ identifier's keys as metadata, without the keys that point at one person, such a
 
 # `unique`
 
+# `unique_since`
+
+The number of distinct events matching the template logged since `since` (UTC).
+
 ---
 
 *Consult [api-reference.md](api-reference.md) for complete listing*

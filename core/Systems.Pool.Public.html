@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -141,6 +141,18 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#add_researcher/3" data-no-tooltip="" translate="no">add_researcher(pool, user, invited_by)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Puts <code class="inline">user</code> on the pool's researcher list, records that <code class="inline">invited_by</code> invited
+them and gives them the <code class="inline">Pool.NextActions.CreateStudies</code> To-do. Dispatches
+<code class="inline">{:pool, :researchers_updated}</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#add_to_pool/2" data-no-tooltip="" translate="no">add_to_pool(pool_slug, user)</a>
 
       </div>
@@ -226,6 +238,18 @@ mica
         <a href="#get_by_names/2" data-no-tooltip="" translate="no">get_by_names(names, preload \\ [])</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#get_by_org_slug/1" data-no-tooltip="" translate="no">get_by_org_slug(slug)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The pool whose name gives <code class="inline">slug</code> in the organisation whose identifier is
+<code class="inline">[slug]</code>, such as the pool &quot;Citizens&quot; in the organisation <code class="inline">[&quot;citizens&quot;]</code>, or nil when
+there isn't exactly one.</p></div>
 
     </div>
 
@@ -371,6 +395,19 @@ on the pool's auth_node.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#list_researchers/1" data-no-tooltip="" translate="no">list_researchers(model)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The researchers on the pool's researcher list, oldest first, each as
+<code class="inline">%{user: user, invited_by: user | nil, invited_at: naive_datetime}</code>. Both
+users come with their profile. <code class="inline">invited_by</code> is nil when no one is recorded,
+for instance when the inviting account was deleted.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#list_submissions/0" data-no-tooltip="" translate="no">list_submissions()</a>
 
       </div>
@@ -422,6 +459,42 @@ on the pool's auth_node.</p></div>
         <a href="#remove_participant/2" data-no-tooltip="" translate="no">remove_participant(pool, user)</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#remove_researcher/3" data-no-tooltip="" translate="no">remove_researcher(pool, user, removed_by)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Takes <code class="inline">user</code> off the pool's researcher list, records that <code class="inline">removed_by</code> removed
+them and clears their <code class="inline">Pool.NextActions.CreateStudies</code> To-do. Dispatches
+<code class="inline">{:pool, :researchers_updated}</code>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#researcher?/2" data-no-tooltip="" translate="no">researcher?(pool_slug, user)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether <code class="inline">user</code> is on the pool's researcher list: the <code class="inline">:beneficiary</code> role on the
+pool's own auth node. Managing the pool or a role elsewhere doesn't count.
+The pool can also be given by slug, found with <a href="#get_by_org_slug/1"><code class="inline">get_by_org_slug/1</code></a>; a pool
+that isn't found has no one on its list.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#researcher_account?/1" data-no-tooltip="" translate="no">researcher_account?(arg1)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether <code class="inline">user</code> is a researcher account, the only kind of account that can be
+put on a pool's researcher list.</p></div>
 
     </div>
 
@@ -505,7 +578,7 @@ on the pool's auth_node.</p></div>
       <h1 class="signature" translate="no">add_participant!(pool, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L239" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L426" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -515,6 +588,32 @@ on the pool's auth_node.</p></div>
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="add_researcher/3">
+
+  <div class="detail-header">
+    <a href="#add_researcher/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_researcher(pool, user, invited_by)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Puts <code class="inline">user</code> on the pool's researcher list, records that <code class="inline">invited_by</code> invited
+them and gives them the <code class="inline">Pool.NextActions.CreateStudies</code> To-do. Dispatches
+<code class="inline">{:pool, :researchers_updated}</code>.</p><p>Returns <code class="inline">{:error, :forbidden}</code> when <code class="inline">invited_by</code> can't manage the pool and
+<code class="inline">{:error, :participant_account}</code> when <code class="inline">user</code> isn't a researcher account. A user
+already on the list stays on it unchanged.</p>
   </section>
 </section>
 <section class="detail" id="add_to_pool/2">
@@ -527,7 +626,7 @@ on the pool's auth_node.</p></div>
       <h1 class="signature" translate="no">add_to_pool(pool_slug, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L245" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L432" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -549,7 +648,7 @@ on the pool's auth_node.</p></div>
       <h1 class="signature" translate="no">add_user_to_panl_pool(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L256" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L443" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -616,7 +715,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">copy(submission)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L314" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L525" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -638,7 +737,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">count_eligitable_users(criteria_model, include, exclude)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L376" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L587" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -660,7 +759,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">create!(name, target, currency, org, director)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L288" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L499" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -684,7 +783,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">get(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L367" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -708,7 +807,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">get!(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L179" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L366" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -732,7 +831,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">get_by_name(name, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L182" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L369" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -756,7 +855,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">get_by_names(names, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L192" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L379" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -766,6 +865,32 @@ of the org that the pool belongs to.</p>
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="get_by_org_slug/1">
+
+  <div class="detail-header">
+    <a href="#get_by_org_slug/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">get_by_org_slug(slug)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L465" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The pool whose name gives <code class="inline">slug</code> in the organisation whose identifier is
+<code class="inline">[slug]</code>, such as the pool &quot;Citizens&quot; in the organisation <code class="inline">[&quot;citizens&quot;]</code>, or nil when
+there isn't exactly one.</p><p>Unlike <a href="#get_by_slug/1"><code class="inline">get_by_slug/1</code></a>, an owner of another organisation can't make their
+pool match by renaming it: an organisation's identifier is unique and only
+system admins change it.</p>
   </section>
 </section>
 <section class="detail" id="get_by_slug/1">
@@ -778,7 +903,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">get_by_slug(slug)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L262" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L449" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -802,7 +927,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">get_by_submission!(submission, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L206" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L393" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -824,7 +949,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">get_or_create_budget(pool)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L280" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L491" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -848,7 +973,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">get_panl(preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L202" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L389" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -872,7 +997,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">get_submission!(term, preload \\ [:criteria])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L273" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L484" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -894,7 +1019,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">get_tag(submission)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L467" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L678" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1106,7 +1231,7 @@ of the org that the pool belongs to.</p>
       <h1 class="signature" translate="no">list_participant_ids()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L166" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L353" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1166,6 +1291,31 @@ of the org that the pool belongs to.</p>
 on the pool's auth_node.</p>
   </section>
 </section>
+<section class="detail" id="list_researchers/1">
+
+  <div class="detail-header">
+    <a href="#list_researchers/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">list_researchers(model)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L174" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The researchers on the pool's researcher list, oldest first, each as
+<code class="inline">%{user: user, invited_by: user | nil, invited_at: naive_datetime}</code>. Both
+users come with their profile. <code class="inline">invited_by</code> is nil when no one is recorded,
+for instance when the inviting account was deleted.</p>
+  </section>
+</section>
 <section class="detail" id="list_submissions/0">
 
   <div class="detail-header">
@@ -1222,7 +1372,7 @@ on the pool's auth_node.</p>
       <h1 class="signature" translate="no">participant?(pool, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L226" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L413" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1244,7 +1394,7 @@ on the pool's auth_node.</p>
       <h1 class="signature" translate="no">prepare_submission(attrs, pool)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L303" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L514" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1288,7 +1438,7 @@ on the pool's auth_node.</p>
       <h1 class="signature" translate="no">published_status(submission)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L502" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L713" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1310,7 +1460,7 @@ on the pool's auth_node.</p>
       <h1 class="signature" translate="no">remove_participant(pool, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L269" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L480" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1320,6 +1470,79 @@ on the pool's auth_node.</p>
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="remove_researcher/3">
+
+  <div class="detail-header">
+    <a href="#remove_researcher/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">remove_researcher(pool, user, removed_by)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L286" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Takes <code class="inline">user</code> off the pool's researcher list, records that <code class="inline">removed_by</code> removed
+them and clears their <code class="inline">Pool.NextActions.CreateStudies</code> To-do. Dispatches
+<code class="inline">{:pool, :researchers_updated}</code>.</p><p>Returns <code class="inline">{:error, :forbidden}</code> when <code class="inline">removed_by</code> can't manage the pool. A user
+who isn't on the list changes nothing.</p>
+  </section>
+</section>
+<section class="detail" id="researcher?/2">
+
+  <div class="detail-header">
+    <a href="#researcher?/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">researcher?(pool_slug, user)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L215" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Whether <code class="inline">user</code> is on the pool's researcher list: the <code class="inline">:beneficiary</code> role on the
+pool's own auth node. Managing the pool or a role elsewhere doesn't count.
+The pool can also be given by slug, found with <a href="#get_by_org_slug/1"><code class="inline">get_by_org_slug/1</code></a>; a pool
+that isn't found has no one on its list.</p>
+  </section>
+</section>
+<section class="detail" id="researcher_account?/1">
+
+  <div class="detail-header">
+    <a href="#researcher_account?/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">researcher_account?(arg1)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L249" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Whether <code class="inline">user</code> is a researcher account, the only kind of account that can be
+put on a pool's researcher list.</p>
   </section>
 </section>
 <section class="detail" id="select/2">
@@ -1332,7 +1555,7 @@ on the pool's auth_node.</p>
       <h1 class="signature" translate="no">select(submissions, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L361" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L572" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1376,7 +1599,7 @@ on the pool's auth_node.</p>
       <h1 class="signature" translate="no">target_achieved?(arg1, arg2)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L433" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L644" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1398,7 +1621,7 @@ on the pool's auth_node.</p>
       <h1 class="signature" translate="no">update(submission, changeset)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L332" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L543" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1420,7 +1643,7 @@ on the pool's auth_node.</p>
       <h1 class="signature" translate="no">update!(pool, attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L508" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1442,7 +1665,7 @@ on the pool's auth_node.</p>
       <h1 class="signature" translate="no">update_pool_participations(user, added_to_pools, deleted_from_pools)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L511" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L722" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1464,7 +1687,7 @@ on the pool's auth_node.</p>
       <h1 class="signature" translate="no">wallet_related?(arg1, arg2)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L442" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/pool/_public.ex#L653" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

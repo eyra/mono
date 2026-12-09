@@ -1,12 +1,6 @@
 # `Frameworks.Concept.ToolDirector`
 [🔗](https://github.com/eyra/mono/blob/main/mica/frameworks/concept/tool_director.ex#L1)
 
-# `authorization_context`
-
-```elixir
-@type authorization_context() :: nil | struct()
-```
-
 # `member`
 
 ```elixir
@@ -53,12 +47,6 @@
 
 ```elixir
 @callback assign_tester_role(tool(), user()) :: :ok | :error
-```
-
-# `authorization_context`
-
-```elixir
-@callback authorization_context(tool(), user()) :: authorization_context()
 ```
 
 # `search_subject`

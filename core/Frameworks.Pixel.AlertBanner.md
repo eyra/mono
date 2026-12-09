@@ -6,6 +6,9 @@
 Action banner with title, subtitle, and action button.
 Used for prompting users to take contextual actions.
 
+The banner is yellow, so a primary button on it is black (Prism's neutral
+tone), like the call-to-action on the To-do highlight.
+
 ## Attributes
 
 * `title` (`:string`) (required)

@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-FA8B01A9.js"></script>
+    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-MI33G4N7.js"></script>
 
@@ -281,6 +281,18 @@ Returns users that could be suggested for membership based on email domain match
         <a href="#get_node!/2" data-no-tooltip="" translate="no">get_node!(id, preload \\ [])</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#get_research_institute_membership/1" data-no-tooltip="" translate="no">get_research_institute_membership(user)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The user's oldest current membership (<code class="inline">Org.MembershipModel</code>) of a research
+institute, counted as <a href="#list_research_institutes/2"><code class="inline">list_research_institutes/2</code></a> does, or <code class="inline">nil</code> when the
+user is a member of none.</p></div>
 
     </div>
 
@@ -625,7 +637,7 @@ without waiting for a registration event.</p>
       <h1 class="signature" translate="no">can_manage?(org, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L613" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L633" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -651,7 +663,7 @@ sessions where a user's role was revoked while the page was still open.</p>
       <h1 class="signature" translate="no">clear_domain_match_next_action(org_id, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L564" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L584" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -868,6 +880,30 @@ Returns users that could be suggested for membership based on email domain match
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="get_research_institute_membership/1">
+
+  <div class="detail-header">
+    <a href="#get_research_institute_membership/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">get_research_institute_membership(user)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L522" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The user's oldest current membership (<code class="inline">Org.MembershipModel</code>) of a research
+institute, counted as <a href="#list_research_institutes/2"><code class="inline">list_research_institutes/2</code></a> does, or <code class="inline">nil</code> when the
+user is a member of none.</p>
   </section>
 </section>
 <section class="detail" id="list_all_nodes/1">
@@ -1250,7 +1286,7 @@ are no longer responsible for adding domain-matched members here.</p>
       <h1 class="signature" translate="no">sync_all_domain_match_next_actions(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L625" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L645" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1277,7 +1313,7 @@ Used as a fallback when opening admin pages.</p>
       <h1 class="signature" translate="no">sync_domain_match_next_action(node, user, locale \\ :en)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L530" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L550" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1300,7 +1336,7 @@ Creates the action if domain-matched users exist, clears it otherwise.</p>
       <h1 class="signature" translate="no">sync_next_actions_for_new_user(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L576" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/org/_public.ex#L596" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

@@ -19,6 +19,15 @@
 
 # `reset_fabric`
 
+# `title`
+
+A Desktop title with the optional number behind it, as on Recent items and section headers.
+## Attributes
+
+* `title` (`:string`) (required)
+* `count` (`:integer`) - Defaults to `nil`.
+* `testid` (`:string`) - Defaults to `nil`.
+
 # `update_child`
 
 # `version`

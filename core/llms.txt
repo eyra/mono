@@ -191,8 +191,14 @@ Reduces code duplication across view builders that need pagination.
 - [Frameworks.Utility.Schema](Frameworks.Utility.Schema.md)
 - [Frameworks.Utility.ViewModel](Frameworks.Utility.ViewModel.md)
 - [Frameworks.Utility.ViewModelBuilder](Frameworks.Utility.ViewModelBuilder.md)
+- [Frameworks.Utility.ZipDownload](Frameworks.Utility.ZipDownload.md): Sends a Packmatic zip stream as a chunked download, like
+`Packmatic.Conn.send_chunked/3`, and reports an error while streaming to
+AppSignal before re-raising it.
 - [Mica](Mica.md): Mica keeps the contexts that define your domain
 and business logic.
+- [Mica.AppSignal.LiveView](Mica.AppSignal.LiveView.md): Attaches AppSignal's LiveView instrumentation (`Appsignal.Phoenix.LiveView`),
+so a crash in mount, handle_params, handle_event or render, or in a live
+component, is reported with the view it happened in.
 - [Mica.AppSignal.TelemetryHandler](Mica.AppSignal.TelemetryHandler.md): General telemetry handler that forwards events to AppSignal as custom metrics.
 - [Mica.Authentication](Mica.Authentication.md)
 - [Mica.Authentication.Actor](Mica.Authentication.Actor.md): Actor is a representation of an actor that can be authenticated.
@@ -250,6 +256,14 @@ enables.
 - [Mica.ProjectItem](Mica.ProjectItem.md): A project item type: what a project item can hold. One module per type, listed
 by its system's `c:Mica.System.project_items/0`
 - [Mica.ProjectItems](Mica.ProjectItems.md): The project item types of the composition (`c:Mica.System.project_items/0`).
+- [Mica.Registry.Integrity](Mica.Registry.Integrity.md): Counts the tool refs and project items whose reference doesn't hold. Without one
+foreign key per type (code-registry), this check is what finds them. It only
+reports: it never removes anything, so a future archive feature can keep
+references to archived targets (d-0030).
+- [Mica.Registry.IntegrityWorker](Mica.Registry.IntegrityWorker.md): Runs `Mica.Registry.Integrity.check/0` once a day (the `registry_integrity` cron
+of `Systems.Workflow.System`). It logs the counts, as an error when a reference
+doesn't hold, and never removes anything.
+
 - [Mica.Release](Mica.Release.md)
 - [Mica.Repo](Mica.Repo.md)
 - [Mica.RuntimeConfig](Mica.RuntimeConfig.md): Building blocks for a SaaS's `config/runtime.exs`.
@@ -388,6 +402,10 @@ parent's current process locale into the session passed to the embedded view.
 - [MicaWeb.Live.Hook.Locale](MicaWeb.Live.Hook.Locale.md): Live hook that pins the LiveView process's locale.
 - [MicaWeb.Live.Hook.Menus](MicaWeb.Live.Hook.Menus.md)
 - [MicaWeb.Live.Hook.Model](MicaWeb.Live.Hook.Model.md): A Live Hook that injects the LiveView data model
+- [MicaWeb.Live.Hook.Platform](MicaWeb.Live.Hook.Platform.md): Assigns `platform`, the operating system class of the user agent (`MicaWeb.Platform`).
+Only a root LiveView can read the connect info, so it passes the class on to its nested
+views, for instance in their live context.
+
 - [MicaWeb.Live.Hook.RemoteIp](MicaWeb.Live.Hook.RemoteIp.md): A Live Hook that injects the remote_ip from a session variable.
 - [MicaWeb.Live.Hook.Timezone](MicaWeb.Live.Hook.Timezone.md)
 - [MicaWeb.Live.Hook.Uri](MicaWeb.Live.Hook.Uri.md): A LiveView helper that automatically sets the current locale from a session variable.
@@ -412,6 +430,9 @@ framework.
 - [MicaWeb.Path](MicaWeb.Path.md): Mica's paths: `~m`, "m for Mica path".
 - [MicaWeb.PathCheck](MicaWeb.PathCheck.md): Checks Mica's paths (`~m`, `MicaWeb.Path`) against a SaaS's router.
 - [MicaWeb.Pipelines](MicaWeb.Pipelines.md): The pipelines Mica's routes `pipe_through`, for a SaaS router
+- [MicaWeb.Platform](MicaWeb.Platform.md): The operating system class of a user agent, for logs: `:ios`, `:android`, `:desktop` or
+`:unknown`. The user agent itself is neither stored nor logged. A root LiveView that mounts
+`MicaWeb.Live.Hook.Platform` gets it as `@platform`.
 - [MicaWeb.Plug.PersistLocale](MicaWeb.Plug.PersistLocale.md): Persists the locale that Cldr.Plug.PutLocale just resolved into the
 session.
 - [MicaWeb.Plug.RemoteIp](MicaWeb.Plug.RemoteIp.md): Sets `conn.remote_ip` to the client's address, keeps it in the session as a
@@ -660,6 +681,24 @@ fixtures. The controller answers only when the `:e2e` feature is on.
 
 - [Next.Systems.Graphite.ToolView](Next.Systems.Graphite.ToolView.md)
 - [Next.Systems.Graphite.ToolViewBuilder](Next.Systems.Graphite.ToolViewBuilder.md)
+- [Next.Systems.Liss.BFFBlocks](Next.Systems.Liss.BFFBlocks.md): The blocks the LISS Home and panel page share.
+- [Next.Systems.Liss.HelpdeskBFFPage](Next.Systems.Liss.HelpdeskBFFPage.md): The `helpdesk` page for `panel=liss`: how to reach the LISS helpdesk, by email or
+phone, and when. The app shows it in a sheet. Empty for another panel.
+
+- [Next.Systems.Liss.HomeBFFPage](Next.Systems.Liss.HomeBFFPage.md): The app's Home in Next, built from the user's profiles. It replaces Mica's
+(`Systems.Home.BFFPage`), which mirrors the web Home; the web Home is unchanged.
+- [Next.Systems.Liss.PanelBFFPage](Next.Systems.Liss.PanelBFFPage.md): The `panel` page for `panel=liss`: the LISS panel's title and logo, a link to its
+helpdesk (in a sheet), the questionnaires to start and the finished ones. Empty for
+another panel and for a user without the `liss` profile.
+
+- [Next.Systems.Liss.Public](Next.Systems.Liss.Public.md): The `liss` profile and the questionnaires of a LISS member.
+- [Next.Systems.Liss.Switch](Next.Systems.Liss.Switch.md): Gives the `liss` profile at every sign-in through Centerdata.
+- [Next.Systems.Liss.System](Next.Systems.Liss.System.md): The LISS panel in the native app. A user who signs in through Centerdata gets the
+`liss` profile and keeps it. The app's Home is built from the user's profiles
+(`Liss.HomeBFFPage`, in place of Mica's Home); the `panel` page lists the LISS
+questionnaires, available and finished, and the `helpdesk` page says how to reach
+the LISS helpdesk.
+
 - [Next.Systems.Ontology.ConceptModel](Next.Systems.Ontology.ConceptModel.md)
 - [Next.Systems.Ontology.Constants](Next.Systems.Ontology.Constants.md): This module contains the Ontology constants.
 
@@ -822,6 +861,7 @@ lives in `Systems.Account.Auth`.
 - [Systems.Account.Auth.Google.UserModel](Systems.Account.Auth.Google.UserModel.md)
 - [Systems.Account.Auth.IdentityProviderTransferController](Systems.Account.Auth.IdentityProviderTransferController.md)
 - [Systems.Account.Auth.IdentityProviderTransferPage](Systems.Account.Auth.IdentityProviderTransferPage.md)
+- [Systems.Account.Auth.KeySetController](Systems.Account.Auth.KeySetController.md): Serves the host's public signing keys at `/.well-known/jwks.json`.
 - [Systems.Account.Auth.Methods](Systems.Account.Auth.Methods.md)
 - [Systems.Account.Auth.Mock](Systems.Account.Auth.Mock.md)
 - [Systems.Account.Auth.Mock.CallbackController](Systems.Account.Auth.Mock.CallbackController.md)
@@ -831,6 +871,9 @@ lives in `Systems.Account.Auth`.
 - [Systems.Account.Auth.Mock.UserModel](Systems.Account.Auth.Mock.UserModel.md)
 - [Systems.Account.Auth.Provider](Systems.Account.Auth.Provider.md): Behaviour for Identity Provider satellite modules (SURFconext, Google, …).
 - [Systems.Account.Auth.SSOHelpers](Systems.Account.Auth.SSOHelpers.md): Shared helpers for SSO registration across different providers.
+- [Systems.Account.Auth.SigningKey](Systems.Account.Auth.SigningKey.md): The host's signing keys: it signs tokens it hands to other parties about a user (such as
+a questionnaire launch for a survey host) and publishes the public keys at
+`/.well-known/jwks.json`, so they can check them.
 - [Systems.Account.Auth.Surfconext](Systems.Account.Auth.Surfconext.md): SURFconext identity provider. Implements `Systems.Account.Auth.Provider` —
 the orchestration of "find user by email, attach or refresh satellite"
 lives in `Systems.Account.Auth`.
@@ -1012,10 +1055,33 @@ pass.
 - [Systems.Alliance.ContentPage](Systems.Alliance.ContentPage.md)
 - [Systems.Alliance.ContentPageBuilder](Systems.Alliance.ContentPageBuilder.md)
 - [Systems.Alliance.Controller](Systems.Alliance.Controller.md)
+- [Systems.Alliance.KeySet](Systems.Alliance.KeySet.md): The public keys that verify an Alliance's result tokens: the JWK Set Eyra stored for it,
+or the one it publishes at `result_jwks_url`.
+- [Systems.Alliance.KeySet.Fetcher](Systems.Alliance.KeySet.Fetcher.md): Runs `KeySet.refresh/2` one at a time per Alliance on this node. A caller asks for a
+refresh and waits for it; one that asks while that Alliance's refresh runs waits for the
+same one, and every waiting caller gets its keys the moment it ends.
+
+- [Systems.Alliance.LaunchController](Systems.Alliance.LaunchController.md): Starts a participant's task at its Alliance: signs a launch token at the moment of the
+click and redirects the browser to the Alliance's launch URL with it (contract §3).
+- [Systems.Alliance.LaunchModel](Systems.Alliance.LaunchModel.md): One launch of a participant's task at an Alliance: the launch token's `jti`, the `sub` and
+questionnaire it named, and when it expires. A result names its launch, so Next can check
+that the result comes from the Alliance it launched and is about the same participant.
+- [Systems.Alliance.Model](Systems.Alliance.Model.md): An organisation's external platform that is also its members' sign-in: Next sends a
+participant there with a launch token it signed and gets a result back that the platform
+signed (`core/docs/architecture/panels/contract.md`, a "survey host").
 - [Systems.Alliance.Presenter](Systems.Alliance.Presenter.md)
 - [Systems.Alliance.Public](Systems.Alliance.Public.md): 
 Alliance tools allow a researcher to setup a link to an external web
 tool. The participant goes through the flow described below
+- [Systems.Alliance.ResultController](Systems.Alliance.ResultController.md): Takes an Alliance's signed result (contract §4): `return/2` when the Alliance sends the
+participant back with it, `create/2` when it posts it to the webhook. Both record it
+with `Alliance.Public.record_result/2`, once per launch and status.
+
+- [Systems.Alliance.ResultModel](Systems.Alliance.ResultModel.md): A result an Alliance reported for a launch: `completed`, `incomplete` or `unavailable`,
+with the platform's own `reason`. One per launch and status, so a result that arrives by
+return and by webhook is kept once; `jti` is the result token's, kept against replay.
+
+- [Systems.Alliance.ResultToken](Systems.Alliance.ResultToken.md): Checks a result token an Alliance sent back (contract §4.1), in the contract's order
 - [Systems.Alliance.Routes](Systems.Alliance.Routes.md)
 - [Systems.Alliance.Switch](Systems.Alliance.Switch.md)
 - [Systems.Alliance.System](Systems.Alliance.System.md)
@@ -1079,7 +1145,8 @@ modal as the vertical task list, through the participant's `user_state` task.
 - [Systems.Assignment.Director](Systems.Assignment.Director.md)
 - [Systems.Assignment.ErrorHTML](Systems.Assignment.ErrorHTML.md): Renders the pages shown when a participant follows a link that leads nowhere:
 the assignment has no budget capacity left, the assignment is not published,
-or an external survey returns to a task the researcher has removed.
+or an external survey returns to a task the researcher has removed or that
+the participant no longer has (no member, an expired member or no task).
 - [Systems.Assignment.ExcludeModel](Systems.Assignment.ExcludeModel.md)
 - [Systems.Assignment.ExternalPanelIds](Systems.Assignment.ExternalPanelIds.md): Defines list of supported panel agencies
 
@@ -1167,13 +1234,16 @@ Currently has no flags defined.
 - [Systems.Assignment.ToolViewFactory](Systems.Assignment.ToolViewFactory.md): Utility for preparing tool live views in Assignment/Crew context.
 - [Systems.Assignment.WorkflowItemSpecials](Systems.Assignment.WorkflowItemSpecials.md):   Defines the types of workflow items supported by.
 
+- [Systems.Audience](Systems.Audience.md): Who something is for: a list of conditions on the user, which all must hold.
 - [Systems.BFF.Blocks](Systems.BFF.Blocks.md): The BFF blocks and pages, generated at compile time from the mica-bff spec.
 - [Systems.BFF.Blocks.Advert](Systems.BFF.Blocks.Advert.md): Block `advert`.
 - [Systems.BFF.Blocks.Background](Systems.BFF.Blocks.Background.md): Region `background`.
 - [Systems.BFF.Blocks.Border](Systems.BFF.Blocks.Border.md): Region `border`.
 - [Systems.BFF.Blocks.Filter](Systems.BFF.Blocks.Filter.md): Block `filter`.
 - [Systems.BFF.Blocks.FilterOption](Systems.BFF.Blocks.FilterOption.md): Type `filter_option`.
+- [Systems.BFF.Blocks.Image](Systems.BFF.Blocks.Image.md): Block `image`.
 - [Systems.BFF.Blocks.NextBestAction](Systems.BFF.Blocks.NextBestAction.md): Block `next_best_action`.
+- [Systems.BFF.Blocks.PageTitle](Systems.BFF.Blocks.PageTitle.md): Block `page_title`.
 - [Systems.BFF.Blocks.Part](Systems.BFF.Blocks.Part.md): Region `part`.
 - [Systems.BFF.Blocks.Participation](Systems.BFF.Blocks.Participation.md): Block `participation`.
 - [Systems.BFF.Blocks.RewardAmount](Systems.BFF.Blocks.RewardAmount.md): Block `reward_amount`.
@@ -1271,7 +1341,7 @@ before them when `c:placement/0` says so.
 - [Systems.Document.ToolViewBuilder](Systems.Document.ToolViewBuilder.md)
 - [Systems.Email.DebugForm](Systems.Email.DebugForm.md)
 - [Systems.Email.DebugModel](Systems.Email.DebugModel.md)
-- [Systems.Email.Delivery](Systems.Email.Delivery.md)
+- [Systems.Email.Delivery](Systems.Email.Delivery.md): Sends one queued notification email.
 - [Systems.Email.Dialog](Systems.Email.Dialog.md)
 - [Systems.Email.Dispatcher](Systems.Email.Dispatcher.md)
 - [Systems.Email.EmailHTML](Systems.Email.EmailHTML.md)
@@ -1284,6 +1354,7 @@ sends to the delivering process during tests.
 - [Systems.Email.Model](Systems.Email.Model.md): A notification email, as `Systems.Email.Public.deliver_later!/1` queues it.
 - [Systems.Email.Public](Systems.Email.Public.md)
 - [Systems.Email.System](Systems.Email.System.md)
+- [Systems.Email.TaskStrategy](Systems.Email.TaskStrategy.md): Sends an email in the background, like `Bamboo.TaskSupervisorStrategy`.
 - [Systems.Feldspar.AppPage](Systems.Feldspar.AppPage.md)
 - [Systems.Feldspar.AppView](Systems.Feldspar.AppView.md)
 - [Systems.Feldspar.ContentPage](Systems.Feldspar.ContentPage.md)
@@ -1330,7 +1401,7 @@ single provider charge, waiving the right to have them paid out.
 
 - [Systems.Fund.PayInExpirationWorker](Systems.Fund.PayInExpirationWorker.md): Sweeper that marks pending pay-in transactions older than 15 minutes as `:failed`.
 - [Systems.Fund.PayInRequestForm](Systems.Fund.PayInRequestForm.md)
-- [Systems.Fund.PayInRequestModel](Systems.Fund.PayInRequestModel.md): Form-object for `Fund.Public.create_pay_in/3`. Holds the researcher's
+- [Systems.Fund.PayInRequestModel](Systems.Fund.PayInRequestModel.md): Form-object for `Fund.Public.create_pay_in/4`. Holds the researcher's
 input in the "Add participants" modal: how many participants they want
 to fund, at what fee, plus the (persisted) study aim.
 - [Systems.Fund.PayoutModel](Systems.Fund.PayoutModel.md): Aggregates the `Fund.RewardModel` rows paid out in a single provider withdrawal.
@@ -1466,6 +1537,13 @@ shown as a next action on the Actions channel (`:na`).
 unless support switched it off; after that it is off until support gives it
 again. A license until 30 November is on through 30 November 23:59 and off
 from 1 December 00:00, Amsterdam time.
+- [Systems.License.Reason](Systems.License.Reason.md): The reasons `License.Public.check/4` refuses an action with, as the person
+who acts reads them: what is missing and who can help.
+
+- [Systems.License.RefusalView](Systems.License.RefusalView.md): The dialog shown when `License.Public.check/4` refuses an action: a title
+per action, every reason it gave, each with who can help, and the way to
+the helpdesk.
+
 - [Systems.License.ReminderWorker](Systems.License.ReminderWorker.md): Scheduled Oban worker that reminds users whose license ends within 14 days
 (`License.Public.remind/1`) and tells users whose license has passed its end
 date (`License.Public.tell_ended/1`). Runs daily (`License.System.oban_crons/0`).
@@ -1668,6 +1746,11 @@ themselves LiveViews.
 - [Systems.Pool.MarketplaceViewBuilder](Systems.Pool.MarketplaceViewBuilder.md)
 - [Systems.Pool.Model](Systems.Pool.Model.md): The pool schema.
 
+- [Systems.Pool.NextActions.CreateStudies](Systems.Pool.NextActions.CreateStudies.md): The To-do that tells a researcher they are on a pool's researcher list and can
+now create studies in that pool. Created when the pool manager adds them
+(`Pool.Public.add_researcher/3`), cleared when they are removed
+(`Pool.Public.remove_researcher/3`), keyed by the pool's id.
+
 - [Systems.Pool.OnboardingPage](Systems.Pool.OnboardingPage.md): Pool-scoped onboarding at `/pool/:slug/onboarding`.
 - [Systems.Pool.OnboardingPageBuilder](Systems.Pool.OnboardingPageBuilder.md): View model builder for `Systems.Pool.OnboardingPage`. Mirrors the shape
 of `Systems.Account.OnboardingPageBuilder` for the page-owned parts
@@ -1682,6 +1765,22 @@ so both pages can share render conventions.
 - [Systems.Pool.Public](Systems.Pool.Public.md)
 - [Systems.Pool.Queries](Systems.Pool.Queries.md)
 - [Systems.Pool.ResearcherItemBuilder](Systems.Pool.ResearcherItemBuilder.md)
+- [Systems.Pool.ResearcherModel](Systems.Pool.ResearcherModel.md): Records who invited a researcher to a pool's researcher list and when, and
+once the researcher is removed, who removed them and when. The `:beneficiary`
+role on the pool's auth node is the place on the list itself; this record is
+its history. A researcher invited again gets a new record.
+
+- [Systems.Pool.ResearchersView](Systems.Pool.ResearchersView.md): Embedded LiveView for the Researchers tab on the pool admin page: the pool's
+researcher list, with invite by exact email address and remove (after a
+confirmation) through `Account.PeopleEditorComponent`.
+- [Systems.Pool.ResearchersViewBuilder](Systems.Pool.ResearchersViewBuilder.md): ViewBuilder for `Pool.ResearchersView`, the Researchers tab on the pool admin
+page. Feeds `Account.PeopleEditorComponent`:
+- people: the researchers on the pool's list, oldest first
+- info: who invited each researcher and when
+- find_user: the exact-email lookup on the server; an account that isn't a
+  researcher account comes back as the message that only researcher accounts
+  can be invited
+- empty_message: the explanation shown while the list is empty
 - [Systems.Pool.ReviewSubmission](Systems.Pool.ReviewSubmission.md)
 - [Systems.Pool.Routes](Systems.Pool.Routes.md)
 - [Systems.Pool.SettingsView](Systems.Pool.SettingsView.md): Embedded LiveView for the Settings tab on the Pool Admin page.
@@ -1872,6 +1971,7 @@ See Figma https://www.figma.com/design/RXKuvMFGz3Eln5MNPJ1q6a/Design-system?node
   - [Frameworks.GreenLight.AccessDeniedError](Frameworks.GreenLight.AccessDeniedError.md)
   - [Systems.Account.Auth.Centerdata.CenterdataError](Systems.Account.Auth.Centerdata.CenterdataError.md)
   - [Systems.Account.Auth.Surfconext.SurfconextError](Systems.Account.Auth.Surfconext.SurfconextError.md)
+  - [Systems.Alliance.NoSigningKeyError](Systems.Alliance.NoSigningKeyError.md)
   - [Systems.Content.LocalFS.Error](Systems.Content.LocalFS.Error.md)
   - [Systems.Content.S3.Error](Systems.Content.S3.Error.md)
   - [Systems.Rate.Public.RateLimitError](Systems.Rate.Public.RateLimitError.md)
@@ -1882,6 +1982,9 @@ See Figma https://www.figma.com/design/RXKuvMFGz3Eln5MNPJ1q6a/Design-system?node
 deployment (fixtures in `next/test/config/env/`) and compares the result
 with the committed snapshots in `next/test/config/snapshots/`.
 - [mix e2e](Mix.Tasks.E2e.md): Run Playwright E2E tests in `core/test/e2e/` against any environment.
+- [mix mica.registry.check](Mix.Tasks.Mica.Registry.Check.md): Prints `Mica.Registry.Integrity.check/0` and exits with status 1 when a reference
+doesn't hold (a missing target or an unknown type). It reads only; it never
+removes anything.
 - [mix next.graphite.del.submissions](Mix.Tasks.Next.Graphite.Del.Submissions.md): Remove Submissions generated with the generate submissions command.
 - [mix next.graphite.gen.submissions](Mix.Tasks.Next.Graphite.Gen.Submissions.md): Generate a number of submissions for a `leaderboard`.
 - [mix nova.snapshot](Mix.Tasks.Nova.Snapshot.md): Captures what a SaaS build wires together, so that the Nova migration
