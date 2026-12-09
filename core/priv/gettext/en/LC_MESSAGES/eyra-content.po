@@ -11,13 +11,5 @@ msgstr ""
 "Language: en\n"
 
 #, elixir-autogen, elixir-format
-msgid "request.verification.body"
-msgstr "Thank you for your interest. Publishing on the Next platform is subject to payment. Reach out to the Eyra support team for further information: <a href=\"mailto:support@eyra.co\">support@eyra.co</a>."
-
-#, elixir-autogen, elixir-format
-msgid "request.verification.title"
-msgstr "Interested in publishing?"
-
-#, elixir-autogen, elixir-format
 msgid "file.error.fetch_failed"
 msgstr "Unable to process the file. Please try again. If the problem persists, please contact support."

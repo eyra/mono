@@ -6,6 +6,7 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
 
   alias Systems.Assignment
   alias Systems.Crew
+  alias Systems.Feldspar
   alias Systems.Project
   alias Systems.Storage
 
@@ -507,6 +508,70 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
     end
   end
 
+  describe "donate/2 - donated event" do
+    setup :login_as_member
+
+    test "a stored donation logs the participant's donated event for the task", %{
+      conn: conn,
+      user: user
+    } do
+      assignment = create_assignment_with_storage()
+      item = create_workflow_item(assignment, "TikTok")
+      Assignment.Public.add_participant!(assignment, user)
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: "#{item.id}"})
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
+      assert Feldspar.Public.donated?(item, user)
+    end
+
+    test "a donation that isn't stored logs no donated event", %{conn: conn, user: user} do
+      assignment = Assignment.Factories.create_assignment(31, 0, :online)
+      item = create_workflow_item(assignment, "TikTok")
+      Assignment.Public.add_participant!(assignment, user)
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: "#{item.id}"})
+
+      assert json_response(conn, 422)
+      refute Feldspar.Public.donated?(item, user)
+    end
+
+    test "a refused donation logs no donated event", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      item = create_workflow_item(assignment, "TikTok")
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: "#{item.id}"})
+
+      assert json_response(conn, 403)
+      refute Feldspar.Public.donated?(item, user)
+    end
+
+    test "a tester's preview donation logs no donated event", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      item = create_workflow_item(assignment, "TikTok")
+      Crew.Public.apply_member_with_role(assignment.crew, user, :tester)
+
+      conn =
+        conn
+        |> put_panel_participant("preview")
+        |> post_donation(%{assignment_id: assignment.id, task: "#{item.id}"})
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
+      refute Feldspar.Public.donated?(item, user)
+    end
+
+    test "a tester's donation logs no donated event", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      item = create_workflow_item(assignment, "TikTok")
+      Crew.Public.apply_member_with_role(assignment.crew, user, :tester)
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: "#{item.id}"})
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
+      refute Feldspar.Public.donated?(item, user)
+    end
+  end
+
   describe "donate/2 - telemetry tags" do
     test "tags a refused donation with none of the client's values", %{conn: conn} do
       attach_telemetry([[:feldspar, :donate, :start], [:feldspar, :donate, :exception]])
@@ -626,6 +691,40 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
 
       assert json_response(conn, 400) == %{"error" => "Invalid key or context"}
       assert [] = all_enqueued(worker: Storage.Delivery)
+    end
+  end
+
+  describe "donate/2 - another participant's name" do
+    setup :login_as_member
+
+    test "returns 400 when the task names another participant", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+
+      conn =
+        post_donation(conn, %{assignment_id: assignment.id, task: "1_participant=victim_source=x"})
+
+      assert json_response(conn, 400) == %{"error" => "Invalid key or context"}
+      assert [] = all_enqueued(worker: Storage.Delivery)
+    end
+
+    test "returns 400 when the group contains =", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: 9, group: "g_key=k"})
+
+      assert json_response(conn, 400) == %{"error" => "Invalid key or context"}
+      assert [] = all_enqueued(worker: Storage.Delivery)
+    end
+
+    test "accepts a key that contains =", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: 9}, "run1/a=b")
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
     end
   end
 

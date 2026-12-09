@@ -126,7 +126,7 @@ defmodule Systems.Advert.SubmissionView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2 margin=""><%= dgettext("link-advert", "submission.criteria.title") %></Text.title2>
         <.spacing value="M" />
@@ -169,7 +169,7 @@ defmodule Systems.Advert.SubmissionView do
             <.spacing value="XL" />
           </div>
         </div>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

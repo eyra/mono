@@ -158,28 +158,24 @@ defmodule Next.Systems.Announcement.ComposePageBuilderTest do
       assert Enum.map(labels, & &1.id) == [:publish]
     end
 
-    test "lists the people added and offers the other creators to add", %{
+    test "lists the people added, in the order they were added", %{
       admin: admin,
       publisher: publisher,
       payer: payer
     } do
-      assert %{audience: %{group: nil, people: people, recipient_count: 1, summary: summary}} =
-               draft(admin, %{audience: :people, audience_user_ids: [payer.id]})
+      assert %{audience: %{group: nil, people: people, recipient_count: 2, summary: summary}} =
+               draft(admin, %{audience: :people, audience_user_ids: [payer.id, publisher.id]})
 
-      assert %{people: [%{id: payer_id}], users: users} = people
-      assert payer_id == payer.id
-      assert Enum.map(users, & &1.id) == [publisher.id]
-      assert summary == "1 person will receive this."
+      assert Enum.map(people.people, & &1.id) == [payer.id, publisher.id]
+      assert summary == "2 people will receive this."
     end
 
-    test "never lists or offers a non-creator or a deactivated account", %{admin: admin} do
+    test "never lists a non-creator or a deactivated account", %{admin: admin} do
       member = Factories.insert!(:member)
       gone = Factories.insert!(:creator, %{confirmed_at: nil})
 
-      assert %{audience: %{people: %{people: [], users: users}, recipient_count: 0}} =
+      assert %{audience: %{people: %{people: []}, recipient_count: 0}} =
                draft(admin, %{audience: :people, audience_user_ids: [member.id, gone.id]})
-
-      refute Enum.any?(users, &(&1.id in [member.id, gone.id]))
     end
 
     test "says who to add when nobody was added", %{admin: admin} do

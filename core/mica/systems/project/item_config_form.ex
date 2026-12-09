@@ -48,7 +48,7 @@ defmodule Systems.Project.ItemConfigForm do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2><%= dgettext("eyra-project", "config.title")  %></Text.title2>
         <.form id={@id} :let={form} for={@changeset} phx-change="save" phx-target={@myself} >
@@ -57,7 +57,7 @@ defmodule Systems.Project.ItemConfigForm do
 
         <.live_component {@sub_form} />
 
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

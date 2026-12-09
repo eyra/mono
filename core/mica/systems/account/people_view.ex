@@ -285,7 +285,7 @@ defmodule Systems.Account.PeopleView do
         <div class="py-3 px-6 border-2 border-grey4 rounded overflow-y-scroll">
         <table class="w-full">
           <%= for people_item <- @people_items do %>
-            <.live_component module={UserListItem} id={people_item.email} people_item={people_item} />
+            <UserListItem.row item={people_item} />
           <% end %>
         </table>
       </div>
@@ -300,7 +300,7 @@ defmodule Systems.Account.PeopleView do
           <.spacing value="S" />
           <div class="py-3 px-6 border-2 border-grey4 rounded">
             <table class="w-full">
-              <.live_component module={UserListItem} id={@user_item.email} user_item={@user_item} />
+              <UserListItem.row item={@user_item} />
             </table>
           </div>
         <% end %>

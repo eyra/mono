@@ -283,7 +283,7 @@ defmodule Next.Systems.Announcement.ComposePage do
   def render(assigns) do
     ~H"""
     <.live_workspace title={@vm.title} menus={@menus} modal={@modal} socket={@socket}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div data-testid="announcement-compose-page">
           <Text.title2><%= @vm.heading %></Text.title2>
@@ -320,7 +320,7 @@ defmodule Next.Systems.Announcement.ComposePage do
           <% end %>
           <.spacing value="L" />
         </div>
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end
@@ -413,7 +413,7 @@ defmodule Next.Systems.Announcement.ComposePage do
             module={Account.PeopleEditorComponent}
             id="announcement_people"
             people={@audience.people.people}
-            users={@audience.people.users}
+            find_user={&Announcement.Public.get_audience_person_by_email/1}
             current_user={@current_user}
             keep_last={false}
             confirm_self_removal={false}

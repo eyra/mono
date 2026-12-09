@@ -69,23 +69,18 @@ defmodule Systems.Account.Auth.Centerdata.CallbackController do
 
     with {:ok, %{user: userinfo}} <- oidc_module(config).callback(config, params),
          :ok <- validate_userinfo(userinfo) do
-      case Auth.authenticate_or_transfer(Auth.Centerdata, userinfo) do
-        {:transfer, user} ->
-          conn
-          |> Systems.Account.UserAuth.sign_out_current_user()
-          |> put_session(:idp_transfer, %{
-            "email" => user.email,
-            "idp" => "centerdata",
-            "user_id" => user.id,
-            "userinfo" => userinfo
-          })
-          |> redirect(to: ~m"/auth/centerdata/transfer")
-
+      # The member is found by sub, never by email, and never linked to another account
+      # (panel contract §2)
+      case Auth.authenticate_member(Auth.Centerdata, userinfo) do
         {:ok, %{user: user, first_time?: first_time?}} ->
           log_in_user(config, conn, user, first_time?)
 
-        {:error, changeset} ->
+        {:error, %Ecto.Changeset{} = changeset} ->
           Auth.SSOHelpers.handle_registration_error(conn, :centerdata, changeset)
+
+        {:error, reason} ->
+          Logger.warning("[Centerdata] refused sign-in: #{reason}")
+          redirect_with_error(conn, "invalid_identity")
       end
     else
       reason ->

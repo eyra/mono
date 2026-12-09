@@ -26,7 +26,7 @@ defmodule Systems.Desktop.View do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <%= if @vm.next_best_action do %>
           <div>
@@ -56,17 +56,19 @@ defmodule Systems.Desktop.View do
             <.section section={section} />
           </div>
         <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end
 
+  @doc "A Desktop title with the optional number behind it, as on Recent items and section headers."
   attr(:title, :string, required: true)
   attr(:count, :integer, default: nil)
+  attr(:testid, :string, default: nil)
 
-  defp title(assigns) do
+  def title(assigns) do
     ~H"""
-    <Text.title2>
+    <Text.title2 testid={@testid}>
       <%= @title %>
       <span :if={@count} class="text-primary"> <%= @count %></span>
     </Text.title2>

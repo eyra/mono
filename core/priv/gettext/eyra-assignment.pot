@@ -817,3 +817,151 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "task_steps.start.button"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.body"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "participant_task_unavailable.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.cancel.button"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.confirm.button"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.description"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.duplicate_sub"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.empty_sub"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.forbidden"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.invalid_sub"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.missing_sub_column"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.no_header"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_applied"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_utf8"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.repeated_column"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.row"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unknown_column"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unreadable"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.wrong_field_count"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.placeholder"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.preview.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.rejected"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.result.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.select.button"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.added.one"
+msgid_plural "panel_import.summary.added.other"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.deactivated.one"
+msgid_plural "panel_import.summary.deactivated.other"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.kept_started.one"
+msgid_plural "panel_import.summary.kept_started.other"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.reactivated.one"
+msgid_plural "panel_import.summary.reactivated.other"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.relabeled.one"
+msgid_plural "panel_import.summary.relabeled.other"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.case_conflict"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_accepted"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_large"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_many_rows"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.ended.one"
+msgid_plural "panel_import.summary.ended.other"
+msgstr[0] ""
+msgstr[1] ""

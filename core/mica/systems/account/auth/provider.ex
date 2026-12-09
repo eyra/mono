@@ -43,4 +43,19 @@ defmodule Systems.Account.Auth.Provider do
 
   @doc "Refresh the satellite row for `user` with the latest `userinfo`. The row MUST exist."
   @callback refresh(user :: User.t(), userinfo :: map()) :: struct()
+
+  @doc """
+  The user whose satellite row has `sub`, or `nil`: how a panel's sign-in finds its member
+  (`Systems.Account.Auth.authenticate_member/2`).
+  """
+  @callback get_user_by_sub(sub :: String.t()) :: User.t() | nil
+
+  @doc """
+  True for a panel's sign-in (panel contract §2): it signs members in through
+  `Systems.Account.Auth.authenticate_member/2`, so a panel's CSV import may enroll its
+  members by `sub` before their first sign-in (`Systems.Account.Auth.enroll_member/2`).
+  """
+  @callback panel?() :: boolean()
+
+  @optional_callbacks get_user_by_sub: 1, panel?: 0
 end

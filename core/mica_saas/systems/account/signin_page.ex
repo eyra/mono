@@ -51,7 +51,7 @@ defmodule MicaSaas.Systems.Account.SigninPage do
     ~H"""
     <.stripped menus={@menus}>
       <div id="signup_content" phx-hook="LiveContent" data-show-errors={true}>
-        <Area.content>
+        <Area.page>
         <Margin.y id={:page_top} />
         <Area.form>
           <Text.title2><%= dgettext("eyra-account", "signin.title") %></Text.title2>
@@ -60,7 +60,7 @@ defmodule MicaSaas.Systems.Account.SigninPage do
           </div>
           <.spacing value="M" />
         </Area.form>
-        </Area.content>
+        </Area.page>
       </div>
     </.stripped>
     """

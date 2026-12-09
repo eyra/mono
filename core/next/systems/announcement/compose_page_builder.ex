@@ -134,12 +134,7 @@ defmodule Next.Systems.Announcement.ComposePageBuilder do
   defp filter_label(:pay_in), do: dgettext("eyra-announcement", "form.audience.filter.pay_in")
 
   defp people(%Announcement.Model{audience: :people, audience_user_ids: user_ids}) do
-    people = Announcement.Public.list_audience_people(user_ids)
-
-    %{
-      people: people,
-      users: Announcement.Public.list_audience_candidates(Enum.map(people, & &1.id))
-    }
+    %{people: Announcement.Public.list_audience_people(user_ids)}
   end
 
   defp people(_audience), do: nil

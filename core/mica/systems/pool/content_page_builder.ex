@@ -29,6 +29,7 @@ defmodule Systems.Pool.ContentPageBuilder do
   defp build_tabs(%Pool.Model{id: pool_id}, live_context) do
     [
       participants_tab(pool_id, live_context),
+      researchers_tab(pool_id, live_context),
       settings_tab(pool_id, live_context)
     ]
   end
@@ -46,6 +47,24 @@ defmodule Systems.Pool.ContentPageBuilder do
       ready: true,
       show_errors: false,
       title: dgettext("eyra-pool", "participants.title"),
+      type: :fullpage,
+      element: element
+    }
+  end
+
+  defp researchers_tab(pool_id, live_context) do
+    element =
+      MicaWeb.Live.Element.prepare_live_view(
+        "pool_researchers_view_#{pool_id}",
+        Pool.ResearchersView,
+        live_context: live_context
+      )
+
+    %{
+      id: :researchers,
+      ready: true,
+      show_errors: false,
+      title: dgettext("eyra-pool", "researchers.title"),
       type: :fullpage,
       element: element
     }

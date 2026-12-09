@@ -232,14 +232,14 @@ defmodule Next.Systems.Announcement.Public do
   end
 
   @doc """
-  The users an admin can add to the people an announcement goes to
-  (confirmed creators), except those in `excluded_ids`, with their profile
-  preloaded. `Systems.Account.PeopleEditorComponent` finds them by email.
+  The confirmed creator whose email is exactly `email`, with their profile
+  preloaded, or `nil`: who an admin can add to the people an announcement
+  goes to (`Systems.Account.PeopleEditorComponent`'s `find_user`).
   """
-  def list_audience_candidates(excluded_ids) do
+  def get_audience_person_by_email(email) when is_binary(email) do
     audience_people_query()
-    |> where([u], u.id not in ^excluded_ids)
-    |> Repo.all()
+    |> where([u], u.email == ^String.trim(email))
+    |> Repo.one()
   end
 
   defp audience_people_query do

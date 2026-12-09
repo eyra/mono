@@ -14,6 +14,7 @@ defmodule Systems.Fund.Public do
   alias Frameworks.Utility.Identifier
 
   alias Systems.Account
+  alias Systems.Admin
   alias Systems.Assignment
 
   alias Systems.Fund
@@ -650,21 +651,37 @@ defmodule Systems.Fund.Public do
     )
   end
 
-  def make_test_deposit(
-        %Fund.Model{
-          id: fund_id,
-          currency: %{
-            bank_account: %{
-              id: bank_account_id,
-              account: %{
-                identifier: bank_account
-              }
-            }
-          },
-          available: %{identifier: fund_account}
-        },
-        %Fund.DepositModel{amount: amount, reference: reference}
-      ) do
+  @doc """
+  Credits a fund from its currency's bank account without a payment. Only a
+  system admin may do this: the balance is what funding and budget checks read.
+  """
+  def make_test_deposit(fund, deposit, by) do
+    if Admin.Public.admin?(by) do
+      enter_test_deposit(fund, deposit)
+    else
+      {:error, :forbidden}
+    end
+  end
+
+  defp enter_test_deposit(%Fund.Model{currency: %{bank_account: nil}}, _deposit) do
+    {:error, :no_bank_account}
+  end
+
+  defp enter_test_deposit(
+         %Fund.Model{
+           id: fund_id,
+           currency: %{
+             bank_account: %{
+               id: bank_account_id,
+               account: %{
+                 identifier: bank_account
+               }
+             }
+           },
+           available: %{identifier: fund_account}
+         },
+         %Fund.DepositModel{amount: amount, reference: reference}
+       ) do
     amount = String.to_integer(amount)
 
     transaction = %{
@@ -1631,11 +1648,16 @@ defmodule Systems.Fund.Public do
   Creates a pending transaction and initiates payment with the payment provider.
   Lazily creates an OPP merchant for the user if needed.
   Returns {:ok, %{transaction: transaction, payment_url: url}} or {:error, reason}.
+
+  `grounds` are what `License.Public.check/4` allowed the pay-in on: the
+  transaction records its license and research-institute membership. Fund
+  checks nothing itself; the caller runs the check.
   """
   def create_pay_in(
         %Assignment.Model{info: info} = assignment,
         %Account.User{} = user,
-        attrs
+        attrs,
+        %{license: %{id: _}, membership: %{id: _}} = grounds
       )
       when is_map(attrs) do
     changeset =
@@ -1645,8 +1667,14 @@ defmodule Systems.Fund.Public do
 
     with {:ok, request} <- Ecto.Changeset.apply_action(changeset, :insert),
          {:ok, updated_info} <- persist_pay_in_info(info, request) do
-      do_create_pay_in(%{assignment | info: updated_info}, user, request.subject_count)
+      do_create_pay_in(%{assignment | info: updated_info}, user, request.subject_count, grounds)
     end
+  end
+
+  defp put_grounds(changeset, %{license: %{id: license_id}, membership: %{id: membership_id}}) do
+    changeset
+    |> Ecto.Changeset.put_change(:license_id, license_id)
+    |> Ecto.Changeset.put_change(:org_membership_id, membership_id)
   end
 
   # Fields the researcher can't edit (e.g. reward when locked because
@@ -1675,7 +1703,8 @@ defmodule Systems.Fund.Public do
   defp do_create_pay_in(
          %Assignment.Model{info: %{subject_reward: subject_reward}, fund: fund} = assignment,
          %Account.User{id: user_id} = user,
-         subject_count
+         subject_count,
+         grounds
        ) do
     reward_per_participant = subject_reward || 0
     base_amount = subject_count * reward_per_participant
@@ -1683,9 +1712,9 @@ defmodule Systems.Fund.Public do
     total_amount = base_amount + partner_fee
 
     if total_amount > 0 do
-      create_paid_pay_in(assignment, user, subject_count, total_amount, partner_fee)
+      create_paid_pay_in(assignment, user, subject_count, total_amount, partner_fee, grounds)
     else
-      create_free_pay_in(fund, user_id, subject_count)
+      create_free_pay_in(fund, user_id, subject_count, grounds)
     end
   end
 
@@ -1702,7 +1731,8 @@ defmodule Systems.Fund.Public do
          %Account.User{id: user_id} = user,
          subject_count,
          total_amount,
-         partner_fee
+         partner_fee,
+         grounds
        ) do
     merchant_uid = pay_in_merchant_uid(user)
     reward_per_participant = subject_reward || 0
@@ -1755,6 +1785,7 @@ defmodule Systems.Fund.Public do
            })
            |> Ecto.Changeset.put_change(:user_id, user_id)
            |> Ecto.Changeset.put_change(:target_fund_id, fund.id)
+           |> put_grounds(grounds)
            |> Repo.insert() do
       {:ok, %{transaction: transaction, payment_url: provider_result.payment_url}}
     end
@@ -1773,7 +1804,7 @@ defmodule Systems.Fund.Public do
     end
   end
 
-  defp create_free_pay_in(%Fund.Model{id: fund_id}, user_id, subject_count) do
+  defp create_free_pay_in(%Fund.Model{id: fund_id}, user_id, subject_count, grounds) do
     idempotence_key = "pay_in:fund=#{fund_id}:#{Ecto.UUID.generate()}"
     invoice_id = generate_invoice_id()
 
@@ -1789,6 +1820,7 @@ defmodule Systems.Fund.Public do
            })
            |> Ecto.Changeset.put_change(:user_id, user_id)
            |> Ecto.Changeset.put_change(:target_fund_id, fund_id)
+           |> put_grounds(grounds)
            |> Repo.insert() do
       increment_subject_count(fund_id, subject_count)
       {:ok, %{transaction: transaction, payment_url: nil}}

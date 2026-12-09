@@ -44,7 +44,7 @@ defmodule Next.Systems.Graphite.LeaderboardScoresView do
   def render(assigns) do
     ~H"""
     <div>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <.child name={:upload} fabric={@fabric} >
           <:header>
@@ -53,7 +53,7 @@ defmodule Next.Systems.Graphite.LeaderboardScoresView do
           <:footer>
           </:footer>
         </.child>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

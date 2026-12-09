@@ -96,6 +96,15 @@ describe("FeldsparApp", () => {
       ]);
     });
 
+    it("keeps a filling iframe at its container's height and starts its app", () => {
+      const { app, iframe, init } = mount({ fill: "" });
+      notify(iframe, "resize");
+      expect(iframe.getAttribute("style")).toBeNull();
+      expect(init.mock.calls).toEqual([
+        [{ action: "live-init", locale: "en" }, "*", [app.channel.port2]],
+      ]);
+    });
+
     it("keeps the confirmed channel and pending donation through repeated startup signals", async () => {
       let finishUpload;
       const upload = new Promise((resolve) => {

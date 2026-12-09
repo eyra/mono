@@ -55,7 +55,7 @@ defmodule Next.Systems.Onyx.ConceptTab do
   @impl true
   def render(assigns) do
     ~H"""
-     <Area.content>
+     <Area.page>
         <Margin.y id={:page_top} />
 
         <Text.title2 margin="">
@@ -69,7 +69,7 @@ defmodule Next.Systems.Onyx.ConceptTab do
         <% end %>
       </Grid.dynamic>
       <.spacing value="L" />
-    </Area.content>
+    </Area.page>
     """
   end
 end

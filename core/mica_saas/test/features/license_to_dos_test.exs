@@ -61,7 +61,6 @@ defmodule MicaSaasWeb.Features.LicenseToDosTest do
     |> assert_connected(licenses_button)
     |> click(Query.css(licenses_button))
     |> click(Query.css("[data-testid='license-publish-checkbox']"))
-    |> click(Query.css("[data-testid='license-publish-select']"))
     |> click(Query.css("[data-testid='license-publish-period-days_30']"))
     |> click(Query.css("[data-testid='licenses-save']"))
 

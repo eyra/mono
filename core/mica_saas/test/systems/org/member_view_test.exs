@@ -59,7 +59,7 @@ defmodule MicaSaas.Systems.Org.MemberViewTest do
       researcher =
         Factories.insert!(:creator, %{
           email: "ada@gmail.test",
-          displayname: "Ada",
+          displayname: "Ada Byron",
           profile: %Account.UserProfileModel{
             fullname: "Ada Lovelace",
             photo_url: "https://photos.test/ada.png"
@@ -84,7 +84,10 @@ defmodule MicaSaas.Systems.Org.MemberViewTest do
 
       refute Org.Public.member?(org, researcher)
       refute html =~ researcher.email
-      refute html =~ "Ada"
+      # A name with a space: the page carries base64 session tokens, which never contain
+      # one, so a match is the name itself and not a chance run of letters in a token.
+      refute html =~ "Ada Byron"
+      refute html =~ "Ada Lovelace"
       refute html =~ "https://photos.test/ada.png"
     end
 
@@ -170,7 +173,14 @@ defmodule MicaSaas.Systems.Org.MemberViewTest do
 
       send(view.pid, {:add_user, %{user: researcher}})
 
-      assert render(view) =~ "Added by #{Account.User.label(owner)}"
+      # The page escapes the name, so a name with an apostrophe reads &#39; in the HTML.
+      label =
+        owner
+        |> Account.User.label()
+        |> Phoenix.HTML.html_escape()
+        |> Phoenix.HTML.safe_to_string()
+
+      assert render(view) =~ "Added by #{label}"
 
       assert [%{user: %{id: user_id}, added_by: %{id: added_by_id}}] =
                Org.Public.list_memberships(org)
@@ -184,7 +194,7 @@ defmodule MicaSaas.Systems.Org.MemberViewTest do
       researcher =
         Factories.insert!(:creator, %{
           email: "ada@gmail.test",
-          displayname: "Ada",
+          displayname: "Ada Byron",
           profile: %Account.UserProfileModel{
             fullname: "Ada Lovelace",
             photo_url: "https://photos.test/ada.png"
@@ -203,7 +213,10 @@ defmodule MicaSaas.Systems.Org.MemberViewTest do
 
       assert has_element?(view, "[phx-click='add'][phx-value-item='#{researcher.id}']")
       assert html =~ researcher.email
-      refute html =~ "Ada"
+      # A name with a space: the page carries base64 session tokens, which never contain
+      # one, so a match is the name itself and not a chance run of letters in a token.
+      refute html =~ "Ada Byron"
+      refute html =~ "Ada Lovelace"
       refute html =~ "https://photos.test/ada.png"
 
       view

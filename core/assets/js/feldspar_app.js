@@ -20,6 +20,8 @@ export const FeldsparApp = {
     this.recoveryScope = this.recoveryRoot?.dataset.recoveryScope;
     this.attemptId = this.el.dataset.attemptId;
     const iframe = this.getIframe();
+    // A filling iframe takes its container's height, not the app's
+    const fill = this.el.hasAttribute("data-fill");
 
     iframe.setAttribute("src", this.el.dataset.src);
 
@@ -27,7 +29,7 @@ export const FeldsparApp = {
     this.messageListener = function (event) {
       if (event.source !== iframe.contentWindow || !event.data) return;
       const { action } = event.data;
-      if (action === "resize") {
+      if (action === "resize" && !fill) {
         iframe.setAttribute("style", `height:${event.data.height}px`);
       }
       // Apps send app-loaded (since 2025-04-24) or, older ones, resize only once

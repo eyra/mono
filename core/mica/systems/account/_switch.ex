@@ -58,6 +58,10 @@ defmodule Systems.Account.Switch do
     :ok
   end
 
+  # For a SaaS to act on (such as giving a profile); Mica itself does nothing with it.
+  @impl true
+  def intercept({:user, :provider_signed_in}, _message), do: :ok
+
   # An OPP bank-account/merchant webhook reports a KYC change. Re-render the
   # participant's "Uitbetalingen" tab so the status badge flips without a reload.
   @impl true

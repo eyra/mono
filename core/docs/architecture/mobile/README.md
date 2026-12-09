@@ -48,8 +48,10 @@ Record the selected approach and only the resulting commitments as ADRs after th
 - [0001. Do not invest in LiveView Native](decisions/0001-do-not-invest-in-liveview-native.md)
 - [0002. Adopt mobile delivery capability tiers](decisions/0002-adopt-mobile-delivery-capability-tiers.md)
 - [0003. Require agent-driven physical-device debugging](decisions/0003-require-agent-driven-physical-device-debugging.md)
+- [0004. Integrate panels and survey hosts through one Next-defined contract](decisions/0004-integrate-panels-and-survey-hosts-through-one-contract.md)
 
 ## Related documentation
 
 - [Authentication session design](designs/authentication-session.md)
+- [Integration contract for panels and survey hosts](../panels/contract.md)
 - [Centerdata integration](centerdata/design-briefing.md)

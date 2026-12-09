@@ -77,7 +77,7 @@ defmodule Next.Systems.Announcement.AdminView do
   def render(assigns) do
     ~H"""
     <div data-testid="announcement-admin-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div class="flex flex-row items-center">
           <Text.title2 margin="">
@@ -95,7 +95,7 @@ defmodule Next.Systems.Announcement.AdminView do
         <% else %>
           <.announcement_list head_cells={@vm.head_cells} items={@vm.items} />
         <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end
