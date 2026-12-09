@@ -6,6 +6,7 @@ defmodule Systems.Desktop.FullListPageBuilder do
       %{
         id: section.id(),
         title: section.title(),
+        count: section.count(content),
         active_menu_item: :desktop,
         section: section,
         content: content
