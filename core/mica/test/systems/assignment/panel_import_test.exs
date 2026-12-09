@@ -475,13 +475,20 @@ defmodule Systems.Assignment.PanelImportTest do
       assert ["a.1"] = export_ids(ctx.assignment)
     end
 
-    test "stays the sub after an import deactivated the member", ctx do
+    test "stays the sub after an import deactivated the member and another reactivated them",
+         ctx do
       import!(ctx.assignment, ctx.panel, "sub\n111\n")
       import!(ctx.assignment, ctx.panel, "sub\n222\n")
       user = user_by_sub("111")
 
       assert %Crew.MemberModel{expired: true} = member(ctx.assignment, "111")
       assert {:ok, "111"} = Assignment.Public.participant_identifier(ctx.assignment, user)
+
+      import!(ctx.assignment, ctx.panel, "sub,label\n111,back\n")
+
+      assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "111")
+      assert {:ok, "111"} = Assignment.Public.participant_identifier(ctx.assignment, user)
+      assert "111" in export_ids(ctx.assignment)
     end
 
     test "is the crew member id for a panel member who joined another way", ctx do
@@ -491,6 +498,25 @@ defmodule Systems.Assignment.PanelImportTest do
 
       assert {:ok, ^public_id} = Assignment.Public.participant_identifier(ctx.assignment, user)
       assert [to_string(public_id)] == export_ids(ctx.assignment)
+    end
+
+    # Their data already holds the crew member id: it must not change midway
+    test "stays the crew member id when a later import lists or deactivates them", ctx do
+      {:ok, %{user: user}} = Account.Auth.enroll_member(:centerdata, "999")
+      Assignment.Public.add_participant!(ctx.assignment, user)
+      {:ok, public_id} = Assignment.Public.participant_id(ctx.assignment, user)
+
+      import!(ctx.assignment, ctx.panel, "sub,label\n999,batch A\n")
+
+      assert label(ctx.assignment, "999") == "batch A"
+      assert {:ok, ^public_id} = Assignment.Public.participant_identifier(ctx.assignment, user)
+      assert [to_string(public_id)] == export_ids(ctx.assignment)
+
+      import!(ctx.assignment, ctx.panel, "sub\n111\n")
+      import!(ctx.assignment, ctx.panel, "sub\n999\n")
+
+      assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "999")
+      assert {:ok, ^public_id} = Assignment.Public.participant_identifier(ctx.assignment, user)
     end
 
     test "is the sub only on the assignment whose import enrolled the member", ctx do

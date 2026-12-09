@@ -633,7 +633,7 @@ defmodule Systems.Assignment.Public do
   @doc """
   The id a crew member is known by in the assignment's data, as in the participant
   export: their identifier at the assignment's affiliate; without an affiliate, their
-  `sub` at the panel when its import enrolled them (`Assignment.PanelImport.member_subs/1`);
+  `sub` at the panel when its import enrolled them (`Assignment.PanelImport.member_sub/2`);
   else their crew member id. Returns `:error` when the user is not a member of the crew.
   """
   def participant_identifier(%Assignment.Model{} = assignment, user) do
