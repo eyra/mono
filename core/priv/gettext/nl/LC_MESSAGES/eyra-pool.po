@@ -136,7 +136,7 @@ msgstr "Geen studies gevonden."
 
 #, elixir-autogen, elixir-format
 msgid "researchers.empty.message"
-msgstr "Nog geen onderzoekers. Onderzoekers op deze lijst kunnen studies maken in deze pool. Voeg ze toe met hun e-mailadres."
+msgstr "Onderzoekers op deze lijst kunnen studies maken in deze pool. Voeg ze toe met hun e-mailadres."
 
 #, elixir-autogen, elixir-format
 msgid "researchers.invited.by.info"

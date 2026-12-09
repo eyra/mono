@@ -33,6 +33,7 @@ defmodule Systems.Account.PeopleEditorComponent do
     default the address is matched against `users`.
   - `confirm_remove_text` - when given, every removal asks to confirm with
     this text; by default only removing yourself asks
+  - `empty_text` - a text shown below the title while the list is empty
 
   ## Events sent to parent
   - `{:add_user, %{user: user}}` - when a user is added; the parent saves it
@@ -72,6 +73,7 @@ defmodule Systems.Account.PeopleEditorComponent do
       |> assign_new(:users, fn -> [] end)
       |> assign_new(:find_user, fn -> nil end)
       |> assign_new(:confirm_remove_text, fn -> nil end)
+      |> assign_new(:empty_text, fn -> nil end)
       |> assign_new(:query_string, fn -> "" end)
       |> assign_new(:confirm_removal_user_ids, fn -> MapSet.new() end)
       |> assign_new(:match, fn -> nil end)
@@ -282,6 +284,10 @@ defmodule Systems.Account.PeopleEditorComponent do
       <Text.title2><%= @title %> <span class="text-primary"><%= @total_count || Enum.count(@people) %></span></Text.title2>
 
       <div class="flex flex-col gap-8">
+        <%= if @people_items == [] and @empty_text do %>
+          <Text.body_large testid="people-editor-empty"><%= @empty_text %></Text.body_large>
+        <% end %>
+
         <%= if @people_items != [] do %>
           <div class="py-3 px-6 border-2 border-grey4 rounded overflow-y-scroll max-h-[40vh]">
             <table class="w-full">

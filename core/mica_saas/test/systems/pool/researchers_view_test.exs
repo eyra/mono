@@ -169,21 +169,38 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
   end
 
   describe "the empty list" do
-    test "explains that researchers on it can create studies in the pool", %{
+    test "shows the heading, then the explanation, then the search", %{
       conn: conn,
       context: context,
       researcher: researcher
     } do
       view = open_tab(conn, context)
 
-      assert has_element?(view, "[data-testid='pool-researchers-empty']")
-      assert render(view) =~ "Researchers on this list can create studies in this pool."
+      assert has_element?(
+               view,
+               "[data-testid='people-editor-empty']",
+               "Researchers on this list can create studies in this pool. Add them by their email address."
+             )
+
+      html = render(view)
+      refute html =~ "No researchers yet"
+
+      assert_in_order(html, [
+        "Researchers",
+        "Researchers on this list can create studies",
+        "Who do you want to add?"
+      ])
 
       search(view, researcher.email)
       click(view, add_button(researcher))
 
-      refute has_element?(view, "[data-testid='pool-researchers-empty']")
+      refute has_element?(view, "[data-testid='people-editor-empty']")
     end
+  end
+
+  defp assert_in_order(html, texts) do
+    positions = Enum.map(texts, fn text -> html |> :binary.match(text) |> elem(0) end)
+    assert positions == Enum.sort(positions)
   end
 
   describe "removing" do
@@ -232,7 +249,7 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
       click(view, remove_button(researcher))
 
       refute Pool.Public.researcher?(pool, researcher)
-      assert has_element?(view, "[data-testid='pool-researchers-empty']")
+      assert has_element?(view, "[data-testid='people-editor-empty']")
     end
 
     test "a manager removing themselves gets the same confirmation", %{
@@ -398,7 +415,7 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
       click(view, remove_button(researcher))
 
       refute render(other_view) =~ researcher.email
-      assert has_element?(other_view, "[data-testid='pool-researchers-empty']")
+      assert has_element?(other_view, "[data-testid='people-editor-empty']")
     end
   end
 end
