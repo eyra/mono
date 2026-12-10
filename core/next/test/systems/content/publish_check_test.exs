@@ -3,7 +3,7 @@ defmodule Next.Systems.Content.PublishCheckTest do
   Publishing a study, an advert or a leaderboard goes through
   `License.Public.check/4` for `:publish` (UC-LINK-03): with the Publish
   license on it goes online; otherwise nothing goes online and the dialog
-  lists every reason, each with who can help.
+  says why and what to ask the helpdesk for.
   """
 
   use NextWeb.ConnCase, async: false

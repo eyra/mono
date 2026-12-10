@@ -12,11 +12,35 @@ msgid ""
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "reason.license_ended"
+msgid "help.license_ended"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "reason.no_license"
+msgid "help.no_license"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.no_research_institute"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.several"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.license_ended.pay_in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.license_ended.publish"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_license.pay_in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_license.publish"
 msgstr ""
 
 #, elixir-autogen, elixir-format
