@@ -420,15 +420,24 @@ defmodule Systems.Workflow.PublicTest do
     test "returns a changeset error for a 256-character description", %{item: item} do
       changeset = Workflow.ItemModel.changeset(item, %{description: String.duplicate("a", 256)})
 
-      assert {:error, %Ecto.Changeset{errors: [description: {_, [{:count, 255} | _]}]}} =
-               Mica.Persister.save(item, changeset)
+      assert {:error, changeset} = Mica.Persister.save(item, changeset)
+      assert %{description: ["should be at most 255 character(s)"]} = errors_on(changeset)
     end
 
     test "returns a changeset error for a 256-character title", %{item: item} do
       changeset = Workflow.ItemModel.changeset(item, %{title: String.duplicate("a", 256)})
 
-      assert {:error, %Ecto.Changeset{errors: [title: {_, [{:count, 255} | _]}]}} =
-               Mica.Persister.save(item, changeset)
+      assert {:error, changeset} = Mica.Persister.save(item, changeset)
+      assert %{title: ["should be at most 255 character(s)"]} = errors_on(changeset)
+    end
+
+    test "counts characters as Postgres does, not graphemes", %{item: item} do
+      # 128 graphemes, 256 code points: varchar(255) counts the code points.
+      description = String.duplicate("e\u0301", 128)
+      changeset = Workflow.ItemModel.changeset(item, %{description: description})
+
+      assert {:error, changeset} = Mica.Persister.save(item, changeset)
+      assert %{description: ["should be at most 255 character(s)"]} = errors_on(changeset)
     end
   end
 end
