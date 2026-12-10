@@ -14,7 +14,6 @@ defmodule Next.Systems.Announcement.Routes do
 
       scope "/admin/announcement", Next.Systems.Announcement do
         pipe_through([:browser, :require_authenticated_user])
-        live("/new", ComposePage)
         live("/:id", ComposePage)
       end
     end

@@ -28,6 +28,14 @@ defmodule Systems.Account.Auth.Methods do
 
   def satellite(method), do: satellites() |> Map.fetch!(method)
 
+  @doc """
+  The provider module of a sign-in method: `Systems.Account.Auth.Centerdata` for
+  `:centerdata`, or the SaaS's own, found the same way as its satellite.
+  """
+  def provider_module(method) when is_atom(method) do
+    Utility.Module.get("Account.Auth", method |> Atom.to_string() |> Macro.camelize())
+  end
+
   defp satellite_module(method) do
     method = method |> Atom.to_string() |> Macro.camelize()
     Utility.Module.get("Account.Auth.#{method}", "UserModel")

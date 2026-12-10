@@ -292,30 +292,42 @@ defmodule Systems.License.CheckTest do
     end
   end
 
-  describe "Reason.text/1" do
-    test "tells a researcher in no research institute to ask support through the helpdesk" do
-      assert License.Reason.text(:no_research_institute) ==
-               "You're not a member of a research institute. Ask support through the helpdesk to add you."
+  describe "Reason" do
+    @reasons [
+      :no_research_institute,
+      {:no_license, :publish},
+      {:no_license, :pay_in},
+      {:license_ended, :publish},
+      {:license_ended, :pay_in}
+    ]
+
+    test "says each reason in its own words, never as a raw key" do
+      texts = Enum.map(@reasons, &License.Reason.text/1)
+
+      assert Enum.uniq(texts) == texts
+      refute Enum.any?(texts, &String.starts_with?(&1, "reason."))
     end
 
-    test "tells a researcher without the license which one to ask support for" do
-      assert License.Reason.text({:no_license, :pay_in}) ==
-               "You don't have the Pay-in license. Ask support for it through the helpdesk."
-    end
+    test "tells what to ask the helpdesk for, never as a raw key" do
+      helps = [License.Reason.help_several() | Enum.map(@reasons, &License.Reason.help/1)]
 
-    test "tells a researcher whose license ended to ask support to extend it" do
-      assert License.Reason.text({:license_ended, :pay_in}) ==
-               "Your Pay-in license has ended. Ask support through the helpdesk to extend it."
+      refute Enum.any?(helps, &String.starts_with?(&1, "help."))
     end
 
     test "tells a researcher not on a pool's list that the pool's manager can add them" do
-      assert License.Reason.text({:not_on_researcher_list, %Pool.Model{name: "Campus"}}) ==
-               "You're not on Campus's researcher list. Ask the pool's manager to add you."
+      reason = {:not_on_researcher_list, %Pool.Model{name: "Campus"}}
+
+      assert License.Reason.text(reason) == "You're not on Campus's researcher list."
+      assert License.Reason.help(reason) == "Ask the pool's manager to add you."
     end
 
-    test "tells a researcher in a pool without a pool manager to ask support" do
-      assert License.Reason.text({:no_pool_manager, %Pool.Model{name: "Campus"}}) ==
-               "Campus has no pool manager who can add you to its researcher list. Ask support through the helpdesk."
+    test "tells a researcher in a pool without a pool manager to ask the helpdesk" do
+      reason = {:no_pool_manager, %Pool.Model{name: "Campus"}}
+
+      assert License.Reason.text(reason) ==
+               "Campus has no pool manager who can add you to its researcher list."
+
+      assert License.Reason.help(reason) == "Ask for help through the helpdesk."
     end
   end
 

@@ -3,8 +3,8 @@ defmodule Next.Systems.Content.PublishCheckTest do
   Publishing a study, an advert or a leaderboard goes through
   `License.Public.check/4` (UC-LINK-03): with the Publish license on it goes
   online; an advert also needs its researcher on its pool's researcher list
-  (`:advert_online`). Otherwise nothing goes online and the dialog lists every
-  reason, each with who can help.
+  (`:advert_online`). Otherwise nothing goes online and the dialog says why
+  and who to ask.
   """
 
   use NextWeb.ConnCase, async: false
@@ -162,7 +162,8 @@ defmodule Next.Systems.Content.PublishCheckTest do
     end
   end
 
-  defp create_study(%{researcher: researcher}) do
+  defp create_study(%{researcher: researcher, admin: admin}) do
+    :ok = Pool.Public.add_researcher(Pool.Assembly.get_or_create_panl(), researcher, admin)
     {:ok, %{project: project}} = Project.Assembly.create("Project", researcher, :empty)
 
     {:ok, %{project_item: %{assignment_id: assignment_id}}} =

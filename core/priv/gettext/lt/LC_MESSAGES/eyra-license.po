@@ -12,11 +12,35 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100 != 11 ? 0 : n%10>=2 && (n%100<10||n%100>=20) ? 1 : 2);\n"
 
 #, elixir-autogen, elixir-format
-msgid "reason.license_ended"
+msgid "help.license_ended"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "reason.no_license"
+msgid "help.no_license"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.no_research_institute"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.several"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.license_ended.pay_in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.license_ended.publish"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_license.pay_in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_license.publish"
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -37,4 +61,12 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "reason.no_pool_manager"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.no_pool_manager"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.not_on_researcher_list"
 msgstr ""

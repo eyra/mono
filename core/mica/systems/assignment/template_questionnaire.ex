@@ -10,6 +10,11 @@ defmodule Systems.Assignment.TemplateQuestionnaire do
     use Mica.FeatureFlags
     alias Systems.Assignment
 
+    # The Panl pool. Who may choose the template (audience/1) and where its
+    # studies recruit (runtime_config/1) are separate declarations that both
+    # name it today.
+    @panl :panl
+
     def title(t), do: Assignment.Templates.translate(t.id)
 
     def tabs(_t) do
@@ -67,8 +72,10 @@ defmodule Systems.Assignment.TemplateQuestionnaire do
 
     def currency(_t), do: :EUR
 
+    def audience(_t), do: Systems.Audience.pool_member(@panl)
+
     def runtime_config(_t),
-      do: %Assignment.RuntimeConfig{pool: :panl}
+      do: %Assignment.RuntimeConfig{pool: @panl}
 
     def workflow_config(_t),
       do: %Workflow.Config{

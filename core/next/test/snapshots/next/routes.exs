@@ -195,8 +195,6 @@
    Systems.Desktop.FullListPage},
   {:get, "/announcement/:id", Phoenix.LiveView.Plug, Next.Systems.Announcement.Page, "live",
    Next.Systems.Announcement.Page},
-  {:get, "/admin/announcement/new", Phoenix.LiveView.Plug, Next.Systems.Announcement.ComposePage,
-   "live", Next.Systems.Announcement.ComposePage},
   {:get, "/admin/announcement/:id", Phoenix.LiveView.Plug, Next.Systems.Announcement.ComposePage,
    "live", Next.Systems.Announcement.ComposePage},
   {:get, "/graphite/leaderboard/:id/content", Phoenix.LiveView.Plug,

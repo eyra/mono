@@ -85,6 +85,40 @@ defmodule Systems.Crew.Public do
     end
   end
 
+  @doc """
+  Creates `user`'s task with `identifier` for `member`, but only while the member is still
+  active; otherwise returns nil. A participant's page reads the member before it creates
+  their tasks lazily, and a panel import may deactivate that member in between
+  (`Systems.Assignment.PanelImport`). The import holds the crew row `FOR UPDATE`, so this
+  first takes it `FOR KEY SHARE` and then reads the member again: a task is never created
+  for a member an import has just deactivated, and a task created first makes the import
+  keep the member. Both take the crew lock first, so they can't deadlock.
+  """
+  def create_member_task(
+        %Crew.Model{id: crew_id} = crew,
+        %Crew.MemberModel{id: member_id},
+        %User{} = user,
+        [_ | _] = identifier
+      ) do
+    Multi.new()
+    |> Multi.run(:member, fn repo, _changes ->
+      repo.one!(
+        from(c in Crew.Model, where: c.id == ^crew_id, lock: "FOR KEY SHARE", select: c.id)
+      )
+
+      case repo.one(from(m in Crew.MemberModel, where: m.id == ^member_id and m.expired == false)) do
+        %Crew.MemberModel{} = member -> {:ok, member}
+        nil -> {:error, :member_expired}
+      end
+    end)
+    |> Multi.run(:task, fn _repo, _changes -> create_task(crew, [user], identifier) end)
+    |> Repo.commit()
+    |> case do
+      {:ok, %{task: task}} -> task
+      {:error, _step, _reason, _changes} -> nil
+    end
+  end
+
   def list_tasks(crew, order_by \\ {:desc, :id}) do
     from(task in Crew.TaskModel,
       where: task.crew_id == ^crew.id,

@@ -1,31 +1,54 @@
 defmodule Mica.GiveCreatorsATransitionPublishLicenseTest do
-  # Every creator who could publish before licenses keeps Publish for 90 days. The
-  # users are written with the migration rolled back, `verified_at` set in SQL as
-  # the schema no longer has it, then migrated, inside the test's transaction.
+  # Every creator who could publish before licenses keeps Publish for 90 days, also
+  # when a database upgrades from before licenses straight past the drop of
+  # `verified_at`. The users are written with both migrations rolled back,
+  # `verified_at` set in SQL as the schema no longer has it, then migrated in order,
+  # inside the test's transaction.
   use Mica.DataCase, async: false
 
   alias Mica.Repo
   alias Systems.License
 
-  @migration Mica.Repo.Migrations.GiveCreatorsATransitionPublishLicense
-  @migration_file Path.wildcard(
-                    "priv/repo/migrations/*_give_creators_a_transition_publish_license.exs"
-                  )
-                  |> List.first()
-  @version @migration_file |> Path.basename() |> String.split("_") |> hd() |> String.to_integer()
+  # Run in the order of their versions, as on a real upgrade: the drop must come
+  # after the transition, which reads the column.
+  @migrations [
+    {Mica.Repo.Migrations.GiveCreatorsATransitionPublishLicense,
+     "give_creators_a_transition_publish_license"},
+    {Mica.Repo.Migrations.DropUsersVerifiedAt, "drop_users_verified_at"}
+  ]
 
   setup_all do
-    unless Code.ensure_loaded?(@migration), do: Code.compile_file(@migration_file)
+    for {module, name} <- @migrations, not Code.ensure_loaded?(module) do
+      Code.compile_file(file(name))
+    end
+
     :ok
   end
 
   setup do
-    :ok = Ecto.Migrator.down(Repo, @version, @migration, log: false, migration_lock: false)
+    for {module, version} <- migrations() |> Enum.reverse() do
+      :ok = Ecto.Migrator.down(Repo, version, module, log: false, migration_lock: false)
+    end
+
     :ok
   end
 
-  defp migrate,
-    do: :ok = Ecto.Migrator.up(Repo, @version, @migration, log: false, migration_lock: false)
+  defp migrate do
+    for {module, version} <- migrations() do
+      :ok = Ecto.Migrator.up(Repo, version, module, log: false, migration_lock: false)
+    end
+  end
+
+  defp migrations do
+    @migrations
+    |> Enum.map(fn {module, name} -> {module, version(name)} end)
+    |> Enum.sort_by(fn {_, version} -> version end)
+  end
+
+  defp file(name), do: "priv/repo/migrations/*_#{name}.exs" |> Path.wildcard() |> List.first()
+
+  defp version(name),
+    do: file(name) |> Path.basename() |> String.split("_") |> hd() |> String.to_integer()
 
   defp user!(attrs, verified?) do
     user = Factories.insert!(:member, attrs)
@@ -78,15 +101,5 @@ defmodule Mica.GiveCreatorsATransitionPublishLicenseTest do
     migrate()
 
     refute License.Public.active?(creator, :pay_in)
-  end
-
-  test "marks users.verified_at as deprecated" do
-    migrate()
-
-    %{rows: [[comment]]} =
-      Repo.query!("SELECT col_description('users'::regclass, attnum) FROM pg_attribute
-                   WHERE attrelid = 'users'::regclass AND attname = 'verified_at'")
-
-    assert comment =~ "DEPRECATED"
   end
 end

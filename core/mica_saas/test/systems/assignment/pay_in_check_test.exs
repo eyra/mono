@@ -17,8 +17,8 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
   alias Systems.Fund
   alias Systems.License
   alias Systems.Org
-  alias Systems.Pool
   alias Systems.Payment.ProviderMock
+  alias Systems.Pool
   alias Systems.Project
 
   setup :set_mox_global
@@ -45,6 +45,7 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
     {:ok, institute} = Org.Public.mark_research_institute(institute, true, admin)
 
     researcher = Factories.insert!(:creator, %{merchant_uid: "m_pay_in_check"})
+    :ok = Pool.Public.add_researcher(Pool.Assembly.get_or_create_panl(), researcher, admin)
 
     {:ok, %{project: project}} = Project.Assembly.create("Project", researcher, :empty)
 
@@ -231,15 +232,17 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
          %{conn: conn, researcher: researcher, project: project, assignment_id: assignment_id} do
       co_owner = Factories.insert!(:creator)
       Project.Public.add_owner!(project, co_owner)
+      pool = Pool.Assembly.get_or_create_panl()
 
-      assert {:ok, _} = License.Public.check(researcher, :pay_in, %{pool: nil})
+      assert {:ok, _} = License.Public.check(researcher, :pay_in, %{pool: pool})
 
       view = open_participants(conn, co_owner, assignment_id)
       view |> element(@add_button) |> render_click()
 
       assert reasons(view) == [
                License.Reason.text(:no_research_institute),
-               License.Reason.text({:no_license, :pay_in})
+               License.Reason.text({:no_license, :pay_in}),
+               License.Reason.text({:not_on_researcher_list, pool})
              ]
 
       refute has_element?(view, @confirm_form)
@@ -254,7 +257,8 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
     end
 
     test "is refused for a researcher not on the pool's researcher list",
-         %{conn: conn, researcher: researcher, assignment_id: assignment_id, pool: pool} do
+         %{conn: conn, researcher: researcher, assignment_id: assignment_id, pool: pool} = context do
+      :ok = Pool.Public.remove_researcher(pool, researcher, context.admin)
       view = open_participants(conn, researcher, assignment_id)
 
       view |> element(@add_button) |> render_click()
@@ -266,7 +270,6 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
 
     test "refuses the confirm once the researcher is removed from the list while the form is open",
          %{conn: conn, researcher: researcher, assignment_id: assignment_id, pool: pool} = context do
-      :ok = Pool.Public.add_researcher(pool, researcher, context.admin)
       view = open_participants(conn, researcher, assignment_id)
       view |> element(@add_button) |> render_click()
       refute has_element?(view, @dialog)

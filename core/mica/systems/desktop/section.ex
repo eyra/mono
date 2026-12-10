@@ -41,7 +41,8 @@ defmodule Systems.Desktop.Section do
   A preview can expose a full-list link with `c:full_list/1`. To reuse the
   generic full-list page, route `Systems.Desktop.FullListPage` with this
   section's id as its LiveView action and implement `c:full_view_model/2`.
-  The same `c:render/1` renders that content, including its empty state.
+  The same `c:render/1` renders that content, including its empty state, and
+  `c:count/1` of that content gives the number behind the page's title.
   Returning nil makes the full page unavailable. Updates can target the
   generic page with the current user, just like Desktop updates.
 
@@ -72,7 +73,9 @@ defmodule Systems.Desktop.Section do
 
   @doc """
   The number shown behind the section's title, like the one behind Recent
-  items. `nil`, the default, shows no number.
+  items. `vm` is the result of `c:view_model/2` on Desktop and of
+  `c:full_view_model/2` on the full-list page. `nil`, the default, shows no
+  number.
   """
   @callback count(vm :: map()) :: non_neg_integer() | nil
 

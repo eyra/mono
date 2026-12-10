@@ -61,27 +61,16 @@ defmodule Next.Systems.Announcement.PublicTest do
                Announcement.Public.get_announcement!(id)
     end
 
-    test "a body with only markup the editor doesn't make is empty", %{author: author} do
+    test "a body with only markup the editor doesn't make is stored empty", %{author: author} do
       body = ~s'<div><iframe>Hidden text</iframe></div>'
 
-      assert {:error, changeset} =
+      assert {:ok, %{body: ""}} =
                Announcement.Public.create_announcement(author, %{@attrs | body: body})
-
-      assert %{body: ["can't be blank"]} = errors_on(changeset)
     end
 
-    test "requires kind, title, summary and body", %{author: author} do
-      assert {:error, changeset} = Announcement.Public.create_announcement(author, %{})
-
-      assert %{
-               kind: ["can't be blank"],
-               title: ["can't be blank"],
-               summary: ["can't be blank"],
-               body: ["can't be blank"]
-             } = errors_on(changeset)
-    end
-
-    test "rejects a body without visible text", %{author: author} do
+    test "a body without visible text is stored empty, so Publish asks for text", %{
+      author: author
+    } do
       for body <- [
             "<div></div>",
             "<div><br></div>",
@@ -89,21 +78,24 @@ defmodule Next.Systems.Announcement.PublicTest do
             "<ul><li></li></ul>",
             "<div><script>alert(1)</script><style>p {}</style></div>"
           ] do
-        assert {:error, changeset} =
+        assert {:ok, announcement} =
                  Announcement.Public.create_announcement(author, %{@attrs | body: body})
 
-        assert %{body: ["can't be blank"]} = errors_on(changeset), body
+        assert %{body: ""} = announcement, body
       end
     end
 
-    test "rejects a body with only a pasted image", %{author: author} do
+    test "a draft with a missing title or summary stores them empty", %{author: author} do
+      assert {:ok, %{title: "", summary: ""}} =
+               Announcement.Public.create_announcement(author, %{title: nil, summary: nil})
+    end
+
+    test "a body with only a pasted image is stored empty", %{author: author} do
       body =
         ~S|<div><figure data-trix-content-type="image" class="attachment"><img src="https://example.org/s.png"><figcaption class="attachment__caption"></figcaption></figure></div>|
 
-      assert {:error, changeset} =
+      assert {:ok, %{body: ""}} =
                Announcement.Public.create_announcement(author, %{@attrs | body: body})
-
-      assert %{body: ["can't be blank"]} = errors_on(changeset)
     end
 
     test "rejects a title longer than 255 characters", %{author: author} do
