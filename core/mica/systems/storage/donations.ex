@@ -30,9 +30,10 @@ defmodule Systems.Storage.Donations do
   @field ~r/\A([a-z]+)=([^=]*)\z/
   @field_start ~r/_(?=[a-z]+=)/
   @participant_marker ~r/(?:\A|_)participant=/
-  # The ids Next gives participants (public ids, affiliate ids and "preview"),
-  # up to the next field or the end.
-  @participant ~r/(?:\A|_)participant=([A-Za-z0-9_-]+?)(?=_[a-z]+=|\z)/
+  # The ids Next gives participants (public ids, affiliate ids, panel subs and "preview"),
+  # up to the next field or the end. A sub may be `.` or `..`, which is no folder to put
+  # files in (`Storage.Controller`), so those are refused.
+  @participant ~r/(?:\A|_)participant=(?!\.{1,2}(?:_[a-z]+=|\z))([A-Za-z0-9._-]+?)(?=_[a-z]+=|\z)/
 
   def participant(path) when is_binary(path) do
     name = path |> String.replace_suffix(".json", "") |> before_last_key()
