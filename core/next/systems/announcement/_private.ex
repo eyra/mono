@@ -15,15 +15,15 @@ defmodule Next.Systems.Announcement.Private do
   @doc "The full address of the announcement page, for use outside Next such as in email."
   def page_url(announcement_id), do: NextWeb.Endpoint.url() <> page_path(announcement_id)
 
-  @doc """
-  The path of the page to compose a new announcement (`:new`) or to open one, a
-  plain path like `page_path/1`.
-  """
-  def compose_path(:new), do: "/admin/announcement/new"
+  @doc "The path of the page of an announcement for admins, a plain path like `page_path/1`."
   def compose_path(announcement_id), do: "/admin/announcement/#{announcement_id}"
 
-  @doc "The path of the page to compose a new announcement as a copy of another (`compose_path/1`)."
-  def copy_path(announcement_id), do: "/admin/announcement/new?copy=#{announcement_id}"
+  @doc "The date and time of `datetime` in `timezone` and the current locale, such as \"9 Dec, 21:30\"."
+  def short_datetime(%DateTime{} = datetime, timezone) do
+    datetime
+    |> Timestamp.convert(timezone)
+    |> Timex.lformat!("{D} {Mshort}, {h24}:{m}", Gettext.get_locale(MicaWeb.Gettext))
+  end
 
   @doc "The publication date in `timezone` and the current locale, such as \"28 October 2026\"."
   def published_date(%DateTime{} = published_at, timezone) do

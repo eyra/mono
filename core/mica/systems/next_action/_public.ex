@@ -215,6 +215,25 @@ defmodule Systems.NextAction.Public do
   end
 
   @doc """
+  Gives every user's next action of type `action` with `:key` the
+  `:priority`, so lists order it anew. Returns how many changed.
+  """
+  def update_priority(action, opts) when is_atom(action) do
+    action_string = to_string(action)
+    priority = Keyword.fetch!(opts, :priority)
+    now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+
+    {count, _} =
+      from(na in NextAction.Model,
+        where: na.action == ^action_string and na.priority != ^priority
+      )
+      |> where_key_is(Keyword.get(opts, :key))
+      |> Repo.update_all(set: [priority: priority, updated_at: now])
+
+    count
+  end
+
+  @doc """
   Clears the next action of type `action` for every user who has it, as
   `clear_next_action/3` does for one user. Takes the same options.
   """

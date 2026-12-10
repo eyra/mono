@@ -87,12 +87,9 @@ defmodule Next.Systems.Announcement.AdminViewBuilderTest do
     assert %{allowed?: false, items: []} = view_model(admin)
   end
 
-  test "links New announcement to its own page", %{admin: admin} do
-    assert %{
-             new_button: %{
-               action: %{type: :redirect, to: "/admin/announcement/new"},
-               face: %{type: :plain, label: "New announcement", icon: :forward}
-             }
-           } = view_model(admin)
+  test "names a draft without a title Untitled", %{admin: admin} do
+    {:ok, _draft} = Announcement.Public.create_announcement(admin)
+
+    assert %{items: [%{title: "Untitled"}]} = view_model(admin)
   end
 end
