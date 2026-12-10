@@ -88,8 +88,8 @@ defmodule Systems.Workflow.ItemForm do
             target={@myself}
           />
         <% end %>
-        <.text_input form={form} field={:title} label_text={dgettext("eyra-workflow", "item.title.label")} />
-        <.text_input form={form} field={:description} label_text={dgettext("eyra-workflow", "item.description.label")} />
+        <.text_input form={form} field={:title} maxlength="255" label_text={dgettext("eyra-workflow", "item.title.label")} />
+        <.text_input form={form} field={:description} maxlength="255" label_text={dgettext("eyra-workflow", "item.description.label")} />
       </.form>
     </div>
     """
