@@ -12,7 +12,9 @@ defmodule Systems.Org.Public do
 
   alias Systems.{
     Admin,
-    Content
+    Content,
+    NextAction,
+    Org
   }
 
   def get_node([_ | _] = identifier, preload \\ []) do
@@ -200,7 +202,8 @@ defmodule Systems.Org.Public do
   end
 
   @doc """
-  Archives an organisation node.
+  Archives an organisation node and clears its AddDomainMembers NextAction
+  for everyone who has it: an archived organisation takes no new members.
   """
   def archive(%Node{} = node) do
     result =
@@ -210,6 +213,11 @@ defmodule Systems.Org.Public do
 
     case result do
       {:ok, archived_node} ->
+        NextAction.Public.clear_next_action_for_all(
+          Org.NextActions.AddDomainMembers,
+          key: "org:#{archived_node.id}"
+        )
+
         Frameworks.Signal.Public.dispatch!({:org_node, :archived}, %{
           org_node: archived_node,
           from_pid: self()
@@ -223,7 +231,9 @@ defmodule Systems.Org.Public do
   end
 
   @doc """
-  Restores an archived organisation node.
+  Restores an archived organisation node and syncs the AddDomainMembers
+  NextAction of its owners. System admins get theirs on their next admin visit
+  (`sync_all_domain_match_next_actions/1`).
   """
   def restore(%Node{} = node) do
     result =
@@ -233,6 +243,9 @@ defmodule Systems.Org.Public do
 
     case result do
       {:ok, restored_node} ->
+        full_node = get_node!(restored_node.id, Node.preload_graph(:full))
+        Enum.each(list_owners(full_node), &sync_domain_match_next_action(full_node, &1))
+
         Frameworks.Signal.Public.dispatch!({:org_node, :restored}, %{
           org_node: restored_node,
           from_pid: self()
@@ -536,16 +549,14 @@ defmodule Systems.Org.Public do
 
   # NextAction sync for domain-matched users
 
-  alias Systems.NextAction
-  alias Systems.Org
-
   defp format_domains(nil), do: ""
   defp format_domains([]), do: ""
   defp format_domains(domains), do: Enum.join(domains, ", ")
 
   @doc """
   Syncs the NextAction for domain-matched users.
-  Creates the action if domain-matched users exist, clears it otherwise.
+  Creates the action if domain-matched users exist and the organisation isn't
+  archived, clears it otherwise.
   """
   def sync_domain_match_next_action(
         %Node{id: org_id, domains: domains, short_name_bundle: short_name_bundle} = node,
@@ -554,10 +565,8 @@ defmodule Systems.Org.Public do
       ) do
     members = list_members(node)
     owners = list_owners(node)
-    domain_matched = find_domain_matched_users(domains, members ++ owners)
-    count = length(domain_matched)
 
-    if count > 0 do
+    if not archived_now?(org_id) and find_domain_matched_users(domains, members ++ owners) != [] do
       org_name = Content.TextBundleModel.text(short_name_bundle, locale)
       domains_text = format_domains(domains)
 
@@ -574,6 +583,14 @@ defmodule Systems.Org.Public do
         key: "org:#{org_id}"
       )
     end
+  end
+
+  # The caller's node can be older than the organisation's archiving, such as
+  # the one an open Members tab loaded, so the database decides.
+  defp archived_now?(org_id) do
+    from(node in Node, where: node.id == ^org_id)
+    |> only_archived()
+    |> Repo.exists?()
   end
 
   @doc """
