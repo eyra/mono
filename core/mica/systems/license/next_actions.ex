@@ -17,13 +17,6 @@ defmodule Systems.License.NextActions do
   def license(%{"license" => "publish"}), do: :publish
   def license(%{"license" => "pay_in"}), do: :pay_in
 
-  @doc """
-  The name of `license` in a To-do: "license to publish" or "license to pay
-  in", as the refusal dialog (`License.Reason`) names it.
-  """
-  def name(:publish), do: dgettext("eyra-nextaction", "license.publish")
-  def name(:pay_in), do: dgettext("eyra-nextaction", "license.pay_in")
-
   @doc "An end date in a To-do's params, written as `License.Public.format_date/1` does."
   def format_date(iso_date), do: iso_date |> Date.from_iso8601!() |> License.Public.format_date()
 end

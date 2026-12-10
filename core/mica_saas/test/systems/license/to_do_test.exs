@@ -260,20 +260,37 @@ defmodule MicaSaas.Systems.License.ToDoTest do
                })
     end
 
-    test "in Dutch, the license by the name the refusal dialog gives it" do
-      Gettext.with_locale(MicaWeb.Gettext, "nl", fn ->
-        assert %{title: "Je hebt de licentie om te publiceren tot 24 Feb 2027"} =
-                 Given.to_view_model(1, %{"license" => "publish", "valid_until" => "2027-02-24"})
+    # Every To-do names the license as the refusal dialog does (`License.Reason`):
+    # "license to publish" / "license to pay in". Dates stay in English for now.
+    test "each license by the name the refusal dialog gives it, in English and Dutch" do
+      date = "2026-12-10"
 
-        assert %{title: "Je licentie om een pay-in te doen staat uit"} =
-                 SwitchedOff.to_view_model(1, %{"license" => "pay_in"})
+      for {to_do, license, en, nl} <- [
+            {Given, "publish", "You have the license to publish until 10 Dec 2026",
+             "Je hebt de licentie om te publiceren tot 10 Dec 2026"},
+            {Given, "pay_in", "You have the license to pay in until 10 Dec 2026",
+             "Je hebt de licentie om een pay-in te doen tot 10 Dec 2026"},
+            {Reminder, "publish", "Your license to publish ends on 10 Dec 2026",
+             "Je licentie om te publiceren loopt af op 10 Dec 2026"},
+            {Reminder, "pay_in", "Your license to pay in ends on 10 Dec 2026",
+             "Je licentie om een pay-in te doen loopt af op 10 Dec 2026"},
+            {SwitchedOff, "publish", "Your license to publish is switched off",
+             "Je licentie om te publiceren staat uit"},
+            {SwitchedOff, "pay_in", "Your license to pay in is switched off",
+             "Je licentie om een pay-in te doen staat uit"},
+            {Ended, "publish", "Your license to publish has ended",
+             "Je licentie om te publiceren is afgelopen"},
+            {Ended, "pay_in", "Your license to pay in has ended",
+             "Je licentie om een pay-in te doen is afgelopen"}
+          ],
+          {locale, title} <- [{"en", en}, {"nl", nl}] do
+        params = %{"license" => license, "valid_until" => date}
 
-        assert %{title: "Je licentie om een pay-in te doen loopt af op 10 Dec 2026"} =
-                 Reminder.to_view_model(1, %{"license" => "pay_in", "valid_until" => "2026-12-10"})
-
-        assert %{title: "Je licentie om te publiceren is afgelopen"} =
-                 Ended.to_view_model(1, %{"license" => "publish", "valid_until" => "2026-11-25"})
-      end)
+        assert %{title: ^title} =
+                 Gettext.with_locale(MicaWeb.Gettext, locale, fn ->
+                   to_do.to_view_model(1, params)
+                 end)
+      end
     end
 
     test "each of them is a notification on the Actions channel" do

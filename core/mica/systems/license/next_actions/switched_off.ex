@@ -16,15 +16,15 @@ defmodule Systems.License.NextActions.SwitchedOff do
     license = NextActions.license(params)
 
     %{
-      title:
-        dgettext("eyra-nextaction", "license.switched_off.title",
-          license: NextActions.name(license)
-        ),
+      title: title(license),
       description: description(license),
       cta_label: dgettext("eyra-nextaction", "license.helpdesk.cta"),
       cta_action: Notify.Public.open_action(params, ~m"/support/helpdesk")
     }
   end
+
+  defp title(:publish), do: dgettext("eyra-nextaction", "license.switched_off.publish.title")
+  defp title(:pay_in), do: dgettext("eyra-nextaction", "license.switched_off.pay_in.title")
 
   defp description(:publish),
     do: dgettext("eyra-nextaction", "license.switched_off.publish.description")

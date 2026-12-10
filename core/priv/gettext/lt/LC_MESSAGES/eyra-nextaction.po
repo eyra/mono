@@ -128,27 +128,11 @@ msgid "license.given.publish.description"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "license.given.title"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "license.helpdesk.cta"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "license.pay_in"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "license.publish"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "license.reminder.description"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "license.reminder.title"
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -160,19 +144,11 @@ msgid "license.switched_off.publish.description"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "license.switched_off.title"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "license.ended.pay_in.description"
 msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "license.ended.publish.description"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "license.ended.title"
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -185,4 +161,36 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "pool.create_studies.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "license.ended.pay_in.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "license.ended.publish.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "license.given.pay_in.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "license.given.publish.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "license.reminder.pay_in.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "license.reminder.publish.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "license.switched_off.pay_in.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format, fuzzy
+msgid "license.switched_off.publish.title"
 msgstr ""
