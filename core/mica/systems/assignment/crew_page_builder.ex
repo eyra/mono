@@ -4,7 +4,6 @@ defmodule Systems.Assignment.CrewPageBuilder do
   alias Frameworks.Concept.LiveContext
   alias Systems.Account
   alias Systems.Assignment
-  alias Systems.Consent
   alias Systems.Crew
 
   def view_model(%{crew: crew, id: assignment_id} = assignment, %{current_user: user} = assigns) do
@@ -17,8 +16,8 @@ defmodule Systems.Assignment.CrewPageBuilder do
     # Get or generate session_id (persisted across view model updates)
     session_id = Map.get(assigns, :session_id) || generate_session_id()
 
-    # Get panel_info from session (Observatory puts session in assigns)
-    panel_info = get_in(assigns, [:session, "panel_info"])
+    # The panel info of this assignment, from the session (Observatory puts it in assigns)
+    panel_info = Assignment.PanelInfo.get(Map.get(assigns, :session), assignment_id)
 
     # Create context that will be passed to all child views
     # Include language so child views can apply it in their processes
@@ -28,6 +27,7 @@ defmodule Systems.Assignment.CrewPageBuilder do
         user_id: user.id,
         current_user_id: user.id,
         timezone: Map.get(assigns, :timezone),
+        platform: Map.get(assigns, :platform),
         panel_info: panel_info,
         user_state: user_state,
         user_state_namespace: [:assignment, assignment_id, :crew, crew.id],
@@ -166,21 +166,8 @@ defmodule Systems.Assignment.CrewPageBuilder do
     Assignment.Public.required_tasks_finished?(assignment, member)
   end
 
-  defp consent_signed?(assignment, user, false) do
-    not Assignment.Private.no_consent?(assignment, user.id)
-  end
-
-  defp consent_signed?(%{consent_agreement: consent_agreement} = assignment, user, true) do
-    if Assignment.Model.consent_on?(assignment) do
-      # preview flow: consent signed if signature on latest version
-      revision = Consent.Public.latest_revision(consent_agreement, [:signatures])
-      signature = Consent.Public.get_signature(consent_agreement, user)
-
-      match?({%{id: id}, %{revision_id: id}}, {revision, signature})
-    else
-      true
-    end
-  end
+  defp consent_signed?(assignment, user, tester?),
+    do: Assignment.Public.consent_signed?(assignment, user, tester?)
 
   defp intro_visited?(%{id: assignment_id, page_refs: page_refs}, user) do
     intro_page_ref = Enum.find(page_refs, &(&1.key == :assignment_information))

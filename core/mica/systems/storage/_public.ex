@@ -169,7 +169,10 @@ defmodule Systems.Storage.Public do
   end
 
   defp invalid_identifier(function) do
-    Logger.error("[Storage.Public.#{function}] Identifier contains a control character")
+    Logger.error(
+      "[Storage.Public.#{function}] Identifier contains a control character, or \"=\" outside the key"
+    )
+
     {:error, :identifier, :invalid, %{}}
   end
 

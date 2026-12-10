@@ -29,7 +29,7 @@ defmodule MicaSaas.Systems.Assignment.CrewPageInstructionTest do
   end
 
   test "an instruction task shows its page", %{conn: conn, assignment: assignment} do
-    conn = put_session(conn, :panel_info, %{redirect?: false, participant: "test"})
+    conn = Assignment.PanelInfo.put(conn, assignment.id, %{participant: "test"})
 
     {:ok, view, _html} =
       conn

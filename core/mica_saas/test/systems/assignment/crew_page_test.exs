@@ -38,7 +38,7 @@ defmodule MicaSaas.Systems.Assignment.CrewPageTest do
 
   describe "render an assignment crew page" do
     test "renders page", %{conn: conn, assignment: assignment, user: user} do
-      conn = put_session(conn, :panel_info, %{redirect?: false, participant: "test"})
+      conn = Assignment.PanelInfo.put(conn, assignment.id, %{participant: "test"})
       Assignment.Public.add_participant!(assignment, user)
 
       {:ok, _view, html} = live(conn, ~m"/assignment/#{assignment.id}")
@@ -88,7 +88,7 @@ defmodule MicaSaas.Systems.Assignment.CrewPageTest do
       manual: manual,
       chapter1: chapter1
     } do
-      conn = put_session(conn, :panel_info, %{redirect?: false, participant: "test"})
+      conn = Assignment.PanelInfo.put(conn, assignment.id, %{participant: "test"})
 
       Assignment.Public.add_participant!(assignment, user)
 
@@ -235,7 +235,9 @@ defmodule MicaSaas.Systems.Assignment.CrewPageTest do
     panel_info = %{panel: :affiliate, redirect_url: nil, participant: panel_participant}
 
     {:ok, view, _html} =
-      conn |> put_session(:panel_info, panel_info) |> live(~m"/assignment/#{assignment.id}")
+      conn
+      |> Assignment.PanelInfo.put(assignment.id, panel_info)
+      |> live(~m"/assignment/#{assignment.id}")
 
     view
   end

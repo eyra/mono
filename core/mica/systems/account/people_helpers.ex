@@ -5,17 +5,18 @@ defmodule Systems.Account.PeopleHelpers do
   use Gettext, backend: MicaWeb.Gettext
 
   @doc """
-  Builds a confirmation row map for self-removal UI.
+  Builds a confirmation row map for removal UI. Without `text`, it asks to
+  confirm removing yourself.
 
   Returns a map with:
   - confirm_row_visible?: true
   - confirm_row_text: localized confirmation text
   - confirm_row_action_buttons: confirm and cancel buttons
   """
-  def build_confirm_row(user_id, target) do
+  def build_confirm_row(user_id, target, text \\ nil) do
     %{
       confirm_row_visible?: true,
-      confirm_row_text: dgettext("eyra-account", "people.confirm_remove.text"),
+      confirm_row_text: text || dgettext("eyra-account", "people.confirm_remove.text"),
       confirm_row_action_buttons: [
         %{
           action: %{type: :send, event: "remove", item: user_id, target: target},

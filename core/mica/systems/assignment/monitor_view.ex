@@ -48,7 +48,7 @@ defmodule Systems.Assignment.MonitorView do
   def render(assigns) do
     ~H"""
       <div>
-        <Area.content>
+        <Area.page>
           <Margin.y id={:page_top} />
           <div class="flex flex-row items-top">
             <Text.title2><%= @title %></Text.title2>
@@ -69,7 +69,7 @@ defmodule Systems.Assignment.MonitorView do
               </div>
             <% end %>
           </div>
-        </Area.content>
+        </Area.page>
       </div>
     """
   end

@@ -52,19 +52,11 @@ msgid "form.body.label"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "form.cancel.button"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "form.kind.label"
 msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "form.priority.label"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "form.save.button"
 msgstr ""
 
 #, elixir-autogen, elixir-format
@@ -118,18 +110,6 @@ msgid "form.audience.none"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "form.audience.search.placeholder"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "form.email.high"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "form.email.normal"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "form.publish.button"
 msgstr ""
 
@@ -146,12 +126,6 @@ msgid "form.notice.already_published"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "form.notice.audience_changed.one"
-msgid_plural "form.notice.audience_changed.other"
-msgstr[0] ""
-msgstr[1] ""
-
-#, elixir-autogen, elixir-format
 msgid "form.published.notice"
 msgstr ""
 
@@ -164,18 +138,6 @@ msgid "form.notice.changed_since_loaded"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "form.notice.no_recipients"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "compose.edit"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "compose.new"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "desktop.view_all"
 msgstr ""
 
@@ -184,5 +146,69 @@ msgid "list.empty"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "form.copy.button"
+msgid "form.audience.filter.pay_in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.filter.publish"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.group"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.people"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.people.count.one"
+msgid_plural "form.audience.people.count.other"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.people.none"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "admin.copy.button"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "admin.untitled"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "compose.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "form.email.button"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "form.email.last.one"
+msgid_plural "form.email.last.other"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "form.email.never"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "form.error.empty_group"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "form.error.no_people"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "form.error.required"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "form.priority.hint"
 msgstr ""

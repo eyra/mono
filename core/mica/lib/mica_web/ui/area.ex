@@ -3,15 +3,20 @@ defmodule MicaWeb.UI.Area do
 
   import Phoenix.Component, except: [form: 1]
 
-  attr(:type, :atom, required: true)
+  @doc """
+  Renders `page/1`, `form/1`, `sheet/1` or `full_page/1` for `type` `:page`,
+  `:form`, `:sheet` or `:fullpage`. The compiler warns about a literal `type`
+  outside these values; a runtime value outside them renders nothing.
+  """
+  attr(:type, :atom, required: true, values: [:page, :form, :sheet, :fullpage])
   slot(:inner_block, required: true)
 
   def dynamic(assigns) do
     ~H"""
-    <%= if @type === :content do %>
-      <.content>
+    <%= if @type === :page do %>
+      <.page>
         <%= render_slot(@inner_block) %>
-      </.content>
+      </.page>
     <% end %>
     <%= if @type === :form do %>
       <.form>
@@ -31,10 +36,14 @@ defmodule MicaWeb.UI.Area do
     """
   end
 
+  @doc """
+  The page's outer chrome: owns the horizontal page margins (`mx-6 lg:mx-14`)
+  and wraps everything on the page that is not full-bleed.
+  """
   attr(:class, :string, default: "")
   slot(:inner_block, required: true)
 
-  def content(assigns) do
+  def page(assigns) do
     ~H"""
     <div class={"flex w-full #{@class}"}>
       <div class="flex-grow min-w-0 mx-6 lg:mx-14">
@@ -86,8 +95,8 @@ defmodule MicaWeb.UI.Area do
   end
 
   @doc """
-  Cancels the horizontal margin of a parent `Area.content`. Use inside
-  `Area.content` for elements that should span edge-to-edge — e.g. a
+  Cancels the horizontal margin of a parent `Area.page`. Use inside
+  `Area.page` for elements that should span edge-to-edge — e.g. a
   full-bleed `<.line>` below a tabbar, or a banner.
   """
   attr(:class, :string, default: "")

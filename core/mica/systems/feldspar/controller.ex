@@ -96,13 +96,13 @@ defmodule Systems.Feldspar.Controller do
       context =
         Map.merge(context, %{"assignment_id" => assignment_id, "participant" => participant})
 
-      store_donation(conn, key, data, assignment, context, start_time)
+      store_donation(conn, key, data, assignment, user, context, start_time)
     else
       error -> donation_failed(conn, error, start_time, %{}, context)
     end
   end
 
-  defp store_donation(conn, key, data, assignment, context, start_time) do
+  defp store_donation(conn, key, data, assignment, user, context, start_time) do
     telemetry_metadata = telemetry_metadata(assignment, context)
 
     with {:ok, storage_endpoint} <- get_storage_endpoint(assignment),
@@ -113,6 +113,7 @@ defmodule Systems.Feldspar.Controller do
       measurements = %{file_size_bytes: byte_size(data)}
       emit_telemetry_stop([:feldspar, :donate], start_time, measurements, telemetry_metadata)
       log_message("Server", "info", "Donation stored, key=#{key}, file_id=#{file_id}", context)
+      log_donated(assignment, user, context)
 
       json(conn, %{status: "ok"})
     else
@@ -367,8 +368,8 @@ defmodule Systems.Feldspar.Controller do
     end
   end
 
-  defp preview?(conn, assignment, user) do
-    match?(%{participant: @preview_participant}, get_session(conn, :panel_info)) and
+  defp preview?(conn, %{id: id} = assignment, user) do
+    match?(%{participant: @preview_participant}, Assignment.PanelInfo.get(conn, id)) and
       Assignment.Public.tester?(assignment, user)
   end
 
@@ -378,6 +379,17 @@ defmodule Systems.Feldspar.Controller do
       {:error, step, reason, _} -> {:error, {:scheduling_failed, step, reason}}
     end
   end
+
+  # The tool view looks for this event when the app ends (`Feldspar.Public.warn_if_no_donation/4`).
+  # Testers, so previews too, log no performance events.
+  defp log_donated(%{workflow: workflow} = assignment, user, %{"task" => task}) do
+    with %{} = workflow_item <- workflow_item(workflow, task),
+         false <- Assignment.Public.tester?(assignment, user) do
+      Feldspar.Public.log_donated(workflow_item, user)
+    end
+  end
+
+  defp log_donated(_assignment, _user, _context), do: nil
 
   defp get_assignment(%{"assignment_id" => assignment_id}) do
     with {:ok, id} <- parse_id(assignment_id) do

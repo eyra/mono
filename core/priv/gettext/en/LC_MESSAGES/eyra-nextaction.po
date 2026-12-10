@@ -127,28 +127,12 @@ msgid "license.given.publish.description"
 msgstr "You can publish studies until then. You'll get a reminder before it ends."
 
 #, elixir-autogen, elixir-format
-msgid "license.given.title"
-msgstr "You have the %{license} license until %{date}"
-
-#, elixir-autogen, elixir-format
 msgid "license.helpdesk.cta"
 msgstr "Go to helpdesk"
 
 #, elixir-autogen, elixir-format
-msgid "license.pay_in"
-msgstr "Pay-in"
-
-#, elixir-autogen, elixir-format
-msgid "license.publish"
-msgstr "Publish"
-
-#, elixir-autogen, elixir-format
 msgid "license.reminder.description"
 msgstr "Ask support through the helpdesk to extend it."
-
-#, elixir-autogen, elixir-format
-msgid "license.reminder.title"
-msgstr "Your %{license} license ends on %{date}"
 
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.pay_in.description"
@@ -159,10 +143,6 @@ msgid "license.switched_off.publish.description"
 msgstr "You can't publish new studies. Running studies keep running. Ask support through the helpdesk if you need it again."
 
 #, elixir-autogen, elixir-format
-msgid "license.switched_off.title"
-msgstr "Your %{license} license is switched off"
-
-#, elixir-autogen, elixir-format
 msgid "license.ended.pay_in.description"
 msgstr "It ended on %{date}. New pay-ins are refused. Running studies keep running. Ask support through the helpdesk if you need it again."
 
@@ -171,5 +151,45 @@ msgid "license.ended.publish.description"
 msgstr "It ended on %{date}. You can't publish new studies. Running studies keep running. Ask support through the helpdesk if you need it again."
 
 #, elixir-autogen, elixir-format
-msgid "license.ended.title"
-msgstr "Your %{license} license has ended"
+msgid "pool.create_studies.cta"
+msgstr "Go to projects"
+
+#, elixir-autogen, elixir-format
+msgid "pool.create_studies.description"
+msgstr "You've been added to the %{pool} researcher list."
+
+#, elixir-autogen, elixir-format
+msgid "pool.create_studies.title"
+msgstr "You can now create %{pool} studies"
+
+#, elixir-autogen, elixir-format
+msgid "license.ended.pay_in.title"
+msgstr "Your license to pay in has ended"
+
+#, elixir-autogen, elixir-format
+msgid "license.ended.publish.title"
+msgstr "Your license to publish has ended"
+
+#, elixir-autogen, elixir-format
+msgid "license.given.pay_in.title"
+msgstr "You have the license to pay in until %{date}"
+
+#, elixir-autogen, elixir-format
+msgid "license.given.publish.title"
+msgstr "You have the license to publish until %{date}"
+
+#, elixir-autogen, elixir-format
+msgid "license.reminder.pay_in.title"
+msgstr "Your license to pay in ends on %{date}"
+
+#, elixir-autogen, elixir-format
+msgid "license.reminder.publish.title"
+msgstr "Your license to publish ends on %{date}"
+
+#, elixir-autogen, elixir-format
+msgid "license.switched_off.pay_in.title"
+msgstr "Your license to pay in is switched off"
+
+#, elixir-autogen, elixir-format
+msgid "license.switched_off.publish.title"
+msgstr "Your license to publish is switched off"

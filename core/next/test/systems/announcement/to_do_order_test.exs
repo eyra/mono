@@ -94,14 +94,12 @@ defmodule Next.Systems.Announcement.ToDoOrderTest do
         title: title,
         summary: "Summary of #{title}",
         body: "<div>Body</div>",
-        priority: priority
+        priority: priority,
+        audience: :people,
+        audience_user_ids: [ctx.creator.id]
       })
 
-    query = [ctx.creator.email]
-    shown_count = length(Announcement.Public.list_audience_ids([], query))
-
-    {:ok, announcement} =
-      Announcement.Public.publish_announcement(announcement, [], query, shown_count)
+    {:ok, announcement} = Announcement.Public.publish_announcement(announcement)
 
     assert :ok = perform_job(Announcement.DeliverJob, %{"announcement_id" => announcement.id})
 

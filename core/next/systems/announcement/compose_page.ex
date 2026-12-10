@@ -1,19 +1,22 @@
 defmodule Next.Systems.Announcement.ComposePage do
   @moduledoc """
-  The page to compose an announcement: `/admin/announcement/new` for a new one,
-  `/admin/announcement/:id` to open one from the list on the Admin page.
-  Saving stores the announcement unpublished. Publishing sends it to the
-  audience chosen below the form: creators, narrowed by the Admin → Users
-  filters and search. The server resolves the audience itself
-  (`Next.Systems.Announcement.Public.publish_announcement/4`). Saved,
-  published or cancelled, it goes back to the list.
+  The page of an announcement for admins, `/admin/announcement/:id`, opened
+  from the list on the Admin page, where New announcement and Copy create the
+  draft it opens (`Next.Systems.Announcement.AdminView`).
 
-  A published announcement opens with only its title, summary and body:
-  saving shows the changes to its recipients without sending it again
-  (`Next.Systems.Announcement.Public.update_announcement/2`). Copy as new
-  announcement opens `/admin/announcement/new?copy=:id`: a new announcement
-  with its kind, priority and text, for an audience chosen anew, such as after
-  a test publication to the admin alone.
+  Every change is saved at once, as elsewhere in Next, before and after
+  publishing: the fields and the audience (a group of creators, optionally
+  only those with a license, or specific people added by email). Once
+  published, changes show to the recipients right away, and a changed
+  audience gives newcomers a To-do and takes the unread one from who leaves
+  (`Next.Systems.Announcement.Public.update_announcement/2`).
+
+  A draft has one button, Publish: it publishes to the audience as saved, or
+  shows below each field what Publish still needs
+  (`Next.Systems.Announcement.Public.publish_announcement/1`). A published
+  announcement has Send email instead, which emails its recipients the
+  current text and can be used again
+  (`Next.Systems.Announcement.Public.send_email/1`).
 
   Only system admins open it, and only while the `announcements` flag is on;
   every event checks both again.
@@ -25,11 +28,15 @@ defmodule Next.Systems.Announcement.ComposePage do
 
   alias Frameworks.GreenLight.AccessDeniedError
   alias Frameworks.Pixel.Button
-  alias Frameworks.Pixel.SearchBar
   alias Frameworks.Pixel.Selector
   alias Frameworks.Pixel.Text
   alias Next.Systems.Announcement
+  alias Systems.Account
   alias Systems.Admin
+
+  on_mount({MicaWeb.Live.Hook.Timezone, __MODULE__})
+
+  @text_params ~w(kind title summary priority)
 
   # Org admins have the `:admin` role too, so the page checks for a system
   # admin itself.
@@ -43,7 +50,7 @@ defmodule Next.Systems.Announcement.ComposePage do
         raise AccessDeniedError, "Only system admins compose"
 
       true ->
-        load(params)
+        get!(Map.get(params, "id"))
     end
   end
 
@@ -51,15 +58,6 @@ defmodule Next.Systems.Announcement.ComposePage do
   # column, is an unknown announcement rather than a database error.
   @max_id 9_223_372_036_854_775_807
 
-  defp load(%{"id" => id}), do: get!(id)
-
-  # A copy is a new announcement: saving or publishing it creates one and
-  # leaves the original as it is.
-  defp load(%{"copy" => id}), do: id |> get!() |> Announcement.Model.copy()
-
-  defp load(_params), do: %Announcement.Model{kind: :release_notes, priority: :normal}
-
-  # A query such as `?copy[]=5` gives a list or map rather than a string.
   defp get!(id) do
     with true <- is_binary(id),
          {id, ""} when id in 1..@max_id <- Integer.parse(id),
@@ -75,10 +73,6 @@ defmodule Next.Systems.Announcement.ComposePage do
     {:ok, socket |> open(announcement) |> update_view_model()}
   end
 
-  # Only `stay/2` patches the address, to the draft the page already holds.
-  @impl true
-  def handle_params(_params, _uri, socket), do: {:noreply, socket}
-
   @impl true
   def handle_event(event, params, socket) do
     if allowed?(socket) do
@@ -88,45 +82,47 @@ defmodule Next.Systems.Announcement.ComposePage do
     end
   end
 
-  # The audience search (`Frameworks.Pixel.SearchBar`).
+  # The people editor (`Systems.Account.PeopleEditorComponent`) adds and
+  # removes the people the announcement goes to. It only offers confirmed
+  # creators, and only those are kept.
   @impl true
-  def consume_event(
-        %{name: :search_query, payload: %{query: query, query_string: query_string}},
-        socket
-      ) do
+  def handle_info({:add_user, %{user: %{id: user_id}}}, socket) do
     if allowed?(socket) do
-      {
-        :stop,
-        socket
-        |> assign(audience_query: query, audience_query_string: query_string, compose_notice: nil)
-        |> update_view_model()
-      }
+      {:noreply, change_people(socket, &Enum.uniq(&1 ++ [user_id]))}
     else
-      {:stop, socket}
+      {:noreply, socket}
     end
+  end
+
+  @impl true
+  def handle_info({:remove_user, %{user: %{id: user_id}}}, socket) do
+    if allowed?(socket) do
+      {:noreply, change_people(socket, &List.delete(&1, user_id))}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  defp change_people(%{assigns: %{audience_user_ids: user_ids}} = socket, change) do
+    user_ids =
+      user_ids
+      |> change.()
+      |> Announcement.Public.list_audience_people()
+      |> Enum.map(& &1.id)
+
+    socket
+    |> assign(audience_user_ids: user_ids, audience_error: nil)
+    |> save(%{})
   end
 
   defp allowed?(%{assigns: %{current_user: user}}),
     do: feature_enabled?(:announcements) and Admin.Public.admin?(user)
 
-  defp handle_allowed_event("cancel_announcement", _params, socket) do
-    {:noreply, back_to_list(socket)}
-  end
-
-  # Only the priority changes the view model (whether an email is sent).
-  defp handle_allowed_event(
-         "change_announcement",
-         %{"announcement" => %{"priority" => priority}},
-         %{assigns: %{priority: current}} = socket
-       ) do
-    case to_priority(priority) do
-      ^current -> {:noreply, socket}
-      priority -> {:noreply, socket |> assign(priority: priority) |> update_view_model()}
-    end
-  end
-
-  defp handle_allowed_event("change_announcement", _params, socket) do
-    {:noreply, socket}
+  # Every change of the form is saved. The radio for the audience is part of
+  # the form; the filter chips and people are not.
+  defp handle_allowed_event("change_announcement", params, socket) do
+    socket = change_audience(socket, get_in(params, ["announcement", "audience"]))
+    {:noreply, save(socket, form_attrs(params))}
   end
 
   # The filter chips are rendered here rather than with `Frameworks.Pixel.Selector`:
@@ -145,112 +141,144 @@ defmodule Next.Systems.Announcement.ComposePage do
 
         {
           :noreply,
-          socket |> assign(audience_filters: filters, compose_notice: nil) |> update_view_model()
+          socket |> assign(audience_filters: filters, audience_error: nil) |> save(%{})
         }
     end
   end
 
-  # The editor's field is named after the body field with an `_input` suffix
-  # (`Frameworks.Pixel.Form.wysiwyg_area/1`). The Publish button submits the
-  # form with `publish` set to the recipient count the admin saw.
-  defp handle_allowed_event("save_announcement", %{"announcement" => attrs} = params, socket) do
-    attrs = Map.put(attrs, "body", Map.get(params, "announcement[body]_input", ""))
+  # Publish submits the form, so the latest text is saved before publishing.
+  # Enter in a field submits it with the hidden first button, which only saves.
+  defp handle_allowed_event("submit_announcement", %{"publish" => _} = params, socket) do
+    case store(socket, form_attrs(params)) do
+      {:ok, socket} -> {:noreply, publish(socket)}
+      {:error, socket} -> {:noreply, socket}
+    end
+  end
 
-    {:noreply, submit(socket, attrs, shown_count(params))}
+  defp handle_allowed_event("submit_announcement", params, socket) do
+    {:noreply, save(socket, form_attrs(params))}
+  end
+
+  defp handle_allowed_event(
+         "send_email",
+         _params,
+         %{assigns: %{announcement: announcement}} = socket
+       ) do
+    case Announcement.Public.send_email(announcement) do
+      {:ok, emailed} ->
+        {:noreply, socket |> assign(announcement: emailed) |> update_view_model()}
+
+      {:error, _reason} ->
+        {:noreply, socket}
+    end
   end
 
   defp handle_allowed_event(_event, _params, socket), do: {:noreply, socket}
 
-  # `nil` for Save; for Publish the count the admin saw, or -1 when it isn't a
-  # number, which never matches the audience.
-  defp shown_count(%{"publish" => count}) do
-    case Integer.parse(count) do
-      {count, ""} -> count
-      _ -> -1
+  defp change_audience(socket, audience) when is_binary(audience) do
+    case Enum.find(Announcement.Model.audiences(), &(to_string(&1) == audience)) do
+      nil -> socket
+      audience -> assign(socket, audience: audience, audience_error: nil)
     end
   end
 
-  defp shown_count(_params), do: nil
+  defp change_audience(socket, _audience), do: socket
 
-  defp submit(socket, attrs, shown_count) do
-    case save(socket, attrs) do
-      {:ok, announcement} ->
-        socket
-        |> assign(announcement: announcement, form: announcement_form(announcement))
-        |> publish_or_close(announcement, shown_count)
+  # Only the fields the browser sent: a field it left out keeps its value. The
+  # editor's field is named after the body field with an `_input` suffix
+  # (`Frameworks.Pixel.Form.wysiwyg_area/1`). The audience is never taken
+  # from the browser.
+  defp form_attrs(params) do
+    attrs =
+      params
+      |> Map.get("announcement", %{})
+      |> Map.take(@text_params)
+
+    case Map.fetch(params, "announcement[body]_input") do
+      {:ok, body} -> Map.put(attrs, "body", body)
+      :error -> attrs
+    end
+  end
+
+  defp save(socket, attrs) do
+    {_result, socket} = store(socket, attrs)
+    socket
+  end
+
+  # Saves the changes; `:error` when the save was refused, which leaves
+  # nothing to publish.
+  defp store(%{assigns: %{announcement: announcement}} = socket, attrs) do
+    attrs = put_audience(attrs, socket)
+
+    case Announcement.Public.update_announcement(announcement, attrs) do
+      {:ok, saved} ->
+        {:ok,
+         socket
+         |> assign(announcement: saved, form: announcement_form(saved), compose_notice: nil)
+         |> update_view_model()}
 
       {:error, reason} when reason in [:already_published, :changed_since_loaded] ->
-        show_notice(socket, reason)
+        {:error, socket |> assign(compose_notice: reason) |> update_view_model()}
 
-      {:error, changeset} ->
-        assign(socket, form: to_form(changeset, as: :announcement))
+      {:error, %Ecto.Changeset{errors: errors} = changeset} ->
+        {:error,
+         socket
+         |> assign(
+           form: to_form(%{changeset | action: :validate}, as: :announcement),
+           audience_error: audience_error(errors)
+         )
+         |> update_view_model()}
     end
   end
 
-  defp save(%{assigns: %{announcement: %{id: nil}, current_user: user}}, attrs),
-    do: Announcement.Public.create_announcement(user, attrs)
+  defp put_audience(attrs, %{assigns: assigns}) do
+    Map.merge(attrs, %{
+      "audience" => assigns.audience,
+      "audience_filters" => assigns.audience_filters,
+      "audience_user_ids" => assigns.audience_user_ids
+    })
+  end
 
-  defp save(%{assigns: %{announcement: announcement}}, attrs),
-    do: Announcement.Public.update_announcement(announcement, attrs)
+  # Publishes the announcement as just saved.
+  defp publish(%{assigns: %{announcement: announcement}} = socket) do
+    case Announcement.Public.publish_announcement(announcement) do
+      {:ok, %{id: id}} ->
+        socket |> open(Announcement.Public.get_announcement!(id)) |> update_view_model()
 
-  defp publish_or_close(socket, _announcement, nil), do: back_to_list(socket)
+      {:error, %Ecto.Changeset{errors: errors} = changeset} ->
+        socket
+        |> assign(
+          form: to_form(changeset, as: :announcement),
+          audience_error: audience_error(errors)
+        )
+        |> update_view_model()
 
-  # When it isn't published the form stays open on the saved announcement,
-  # with a notice that says what to change (`stay/2`).
-  defp publish_or_close(
-         %{assigns: %{audience_filters: filters, audience_query: query}} = socket,
-         announcement,
-         shown_count
-       ) do
-    case Announcement.Public.publish_announcement(announcement, filters, query, shown_count) do
-      {:ok, _announcement} -> back_to_list(socket)
-      {:error, :no_recipients} -> stay(socket, :no_recipients)
-      {:error, {:audience_changed, _count}} -> stay(socket, :audience_changed)
-      {:error, :already_published} -> stay(socket, :already_published)
+      {:error, reason} when reason in [:already_published, :changed_since_loaded] ->
+        socket |> assign(compose_notice: reason) |> update_view_model()
     end
   end
 
-  # A new announcement that stays open once saved becomes that announcement's
-  # page, so a reload opens the saved draft rather than an empty form.
-  defp stay(
-         %{assigns: %{model: %{id: nil}, announcement: %{id: id} = announcement}} = socket,
-         notice
-       )
-       when is_integer(id) do
-    socket
-    |> assign(model: announcement)
-    |> show_notice(notice)
-    |> push_patch(to: Announcement.Private.compose_path(id))
+  defp audience_error(errors) do
+    Enum.find_value(errors, fn
+      {field, {message, _}} when field in [:audience, :audience_user_ids] -> message
+      _ -> nil
+    end)
   end
 
-  defp stay(socket, notice), do: show_notice(socket, notice)
-
-  defp show_notice(socket, notice) do
-    socket |> assign(compose_notice: notice) |> update_view_model()
-  end
-
-  defp back_to_list(socket) do
-    push_navigate(socket, to: ~p"/admin/config?tab=announcements")
-  end
-
-  defp open(socket, %Announcement.Model{priority: priority} = announcement) do
+  defp open(socket, %Announcement.Model{} = announcement) do
     assign(socket,
       announcement: announcement,
       form: announcement_form(announcement),
-      priority: priority,
-      audience_filters: [],
-      audience_query: nil,
-      audience_query_string: "",
+      audience: announcement.audience,
+      audience_filters: announcement.audience_filters,
+      audience_user_ids: announcement.audience_user_ids,
+      audience_error: nil,
       compose_notice: nil
     )
   end
 
   defp announcement_form(announcement) do
     announcement |> Ecto.Changeset.change() |> to_form(as: :announcement)
-  end
-
-  defp to_priority(priority) do
-    Enum.find(Announcement.Model.priorities(), :normal, &(to_string(&1) == priority))
   end
 
   defp radio_items(options, value) do
@@ -265,164 +293,154 @@ defmodule Next.Systems.Announcement.ComposePage do
   def render(assigns) do
     ~H"""
     <.live_workspace title={@vm.title} menus={@menus} modal={@modal} socket={@socket}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div data-testid="announcement-compose-page">
           <Text.title2><%= @vm.heading %></Text.title2>
           <.spacing value="M" />
 
-          <%= if @vm.published do %>
-            <.compose form={@form} labels={@vm.form} published?={true} />
-            <.spacing value="M" />
-            <Text.body_medium testid="announcement-published-notice"><%= @vm.published.text %></Text.body_medium>
-            <.spacing value="M" />
-            <%= if @vm.published.notice do %>
-              <Text.body_medium testid="announcement-compose-notice" color="text-warning">
-                <%= @vm.published.notice %>
-              </Text.body_medium>
-              <.spacing value="S" />
-            <% end %>
-            <.compose_buttons
-              labels={@vm.form}
-              publish?={false}
-              copy_button={@vm.published.copy_button}
-            />
-          <% end %>
-
           <%= if @vm.audience do %>
-            <.compose form={@form} labels={@vm.form} published?={false} />
+            <.compose form={@form} labels={@vm.form} audience={@vm.audience.choice} />
+            <.spacing value="S" />
+            <.audience audience={@vm.audience} current_user={@current_user} />
+            <.notice text={@vm.audience.notice} />
             <.spacing value="M" />
-            <.audience audience={@vm.audience} query_string={@audience_query_string} />
-            <.spacing value="M" />
-            <%= if @vm.audience.notice do %>
-              <Text.body_medium testid="announcement-compose-notice" color="text-warning">
-                <%= @vm.audience.notice %>
-              </Text.body_medium>
-              <.spacing value="S" />
+            <%= if @vm.published do %>
+              <Text.body_medium testid="announcement-published-notice"><%= @vm.published.text %></Text.body_medium>
+              <.spacing value="M" />
+              <div class="flex flex-row flex-wrap items-center gap-6">
+                <button
+                  type="button"
+                  phx-click="send_email"
+                  phx-disable-with={@vm.published.email_label}
+                  class="cursor-pointer"
+                  data-testid="send-email-button"
+                >
+                  <Button.Face.secondary label={@vm.published.email_label} />
+                </button>
+                <Text.body_medium testid="announcement-last-emailed"><%= @vm.published.last_emailed %></Text.body_medium>
+              </div>
+            <% else %>
+              <button
+                type="submit"
+                form="announcement_form"
+                name="publish"
+                value="true"
+                class="cursor-pointer"
+                data-testid="publish-announcement-button"
+              >
+                <Button.Face.primary label={@vm.form.publish_button} />
+              </button>
             <% end %>
-            <.compose_buttons
-              labels={@vm.form}
-              publish?={true}
-              recipient_count={@vm.audience.recipient_count}
-            />
           <% end %>
           <.spacing value="L" />
         </div>
-      </Area.content>
+      </Area.page>
     </.live_workspace>
+    """
+  end
+
+  attr(:text, :string, default: nil)
+
+  defp notice(assigns) do
+    ~H"""
+    <%= if @text do %>
+      <.spacing value="S" />
+      <Text.body_medium testid="announcement-compose-notice" color="text-warning">
+        <%= @text %>
+      </Text.body_medium>
+    <% end %>
     """
   end
 
   attr(:form, :any, required: true)
   attr(:labels, :map, required: true)
-  attr(:published?, :boolean, required: true)
+  attr(:audience, :atom, default: nil)
 
-  # Kind and priority can't change once it is published, so they are left out.
+  # Enter in a field submits the form with its first submit button: the
+  # hidden one, which only saves.
   defp compose(assigns) do
     ~H"""
     <.form
       id="announcement_form"
       for={@form}
       phx-change="change_announcement"
-      phx-submit="save_announcement"
+      phx-submit="submit_announcement"
       data-testid="announcement-form"
     >
-      <%= unless @published? do %>
-        <.radio_group
-          form={@form}
-          field={:kind}
-          label_text={@labels.kind}
-          items={radio_items(@labels.kinds, @form[:kind].value)}
-        />
-        <.spacing value="S" />
-      <% end %>
+      <button type="submit" class="hidden" tabindex="-1" aria-hidden="true" />
+      <.radio_group
+        form={@form}
+        field={:kind}
+        label_text={@labels.kind}
+        items={radio_items(@labels.kinds, @form[:kind].value)}
+      />
+      <.spacing value="S" />
       <.text_input form={@form} field={:title} label_text={@labels.title} maxlength="255" />
       <.text_input form={@form} field={:summary} label_text={@labels.summary} />
       <.wysiwyg_area form={@form} field={:body} label_text={@labels.body} attachments={false} />
-      <%= unless @published? do %>
+      <.radio_group
+        form={@form}
+        field={:priority}
+        label_text={@labels.priority}
+        label_subtitle={@labels.priority_hint}
+        items={radio_items(@labels.priorities, @form[:priority].value)}
+      />
+      <%= if @audience do %>
         <.radio_group
           form={@form}
-          field={:priority}
-          label_text={@labels.priority}
-          items={radio_items(@labels.priorities, @form[:priority].value)}
+          field={:audience}
+          label_text={@labels.audience}
+          items={radio_items(@labels.audiences, @audience)}
         />
       <% end %>
     </.form>
     """
   end
 
-  # Outside the form: the filters and the search bar are forms of their own.
+  # Outside the form: the filter chips and the people editor's search bar
+  # are forms of their own.
   attr(:audience, :map, required: true)
-  attr(:query_string, :string, required: true)
+  attr(:current_user, :map, required: true)
 
   defp audience(assigns) do
     ~H"""
     <div data-testid="announcement-audience">
-      <Text.title6><%= @audience.label %></Text.title6>
-      <.spacing value="XS" />
-      <div class="flex flex-row flex-wrap gap-3 items-center">
-        <Selector.Item.label item={%{value: @audience.creators_label, active: true}} />
-        <%= for item <- @audience.filter_labels do %>
-          <div
-            class="cursor-pointer select-none"
-            phx-click="toggle_audience_filter"
-            phx-value-filter={item.id}
-            data-testid={"audience-filter-#{item.id}"}
-          >
-            <Selector.Item.label item={item} />
-          </div>
-        <% end %>
-        <div class="flex-grow" />
-        <div class="flex-shrink-0">
+      <%= if @audience.group do %>
+        <div class="flex flex-row flex-wrap gap-3 items-center">
+          <Selector.Item.label item={%{value: @audience.group.creators_label, active: true}} />
+          <%= for item <- @audience.group.filter_labels do %>
+            <div
+              class="cursor-pointer select-none"
+              phx-click="toggle_audience_filter"
+              phx-value-filter={item.id}
+              data-testid={"audience-filter-#{item.id}"}
+            >
+              <Selector.Item.label item={item} />
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+      <%= if @audience.people do %>
+        <div data-testid="announcement-people">
           <.live_component
-            module={SearchBar}
-            id={:announcement_audience_search}
-            query_string={@query_string}
-            placeholder={@audience.search_placeholder}
-            debounce="200"
+            module={Account.PeopleEditorComponent}
+            id="announcement_people"
+            people={@audience.people.people}
+            find_user={&Announcement.Public.get_audience_person_by_email/1}
+            current_user={@current_user}
+            keep_last={false}
+            confirm_self_removal={false}
           />
         </div>
-      </div>
+      <% end %>
       <.spacing value="S" />
-      <Text.body_medium testid="announcement-recipient-count"><%= @audience.recipient_text %></Text.body_medium>
-      <Text.body_medium testid="announcement-email-notice"><%= @audience.email_text %></Text.body_medium>
-    </div>
-    """
-  end
-
-  attr(:labels, :map, required: true)
-  attr(:recipient_count, :integer, default: 0)
-  attr(:publish?, :boolean, required: true)
-  attr(:copy_button, :map, default: nil)
-
-  defp compose_buttons(assigns) do
-    ~H"""
-    <div class="flex flex-row flex-wrap gap-4">
-      <Button.dynamic
-        action={%{type: :submit, form_id: "announcement_form"}}
-        face={%{type: :secondary, label: @labels.save_button}}
-        testid="save-announcement-button"
-      />
-      <%= if @publish? do %>
-        <button
-          type="submit"
-          form="announcement_form"
-          name="publish"
-          value={@recipient_count}
-          class="cursor-pointer"
-          data-testid="publish-announcement-button"
-        >
-          <Button.Face.primary label={@labels.publish_button} />
-        </button>
+      <Text.body_medium testid="announcement-summary"><%= @audience.summary %></Text.body_medium>
+      <%= if @audience.error do %>
+        <div class="text-caption font-caption text-warning mt-2" data-testid="announcement-audience-error">
+          <%= @audience.error %>
+        </div>
       <% end %>
-      <%= if @copy_button do %>
-        <Button.dynamic {@copy_button} testid="copy-announcement-button" />
-      <% end %>
-      <Button.dynamic
-        action={%{type: :send, event: "cancel_announcement"}}
-        face={%{type: :label, label: @labels.cancel_button}}
-        testid="cancel-announcement-button"
-      />
     </div>
     """
   end

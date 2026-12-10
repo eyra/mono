@@ -18,6 +18,7 @@ defmodule Systems.Assignment.Public do
   alias Frameworks.Signal
 
   alias Systems.Affiliate
+  alias Systems.Alliance
   alias Systems.Assignment
   alias Systems.Account
   alias Systems.Content
@@ -122,6 +123,21 @@ defmodule Systems.Assignment.Public do
 
     query_by_tool(field_name, id, preload)
     |> Repo.one()
+  end
+
+  @doc """
+  The task of `user` for the workflow item of `tool`, in the tool's assignment; nil when
+  the user isn't a member there or the item has no task for them.
+  """
+  def participant_task(%{id: _id} = tool, %User{} = user) do
+    with %Assignment.Model{crew: crew} = assignment <- get_by_tool(tool, [:crew]),
+         %{tool_ref: %{workflow_item: %Workflow.ItemModel{} = item}} <-
+           Repo.preload(tool, tool_ref: :workflow_item),
+         %Crew.MemberModel{} = member <- Crew.Public.get_member(crew, user) do
+      Crew.Public.get_task(crew, Assignment.Private.task_identifier(assignment, item, member))
+    else
+      _ -> nil
+    end
   end
 
   def query_by_tool(field_name, id, preload) do
@@ -554,6 +570,7 @@ defmodule Systems.Assignment.Public do
       )
 
     reserve_reward!(assignment, user)
+    clear_panel_deactivation(assignment, user)
 
     {:ok, %{member: member}}
   end
@@ -615,20 +632,28 @@ defmodule Systems.Assignment.Public do
 
   @doc """
   The id a crew member is known by in the assignment's data, as in the participant
-  export: their identifier at the assignment's affiliate, else their crew member id.
-  Returns `:error` when the user is not a member of the crew.
+  export: their identifier at the assignment's affiliate; without an affiliate, their
+  `sub` at the panel when its import enrolled them (`Assignment.PanelImport.member_sub/2`);
+  else their crew member id. Returns `:error` when the user is not a member of the crew.
   """
-  def participant_identifier(%Assignment.Model{affiliate: affiliate} = assignment, user) do
+  def participant_identifier(%Assignment.Model{} = assignment, user) do
     with {:ok, public_id} <- participant_id(assignment, user) do
-      {:ok, affiliate_identifier(affiliate, user) || public_id}
+      {:ok, data_identifier(assignment, user) || public_id}
     end
   end
 
-  defp affiliate_identifier(%Affiliate.Model{} = affiliate, %User{} = user) do
+  defp data_identifier(%Assignment.Model{affiliate: %Affiliate.Model{} = affiliate}, user) do
     Affiliate.Public.get_identifier(affiliate, user)
   end
 
-  defp affiliate_identifier(nil, _user), do: nil
+  # The deprecated external panel keeps the crew member id, as before
+  defp data_identifier(%Assignment.Model{affiliate: nil, external_panel: nil} = assignment, %User{
+         id: user_id
+       }) do
+    Assignment.PanelImport.member_sub(assignment, user_id)
+  end
+
+  defp data_identifier(_assignment, _user), do: nil
 
   # Only entities that carry an auth node: a Workflow.ItemModel has none, so it
   # has no tree to resolve an owner from.
@@ -664,17 +689,35 @@ defmodule Systems.Assignment.Public do
     Timestamp.naive_from_now(timeout)
   end
 
-  def status(%{crew: crew}, user) do
-    statuses =
-      Crew.Public.list_tasks_for_user(crew, user)
-      |> Enum.map(& &1.status)
+  def status(%{crew: crew} = assignment, user) do
+    tasks = Crew.Public.list_tasks_for_user(crew, user)
+    statuses = Enum.map(tasks, & &1.status)
 
     cond do
       Enum.member?(statuses, :rejected) -> :rejected
       Enum.member?(statuses, :pending) -> :pending
+      # A counted task ended without completion (an Alliance couldn't take the
+      # participant): no reward. An optional one doesn't decide the participation.
+      Enum.any?(tasks, &counted_unavailable?(assignment, &1)) -> :unavailable
       Enum.member?(statuses, :completed) -> :completed
       true -> :accepted
     end
+  end
+
+  defp counted_unavailable?(assignment, %Crew.TaskModel{status: :unavailable} = task),
+    do: counted_task?(assignment, task)
+
+  defp counted_unavailable?(_assignment, %Crew.TaskModel{}), do: false
+
+  # Whether the task's workflow item counts for finishing: a required item, or any item
+  # of a workflow without required ones
+  defp counted_task?(assignment, %Crew.TaskModel{} = task) do
+    %{workflow: workflow} = Repo.preload(assignment, [workflow: :items], force: true)
+    item_id = Assignment.Private.workflow_item_id(task)
+
+    workflow
+    |> counted_items()
+    |> Enum.any?(&("#{&1.id}" == item_id))
   end
 
   def timestamp(%{crew: crew}, user) do
@@ -697,6 +740,37 @@ defmodule Systems.Assignment.Public do
 
   def count_participants_finished(%{crew: crew} = _assignment) do
     Crew.Public.count_participants_finished(crew)
+  end
+
+  @doc """
+  Whether `user` may start work on `assignment`, by the crew page's rules: the assignment
+  is online (or the user is a tester), the user signed its consent, and their account is
+  activated (not needed for a tester). Needs the assignment's crew, consent agreement and
+  consent periods.
+  """
+  def ready_for_work?(%Assignment.Model{status: status} = assignment, %User{id: user_id} = user) do
+    tester? = tester?(assignment, user)
+
+    (tester? or status == :online) and consent_signed?(assignment, user, tester?) and
+      (tester? or Account.Public.activated?(user_id))
+  end
+
+  @doc """
+  Whether `user` signed `assignment`'s consent. A tester previews it: they signed when their
+  signature is on the latest version.
+  """
+  def consent_signed?(assignment, %User{id: user_id}, false),
+    do: not Assignment.Private.no_consent?(assignment, user_id)
+
+  def consent_signed?(%{consent_agreement: consent_agreement} = assignment, user, true) do
+    if Assignment.Model.consent_on?(assignment) do
+      revision = Consent.Public.latest_revision(consent_agreement, [:signatures])
+      signature = Consent.Public.get_signature(consent_agreement, user)
+
+      match?({%{id: id}, %{revision_id: id}}, {revision, signature})
+    else
+      true
+    end
   end
 
   def tester?(%{crew: crew}, user_ref) do
@@ -732,6 +806,9 @@ defmodule Systems.Assignment.Public do
       end)
       |> Multi.run(:member, fn _, _ ->
         run_apply_member(crew, user, identifier, expire_at, reset_opts(assignment))
+      end)
+      |> Multi.run(:panel_participant, fn _, _ ->
+        {:ok, clear_panel_deactivation(assignment, user)}
       end)
       |> Repo.commit()
     end
@@ -779,10 +856,29 @@ defmodule Systems.Assignment.Public do
     # get member regardless expired state
     if member = Crew.Public.get_member_including_expired(crew, user, [:crew]) do
       expire_at = expiration_timestamp(assignment)
-      Crew.Public.reset_member!(member, expire_at, Keyword.merge(opts, reset_opts(assignment)))
+
+      member =
+        Crew.Public.reset_member!(member, expire_at, Keyword.merge(opts, reset_opts(assignment)))
+
+      clear_panel_deactivation(assignment, user)
+      member
     else
       Logger.warning("Can not reset member for unknown user=#{user.id} in crew=#{crew.id}")
     end
+  end
+
+  # A participant made active again another way is no longer one a panel import
+  # deactivated: a later import must not reactivate them (`Systems.Assignment.PanelImport`)
+  defp clear_panel_deactivation(%Assignment.Model{id: assignment_id}, %{id: user_id}) do
+    {count, _} =
+      from(p in Assignment.PanelParticipantModel,
+        where:
+          p.assignment_id == ^assignment_id and p.user_id == ^user_id and
+            not is_nil(p.deactivated_at)
+      )
+      |> Repo.update_all(set: [deactivated_at: nil, updated_at: NaiveDateTime.utc_now(:second)])
+
+    count
   end
 
   @doc """
@@ -875,6 +971,17 @@ defmodule Systems.Assignment.Public do
   def complete_task(%Crew.Model{} = crew, [_ | _] = identifier) do
     Crew.Public.get_task(crew, identifier)
     |> Crew.Public.complete_task!()
+  end
+
+  def complete_task(tool, %User{} = user) do
+    %{crew: crew} = assignment = get_by_tool(tool, [:crew])
+    item = Workflow.Public.get_item_by_tool(tool)
+
+    with %Crew.MemberModel{} = member <- Crew.Public.get_member(crew, user),
+         identifier = Assignment.Private.task_identifier(assignment, item, member),
+         %Crew.TaskModel{status: :pending} = task <- Crew.Public.get_task(crew, identifier) do
+      Crew.Public.complete_task(task)
+    end
   end
 
   @doc """
@@ -1127,6 +1234,60 @@ defmodule Systems.Assignment.Public do
 
   defp finished_states, do: Crew.TaskStatus.finished_states()
 
+  # A counted item at an Alliance whose task of the member isn't completed
+  defp alliance_task_without_result?(%Assignment.Model{} = assignment, %User{} = user) do
+    %{crew: crew, workflow: workflow} =
+      assignment =
+      Repo.preload(assignment, [:crew, workflow: [items: [tool_ref: :alliance_tool]]],
+        force: true
+      )
+
+    member = Crew.Public.get_member_including_expired(crew, user)
+
+    workflow
+    |> counted_items()
+    |> Enum.filter(&at_alliance?/1)
+    |> Enum.any?(&(is_nil(member) or task_status(crew, assignment, &1, member) != :completed))
+  end
+
+  defp at_alliance?(%Workflow.ItemModel{
+         tool_ref: %{alliance_tool: %Alliance.ToolModel{alliance_id: alliance_id}}
+       }),
+       do: not is_nil(alliance_id)
+
+  defp at_alliance?(%Workflow.ItemModel{}), do: false
+
+  @doc """
+  After an Alliance ended `task` without completion (`unavailable`: screened out, quota
+  full): when the task counts for finishing, the member can't finish any more, so their
+  spot opens for someone else and the reward reserved for them goes back to the fund. The
+  member is expired, which frees the spot; their tasks stay as they are, so the
+  unavailable task can't be started again, also not after the member is reset when they
+  join again (a reset revives expired tasks only). An optional task changes nothing.
+  """
+  def release_member_after_unavailable(
+        %Assignment.Model{} = assignment,
+        %Crew.TaskModel{status: :unavailable} = task
+      ) do
+    with true <- counted_task?(assignment, task),
+         %Crew.MemberModel{expired: false} = member <- get_member_by_task(task, [:user]) do
+      %{user: user} = member
+
+      Multi.new()
+      |> Multi.update(:released_member, Crew.MemberModel.changeset(member, %{expired: true}))
+      |> return_reserved_reward(assignment, user)
+      |> Repo.commit()
+    else
+      _ -> {:ok, :nothing_to_release}
+    end
+  end
+
+  defp return_reserved_reward(multi, assignment, user) do
+    if Fund.Public.reward_has_outstanding_deposit?(reward_idempotence_key(assignment, user)),
+      do: rollback_deposit(multi, assignment, user),
+      else: multi
+  end
+
   defp counted_items(%Workflow.Model{items: items}) do
     case Enum.filter(items, & &1.required) do
       [] -> items
@@ -1221,10 +1382,21 @@ defmodule Systems.Assignment.Public do
 
   Idempotent on `completed_at`: a second call is a no-op.
 
+  Refused with `{:error, :signed_result_required}` while a counted task of the member at
+  an Alliance isn't completed: only the Alliance's signed result completes such a task,
+  so "I'm done" doesn't complete, or reward, a participation whose questionnaire the
+  Alliance never reported as completed (never launched, still open, or `unavailable`).
+
   Downstream housekeeping (owner next-action, view refreshes) lives in
   `Assignment.Switch` and runs after the transaction commits.
   """
   def complete_participation(%Assignment.Model{} = assignment, %User{} = user) do
+    if alliance_task_without_result?(assignment, user),
+      do: {:error, :signed_result_required},
+      else: complete_open_participation(assignment, user)
+  end
+
+  defp complete_open_participation(assignment, user) do
     case get_participation(assignment, user) do
       %Assignment.ParticipationModel{completed_at: %NaiveDateTime{}} = p ->
         {:ok, p}

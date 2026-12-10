@@ -113,7 +113,10 @@
     {:gettext_fallback_locale, nil},
     {:name, "Next [staging]"},
     {:oban_plugins,
-     [enabled: ["pruner", "lifeline", "license_reminder"], schedule_overrides: []]},
+     [
+       enabled: ["pruner", "lifeline", "license_reminder", "registry_integrity"],
+       schedule_overrides: []
+     ]},
     {:paper,
      [
        import_batch_size: 100,

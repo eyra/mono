@@ -1,0 +1,72 @@
+## This file is a PO Template file.
+##
+## "msgid"s here are often extracted from source code.
+## Add new messages manually only if they're dynamic
+## messages that can't be statically extracted.
+##
+## Run "mix gettext.extract" to bring this file up to
+## date. Leave "msgstr"s empty as changing them here has no
+## effect: edit them in PO (.po) files instead.
+#
+msgid ""
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.license_ended"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.no_license"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.no_research_institute"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.several"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.license_ended.pay_in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.license_ended.publish"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_license.pay_in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_license.publish"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_research_institute"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "refusal.title.pay_in"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "refusal.title.publish"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.not_on_researcher_list"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_pool_manager"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.no_pool_manager"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "help.not_on_researcher_list"
+msgstr ""

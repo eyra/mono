@@ -37,7 +37,7 @@ defmodule Systems.Support.TicketPage do
   def render(assigns) do
     ~H"""
     <.live_workspace title={dgettext("eyra-admin", "ticket.title")} menus={@menus} modal={@modal} socket={@socket}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <%= if @vm.member do %>
           <.member {@vm.member} />
@@ -60,7 +60,7 @@ defmodule Systems.Support.TicketPage do
         <.wrap>
           <Button.dynamic {@vm.button} />
         </.wrap>
-      </Area.content>
+      </Area.page>
     </.live_workspace>
     """
   end

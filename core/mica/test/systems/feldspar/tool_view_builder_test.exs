@@ -43,6 +43,29 @@ defmodule Systems.Feldspar.ToolViewBuilderTest do
     end
   end
 
+  describe "fill" do
+    setup do
+      tool = Factories.insert!(:feldspar_tool, %{archive_ref: "https://example.com/app"})
+      %{tool: tool}
+    end
+
+    test "in a modal the app fills the modal body", %{tool: tool} do
+      assigns =
+        build_assigns("Test App", nil)
+        |> Map.put(:live_nest, %{modal: %LiveNest.Modal{style: :max}})
+
+      vm = Feldspar.ToolViewBuilder.view_model(tool, assigns)
+
+      assert {true, true} == {vm.fill?, vm.app_view.options[:fill]}
+    end
+
+    test "outside a modal the app sets its own height", %{tool: tool} do
+      vm = Feldspar.ToolViewBuilder.view_model(tool, build_assigns("Test App", nil))
+
+      assert {false, false} == {vm.fill?, vm.app_view.options[:fill]}
+    end
+  end
+
   describe "participant_task" do
     setup do
       tool = Factories.insert!(:feldspar_tool, %{archive_ref: "https://example.com/app"})

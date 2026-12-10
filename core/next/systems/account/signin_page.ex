@@ -56,7 +56,7 @@ defmodule Next.Systems.Account.SigninPage do
     ~H"""
     <.stripped menus={@menus}>
       <div id="signup_content" phx-hook="LiveContent" data-show-errors={true}>
-        <Area.content>
+        <Area.page>
           <Area.form>
             <Margin.y id={:page_top} />
             <Text.title2><%= dgettext("eyra-account", "signin.title") %></Text.title2>
@@ -68,7 +68,7 @@ defmodule Next.Systems.Account.SigninPage do
               <Tabbed.content socket={@socket} tabs={@vm.tabs} bar_id={@tabbar_id} />
             </div>
           </Area.form>
-        </Area.content>
+        </Area.page>
       </div>
     </.stripped>
     """

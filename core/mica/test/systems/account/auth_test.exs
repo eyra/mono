@@ -91,6 +91,19 @@ defmodule Systems.Account.AuthTest do
       assert reloaded.email == "stable@uva.nl"
       assert reloaded.displayname == "Local Display"
     end
+
+    test "every sign-in through a provider dispatches {:user, :provider_signed_in}, the first and later ones" do
+      isolate_signals()
+      userinfo = %{"sub" => "stable", "email" => "signal@uva.nl", "given_name" => "Signal"}
+
+      {:ok, %{user: %{id: id}}} = Auth.authenticate(Surfconext, userinfo)
+      {:ok, _} = Auth.authenticate(Surfconext, userinfo)
+
+      for _ <- 1..2 do
+        assert %{user: %{id: ^id}, provider: Surfconext} =
+                 assert_signal_dispatched({:user, :provider_signed_in})
+      end
+    end
   end
 
   describe "authenticate/3 — register_overrides" do

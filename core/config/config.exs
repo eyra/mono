@@ -37,7 +37,18 @@ config :phoenix,
 # (the affiliate entry /a/:sqid puts them in both), and the session also holds
 # the session token, so AppSignal gets neither. runtime.exs refuses
 # APPSIGNAL_SEND_PARAMS and APPSIGNAL_SEND_SESSION_DATA, which would override this.
-config :appsignal, :config, send_params: false, send_session_data: false
+#
+# The error backend reports a crashed process (a LiveView, a Task, a GenServer)
+# as an error in the "background" namespace. AppSignal turned it off by default
+# in 2.16.0; without it, only crashes in web requests and Oban jobs are reported.
+#
+# Each host's local proxy calls the health check about 149 times a minute.
+# Counted, that is nearly all of the requests AppSignal bills.
+config :appsignal, :config,
+  send_params: false,
+  send_session_data: false,
+  enable_error_backend: true,
+  ignore_actions: ["MicaWeb.HealthController#get"]
 
 # A crash report would otherwise carry the whole conn (params, cookie header,
 # session) in its log metadata, which the AppSignal logger handler sends on.

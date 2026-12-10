@@ -133,3 +133,27 @@ msgstr "See all"
 #, elixir-autogen, elixir-format
 msgid "marketplace.filter.none"
 msgstr "No studies found."
+
+#, elixir-autogen, elixir-format
+msgid "researchers.empty.message"
+msgstr "Researchers on this list can publish studies in this pool. Add them by their email address."
+
+#, elixir-autogen, elixir-format
+msgid "researchers.invited.by.info"
+msgstr "Invited by %{name}, %{date}"
+
+#, elixir-autogen, elixir-format
+msgid "researchers.invited.info"
+msgstr "Invited %{date}"
+
+#, elixir-autogen, elixir-format
+msgid "researchers.participant_account.message"
+msgstr "This is a participant account. Only researcher accounts can be invited."
+
+#, elixir-autogen, elixir-format
+msgid "researchers.remove.confirm.text"
+msgstr "Remove this researcher? They can no longer create studies in this pool. Their running studies keep running."
+
+#, elixir-autogen, elixir-format
+msgid "researchers.title"
+msgstr "Researchers"

@@ -57,7 +57,8 @@ defmodule MicaSaas.Systems.Account.Auth.Centerdata.PlugTest do
       |> get("/auth/centerdata/callback?code=test&state=test-state")
 
     assert redirected_to(conn) == "/user/onboarding"
-    assert Systems.Account.Public.get_user_by_email("panel@example.com")
+    # A new member's address is <name>+<sub>@<domain> (panel contract §2)
+    assert Systems.Account.Public.get_user_by_email("panel+-1@example.com")
   end
 
   test "rejects an unverified ID token email", %{conn: conn, config: config} do

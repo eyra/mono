@@ -56,7 +56,7 @@ defmodule Systems.Advert.SettingsView do
   def render(assigns) do
     ~H"""
       <div>
-        <Area.content>
+        <Area.page>
           <Margin.y id={:page_top} />
           <.pool_visibility_banner
             :if={@pool_visibility != nil}
@@ -73,7 +73,7 @@ defmodule Systems.Advert.SettingsView do
           />
           <.spacing value="L" />
           <.child name={:promotion_form} fabric={@fabric} />
-        </Area.content>
+        </Area.page>
       </div>
     """
   end
