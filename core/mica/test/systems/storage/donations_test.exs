@@ -65,6 +65,15 @@ defmodule Systems.Storage.DonationsTest do
       assert Donations.participant("assignment=5_participant=../x_key=k.json") == nil
     end
 
+    test "reads a panel member's sub, dots included" do
+      assert Donations.participant("assignment=5_participant=a.b-1_key=k.json") == "a.b-1"
+    end
+
+    test "is nil for a sub that would be a dot folder" do
+      assert Donations.participant("assignment=5_participant=.._key=k.json") == nil
+      assert Donations.participant("assignment=5_participant=..json") == nil
+    end
+
     test "reads back what the donate API and the crew page write" do
       feldspar = [[:assignment, 5], [:task, "9"], [:participant, "p_1"], [:source, "a_b"]]
       crew_page = [[:assignment, 5], [:participant, "p_1"], [:task, "9"], [:source, "a_b"]]

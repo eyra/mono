@@ -112,7 +112,10 @@ defmodule Systems.Assignment.Queries do
     })
   end
 
+  # A member a panel's import enrolled is known by their sub at the panel
+  # (`Assignment.PanelImport.member_sub/2`)
   def participant_query(%Assignment.Model{
+        id: assignment_id,
         crew: %{id: id, auth_node_id: auth_node_id}
       }) do
     build(participant_query(), :member, [crew_id == ^id, user: [id != nil]])
@@ -122,11 +125,15 @@ defmodule Systems.Assignment.Queries do
     )
     |> where([role_assignment: ra], ra.role == :participant)
     |> where([role_assignment: ra], ra.node_id == ^auth_node_id)
-    |> select([member: m, user: u], %{
+    |> join(:left, [user: u], pp in Assignment.PanelParticipantModel,
+      on: pp.user_id == u.id and pp.assignment_id == ^assignment_id,
+      as: :panel_participant
+    )
+    |> select([member: m, user: u, panel_participant: pp], %{
       user_id: u.id,
       member_id: m.id,
       public_id: m.public_id,
-      external_id: nil
+      external_id: pp.enrolled_sub
     })
   end
 
