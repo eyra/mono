@@ -109,6 +109,21 @@ defmodule Systems.Assignment.PanelImport do
 
   def may_import?(_user, _assignment, _panel), do: false
 
+  @doc """
+  The `sub` the assignment's data knows `user_id` by: the one an import enrolled them with,
+  the id the panel's own sign-in gives them (`PanelParticipantModel`, `enrolled_sub`).
+  `nil` for a participant who joined another way. The participant export reads the same
+  column (`Assignment.Queries.participant_query/1`).
+  """
+  @spec member_sub(Ecto.Schema.t(), integer()) :: String.t() | nil
+  def member_sub(%Assignment.Model{id: assignment_id}, user_id) do
+    from(p in Assignment.PanelParticipantModel,
+      where: p.assignment_id == ^assignment_id and p.user_id == ^user_id,
+      select: p.enrolled_sub
+    )
+    |> Repo.one()
+  end
+
   # Parsing
 
   @doc """
@@ -455,8 +470,8 @@ defmodule Systems.Assignment.PanelImport do
   # Deactivations first, each checking again under a lock that the participant hasn't engaged
   defp apply_plan(assignment, method, plan) do
     with {:ok, deactivated, engaged} <- deactivate_all(assignment, plan.deactivated),
-         :ok <- each(plan.added, &add(assignment, method, &1)),
-         :ok <- each(plan.reactivated, &add(assignment, method, &1)),
+         :ok <- each(plan.added, &add(assignment, method, &1, &1.sub)),
+         :ok <- each(plan.reactivated, &add(assignment, method, &1, nil)),
          :ok <- each(plan.relabeled, &put_label(assignment, &1.user_id, &1.label)) do
       {:ok, %{plan | deactivated: deactivated, kept_started: engaged ++ plan.kept_started}}
     end
@@ -481,23 +496,27 @@ defmodule Systems.Assignment.PanelImport do
     end)
   end
 
-  defp add(assignment, method, %{sub: sub, label: label}) do
+  # `enrolled_sub` for a participant whose participation this import creates (`:added`)
+  defp add(assignment, method, %{sub: sub, label: label}, enrolled_sub) do
     with {:ok, %{user: user}} <- Account.Auth.enroll_member(method, sub),
          {:ok, _} <- Assignment.Public.add_participant!(assignment, user) do
-      put_label(assignment, user.id, label)
+      put_label(assignment, user.id, label, enrolled_sub)
     end
   end
 
-  # Also clears `deactivated_at`: the participant is active
-  defp put_label(%Assignment.Model{id: assignment_id}, user_id, label) do
-    %Assignment.PanelParticipantModel{assignment_id: assignment_id, user_id: user_id}
+  # Also clears `deactivated_at`: the participant is active. Never clears `enrolled_sub`.
+  defp put_label(%Assignment.Model{id: assignment_id}, user_id, label, enrolled_sub \\ nil) do
+    now = NaiveDateTime.utc_now(:second)
+    set = [label: label, deactivated_at: nil, updated_at: now]
+    set = if enrolled_sub, do: [{:enrolled_sub, enrolled_sub} | set], else: set
+
+    %Assignment.PanelParticipantModel{
+      assignment_id: assignment_id,
+      user_id: user_id,
+      enrolled_sub: enrolled_sub
+    }
     |> Assignment.PanelParticipantModel.changeset(%{label: label})
-    |> Repo.insert(
-      on_conflict: [
-        set: [label: label, deactivated_at: nil, updated_at: NaiveDateTime.utc_now(:second)]
-      ],
-      conflict_target: [:assignment_id, :user_id]
-    )
+    |> Repo.insert(on_conflict: [set: set], conflict_target: [:assignment_id, :user_id])
   end
 
   defp mark_deactivated(%Assignment.Model{id: assignment_id}, user_id) do
