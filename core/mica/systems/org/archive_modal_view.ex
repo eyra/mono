@@ -39,8 +39,12 @@ defmodule Systems.Org.ArchiveModalView do
   @impl true
   def handle_event("restore_org", %{"item" => org_id_string}, socket) do
     org_id = String.to_integer(org_id_string)
-    org = Org.Public.get_node!(org_id)
-    {:ok, _} = Org.Public.restore(org)
+    org = Org.Public.get_node!(org_id, Org.NodeModel.preload_graph(:full))
+    {:ok, restored_org} = Org.Public.restore(org)
+
+    # restore/1 brings the banner back for the owners; the system admin who
+    # restores it sees theirs right away too, not only on their next Admin visit.
+    Org.Public.sync_domain_match_next_action(restored_org, socket.assigns.current_user)
 
     {:noreply, update_view_model(socket)}
   end
