@@ -14,14 +14,16 @@ defmodule Systems.License.NextActions.Reminder do
   @impl Systems.NextAction.ViewModel
   def to_view_model(_count, %{"valid_until" => valid_until} = params) do
     %{
-      title:
-        dgettext("eyra-nextaction", "license.reminder.title",
-          license: NextActions.name(NextActions.license(params)),
-          date: NextActions.format_date(valid_until)
-        ),
+      title: title(NextActions.license(params), NextActions.format_date(valid_until)),
       description: dgettext("eyra-nextaction", "license.reminder.description"),
       cta_label: dgettext("eyra-nextaction", "license.helpdesk.cta"),
       cta_action: Notify.Public.open_action(params, ~m"/support/helpdesk")
     }
   end
+
+  defp title(:publish, date),
+    do: dgettext("eyra-nextaction", "license.reminder.publish.title", date: date)
+
+  defp title(:pay_in, date),
+    do: dgettext("eyra-nextaction", "license.reminder.pay_in.title", date: date)
 end

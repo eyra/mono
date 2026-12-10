@@ -39,7 +39,8 @@ defmodule NextWeb.Features.PanlStudyAdvertTest do
 
     Factories.insert!(:license, %{user: researcher})
 
-    # Only researchers on the PaNL pool's list may choose "Panl study"
+    # Only researchers on the PaNL pool's list may choose "Panl study" and
+    # put its advert online.
     pool_manager = Factories.insert!(:admin)
     :ok = Pool.Public.add_researcher(panl_pool, researcher, pool_manager)
 
