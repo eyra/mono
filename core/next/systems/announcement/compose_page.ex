@@ -4,10 +4,11 @@ defmodule Next.Systems.Announcement.ComposePage do
   from the list on the Admin page, where New announcement and Copy create the
   draft it opens (`Next.Systems.Announcement.AdminView`).
 
-  Every change is saved at once, as elsewhere in Next: the fields, the
-  audience (a group of creators, optionally only those with a license, or
-  specific people added by email) and, once published, the kind, priority and
-  text, which then show to the recipients right away
+  Every change is saved at once, as elsewhere in Next, before and after
+  publishing: the fields and the audience (a group of creators, optionally
+  only those with a license, or specific people added by email). Once
+  published, changes show to the recipients right away, and a changed
+  audience gives newcomers a To-do and takes the unread one from who leaves
   (`Next.Systems.Announcement.Public.update_announcement/2`).
 
   A draft has one button, Publish: it publishes to the audience as saved, or
@@ -219,15 +220,16 @@ defmodule Next.Systems.Announcement.ComposePage do
       {:error, reason} when reason in [:already_published, :changed_since_loaded] ->
         {:error, socket |> assign(compose_notice: reason) |> update_view_model()}
 
-      {:error, %Ecto.Changeset{} = changeset} ->
+      {:error, %Ecto.Changeset{errors: errors} = changeset} ->
         {:error,
          socket
-         |> assign(form: to_form(%{changeset | action: :validate}, as: :announcement))
+         |> assign(
+           form: to_form(%{changeset | action: :validate}, as: :announcement),
+           audience_error: audience_error(errors)
+         )
          |> update_view_model()}
     end
   end
-
-  defp put_audience(attrs, %{assigns: %{announcement: %{published_at: %DateTime{}}}}), do: attrs
 
   defp put_audience(attrs, %{assigns: assigns}) do
     Map.merge(attrs, %{
@@ -297,42 +299,39 @@ defmodule Next.Systems.Announcement.ComposePage do
           <Text.title2><%= @vm.heading %></Text.title2>
           <.spacing value="M" />
 
-          <%= if @vm.published do %>
-            <.compose form={@form} labels={@vm.form} audience={nil} />
-            <.spacing value="M" />
-            <Text.body_medium testid="announcement-published-notice"><%= @vm.published.text %></Text.body_medium>
-            <.notice text={@vm.published.notice} />
-            <.spacing value="M" />
-            <div class="flex flex-row flex-wrap items-center gap-6">
-              <button
-                type="button"
-                phx-click="send_email"
-                phx-disable-with={@vm.published.email_label}
-                class="cursor-pointer"
-                data-testid="send-email-button"
-              >
-                <Button.Face.secondary label={@vm.published.email_label} />
-              </button>
-              <Text.body_medium testid="announcement-last-emailed"><%= @vm.published.last_emailed %></Text.body_medium>
-            </div>
-          <% end %>
-
           <%= if @vm.audience do %>
             <.compose form={@form} labels={@vm.form} audience={@vm.audience.choice} />
             <.spacing value="S" />
             <.audience audience={@vm.audience} current_user={@current_user} />
             <.notice text={@vm.audience.notice} />
             <.spacing value="M" />
-            <button
-              type="submit"
-              form="announcement_form"
-              name="publish"
-              value="true"
-              class="cursor-pointer"
-              data-testid="publish-announcement-button"
-            >
-              <Button.Face.primary label={@vm.form.publish_button} />
-            </button>
+            <%= if @vm.published do %>
+              <Text.body_medium testid="announcement-published-notice"><%= @vm.published.text %></Text.body_medium>
+              <.spacing value="M" />
+              <div class="flex flex-row flex-wrap items-center gap-6">
+                <button
+                  type="button"
+                  phx-click="send_email"
+                  phx-disable-with={@vm.published.email_label}
+                  class="cursor-pointer"
+                  data-testid="send-email-button"
+                >
+                  <Button.Face.secondary label={@vm.published.email_label} />
+                </button>
+                <Text.body_medium testid="announcement-last-emailed"><%= @vm.published.last_emailed %></Text.body_medium>
+              </div>
+            <% else %>
+              <button
+                type="submit"
+                form="announcement_form"
+                name="publish"
+                value="true"
+                class="cursor-pointer"
+                data-testid="publish-announcement-button"
+              >
+                <Button.Face.primary label={@vm.form.publish_button} />
+              </button>
+            <% end %>
           <% end %>
           <.spacing value="L" />
         </div>
@@ -358,7 +357,6 @@ defmodule Next.Systems.Announcement.ComposePage do
   attr(:labels, :map, required: true)
   attr(:audience, :atom, default: nil)
 
-  # The audience can't change once it is published, so it is left out then.
   # Enter in a field submits the form with its first submit button: the
   # hidden one, which only saves.
   defp compose(assigns) do

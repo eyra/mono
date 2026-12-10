@@ -127,7 +127,7 @@ msgstr "This announcement was published in the meantime, so your changes were no
 
 #, elixir-autogen, elixir-format
 msgid "form.published.notice"
-msgstr "This announcement is published. Changes show to its recipients right away; it isn't sent again. Its recipients can't change."
+msgstr "This announcement is published. Changes show to its recipients right away; it isn't sent again. People you add get it as a To-do; people you take out lose it unless they read it."
 
 #, elixir-autogen, elixir-format
 msgid "email.link"

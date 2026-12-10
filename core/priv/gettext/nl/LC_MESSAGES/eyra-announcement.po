@@ -127,7 +127,7 @@ msgstr "Deze aankondiging is intussen gepubliceerd, dus je wijzigingen zijn niet
 
 #, elixir-autogen, elixir-format
 msgid "form.published.notice"
-msgstr "Deze aankondiging is gepubliceerd. Wijzigingen zien de ontvangers meteen; ze krijgen de aankondiging niet opnieuw. De ontvangers kunnen niet meer veranderen."
+msgstr "Deze aankondiging is gepubliceerd. Wijzigingen zien de ontvangers meteen; ze krijgen de aankondiging niet opnieuw. Wie je toevoegt, krijgt een to-do; wie je weghaalt, verliest die, tenzij die de aankondiging al las."
 
 #, elixir-autogen, elixir-format
 msgid "email.link"

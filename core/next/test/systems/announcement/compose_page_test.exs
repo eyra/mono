@@ -556,7 +556,7 @@ defmodule Next.Systems.Announcement.ComposePageTest do
       %{creators: [Factories.insert!(:creator), Factories.insert!(:creator)]}
     end
 
-    test "opens with every field to change, no audience, and Send email", %{
+    test "opens with every field to change, the audience included, and Send email", %{
       conn: conn,
       admin: admin
     } do
@@ -566,12 +566,49 @@ defmodule Next.Systems.Announcement.ComposePageTest do
       assert html =~ ~s(value="March release")
       assert html =~ ~s(name="announcement[kind]")
       assert html =~ ~s(name="announcement[priority]")
-      refute html =~ ~s(name="announcement[audience]")
+      assert html =~ ~s(name="announcement[audience]")
 
-      refute has_element?(view, "[data-testid='announcement-audience']")
+      assert has_element?(view, "[data-testid='announcement-audience']")
       refute has_element?(view, "[data-testid='publish-announcement-button']")
       assert has_element?(view, "[data-testid='send-email-button']", "Send email")
       assert has_element?(view, "[data-testid='announcement-last-emailed']", "Not emailed yet")
+    end
+
+    test "a person added after publishing gets the To-do at once", %{
+      conn: conn,
+      admin: admin,
+      creators: [first, second]
+    } do
+      published = published!(admin, %{audience: :people, audience_user_ids: [first.id]})
+      view = open(conn, published)
+
+      add_person(view, second)
+
+      assert Repo.get_by(NextAction.Model,
+               user_id: second.id,
+               key: ReadAnnouncement.key(published.id)
+             )
+
+      assert summary_text(view) =~ "2 people will receive this."
+    end
+
+    test "removing the last person says so and keeps the recipients", %{
+      conn: conn,
+      admin: admin,
+      creators: [first, _second]
+    } do
+      published = published!(admin, %{audience: :people, audience_user_ids: [first.id]})
+      view = open(conn, published)
+
+      remove_person(view, first)
+
+      assert has_element?(
+               view,
+               "[data-testid='announcement-audience-error']",
+               "Add at least one person."
+             )
+
+      assert stored_recipient_ids(published) == [first.id]
     end
 
     test "a change is saved at once and sends nothing again", %{conn: conn, admin: admin} do

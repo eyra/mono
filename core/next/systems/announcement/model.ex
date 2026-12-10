@@ -11,12 +11,13 @@ defmodule Next.Systems.Announcement.Model do
   The audience is what the admin chose: `audience` is `:group` for creators,
   narrowed by `audience_filters` (licenses, `Next.Systems.Announcement.Public.audience_filters/0`),
   or `:people` for the creators in `audience_user_ids`. A draft keeps it, so it
-  opens again with the same group or list.
+  opens again with the same group or list. It stays editable once published.
 
-  `recipient_ids` is who it reached, resolved once from the audience when it
-  is published (`Next.Systems.Announcement.Public.publish_announcement/1`); it
-  does not change after that. It can be long, so reads leave it out unless
-  they select it.
+  `recipient_ids` is who it reaches: resolved from the audience when it is
+  published (`Next.Systems.Announcement.Public.publish_announcement/1`) and
+  again each time a published announcement's audience changes
+  (`Next.Systems.Announcement.Public.update_announcement/2`). It can be long,
+  so reads leave it out unless they select it.
 
   `last_emailed_at` and `last_emailed_count` say when the announcement was
   last emailed to its recipients, and to how many
@@ -69,11 +70,8 @@ defmodule Next.Systems.Announcement.Model do
   @doc "The fields a save can change."
   def fields, do: @fields
 
-  @doc """
-  The fields that can't change once it is published: the audience. Its kind,
-  priority and text can. `recipient_ids` is never cast.
-  """
-  def fixed_after_publishing, do: @audience_fields
+  @doc "The fields that make up the audience."
+  def audience_fields, do: @audience_fields
 
   @doc """
   A new, unsaved announcement with the kind, title, summary, body and priority
@@ -131,9 +129,13 @@ defmodule Next.Systems.Announcement.Model do
   defp blank?(text) when is_binary(text), do: String.trim(text) == ""
   defp blank?(_text), do: true
 
-  defp validate_audience(changeset, recipient_count) when recipient_count > 0, do: changeset
+  @doc """
+  Adds the error of an audience without anyone in it (`recipient_count` 0):
+  on `:audience_user_ids` for specific people, on `:audience` for a group.
+  """
+  def validate_audience(changeset, recipient_count) when recipient_count > 0, do: changeset
 
-  defp validate_audience(changeset, _recipient_count) do
+  def validate_audience(changeset, _recipient_count) do
     case get_field(changeset, :audience) do
       :people ->
         add_error(

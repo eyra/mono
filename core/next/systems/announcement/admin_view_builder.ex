@@ -55,8 +55,8 @@ defmodule Next.Systems.Announcement.AdminViewBuilder do
     ]
   end
 
-  # The recipient count of a published announcement is its audience, fixed at
-  # publication; its recipient rows follow in a job.
+  # The recipient count of a published announcement is its current audience
+  # (`recipient_ids`); its recipient rows follow.
   defp to_item(
          %Announcement.Model{
            id: id,

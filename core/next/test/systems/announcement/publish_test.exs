@@ -431,17 +431,75 @@ defmodule Next.Systems.Announcement.PublishTest do
       assert %{published_at: %DateTime{}} = Announcement.Public.get_announcement!(published.id)
     end
 
-    test "refuses a new audience once it is published", %{author: author, member: member} do
-      published = publish!(announcement!(author), @publish_license)
+    test "a new audience gives newcomers a To-do and takes the unread one from who leaves",
+         ctx do
+      published =
+        publish!(announcement!(ctx.author), %{
+          audience: :people,
+          audience_user_ids: [ctx.publisher.id, ctx.unlicensed.id]
+        })
 
-      assert {:error, :already_published} =
+      newcomer = creator!("eva.new@example.org", "Eva New")
+
+      assert {:ok, _} =
                Announcement.Public.update_announcement(published, %{
-                 audience: :people,
-                 audience_user_ids: [member.id]
+                 audience_user_ids: [ctx.publisher.id, newcomer.id]
                })
 
-      assert %{audience: :group, audience_filters: [:publish], audience_user_ids: []} =
-               Announcement.Public.get_announcement!(published.id)
+      assert stored_recipient_ids(published) == [ctx.publisher.id, newcomer.id]
+      assert recipient_ids(published) == ids([ctx.publisher, newcomer])
+      assert [%{key: key}] = to_dos(newcomer)
+      assert key == ReadAnnouncement.key(published.id)
+      assert to_dos(ctx.unlicensed) == []
+      assert [_] = to_dos(ctx.publisher)
+      assert Announcement.Public.get_received(ctx.unlicensed, published.id) == nil
+    end
+
+    test "someone who read it and leaves the audience keeps it as read", ctx do
+      published =
+        publish!(announcement!(ctx.author), %{
+          audience: :people,
+          audience_user_ids: [ctx.publisher.id, ctx.unlicensed.id]
+        })
+
+      %{read_at: read_at} =
+        ctx.unlicensed
+        |> Announcement.Public.get_received(published.id)
+        |> Announcement.Public.mark_read()
+
+      {:ok, _} =
+        Announcement.Public.update_announcement(published, %{
+          audience_user_ids: [ctx.publisher.id]
+        })
+
+      assert %{read_at: ^read_at} = Announcement.Public.get_received(ctx.unlicensed, published.id)
+      assert stored_recipient_ids(published) == [ctx.publisher.id]
+    end
+
+    test "a group that changes gives its new members a To-do", ctx do
+      published = publish!(announcement!(ctx.author), @publish_license)
+      assert to_dos(ctx.unlicensed) == []
+
+      {:ok, _} = Announcement.Public.update_announcement(published, %{audience_filters: []})
+
+      assert [_] = to_dos(ctx.unlicensed)
+
+      assert stored_recipient_ids(published) |> Enum.sort() ==
+               ids([ctx.publisher, ctx.unlicensed])
+    end
+
+    test "refuses an audience without anyone in it once published", ctx do
+      published = publish!(announcement!(ctx.author), @publish_license)
+
+      assert {:error, %Ecto.Changeset{} = changeset} =
+               Announcement.Public.update_announcement(published, %{
+                 audience: :people,
+                 audience_user_ids: [ctx.member.id]
+               })
+
+      assert %{audience_user_ids: ["Add at least one person."]} = errors_on(changeset)
+      assert stored_recipient_ids(published) == [ctx.publisher.id]
+      assert [_] = to_dos(ctx.publisher)
     end
 
     test "refuses a copy loaded before it was published", %{author: author} do

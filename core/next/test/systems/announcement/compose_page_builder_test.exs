@@ -209,13 +209,11 @@ defmodule Next.Systems.Announcement.ComposePageBuilderTest do
       %{creators: [Factories.insert!(:creator), Factories.insert!(:creator)]}
     end
 
-    test "has no audience to choose and says what changes do", %{admin: admin} do
-      assert %{audience: nil, published: %{text: text, notice: nil}} =
+    test "keeps the audience to change and says what changes do", %{admin: admin} do
+      assert %{audience: %{choice: :group, recipient_count: 2}, published: %{text: text}} =
                composing(admin, %{announcement: published!(admin)})
 
-      assert text ==
-               "This announcement is published. Changes show to its recipients right away; " <>
-                 "it isn't sent again. Its recipients can't change."
+      assert text =~ "Changes show to its recipients right away"
     end
 
     test "offers Send email and says it wasn't emailed yet", %{admin: admin} do
@@ -247,7 +245,7 @@ defmodule Next.Systems.Announcement.ComposePageBuilderTest do
     end
 
     test "says a save was refused because it changed since it was opened", %{admin: admin} do
-      assert %{published: %{notice: notice}} =
+      assert %{audience: %{notice: notice}} =
                composing(admin, %{
                  announcement: published!(admin),
                  compose_notice: :changed_since_loaded

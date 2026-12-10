@@ -1,17 +1,17 @@
 defmodule Next.Systems.Announcement.ComposePageBuilder do
   @moduledoc """
   View model of the page of an announcement for admins
-  (`Next.Systems.Announcement.ComposePage`): the labels of the form and either
-  the audience of a draft (a group of creators or specific people, and who
-  that reaches) or, once published, what changes do and the Send email
-  action with when it was last emailed.
+  (`Next.Systems.Announcement.ComposePage`): the labels of the form, the
+  audience (a group of creators or specific people, and who that reaches),
+  draft or published, and once published, what changes do and the Send
+  email action with when it was last emailed.
 
   Assigns read: `announcement` (the one on the page; the page's model until
   the page has opened it), `audience` (`:group` or `:people`),
   `audience_filters` (from
   `Next.Systems.Announcement.Public.audience_filters/0`), `audience_user_ids`
-  (the people added), `audience_error` (why Publish found nobody in the
-  audience), `compose_notice` (`:already_published` or `:changed_since_loaded`
+  (the people added), `audience_error` (why a Publish or a save found nobody
+  in the audience), `compose_notice` (`:already_published` or `:changed_since_loaded`
   after a refused save) and `timezone`. The audience assigns default to the
   announcement's own.
 
@@ -36,7 +36,7 @@ defmodule Next.Systems.Announcement.ComposePageBuilder do
       active_menu_item: :admin,
       heading: dgettext("eyra-announcement", "compose.title"),
       form: form_labels(),
-      audience: audience(allowed? and not published?(announcement), announcement, assigns),
+      audience: audience(allowed?, announcement, assigns),
       published: published(allowed? and published?(announcement), announcement, assigns)
     }
   end
@@ -72,7 +72,6 @@ defmodule Next.Systems.Announcement.ComposePageBuilder do
   defp published(true, %Announcement.Model{} = announcement, assigns) do
     %{
       text: dgettext("eyra-announcement", "form.published.notice"),
-      notice: notice(Map.get(assigns, :compose_notice)),
       email_label: dgettext("eyra-announcement", "form.email.button"),
       last_emailed: last_emailed(announcement, Map.get(assigns, :timezone) || @default_timezone)
     }

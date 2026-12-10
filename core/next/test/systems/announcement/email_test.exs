@@ -168,6 +168,19 @@ defmodule Next.Systems.Announcement.EmailTest do
       assert queued_addresses() == ["anna@example.org"]
     end
 
+    test "goes to the audience as it is now", %{author: author, anna: anna, bram: bram} do
+      published =
+        author
+        |> announcement!(%{audience: :people, audience_user_ids: [anna.id]})
+        |> publish!()
+
+      {:ok, changed} =
+        Announcement.Public.update_announcement(published, %{audience_user_ids: [bram.id]})
+
+      assert %{last_emailed_count: 1} = email!(changed)
+      assert queued_addresses() == ["bram@example.org"]
+    end
+
     test "refuses a draft", %{author: author} do
       assert {:error, :not_published} = Announcement.Public.send_email(announcement!(author))
       assert dispatcher_jobs() == []
