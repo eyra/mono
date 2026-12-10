@@ -128,7 +128,7 @@ msgstr "Je kunt tot dan studies publiceren. Voordat de licentie afloopt, krijg j
 
 #, elixir-autogen, elixir-format
 msgid "license.given.title"
-msgstr "Je hebt de licentie %{license} tot %{date}"
+msgstr "Je hebt de %{license} tot %{date}"
 
 #, elixir-autogen, elixir-format
 msgid "license.helpdesk.cta"
@@ -136,11 +136,11 @@ msgstr "Naar de helpdesk"
 
 #, elixir-autogen, elixir-format
 msgid "license.pay_in"
-msgstr "Pay-in"
+msgstr "licentie om een pay-in te doen"
 
 #, elixir-autogen, elixir-format
 msgid "license.publish"
-msgstr "Publiceren"
+msgstr "licentie om te publiceren"
 
 #, elixir-autogen, elixir-format
 msgid "license.reminder.description"
@@ -148,7 +148,7 @@ msgstr "Vraag support via de helpdesk om je licentie te verlengen."
 
 #, elixir-autogen, elixir-format
 msgid "license.reminder.title"
-msgstr "Je licentie %{license} loopt af op %{date}"
+msgstr "Je %{license} loopt af op %{date}"
 
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.pay_in.description"
@@ -160,7 +160,7 @@ msgstr "Je kunt geen nieuwe studies publiceren. Lopende studies lopen gewoon doo
 
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.title"
-msgstr "Je licentie %{license} staat uit"
+msgstr "Je %{license} staat uit"
 
 #, elixir-autogen, elixir-format
 msgid "license.ended.pay_in.description"
@@ -172,7 +172,7 @@ msgstr "Hij is afgelopen op %{date}. Je kunt geen nieuwe studies publiceren. Lop
 
 #, elixir-autogen, elixir-format
 msgid "license.ended.title"
-msgstr "Je licentie %{license} is afgelopen"
+msgstr "Je %{license} is afgelopen"
 
 #, elixir-autogen, elixir-format
 msgid "pool.create_studies.cta"

@@ -17,7 +17,10 @@ defmodule Systems.License.NextActions do
   def license(%{"license" => "publish"}), do: :publish
   def license(%{"license" => "pay_in"}), do: :pay_in
 
-  @doc "The name of `license` in a To-do."
+  @doc """
+  The name of `license` in a To-do: "license to publish" or "license to pay
+  in", as the refusal dialog (`License.Reason`) names it.
+  """
   def name(:publish), do: dgettext("eyra-nextaction", "license.publish")
   def name(:pay_in), do: dgettext("eyra-nextaction", "license.pay_in")
 
