@@ -61,12 +61,14 @@ defmodule Systems.Desktop.View do
     """
   end
 
+  @doc "A Desktop title with the optional number behind it, as on Recent items and section headers."
   attr(:title, :string, required: true)
   attr(:count, :integer, default: nil)
+  attr(:testid, :string, default: nil)
 
-  defp title(assigns) do
+  def title(assigns) do
     ~H"""
-    <Text.title2>
+    <Text.title2 testid={@testid}>
       <%= @title %>
       <span :if={@count} class="text-primary"> <%= @count %></span>
     </Text.title2>

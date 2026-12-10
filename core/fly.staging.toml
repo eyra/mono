@@ -38,7 +38,7 @@ org = 'eyra'
   OPP_BASE_URL = 'https://api-sandbox.onlinebetaalplatform.nl/v1'
 
   # Oban plugins
-  ENABLED_OBAN_PLUGINS = 'pruner, lifeline, license_reminder'
+  ENABLED_OBAN_PLUGINS = 'pruner, lifeline, license_reminder, registry_integrity'
 
   # Storage services (S3/Tigris)
   STORAGE_SERVICES = 'builtin'
