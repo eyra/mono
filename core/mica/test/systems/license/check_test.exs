@@ -177,20 +177,26 @@ defmodule Systems.License.CheckTest do
     end
   end
 
-  describe "Reason.text/1" do
-    test "tells a researcher in no research institute to ask support through the helpdesk" do
-      assert License.Reason.text(:no_research_institute) ==
-               "You're not a member of a research institute. Ask support through the helpdesk to add you."
+  describe "Reason" do
+    @reasons [
+      :no_research_institute,
+      {:no_license, :publish},
+      {:no_license, :pay_in},
+      {:license_ended, :publish},
+      {:license_ended, :pay_in}
+    ]
+
+    test "says each reason in its own words, never as a raw key" do
+      texts = Enum.map(@reasons, &License.Reason.text/1)
+
+      assert Enum.uniq(texts) == texts
+      refute Enum.any?(texts, &String.starts_with?(&1, "reason."))
     end
 
-    test "tells a researcher without the license which one to ask support for" do
-      assert License.Reason.text({:no_license, :pay_in}) ==
-               "You don't have the Pay-in license. Ask support for it through the helpdesk."
-    end
+    test "tells what to ask the helpdesk for, never as a raw key" do
+      helps = [License.Reason.help_several() | Enum.map(@reasons, &License.Reason.help/1)]
 
-    test "tells a researcher whose license ended to ask support to extend it" do
-      assert License.Reason.text({:license_ended, :pay_in}) ==
-               "Your Pay-in license has ended. Ask support through the helpdesk to extend it."
+      refute Enum.any?(helps, &String.starts_with?(&1, "help."))
     end
   end
 

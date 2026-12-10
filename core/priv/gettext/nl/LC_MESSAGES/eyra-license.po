@@ -12,21 +12,45 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #, elixir-autogen, elixir-format
-msgid "reason.license_ended"
-msgstr "Je licentie %{license} is afgelopen. Vraag support via de helpdesk om hem te verlengen."
+msgid "help.license_ended"
+msgstr "Vraag via de helpdesk om verlenging."
 
 #, elixir-autogen, elixir-format
-msgid "reason.no_license"
-msgstr "Je hebt de licentie %{license} niet. Vraag hem aan bij support via de helpdesk."
+msgid "help.no_license"
+msgstr "Vraag hem aan via de helpdesk."
+
+#, elixir-autogen, elixir-format
+msgid "help.no_research_institute"
+msgstr "Vraag via de helpdesk om je toe te voegen."
+
+#, elixir-autogen, elixir-format
+msgid "help.several"
+msgstr "Vraag via de helpdesk om hulp."
+
+#, elixir-autogen, elixir-format
+msgid "reason.license_ended.pay_in"
+msgstr "Je licentie om een pay-in te doen is afgelopen."
+
+#, elixir-autogen, elixir-format
+msgid "reason.license_ended.publish"
+msgstr "Je licentie om te publiceren is afgelopen."
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_license.pay_in"
+msgstr "Je hebt de licentie om een pay-in te doen niet."
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_license.publish"
+msgstr "Je hebt de licentie om te publiceren niet."
 
 #, elixir-autogen, elixir-format
 msgid "reason.no_research_institute"
-msgstr "Je bent geen lid van een onderzoeksinstituut. Vraag support via de helpdesk om je toe te voegen."
+msgstr "Je bent geen lid van een onderzoeksinstituut."
 
 #, elixir-autogen, elixir-format
 msgid "refusal.title.pay_in"
-msgstr "Je kunt nog geen pay-in doen"
+msgstr "Pay-in kan nog niet"
 
 #, elixir-autogen, elixir-format
 msgid "refusal.title.publish"
-msgstr "Je kunt dit nu niet publiceren"
+msgstr "Publiceren kan nog niet"
