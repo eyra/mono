@@ -1,9 +1,10 @@
 defmodule Next.Systems.Content.PublishCheckTest do
   @moduledoc """
   Publishing a study, an advert or a leaderboard goes through
-  `License.Public.check/4` for `:publish` (UC-LINK-03): with the Publish
-  license on it goes online; otherwise nothing goes online and the dialog
-  says why and what to ask the helpdesk for.
+  `License.Public.check/4` (UC-LINK-03): with the Publish license on it goes
+  online; an advert also needs its researcher on its pool's researcher list
+  (`:advert_online`). Otherwise nothing goes online and the dialog says why
+  and who to ask.
   """
 
   use NextWeb.ConnCase, async: false
@@ -90,18 +91,49 @@ defmodule Next.Systems.Content.PublishCheckTest do
 
   describe "the advert" do
     setup %{researcher: researcher} do
-      %{advert: Advert.Factories.create_advert(researcher, :accepted, 1)}
+      advert = Advert.Factories.create_advert(researcher, :accepted, 1)
+      %{advert: advert, pool: Pool.Public.get_by_submission!(advert.submission, [:org])}
     end
 
-    test "stays offline and shows why without the Publish license",
-         %{conn: conn, advert: advert, branch: branch} do
+    test "stays offline and shows both reasons without the Publish license or a place on the list",
+         %{conn: conn, advert: advert, pool: pool, branch: branch} do
       %{status: status} = advert
       view = open(conn, ~m"/advert/#{advert.id}/content", branch)
 
       publish(view)
 
       assert %{status: ^status} = Repo.reload!(advert)
-      assert reasons(view) == [License.Reason.text({:no_license, :publish})]
+
+      assert reasons(view) == [
+               License.Reason.text({:no_license, :publish}),
+               License.Reason.text({:not_on_researcher_list, pool})
+             ]
+    end
+
+    test "stays offline with the Publish license when the researcher isn't on the pool's list",
+         %{conn: conn, researcher: researcher, admin: admin, advert: advert, pool: pool} = context do
+      give_publish(researcher, admin)
+      %{status: status} = advert
+      view = open(conn, ~m"/advert/#{advert.id}/content", context.branch)
+
+      publish(view)
+
+      assert %{status: ^status} = Repo.reload!(advert)
+      assert reasons(view) == [License.Reason.text({:not_on_researcher_list, pool})]
+    end
+
+    test "a crafted publish event puts nothing online once the researcher is removed from the list",
+         %{conn: conn, researcher: researcher, admin: admin, advert: advert, pool: pool} = context do
+      give_publish(researcher, admin)
+      :ok = Pool.Public.add_researcher(pool, researcher, admin)
+      %{status: status} = advert
+      view = open(conn, ~m"/advert/#{advert.id}/content", context.branch)
+
+      :ok = Pool.Public.remove_researcher(pool, researcher, admin)
+      publish(view)
+
+      assert %{status: ^status} = Repo.reload!(advert)
+      assert reasons(view) == [License.Reason.text({:not_on_researcher_list, pool})]
     end
   end
 
