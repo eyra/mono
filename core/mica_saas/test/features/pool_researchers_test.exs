@@ -31,7 +31,7 @@ defmodule MicaSaasWeb.Features.PoolResearchersTest do
     session
     |> sign_in(owner, password)
     |> visit("/pool/#{pool.id}/content?tab=researchers")
-    |> assert_connected("[data-testid='pool-researchers-empty']")
+    |> assert_connected("[data-testid='people-editor-empty']")
     |> fill_in(Query.css(@search_input), with: researcher.email)
     |> assert_has(Query.css(add_button))
     |> click(Query.css(add_button))
