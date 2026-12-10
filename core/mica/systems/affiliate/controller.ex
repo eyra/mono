@@ -190,7 +190,7 @@ defmodule Systems.Affiliate.Controller do
 
     conn
     |> obtain_participation(assignment)
-    |> add_panel_info(get_participant(params), redirect_url)
+    |> add_panel_info(assignment, get_participant(params), redirect_url)
     |> redirect(to: path(assignment))
   end
 
@@ -210,7 +210,7 @@ defmodule Systems.Affiliate.Controller do
       |> authorize_user(assignment)
       |> ensure_user_info(params, affiliate_user)
       |> obtain_participation(assignment)
-      |> add_panel_info_for_participant(params, affiliate, affiliate_user)
+      |> add_panel_info_for_participant(assignment, params, affiliate_user)
       |> redirect(to: path(assignment))
     end
   end
@@ -268,20 +268,23 @@ defmodule Systems.Affiliate.Controller do
     conn
   end
 
-  defp add_panel_info(conn, participant, redirect_url) do
-    panel_info = %{
+  defp add_panel_info(conn, %Assignment.Model{id: id}, participant, redirect_url) do
+    Assignment.PanelInfo.put(conn, id, %{
       panel: :affiliate,
       redirect_url: redirect_url,
       participant: participant
-    }
-
-    conn |> put_session(:panel_info, panel_info)
+    })
   end
 
-  defp add_panel_info_for_participant(conn, params, affiliate, affiliate_user) do
+  defp add_panel_info_for_participant(
+         conn,
+         %{affiliate: affiliate} = assignment,
+         params,
+         affiliate_user
+       ) do
     participant = get_participant(params)
     redirect_url = get_merged_redirect_url(affiliate, affiliate_user)
-    add_panel_info(conn, participant, redirect_url)
+    add_panel_info(conn, assignment, participant, redirect_url)
   end
 
   defp get_merged_redirect_url(affiliate, affiliate_user) do

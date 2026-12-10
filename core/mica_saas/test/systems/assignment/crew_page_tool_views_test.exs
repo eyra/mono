@@ -10,6 +10,7 @@ defmodule MicaSaas.Systems.Assignment.CrewPageToolViewsTest do
 
   alias Mica.Repo
   alias Systems.Alliance
+  alias Systems.Assignment
   alias Systems.Content
   alias Systems.Document
   alias Systems.Feldspar
@@ -104,7 +105,7 @@ defmodule MicaSaas.Systems.Assignment.CrewPageToolViewsTest do
 
     {:ok, view, _html} =
       conn
-      |> put_session(:panel_info, panel_info)
+      |> Assignment.PanelInfo.put(assignment.id, panel_info)
       |> live(~m"/assignment/#{assignment.id}")
 
     view |> render() |> crew_task_content()

@@ -14,6 +14,7 @@ defmodule Next.Systems.Assignment.CrewPageToolViewsTest do
   import Systems.Assignment.CrewPageToolViewHelper
 
   alias Next.Systems.Graphite
+  alias Systems.Assignment
 
   setup :login_as_member
 
@@ -35,7 +36,7 @@ defmodule Next.Systems.Assignment.CrewPageToolViewsTest do
 
     {:ok, view, _html} =
       conn
-      |> put_session(:panel_info, panel_info)
+      |> Assignment.PanelInfo.put(assignment.id, panel_info)
       |> live(~m"/assignment/#{assignment.id}")
 
     view |> render() |> crew_task_content()

@@ -282,16 +282,14 @@ defmodule Systems.Assignment.Controller do
     |> redirect(to: ~m"/assignment/#{id}")
   end
 
-  defp add_panel_info(%{assigns: %{current_user: user}} = conn, assignment) do
+  defp add_panel_info(%{assigns: %{current_user: user}} = conn, %{id: id} = assignment) do
     {:ok, participant} = Assignment.Public.participant_id(assignment, user)
 
-    panel_info = %{
+    Assignment.PanelInfo.put(conn, id, %{
       panel: :next,
       redirect_url: nil,
       participant: participant
-    }
-
-    conn |> put_session(:panel_info, panel_info)
+    })
   end
 
   defp authorize_user(%{assigns: %{current_user: user}} = conn, %Assignment.Model{} = assignment) do

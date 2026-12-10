@@ -114,7 +114,7 @@ defmodule MicaSaas.Systems.Affiliate.RecruitTest do
       conn = get(conn, "/a/#{sqid}?p=participant-map-1&x[y]=z&code=1")
 
       assert redirected_to(conn) == "/assignment/#{assignment.id}?via=affiliate"
-      assert redirect_query(conn) == %{"p" => "participant-map-1", "code" => "1"}
+      assert redirect_query(conn, assignment) == %{"p" => "participant-map-1", "code" => "1"}
     end
 
     test "starts the participant without another param that is a list", %{conn: conn} do
@@ -124,7 +124,7 @@ defmodule MicaSaas.Systems.Affiliate.RecruitTest do
       conn = get(conn, "/a/#{sqid}?p=participant-list-1&x[]=z&code=1")
 
       assert redirected_to(conn) == "/assignment/#{assignment.id}?via=affiliate"
-      assert redirect_query(conn) == %{"p" => "participant-list-1", "code" => "1"}
+      assert redirect_query(conn, assignment) == %{"p" => "participant-list-1", "code" => "1"}
     end
 
     test "shows a friendly 'not available' page to a signed out visitor",
@@ -231,8 +231,8 @@ defmodule MicaSaas.Systems.Affiliate.RecruitTest do
     Assignment.Factories.create_assignment_with_affiliate("https://panel.example.org/done")
   end
 
-  defp redirect_query(conn) do
-    %{redirect_url: redirect_url} = get_session(conn, :panel_info)
+  defp redirect_query(conn, %{id: id}) do
+    %{redirect_url: redirect_url} = Assignment.PanelInfo.get(conn, id)
     redirect_url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query()
   end
 

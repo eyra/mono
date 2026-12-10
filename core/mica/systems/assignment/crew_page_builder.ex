@@ -16,8 +16,8 @@ defmodule Systems.Assignment.CrewPageBuilder do
     # Get or generate session_id (persisted across view model updates)
     session_id = Map.get(assigns, :session_id) || generate_session_id()
 
-    # Get panel_info from session (Observatory puts session in assigns)
-    panel_info = get_in(assigns, [:session, "panel_info"])
+    # The panel info of this assignment, from the session (Observatory puts it in assigns)
+    panel_info = Assignment.PanelInfo.get(Map.get(assigns, :session), assignment_id)
 
     # Create context that will be passed to all child views
     # Include language so child views can apply it in their processes
