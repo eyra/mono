@@ -14,7 +14,7 @@ defmodule Systems.Desktop.FullListPage do
     <.live_workspace title={@vm.title} menus={@menus} modal={@modal} socket={@socket}>
       <Area.page>
         <Margin.y id={:page_top} />
-        <Text.title2><%= @vm.title %></Text.title2>
+        <Systems.Desktop.View.title title={@vm.title} count={@vm.count} testid="full-list-title" />
         <Margin.y id={:title2_bottom} />
         <div id={"#{@vm.id}-list"}>
           <%= @vm.section.render(%{vm: @vm.content}) %>

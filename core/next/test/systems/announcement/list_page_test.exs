@@ -75,6 +75,20 @@ defmodule Next.Systems.Announcement.ListPageTest do
     refute render(view) =~ "Draft"
   end
 
+  test "the title shows the number of all received announcements, beyond the Desktop's six",
+       ctx do
+    for day <- 1..8, do: received!(ctx, "Announcement #{day}", day)
+    received!(ctx, "Draft", nil)
+    received!(%{ctx | user: Factories.insert!(:creator)}, "Other user's", 9)
+
+    {:ok, desktop, _} = live(ctx.conn, ~p"/desktop")
+    desktop_title = "#desktop_section_announcements [data-testid=section-header] > div"
+    assert title_text(desktop, desktop_title) == "Announcements 6"
+
+    {:ok, list, _} = live(ctx.conn, ~p"/announcements")
+    assert title_text(list, "[data-testid=full-list-title]") == "Announcements 8"
+  end
+
   test "an empty list has a useful empty state", ctx do
     {:ok, view, _} = live(ctx.conn, ~p"/announcements")
     assert render(view) =~ "You have no announcements yet."
@@ -105,6 +119,16 @@ defmodule Next.Systems.Announcement.ListPageTest do
              live(NextWeb.ConnCase.build_conn(), ~p"/announcements")
 
     assert to =~ "/user/"
+  end
+
+  defp title_text(view, selector) do
+    view
+    |> element(selector)
+    |> render()
+    |> Floki.parse_fragment!()
+    |> Floki.text()
+    |> String.split()
+    |> Enum.join(" ")
   end
 
   defp received!(ctx, title, day) do
