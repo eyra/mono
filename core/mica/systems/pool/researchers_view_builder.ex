@@ -7,7 +7,7 @@ defmodule Systems.Pool.ResearchersViewBuilder do
   - find_user: the exact-email lookup on the server; an account that isn't a
     researcher account comes back as the message that only researcher accounts
     can be invited
-  - empty_message: the explanation shown while the list is empty
+  - empty_text: the explanation shown while the list is empty
 
   The list and the lookup are only for whoever can manage the pool, checked
   again on every refresh and every lookup: someone whose manage rights went
@@ -36,7 +36,7 @@ defmodule Systems.Pool.ResearchersViewBuilder do
       info: Map.new(researchers, &{&1.user.id, invited_info(&1)}),
       find_user: &find_researcher(pool, user, &1),
       confirm_remove_text: dgettext("eyra-pool", "researchers.remove.confirm.text"),
-      empty_message: empty_message(researchers),
+      empty_text: dgettext("eyra-pool", "researchers.empty.message"),
       participant_account_message: participant_account_message()
     }
   end
@@ -48,7 +48,7 @@ defmodule Systems.Pool.ResearchersViewBuilder do
       info: %{},
       find_user: fn _email -> nil end,
       confirm_remove_text: dgettext("eyra-pool", "researchers.remove.confirm.text"),
-      empty_message: nil,
+      empty_text: nil,
       participant_account_message: participant_account_message()
     }
   end
@@ -68,9 +68,6 @@ defmodule Systems.Pool.ResearchersViewBuilder do
 
   defp participant_account_message,
     do: dgettext("eyra-pool", "researchers.participant_account.message")
-
-  defp empty_message([]), do: dgettext("eyra-pool", "researchers.empty.message")
-  defp empty_message(_researchers), do: nil
 
   defp invited_info(%{invited_at: invited_at, invited_by: nil}) do
     dgettext("eyra-pool", "researchers.invited.info", date: local_date(invited_at))
