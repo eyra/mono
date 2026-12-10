@@ -14,8 +14,9 @@ defmodule Systems.Assignment.RuntimeConfig do
     * `:pool` — atom slug of the pool this template targets, e.g. `:panl`.
       `nil` means the template is not pool-scoped.
     * `:done_button_requires_redirect?` — when `true`, the task list shows its
-      done button only when the participant's session has an end-of-workflow
-      URL (`panel_info.redirect_url`). When `false`, the button is always shown.
+      done button only when the link the participant entered this assignment
+      through gave an end-of-workflow URL (`Assignment.PanelInfo`). When
+      `false`, the button is always shown.
     * `:task_list` — the list an assignment with more than one task shows.
       `:vertical`: every task in a list, each opening in a modal, with a done
       button. `:horizontal`: one step per task showing the participant's

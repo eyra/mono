@@ -35,7 +35,7 @@ defmodule MicaSaasWeb.Live.EmbeddedSessionTest do
     end
 
     test "carries no records", %{conn: conn, assignment: assignment} do
-      conn = put_session(conn, :panel_info, %{redirect?: false, participant: "test"})
+      conn = Assignment.PanelInfo.put(conn, assignment.id, %{participant: "test"})
 
       {:ok, view, _html} =
         conn

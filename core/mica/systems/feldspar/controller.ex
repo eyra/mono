@@ -368,8 +368,8 @@ defmodule Systems.Feldspar.Controller do
     end
   end
 
-  defp preview?(conn, assignment, user) do
-    match?(%{participant: @preview_participant}, get_session(conn, :panel_info)) and
+  defp preview?(conn, %{id: id} = assignment, user) do
+    match?(%{participant: @preview_participant}, Assignment.PanelInfo.get(conn, id)) and
       Assignment.Public.tester?(assignment, user)
   end
 
