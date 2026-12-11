@@ -152,14 +152,35 @@ defmodule Systems.Alliance.KeySetTest do
     assert {:ok, ^jwk} = Alliance.KeySet.key(alliance(bypass), kid)
   end
 
-  test "doesn't follow a redirect to another host", %{bypass: bypass} do
+  test "follows a redirect to its own host in other letters", %{bypass: bypass} do
+    %{"kid" => kid} = jwk = jwk()
+
+    Bypass.expect_once(bypass, "GET", "/jwks.json", fn conn ->
+      conn
+      |> Plug.Conn.put_resp_header("location", "http://LocalHost:#{bypass.port}/keys/jwks.json")
+      |> Plug.Conn.resp(302, "")
+    end)
+
+    Bypass.expect_once(bypass, "GET", "/keys/jwks.json", fn conn ->
+      Plug.Conn.resp(conn, 200, Jason.encode!(%{"keys" => [jwk]}))
+    end)
+
+    assert {:ok, ^jwk} = Alliance.KeySet.key(alliance(bypass), kid)
+  end
+
+  test "doesn't follow a redirect to another host, and logs it", %{bypass: bypass} do
     Bypass.expect_once(bypass, "GET", "/jwks.json", fn conn ->
       conn
       |> Plug.Conn.put_resp_header("location", "http://127.0.0.1:#{bypass.port}/keys/jwks.json")
       |> Plug.Conn.resp(302, "")
     end)
 
-    assert :error = Alliance.KeySet.key(alliance(bypass), "any")
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert :error = Alliance.KeySet.key(alliance(bypass), "any")
+      end)
+
+    assert log =~ "didn't follow a key-set redirect from localhost to another host, 127.0.0.1"
   end
 
   test "doesn't follow a redirect to a URL an Alliance may not have", %{bypass: bypass} do

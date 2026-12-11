@@ -2,9 +2,10 @@ defmodule Mica.Repo.Migrations.RestrictAllianceDeletes do
   use Ecto.Migration
 
   def change do
-    # An Alliance, or the organisation it belongs to, can't be deleted while it has tasks or
-    # launches: its tasks would turn into plain links that complete without a result, and
-    # its launches and results, the history of who took which questionnaire, would go.
+    # An Alliance can't be deleted while it has tasks or launches: its tasks would turn into
+    # plain links that complete without a result, and its launches and results, the history
+    # of who took which questionnaire, would go. An organisation can't be deleted while it
+    # has an Alliance.
     alter table(:alliances) do
       modify(:org_id, references(:org_nodes, on_delete: :restrict),
         null: false,

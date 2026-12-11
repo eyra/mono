@@ -18,9 +18,12 @@ defmodule Systems.Alliance.KeySet do
   retries them).
 
   A fetch follows up to 3 redirects, each to a URL an Alliance may have (https outside
-  development and tests) on the same host as the registered URL, and gives up after 10
-  seconds in all, however slowly a server sends.
+  development and tests) on the same host as the registered URL (in any letter case), and
+  gives up after 10 seconds in all, however slowly a server sends. A redirect to another
+  host is logged and not followed.
   """
+
+  require Logger
 
   alias Systems.Alliance
 
@@ -109,7 +112,7 @@ defmodule Systems.Alliance.KeySet do
 
   # The timeouts bound the connect and each wait for data, not the whole fetch
   defp fetch_within_deadline(url) do
-    %URI{host: host} = URI.parse(url)
+    host = String.downcase(URI.parse(url).host || "")
     task = Task.async(fn -> fetch(url, host, @max_redirects) end)
 
     case Task.yield(task, deadline_ms()) || Task.shutdown(task, :brutal_kill) do
@@ -150,17 +153,35 @@ defmodule Systems.Alliance.KeySet do
   end
 
   # Only to the registered URL's own host, so a redirect can't make Next fetch from
-  # another server, such as one inside its own network
+  # another server, such as one inside its own network. Host names are case-insensitive.
   defp redirect_url(url, host, headers) do
     with {_name, location} <-
            Enum.find(headers, fn {name, _value} -> String.downcase(name) == "location" end),
          next = url |> URI.merge(location) |> URI.to_string(),
          true <- Alliance.Model.allowed_url?(next),
-         %URI{host: ^host} <- URI.parse(next) do
+         :ok <- same_host(next, host) do
       {:ok, next}
     else
       _ -> :error
     end
+  end
+
+  defp same_host(url, host) do
+    case URI.parse(url) do
+      %URI{host: other} when is_binary(other) ->
+        if String.downcase(other) == host, do: :ok, else: refuse_redirect(other, host)
+
+      _ ->
+        :error
+    end
+  end
+
+  defp refuse_redirect(other, host) do
+    Logger.warning(
+      "[Alliance] didn't follow a key-set redirect from #{host} to another host, #{other}"
+    )
+
+    :error
   end
 
   defp cached(id, url), do: :persistent_term.get(cache_key(id, url), nil)
