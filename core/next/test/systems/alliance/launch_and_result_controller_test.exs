@@ -215,6 +215,34 @@ defmodule Next.Systems.Alliance.LaunchAndResultControllerTest do
       assert conn |> get("/alliance/launch/#{tool.id}") |> html_response(200) =~
                "no longer available"
     end
+
+    test "says the task isn't set up yet while it has no questionnaire ID, and starts nothing", %{
+      conn: conn,
+      tool: tool,
+      task: task
+    } do
+      tool |> Ecto.Changeset.change(questionnaire_id: nil) |> Repo.update!()
+
+      assert conn |> get("/alliance/launch/#{tool.id}") |> html_response(200) =~
+               "set up yet"
+
+      assert task(task).started_at == nil
+      assert Repo.all(Alliance.LaunchModel) == []
+    end
+
+    test "says so before sending a session to Centerdata's sign-in", %{
+      conn: conn,
+      tool: tool,
+      user: user
+    } do
+      tool |> Ecto.Changeset.change(questionnaire_id: nil) |> Repo.update!()
+      token = Account.Public.generate_user_session_token(user)
+
+      conn =
+        conn |> Plug.Conn.put_session(:user_token, token) |> get("/alliance/launch/#{tool.id}")
+
+      assert html_response(conn, 200) =~ "set up yet"
+    end
   end
 
   describe "GET /alliance/return" do

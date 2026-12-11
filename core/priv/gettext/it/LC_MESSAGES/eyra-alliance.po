@@ -118,3 +118,19 @@ msgstr "Sta per iniziare un questionario. Una volta completato, verrà reindiriz
 #, elixir-autogen, elixir-format
 msgid "status.full.highlight.text"
 msgstr "Al completo"
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.description"
+msgstr "I partecipanti aprono questo questionario su %{name} con un link firmato da Next e tornano qui quando hanno finito. Inserisca l'ID del questionario assegnato da %{name}."
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.title"
+msgstr "Questionario su %{name}"
+
+#, elixir-autogen, elixir-format
+msgid "config.questionnaire_id.label"
+msgstr "ID del questionario"
+
+#, elixir-autogen, elixir-format
+msgid "library.item.description"
+msgstr "Un questionario in %{name}. Lei inserisce solo l'ID del questionario."

@@ -1,0 +1,115 @@
+defmodule Systems.Alliance.LibraryTest do
+  use Mica.DataCase, async: true
+
+  import Systems.Alliance.Factories, only: [insert_alliance: 2]
+
+  alias Frameworks.Builder.LibraryItemModel
+  alias Mica.Factories
+  alias Systems.Alliance
+  alias Systems.Assignment
+  alias Systems.Org
+  alias Systems.Workflow
+
+  setup do
+    org = Factories.insert!(:org_node, %{identifier: ["panel", "#{System.unique_integer()}"]})
+    liss = insert_alliance(org, "LISS")
+    {:ok, org: org, liss: liss}
+  end
+
+  defp library(user, template \\ :questionnaire) do
+    template
+    |> Assignment.Private.get_template()
+    |> Assignment.Template.workflow_config()
+    |> Alliance.Public.add_library_items(user)
+    |> then(& &1.library.items)
+  end
+
+  defp alliance_items(items), do: Enum.filter(items, &(&1.tool_attrs != %{}))
+
+  describe "add_library_items/2" do
+    test "a member of the Alliance's organisation gets one block per Alliance, after the questionnaire",
+         %{org: org, liss: liss} do
+      quest = insert_alliance(org, "Quest")
+      user = Factories.insert!(:member)
+      :ok = Org.Public.add_member(org, user)
+
+      items = library(user)
+
+      assert [:manual, :questionnaire, liss_id, quest_id] = Enum.map(items, & &1.id)
+      assert liss_id == "alliance_questionnaire_#{liss.id}"
+      assert quest_id == "alliance_questionnaire_#{quest.id}"
+
+      assert [
+               %LibraryItemModel{
+                 special: :questionnaire,
+                 type: :alliance_tool,
+                 title: "LISS",
+                 tool_attrs: %{alliance_id: liss_alliance_id}
+               },
+               %LibraryItemModel{title: "Quest"}
+             ] = alliance_items(items)
+
+      assert liss_alliance_id == liss.id
+    end
+
+    test "an owner of the Alliance's organisation who isn't a member gets no block, as for the import",
+         %{org: org} do
+      user = Factories.insert!(:member)
+      :ok = Org.Public.assign_owner(org, user)
+
+      assert [] = alliance_items(library(user))
+    end
+
+    test "someone outside the Alliance's organisation gets no block" do
+      user = Factories.insert!(:member)
+
+      other_org =
+        Factories.insert!(:org_node, %{identifier: ["other", "#{System.unique_integer()}"]})
+
+      :ok = Org.Public.add_member(other_org, user)
+
+      assert [] = alliance_items(library(user))
+    end
+
+    test "a member of an archived organisation gets no block", %{org: org} do
+      user = Factories.insert!(:member)
+      :ok = Org.Public.add_member(org, user)
+      {:ok, _} = Org.Public.archive(org)
+
+      assert [] = alliance_items(library(user))
+    end
+
+    test "a template without a questionnaire block gets no Alliance block", %{org: org} do
+      user = Factories.insert!(:member)
+      :ok = Org.Public.add_member(org, user)
+
+      assert [] = alliance_items(library(user, :benchmark_challenge))
+    end
+  end
+
+  describe "adding the block" do
+    test "stores the Alliance, and the task is ready once it has a questionnaire ID",
+         %{org: org, liss: liss} do
+      user = Factories.insert!(:member)
+      :ok = Org.Public.add_member(org, user)
+      [block] = alliance_items(library(user))
+      workflow = Factories.insert!(:workflow, %{auth_node: Factories.build(:auth_node)})
+
+      assert {:ok, %{workflow_item: item, tool: tool}} =
+               Workflow.Public.add_item(workflow.id, block, :assignment, user)
+
+      liss_id = liss.id
+      assert %Alliance.ToolModel{alliance_id: ^liss_id, questionnaire_id: nil} = tool
+      assert %{tool_ref: %{special: :questionnaire}} = item
+      refute Alliance.Public.ready?(tool)
+
+      {:ok, %{tool: tool}} =
+        Alliance.Public.update_tool(tool, :auto_save, %{"questionnaire_id" => "sel1"})
+
+      assert %Alliance.ToolModel{alliance_id: ^liss_id, questionnaire_id: "sel1"} =
+               Repo.get!(Alliance.ToolModel, tool.id)
+
+      assert Alliance.Public.ready?(tool)
+    end
+  end
+end
