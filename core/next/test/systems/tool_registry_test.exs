@@ -5,13 +5,13 @@ defmodule Next.Systems.ToolRegistryTest do
 
   # Every tool type Next composes; `Workflow.ToolRefModel` still holds each one in
   # a field named `<type>_tool` until code-registry's release 2.
-  @types ~w(alliance document feldspar graphite instruction lab manual zircon_screening)
+  @types ~w(alliance document feldspar graphite instruction lab manual zircon_screening)a
 
   test "Next composes the eight tool types, four project item types and four directors" do
     assert Enum.map(Mica.Tools.all(), & &1.type()) |> Enum.sort() == @types
 
     assert Enum.map(Mica.ProjectItems.all(), & &1.type()) |> Enum.sort() ==
-             ~w(advert assignment leaderboard storage_endpoint)
+             ~w(advert assignment leaderboard storage_endpoint)a
 
     assert Mica.Directors.all() |> Map.keys() |> Enum.sort() ==
              [:advert, :assignment, :citizen, :student]
@@ -28,9 +28,9 @@ defmodule Next.Systems.ToolRegistryTest do
       expected = Workflow.Public.prepare_tool(:"#{type}_tool", attrs, auth_node, user)
       prepared = tool.prepare(attrs, %{auth_node: auth_node, user: user, director: :assignment})
 
-      assert prepared.data.__struct__ == tool.schema(), type
-      assert comparable(prepared.changes) == comparable(expected.changes), type
-      assert prepared.valid? == expected.valid?, type
+      assert prepared.data.__struct__ == tool.schema(), inspect(type)
+      assert comparable(prepared.changes) == comparable(expected.changes), inspect(type)
+      assert prepared.valid? == expected.valid?, inspect(type)
     end
   end
 
@@ -46,7 +46,7 @@ defmodule Next.Systems.ToolRegistryTest do
 
   test "the type name of every tool is its ToolModel key" do
     for tool <- Mica.Tools.all() do
-      assert to_string(Frameworks.Concept.ToolModel.key(struct(tool.schema()))) == tool.type()
+      assert Frameworks.Concept.ToolModel.key(struct(tool.schema())) == tool.type()
     end
   end
 end
