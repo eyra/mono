@@ -104,7 +104,9 @@ defmodule Systems.AudienceTest do
 
   describe "pool_member/1 guards" do
     test "crashes on a string slug" do
-      assert_raise FunctionClauseError, fn -> Audience.pool_member("audience_pool") end
+      assert_raise FunctionClauseError, fn ->
+        Audience.pool_member(Process.get(:unused, "audience_pool"))
+      end
     end
   end
 

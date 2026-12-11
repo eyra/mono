@@ -16,8 +16,6 @@ defmodule Systems.Storage.DeliveryTest do
   alias Systems.Storage.Yoda
 
   # Force module load to register atom in atom table
-  require Backend
-  require Yoda.Backend
 
   setup :verify_on_exit!
 

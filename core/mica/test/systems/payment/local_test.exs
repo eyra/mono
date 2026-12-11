@@ -25,11 +25,15 @@ defmodule Systems.Payment.Provider.LocalTest do
     end
 
     test "crashes on a non-binary merchant_uid (guard)" do
-      assert_raise FunctionClauseError, fn -> Local.create_bank_account(nil, %{}) end
+      assert_raise FunctionClauseError, fn ->
+        Local.create_bank_account(Process.get(:unused, nil), %{})
+      end
     end
 
     test "crashes on non-map attrs (guard)" do
-      assert_raise FunctionClauseError, fn -> Local.create_bank_account("m_1", "nope") end
+      assert_raise FunctionClauseError, fn ->
+        Local.create_bank_account("m_1", Process.get(:unused, "nope"))
+      end
     end
   end
 
@@ -39,7 +43,9 @@ defmodule Systems.Payment.Provider.LocalTest do
     end
 
     test "crashes on a non-binary merchant_uid (guard)" do
-      assert_raise FunctionClauseError, fn -> Local.list_bank_accounts(nil) end
+      assert_raise FunctionClauseError, fn ->
+        Local.list_bank_accounts(Process.get(:unused, nil))
+      end
     end
   end
 

@@ -52,13 +52,13 @@ defmodule Systems.Account.AuthCodeLimitsTest do
   describe "guards" do
     test "generate_otp/2 crashes without a network address" do
       assert_raise FunctionClauseError, fn ->
-        Account.Public.generate_otp("a@example.com", nil)
+        Account.Public.generate_otp("a@example.com", Process.get(:unused, nil))
       end
     end
 
     test "verify_otp/3 crashes without a network address" do
       assert_raise FunctionClauseError, fn ->
-        Account.Public.verify_otp("a@example.com", "123456", nil)
+        Account.Public.verify_otp("a@example.com", "123456", Process.get(:unused, nil))
       end
     end
   end

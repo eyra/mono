@@ -1,7 +1,6 @@
 defmodule Frameworks.Pixel.ViewModel.Test do
   use ExUnit.Case, async: true
 
-  require Frameworks.Pixel.ViewModel
   import Frameworks.Pixel.ViewModel
 
   describe("test_defviewmodel/1") do
