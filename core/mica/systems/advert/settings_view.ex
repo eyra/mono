@@ -1,6 +1,5 @@
 defmodule Systems.Advert.SettingsView do
   use MicaWeb, :live_component_fabric
-  require Systems.Advert.Themes
 
   alias Frameworks.Pixel.AlertBanner
 

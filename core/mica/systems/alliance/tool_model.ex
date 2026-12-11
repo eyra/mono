@@ -8,8 +8,6 @@ defmodule Systems.Alliance.ToolModel do
   import Ecto.Changeset
   use Gettext, backend: MicaWeb.Gettext
 
-  require Mica.Enums.Devices
-
   alias Systems.Workflow
   alias Systems.Alliance.VariableParser
 

@@ -70,7 +70,7 @@ defmodule Systems.Account.Auth.SigningKeyTest do
     end
 
     test "crashes on nil" do
-      assert_raise FunctionClauseError, fn -> SigningKey.parse_pem(nil) end
+      assert_raise FunctionClauseError, fn -> SigningKey.parse_pem(Process.get(:unused, nil)) end
     end
   end
 
@@ -171,7 +171,9 @@ defmodule Systems.Account.Auth.SigningKeyTest do
     end
 
     test "crashes on claims that aren't a map" do
-      assert_raise FunctionClauseError, fn -> SigningKey.sign([{"sub", "member-1"}]) end
+      assert_raise FunctionClauseError, fn ->
+        SigningKey.sign(Process.get(:unused, [{"sub", "member-1"}]))
+      end
     end
 
     test "without any configuration, nothing is signed and the key set is empty" do

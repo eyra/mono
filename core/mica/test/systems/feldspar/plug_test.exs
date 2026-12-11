@@ -2,7 +2,6 @@ defmodule Systems.Feldspar.PlugTest do
   use ExUnit.Case
   import Plug.Test
 
-  require Systems.Feldspar.Plug
   alias Systems.Feldspar.Plug
 
   setup do

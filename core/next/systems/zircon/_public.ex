@@ -3,8 +3,6 @@ defmodule Next.Systems.Zircon.Public do
   use Next.Systems.Zircon.Constants
   use Gettext, backend: MicaWeb.Gettext
 
-  require Ecto.Query
-  require Logger
   import Ecto.Query, warn: false
   import Ecto.Changeset, only: [put_assoc: 3]
   import Next.Systems.Zircon.Queries

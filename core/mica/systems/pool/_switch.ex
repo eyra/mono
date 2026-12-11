@@ -1,6 +1,5 @@
 defmodule Systems.Pool.Switch do
   use Frameworks.Signal.Handler
-  require Logger
 
   alias Systems.Pool
   alias Systems.Account

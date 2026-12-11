@@ -25,7 +25,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -56,7 +56,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -90,7 +90,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -103,7 +103,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -128,7 +128,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -157,7 +157,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -181,7 +181,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -205,7 +205,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -227,7 +227,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -237,7 +237,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -260,7 +260,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -271,7 +271,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -288,7 +288,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -315,7 +315,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -342,7 +342,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -402,7 +402,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -434,7 +434,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -479,7 +479,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -509,7 +509,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -540,7 +540,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
       # Should not crash when filtering with nil values
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -565,7 +565,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 
@@ -594,7 +594,7 @@ defmodule Next.Systems.Zircon.Screening.ImportSessionPapersViewBuilderTest do
 
       result =
         ImportSessionPapersViewBuilder.view_model(
-          %{session: session, filter: Map.get(assigns, :filter, "new")},
+          %{session: session, filter: "new"},
           assigns
         )
 

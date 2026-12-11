@@ -1,6 +1,5 @@
 defmodule Systems.Crew.Public do
   use Mica, :public
-  require Logger
 
   require Ecto.Query
   import Ecto.Query, warn: false

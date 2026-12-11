@@ -24,7 +24,6 @@ defmodule MicaWeb.Validator.Plug do
   """
 
   alias Plug.Conn
-  require Logger
 
   def init(opts), do: opts
 

@@ -110,7 +110,15 @@ defmodule MicaWeb.Web do
   def ui(routes) do
     quote do
       use Phoenix.Component
+      unquote(ui_imports(routes))
+    end
+  end
 
+  # Everything `ui/1` brings except `use Phoenix.Component`, for modules that
+  # `use Phoenix.LiveView` or `Phoenix.LiveComponent`: those already use it, and a
+  # second use makes its `@before_compile` define `__phoenix_component_verify__/1` twice.
+  defp ui_imports(routes) do
+    quote do
       # Use base HTML functionality
       import Phoenix.HTML, only: [raw: 1]
       import Phoenix.HTML.Form
@@ -128,6 +136,13 @@ defmodule MicaWeb.Web do
   def pixel(routes) do
     quote do
       unquote(ui(routes))
+      use MicaWeb.UI
+    end
+  end
+
+  defp live_pixel(routes) do
+    quote do
+      unquote(ui_imports(routes))
       use MicaWeb.UI
     end
   end
@@ -150,7 +165,7 @@ defmodule MicaWeb.Web do
       use Phoenix.LiveComponent
       use LiveNest, :live_component
 
-      unquote(pixel(routes))
+      unquote(live_pixel(routes))
       use Frameworks.Pixel
 
       unquote(component_helpers())
@@ -162,7 +177,7 @@ defmodule MicaWeb.Web do
       use Fabric.LiveComponent
       use LiveNest, :live_component
 
-      unquote(pixel(routes))
+      unquote(live_pixel(routes))
       use Frameworks.Pixel
 
       unquote(component_helpers())
@@ -193,7 +208,7 @@ defmodule MicaWeb.Web do
       on_mount({Frameworks.UserState.LiveHook, __MODULE__})
       on_mount({MicaWeb.Live.Hook.Locale, __MODULE__})
 
-      unquote(pixel(routes))
+      unquote(live_pixel(routes))
       use Frameworks.Pixel
 
       unquote(component_helpers())
@@ -220,7 +235,7 @@ defmodule MicaWeb.Web do
       on_mount({Frameworks.UserState.LiveHook, __MODULE__})
       on_mount({MicaWeb.Live.Hook.Locale, __MODULE__})
 
-      unquote(pixel(routes))
+      unquote(live_pixel(routes))
       use Frameworks.Pixel
 
       unquote(component_helpers())

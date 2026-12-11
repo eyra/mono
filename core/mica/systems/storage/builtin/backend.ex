@@ -1,8 +1,6 @@
 defmodule Systems.Storage.BuiltIn.Backend do
   @behaviour Systems.Storage.Backend
 
-  require Logger
-
   alias Systems.Storage.BuiltIn
 
   @impl true
