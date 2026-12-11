@@ -85,12 +85,38 @@ defmodule MicaSaas.Systems.NextAction.OpenTest do
            ]
   end
 
-  test "another user's click clears nothing of this user", %{conn: conn, user: user} do
+  test "a second click, once the To-do is gone, still goes to the projects", %{conn: conn} do
+    {_view, button} = desktop_button(conn)
+    post(conn, button)
+
+    assert redirected_to(post(conn, button)) == "/project"
+  end
+
+  test "a To-do that is gone leads only to a path on this site", %{conn: conn} do
+    for to <- ["https://evil.example", "//evil.example"] do
+      query = URI.encode_query(action: "Elixir.Systems.Pool.NextActions.CreateStudies", to: to)
+      assert redirected_to(post(conn, "/todo/open?" <> query)) == "/todo"
+    end
+  end
+
+  test "another user's click clears nothing of this user", %{user: user, conn: conn} do
     {_view, button} = desktop_button(conn)
     other_user = Factories.insert!(:creator)
     {:ok, other} = login(other_user, %{conn: MicaSaasWeb.ConnCase.build_conn()})
 
-    assert redirected_to(post(other[:conn], button)) == "/todo"
+    post(other[:conn], button)
+    assert length(titles(user)) == 2
+  end
+
+  test "a POST without a valid CSRF token is refused and clears nothing",
+       %{conn: conn, user: user} do
+    {_view, button} = desktop_button(conn)
+    conn = Plug.Conn.put_private(conn, :plug_skip_csrf_protection, false)
+
+    assert_raise Plug.CSRFProtection.InvalidCSRFTokenError, fn ->
+      post(conn, button, %{"_csrf_token" => "forged"})
+    end
+
     assert length(titles(user)) == 2
   end
 end

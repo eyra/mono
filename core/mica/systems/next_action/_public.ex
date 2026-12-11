@@ -336,9 +336,11 @@ defmodule Systems.NextAction.Public do
   The action of the button of a next action's view model (`to_view_model/1`)
   on a web page: a click POSTs to `/todo/open`, which clears the next action
   (`open_next_action/3`) and then leads where the button of its type leads
-  (`cta_action`). A button of its type that already POSTs, such as a
-  notification's (`Notify.Public.open_action/2`), clears it itself and is
-  returned as it is, as is the button of a map that isn't a next action.
+  (`cta_action`). It carries that path too (`to`), so a second click, after
+  the first cleared the next action, still leads there. A button of its type
+  that already POSTs, such as a notification's (`Notify.Public.open_action/2`),
+  clears it itself and is returned as it is, as is the button of a map that
+  isn't a next action.
   """
   def open_action(%{cta_action: %{type: :redirect}, action_type: action_type} = view_model)
       when is_atom(action_type) and not is_nil(action_type),
@@ -346,10 +348,10 @@ defmodule Systems.NextAction.Public do
 
   def open_action(%{cta_action: cta_action}), do: cta_action
 
-  defp open_params(%{action_type: action_type, key: key}) when is_binary(key),
-    do: [action: to_string(action_type), key: key]
-
-  defp open_params(%{action_type: action_type}), do: [action: to_string(action_type)]
+  defp open_params(%{action_type: action_type, key: key, cta_action: %{to: to}}) do
+    [action: to_string(action_type), key: key, to: to]
+    |> Enum.reject(fn {_name, value} -> is_nil(value) end)
+  end
 
   defp action_type(action) do
     action_type = String.to_existing_atom(action)
