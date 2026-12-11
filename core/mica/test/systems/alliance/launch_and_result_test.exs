@@ -122,8 +122,11 @@ defmodule Systems.Alliance.LaunchAndResultTest do
   end
 
   defp jws(%SigningKey{kid: kid, private_key_pem: pem}, claims, header) do
+    # A header field set to nil is left out
     header =
-      Map.merge(%{"alg" => "ES256", "kid" => kid, "typ" => "questionnaire-result+jwt"}, header)
+      %{"alg" => "ES256", "kid" => kid, "typ" => "questionnaire-result+jwt"}
+      |> Map.merge(header)
+      |> Map.reject(fn {_name, value} -> is_nil(value) end)
 
     input = b64(Jason.encode!(header)) <> "." <> b64(Jason.encode!(claims))
     [entry] = :public_key.pem_decode(pem)
@@ -397,6 +400,7 @@ defmodule Systems.Alliance.LaunchAndResultTest do
 
       Repo.insert!(%Alliance.ResultModel{
         launch: launch,
+        alliance_id: launch.alliance_id,
         status: :completed,
         jti: "stored-earlier",
         expires_at: DateTime.add(DateTime.utc_now(:second), 300)
@@ -518,6 +522,50 @@ defmodule Systems.Alliance.LaunchAndResultTest do
       assert {:error, :unknown_key} = Alliance.Public.record_result(token, @issuer)
     end
 
+    test "refuses a header without kid", ctx do
+      token = result_token(ctx.host_key, launch!(ctx), %{}, %{"kid" => nil})
+
+      assert {:error, :header} = Alliance.Public.record_result(token, @issuer)
+    end
+
+    test "refuses a result for another questionnaire than the launch's", ctx do
+      token = result_token(ctx.host_key, launch!(ctx), %{"questionnaire_id" => "another"})
+
+      assert {:error, :unknown_launch} = Alliance.Public.record_result(token, @issuer)
+      assert task_status(ctx.task) == :pending
+    end
+
+    test "accepts a jti that another Alliance used", ctx do
+      other =
+        insert_alliance(SigningKey.generate(), %{
+          audience: "https://other.example",
+          issuer: "https://other.example"
+        })
+
+      other_launch =
+        Repo.insert!(%Alliance.LaunchModel{
+          jti: "other-launch",
+          alliance: other,
+          task: ctx.task,
+          user: ctx.user,
+          sub: @sub,
+          questionnaire_id: @questionnaire_id,
+          expires_at: DateTime.add(DateTime.utc_now(:second), 60)
+        })
+
+      Repo.insert!(%Alliance.ResultModel{
+        launch: other_launch,
+        alliance: other,
+        status: :incomplete,
+        jti: "same",
+        expires_at: DateTime.add(DateTime.utc_now(:second), 300)
+      })
+
+      token = result_token(ctx.host_key, launch!(ctx), %{"jti" => "same"})
+
+      assert {:ok, %{status: :completed}} = Alliance.Public.record_result(token, @issuer)
+    end
+
     test "refuses another typ", ctx do
       token = result_token(ctx.host_key, launch!(ctx), %{}, %{"typ" => "JWT"})
 
@@ -587,6 +635,27 @@ defmodule Systems.Alliance.LaunchAndResultTest do
 
       assert Repo.aggregate(Alliance.LaunchModel, :count) == 0
       assert Repo.aggregate(Alliance.ResultModel, :count) == 0
+    end
+  end
+
+  describe "deleting an Alliance or its organisation" do
+    test "is refused while the Alliance has a task", ctx do
+      assert_raise Ecto.ConstraintError, fn -> Repo.delete(ctx.alliance) end
+      assert Repo.reload!(ctx.tool).alliance_id == ctx.alliance.id
+    end
+
+    test "is refused while the Alliance has launches, which keep their results", ctx do
+      {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, launch!(ctx)), @issuer)
+      ctx.tool |> Ecto.Changeset.change(alliance_id: nil) |> Repo.update!()
+
+      assert_raise Ecto.ConstraintError, fn -> Repo.delete(ctx.alliance) end
+      assert Repo.aggregate(Alliance.ResultModel, :count) == 1
+    end
+
+    test "refuses to delete the organisation of an Alliance", ctx do
+      %{org: org} = Repo.preload(ctx.alliance, :org)
+
+      assert_raise Ecto.ConstraintError, fn -> Repo.delete(org) end
     end
   end
 
