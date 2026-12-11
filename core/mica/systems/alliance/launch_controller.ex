@@ -5,9 +5,11 @@ defmodule Systems.Alliance.LaunchController do
 
   A session that the Alliance's own sign-in didn't start goes to that sign-in first and
   comes back here. Like the crew page, it starts work only while the assignment is online
-  (or for a tester), with its consent signed and an activated account. A task that already
-  ended, or a user who isn't ready for work or isn't a participant of the task's
-  assignment, gets the "task unavailable" page.
+  (or for a tester), with its consent signed and an activated account. A task whose
+  questionnaire ID the operator hasn't filled in gets the "task not set up" page, before
+  any sign-in, so a participant and a tester in preview see that it isn't configured. A
+  task that already ended, or a user who isn't ready for work or isn't a participant of
+  the task's assignment, gets the "task unavailable" page.
   """
   use MicaWeb,
       {:controller, [formats: [:html], layouts: [html: MicaWeb.Layouts], namespace: MicaWeb]}
@@ -24,12 +26,14 @@ defmodule Systems.Alliance.LaunchController do
     with {id, ""} <- Integer.parse(tool_id),
          %Alliance.ToolModel{alliance: %Alliance.Model{} = alliance} = tool <- tool(id),
          :ok <- open(tool, user),
+         :ok <- configured(tool),
          :ok <- signed_in_with(conn, alliance),
          %Crew.TaskModel{} = task <- Assignment.Public.participant_task(tool, user),
          {:ok, url} <- Alliance.Public.launch(tool, task, user, context()) do
       redirect(conn, external: url)
     else
       {:sign_in, provider} -> sign_in(conn, provider)
+      {:error, :not_configured} -> Assignment.ErrorHTML.task_not_configured(conn)
       {:error, :no_signing_key} -> no_signing_key!()
       _ -> Assignment.ErrorHTML.task_unavailable(conn)
     end
@@ -42,6 +46,9 @@ defmodule Systems.Alliance.LaunchController do
     Logger.error("[Alliance] can't launch: " <> Alliance.NoSigningKeyError.message())
     raise Alliance.NoSigningKeyError
   end
+
+  defp configured(%Alliance.ToolModel{questionnaire_id: nil}), do: {:error, :not_configured}
+  defp configured(%Alliance.ToolModel{}), do: :ok
 
   # By the crew page's rules: online (or a tester), consent signed, account activated
   defp open(tool, user) do

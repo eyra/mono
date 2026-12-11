@@ -130,7 +130,7 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
 
     html = render(view)
     assert html =~ "Questionnaire at LISS"
-    assert html =~ "Fill in the questionnaire ID."
+    refute html =~ "can't be blank"
     refute html =~ "disabled"
     refute html =~ "Qualtrics"
 
@@ -139,7 +139,7 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
       |> form("#tool_form_alliance_tool_form", %{tool_model: %{questionnaire_id: "sel1"}})
       |> render_change()
 
-    refute html =~ "Fill in the questionnaire ID."
+    refute html =~ "can't be blank"
     assert %Alliance.ToolModel{questionnaire_id: "sel1"} = Repo.get!(Alliance.ToolModel, tool.id)
   end
 end

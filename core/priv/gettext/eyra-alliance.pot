@@ -133,7 +133,3 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "library.item.description"
 msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "questionnaire_id.required"
-msgstr ""

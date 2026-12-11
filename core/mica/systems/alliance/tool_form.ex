@@ -73,6 +73,13 @@ defmodule Systems.Alliance.ToolForm do
 
   # Validate
 
+  # A task at an Alliance gets no form warning for a missing questionnaire ID: the project
+  # owner checks their tasks, and the participant is told when one isn't set up
+  def validate_for_publish(%{assigns: %{entity: %Alliance.ToolModel{alliance_id: id}}} = socket)
+      when not is_nil(id) do
+    socket
+  end
+
   def validate_for_publish(%{assigns: %{entity: entity}} = socket) do
     changeset =
       entity

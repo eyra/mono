@@ -76,13 +76,6 @@ defmodule Next.Systems.Study.TemplatesTest do
       member = signed_in_with_centerdata(creator())
       :ok = Org.Public.add_member(org, member)
 
-      items =
-        :centerdata_study
-        |> Assignment.Private.get_template()
-        |> Assignment.Template.workflow_config()
-        |> Alliance.Public.add_library_items(member)
-        |> then(& &1.library.items)
-
       alliance_id = quest.id
 
       assert [
@@ -92,8 +85,35 @@ defmodule Next.Systems.Study.TemplatesTest do
                  title: "Quest",
                  tool_attrs: %{alliance_id: ^alliance_id}
                }
-             ] = items
+             ] = library(:centerdata_study, member)
     end
+  end
+
+  describe "survey-host blocks" do
+    setup do
+      org = Factories.insert!(:org_node, %{identifier: ["panel", "#{System.unique_integer()}"]})
+      _quest = insert_alliance(org, "Quest")
+      member = creator()
+      :ok = Org.Public.add_member(org, member)
+      %{member: member}
+    end
+
+    test "only the two study templates offer them", %{member: member} do
+      ids =
+        Assignment.Templates.values() ++ Enum.map(Assignment.TemplateExtension.all(), & &1.id())
+
+      offering =
+        for id <- ids, Enum.any?(library(id, member), &(&1.tool_attrs != %{})), do: id
+
+      assert Enum.sort(offering) == [:centerdata_study, :eyra_study]
+    end
+  end
+
+  defp library(template, user) do
+    template
+    |> Assignment.Private.get_template()
+    |> Assignment.Private.workflow_config(user)
+    |> then(& &1.library.items)
   end
 
   describe "Eyra study" do

@@ -178,8 +178,9 @@ defmodule Systems.Alliance.Public do
   with a launch token Next signed (contract §3.2). `context` carries Next's `issuer` and
   the `return_url` the Alliance sends the participant back to.
 
-  Refuses a task that already ended, and a user who didn't sign in with the Alliance's
-  own sign-in, since the token's `sub` is the one that sign-in issued.
+  Refuses a task whose questionnaire ID the operator hasn't filled in
+  (`{:error, :not_configured}`), a task that already ended, and a user who didn't sign in
+  with the Alliance's own sign-in, since the token's `sub` is the one that sign-in issued.
   """
   def launch(
         %Alliance.ToolModel{
@@ -197,6 +198,14 @@ defmodule Systems.Alliance.Public do
       {:ok, launch_url(alliance, token)}
     end
   end
+
+  def launch(
+        %Alliance.ToolModel{alliance: %Alliance.Model{}, questionnaire_id: nil},
+        _task,
+        _user,
+        _context
+      ),
+      do: {:error, :not_configured}
 
   def launch(
         %Alliance.ToolModel{alliance: %Alliance.Model{}},

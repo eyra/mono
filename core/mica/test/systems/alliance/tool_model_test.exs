@@ -108,13 +108,19 @@ defmodule Systems.Alliance.ToolModelTest do
       assert changeset.changes == %{url: "https://example.org/survey"}
     end
 
-    test "a task at an Alliance without a questionnaire ID says to fill it in" do
+    test "a task at an Alliance without a questionnaire ID isn't ready" do
       changeset =
         %Alliance.ToolModel{alliance_id: 1}
         |> Alliance.ToolModel.changeset(%{})
         |> Alliance.ToolModel.validate()
 
-      assert [questionnaire_id: {"Fill in the questionnaire ID.", _}] = changeset.errors
+      assert [questionnaire_id: {"can't be blank", _}] = changeset.errors
+      refute Alliance.ToolModel.ready?(%Alliance.ToolModel{alliance_id: 1})
+
+      assert Alliance.ToolModel.ready?(%Alliance.ToolModel{
+               alliance_id: 1,
+               questionnaire_id: "sel1"
+             })
     end
 
     test "a copy keeps the Alliance and the questionnaire ID" do

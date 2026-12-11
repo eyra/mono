@@ -85,15 +85,12 @@ defmodule Systems.Alliance.ToolModel do
   defp auto_save_fields(%__MODULE__{alliance_id: nil}), do: [:url]
   defp auto_save_fields(%__MODULE__{}), do: [:questionnaire_id]
 
+  # Not ready without them; the form shows no message for it: the project owner checks
+  # their tasks, and a participant who starts an unfinished one is told it isn't set up
   def validate(changeset) do
     case get_field(changeset, :alliance_id) do
-      nil ->
-        validate_required(changeset, [:url])
-
-      _alliance_id ->
-        validate_required(changeset, [:questionnaire_id],
-          message: dgettext("eyra-alliance", "questionnaire_id.required")
-        )
+      nil -> validate_required(changeset, [:url])
+      _alliance_id -> validate_required(changeset, [:questionnaire_id])
     end
   end
 

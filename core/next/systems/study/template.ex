@@ -32,7 +32,7 @@ defmodule Next.Systems.Study.Template do
       },
       workflow: {
         dgettext("eyra-assignment", "tabbar.item.workflow"),
-        Assignment.Template.Flags.Workflow.new()
+        Assignment.Template.Flags.Workflow.new(opt_in: [:survey_hosts])
       },
       participants: {
         dgettext("eyra-assignment", "tabbar.item.participants"),

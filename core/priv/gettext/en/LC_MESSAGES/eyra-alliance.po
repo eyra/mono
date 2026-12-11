@@ -133,7 +133,3 @@ msgstr "Questionnaire ID"
 #, elixir-autogen, elixir-format
 msgid "library.item.description"
 msgstr "A questionnaire in %{name}. You only fill in its questionnaire ID."
-
-#, elixir-autogen, elixir-format
-msgid "questionnaire_id.required"
-msgstr "Fill in the questionnaire ID."
