@@ -43,10 +43,10 @@ defmodule Systems.Alliance.LibraryTest do
                %LibraryItemModel{
                  special: :questionnaire,
                  type: :alliance_tool,
-                 title: "LISS questionnaire",
+                 title: "LISS",
                  tool_attrs: %{alliance_id: liss_alliance_id}
                },
-               %LibraryItemModel{title: "Quest questionnaire"}
+               %LibraryItemModel{title: "Quest"}
              ] = alliance_items(items)
 
       assert liss_alliance_id == liss.id

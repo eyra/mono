@@ -157,13 +157,15 @@ defmodule Systems.Alliance.Public do
     |> Repo.all()
   end
 
+  # Named after the Alliance as Eyra registered it: the name its operators know the
+  # survey software by
   defp library_item(%Alliance.Model{id: id, name: name}) do
     %LibraryItemModel{
       id: "alliance_questionnaire_#{id}",
       special: :questionnaire,
       type: :alliance_tool,
       tool_attrs: %{alliance_id: id},
-      title: dgettext("eyra-alliance", "library.item.title", name: name),
+      title: name,
       description: dgettext("eyra-alliance", "library.item.description", name: name)
     }
   end

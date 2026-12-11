@@ -133,11 +133,7 @@ msgstr "Fragebogen-ID"
 
 #, elixir-autogen, elixir-format
 msgid "library.item.description"
-msgstr "Ein Fragebogen bei %{name} für Teilnehmende, die sich mit %{name} anmelden. Sie geben nur die Fragebogen-ID ein."
-
-#, elixir-autogen, elixir-format
-msgid "library.item.title"
-msgstr "%{name}-Fragebogen"
+msgstr "Ein Fragebogen in %{name}. Sie geben nur die Fragebogen-ID ein."
 
 #, elixir-autogen, elixir-format
 msgid "questionnaire_id.required"

@@ -72,7 +72,7 @@ defmodule Next.Systems.Study.TemplatesTest do
 
     test "its library offers the survey host of the user's organisation" do
       org = Factories.insert!(:org_node, %{identifier: ["panel", "#{System.unique_integer()}"]})
-      liss = insert_alliance(org, "LISS")
+      quest = insert_alliance(org, "Quest")
       member = signed_in_with_centerdata(creator())
       :ok = Org.Public.add_member(org, member)
 
@@ -83,13 +83,13 @@ defmodule Next.Systems.Study.TemplatesTest do
         |> Alliance.Public.add_library_items(member)
         |> then(& &1.library.items)
 
-      alliance_id = liss.id
+      alliance_id = quest.id
 
       assert [
                %LibraryItemModel{id: :manual},
                %LibraryItemModel{id: :questionnaire},
                %LibraryItemModel{
-                 title: "LISS questionnaire",
+                 title: "Quest",
                  tool_attrs: %{alliance_id: ^alliance_id}
                }
              ] = items

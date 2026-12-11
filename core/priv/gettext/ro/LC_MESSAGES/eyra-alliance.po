@@ -142,11 +142,7 @@ msgstr "ID chestionar"
 
 #, elixir-autogen, elixir-format
 msgid "library.item.description"
-msgstr "Un chestionar la %{name}, pentru participanții care se conectează cu %{name}. Introduceți doar ID-ul chestionarului."
-
-#, elixir-autogen, elixir-format
-msgid "library.item.title"
-msgstr "Chestionar %{name}"
+msgstr "Un chestionar în %{name}. Introduceți doar ID-ul chestionarului."
 
 #, elixir-autogen, elixir-format
 msgid "questionnaire_id.required"

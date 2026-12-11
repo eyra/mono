@@ -133,11 +133,7 @@ msgstr "ID del questionario"
 
 #, elixir-autogen, elixir-format
 msgid "library.item.description"
-msgstr "Un questionario su %{name}, per i partecipanti che accedono con %{name}. Lei inserisce solo l'ID del questionario."
-
-#, elixir-autogen, elixir-format
-msgid "library.item.title"
-msgstr "Questionario %{name}"
+msgstr "Un questionario in %{name}. Lei inserisce solo l'ID del questionario."
 
 #, elixir-autogen, elixir-format
 msgid "questionnaire_id.required"
