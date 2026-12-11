@@ -143,7 +143,3 @@ msgstr "Klausimyno ID"
 #, elixir-autogen, elixir-format
 msgid "library.item.description"
 msgstr "Klausimynas sistemoje %{name}. Jums reikia įvesti tik klausimyno ID."
-
-#, elixir-autogen, elixir-format
-msgid "questionnaire_id.required"
-msgstr "Įveskite klausimyno ID."

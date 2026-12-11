@@ -78,6 +78,8 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
       Factories.insert!(:workflow, %{auth_node: Factories.build(:auth_node)})
       |> Repo.preload(:items)
 
+    # Built by hand to exercise the builder's add path: in the CMS only a template that
+    # opts in with `:survey_hosts` offers the block (`Assignment.Private.workflow_config/2`)
     workflow_config =
       :questionnaire
       |> Assignment.Private.get_template()
@@ -113,7 +115,9 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
     assert tool.alliance_id == liss.id
   end
 
-  test "the form asks for the questionnaire ID and saves it", %{
+  @field_error "[id$='questionnaire_id_error_message']"
+
+  test "the form asks for the questionnaire ID, shows no error without one, and saves it", %{
     conn: conn,
     user: user,
     liss: liss
@@ -130,16 +134,16 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
 
     html = render(view)
     assert html =~ "Questionnaire at LISS"
-    assert html =~ "Fill in the questionnaire ID."
+    assert has_element?(view, "[data-testid='alliance-questionnaire-id']")
+    refute has_element?(view, @field_error)
     refute html =~ "disabled"
     refute html =~ "Qualtrics"
 
-    html =
-      view
-      |> form("#tool_form_alliance_tool_form", %{tool_model: %{questionnaire_id: "sel1"}})
-      |> render_change()
+    view
+    |> form("#tool_form_alliance_tool_form", %{tool_model: %{questionnaire_id: "sel1"}})
+    |> render_change()
 
-    refute html =~ "Fill in the questionnaire ID."
+    refute has_element?(view, @field_error)
     assert %Alliance.ToolModel{questionnaire_id: "sel1"} = Repo.get!(Alliance.ToolModel, tool.id)
   end
 end

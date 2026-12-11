@@ -983,3 +983,11 @@ msgid_plural "panel_import.summary.ended.other"
 msgstr[0] "Nepakeisti sąrašo dalyviai, kurių dalyvavimas baigėsi kitaip: %{count}"
 msgstr[1] "Nepakeisti sąrašo dalyviai, kurių dalyvavimas baigėsi kitaip: %{count}"
 msgstr[2] "Nepakeisti sąrašo dalyviai, kurių dalyvavimas baigėsi kitaip: %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.body"
+msgstr "Tyrėjas dar nebaigė parengti šios užduoties. Bandyti galima vėliau arba kreiptis į tyrėją, kuris atsiuntė kvietimą."
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.title"
+msgstr "Ši užduotis dar neparengta"

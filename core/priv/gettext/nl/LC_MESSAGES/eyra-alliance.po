@@ -133,7 +133,3 @@ msgstr "Vragenlijst-ID"
 #, elixir-autogen, elixir-format
 msgid "library.item.description"
 msgstr "Een vragenlijst in %{name}. Je vult alleen het vragenlijst-ID in."
-
-#, elixir-autogen, elixir-format
-msgid "questionnaire_id.required"
-msgstr "Vul het vragenlijst-ID in."

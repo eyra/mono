@@ -178,19 +178,22 @@ defmodule Systems.Alliance.Public do
   with a launch token Next signed (contract §3.2). `context` carries Next's `issuer` and
   the `return_url` the Alliance sends the participant back to.
 
-  Refuses a task that already ended, and a user who didn't sign in with the Alliance's
-  own sign-in, since the token's `sub` is the one that sign-in issued.
+  Refuses a task whose questionnaire ID the operator hasn't filled in
+  (`{:error, :not_configured}`), a task that already ended, and a user who didn't sign in
+  with the Alliance's own sign-in, since the token's `sub` is the one that sign-in issued.
   """
-  def launch(
-        %Alliance.ToolModel{
-          alliance: %Alliance.Model{} = alliance,
-          questionnaire_id: questionnaire_id
-        },
-        %Crew.TaskModel{status: :pending} = task,
-        %Account.User{} = user,
-        %{issuer: issuer, return_url: return_url}
-      )
-      when is_binary(questionnaire_id) do
+  def launch(%Alliance.ToolModel{alliance: %Alliance.Model{}} = tool, task, user, context) do
+    if Alliance.ToolModel.configured?(tool),
+      do: launch_configured(tool, task, user, context),
+      else: {:error, :not_configured}
+  end
+
+  defp launch_configured(
+         %Alliance.ToolModel{alliance: alliance, questionnaire_id: questionnaire_id},
+         %Crew.TaskModel{status: :pending} = task,
+         %Account.User{} = user,
+         %{issuer: issuer, return_url: return_url}
+       ) do
     with {:ok, sub} <- sub(user, alliance),
          {:ok, token} <-
            record_and_sign(alliance, task, user, sub, questionnaire_id, issuer, return_url) do
@@ -198,13 +201,7 @@ defmodule Systems.Alliance.Public do
     end
   end
 
-  def launch(
-        %Alliance.ToolModel{alliance: %Alliance.Model{}},
-        %Crew.TaskModel{},
-        _user,
-        _context
-      ),
-      do: {:error, :task_ended}
+  defp launch_configured(_tool, %Crew.TaskModel{}, _user, _context), do: {:error, :task_ended}
 
   defp sub(%Account.User{id: user_id}, %Alliance.Model{identity_provider: identity_provider}) do
     with {:ok, satellite} <- satellite(identity_provider),
