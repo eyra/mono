@@ -11,14 +11,12 @@ defmodule Frameworks.Audience do
   `Frameworks.Audience.Selector` and what it takes:
 
       Frameworks.Audience.everyone()
-      Frameworks.Audience.new(pool_member: :citizens)
-      Frameworks.Audience.new(identity_provider: :surfconext)
-      Frameworks.Audience.new(org_member: :uva)
+      Frameworks.Audience.new([{selector, arg}, ...])
 
-  Audience only knows the mechanism. What a condition means belongs to the system
-  that offers its selector (`c:Mica.System.audience_selectors/0`), such as Pool's
-  `pool_member`, Account's `identity_provider` and Org's `org_member`. A condition
-  whose selector the SaaS doesn't offer lets no one in and is logged as an error.
+  Audience only knows the mechanism. Which selectors exist, and what a condition
+  means, belongs to the systems that offer them (`c:Mica.System.audience_selectors/0`).
+  A condition whose selector the SaaS doesn't offer lets no one in and is logged as
+  an error.
   """
 
   require Logger
@@ -42,18 +40,6 @@ defmodule Frameworks.Audience do
 
     %__MODULE__{conditions: conditions}
   end
-
-  @doc "The Audience of the researchers on the list of the pool with `slug`."
-  @spec pool_member(atom()) :: t()
-  def pool_member(slug) when is_atom(slug), do: new(pool_member: slug)
-
-  @doc "The Audience of the users whose account is linked to the sign-in method `method`."
-  @spec identity_provider(atom()) :: t()
-  def identity_provider(method) when is_atom(method), do: new(identity_provider: method)
-
-  @doc "The Audience of the members of the organisation whose identifier is `[slug]`."
-  @spec org_member(atom()) :: t()
-  def org_member(slug) when is_atom(slug), do: new(org_member: slug)
 
   @doc "The selectors `audience` names that the SaaS doesn't offer."
   @spec unknown_selectors(t()) :: [atom()]

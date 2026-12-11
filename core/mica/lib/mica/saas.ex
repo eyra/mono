@@ -428,8 +428,8 @@ defmodule Mica.SaaS do
   def profiles, do: fetch(:profiles)
 
   @doc """
-  The `Frameworks.Audience.Selector` modules all systems offer, by name:
-  `%{pool_member: Systems.Pool.MemberSelector}`.
+  The `Frameworks.Audience.Selector` modules all systems offer, as a map from each
+  selector's `name/0` to its module.
   """
   def audience_selectors, do: fetch(:audience_selectors)
 

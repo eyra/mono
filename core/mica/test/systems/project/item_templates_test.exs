@@ -26,8 +26,24 @@ defmodule Systems.Project.ItemTemplatesTest do
     end
 
     test "needs the Audience to allow the user", ctx do
-      refute ItemTemplates.allowed?(true, Audience.pool_member(:no_such_pool), ctx.researcher)
+      refute ItemTemplates.allowed?(
+               true,
+               Audience.new(pool_member: :no_such_pool),
+               ctx.researcher
+             )
+
       refute ItemTemplates.allowed?(true, Audience.everyone(), nil)
+    end
+  end
+
+  test "every assignment template's Audience names only selectors the SaaS offers" do
+    for id <- Systems.Assignment.Templates.values() do
+      audience =
+        id
+        |> Systems.Assignment.Private.get_template()
+        |> Systems.Assignment.Template.audience()
+
+      assert Audience.unknown_selectors(audience) == [], inspect(id)
     end
   end
 end

@@ -94,8 +94,8 @@ defmodule Mica.System do
   @callback profiles() :: [module()]
 
   @doc """
-  The system's `Frameworks.Audience.Selector` modules: the conditions an Audience can name,
-  such as `{:pool_member, :citizens}`. Each selector's name is unique in the SaaS.
+  The system's `Frameworks.Audience.Selector` modules: the conditions an Audience can
+  name, as `{name, arg}`. Each selector's name is unique in the SaaS.
   """
   @callback audience_selectors() :: [module()]
 
