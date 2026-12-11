@@ -1,6 +1,5 @@
 defmodule Systems.Assignment.Switch do
   use Frameworks.Signal.Handler
-  require Logger
 
   use Mica, :auth
 
@@ -381,11 +380,6 @@ defmodule Systems.Assignment.Switch do
       )
     end
 
-    :ok
-  end
-
-  def intercept(signal, %{director: :assignment} = object) do
-    handle(signal, object)
     :ok
   end
 
