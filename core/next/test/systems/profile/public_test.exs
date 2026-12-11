@@ -18,6 +18,20 @@ defmodule Next.Systems.Profile.PublicTest do
     end
   end
 
+  test "a provisional account that links an @eyra.co address with a code gets the eyra profile" do
+    provisional =
+      Factories.insert!(:member, %{
+        email: "synth-#{System.unique_integer([:positive])}@example.com",
+        hashed_password: "no-password-set",
+        confirmed_at: nil
+      })
+
+    {:ok, user, false} = OtpSignin.resolve_user(provisional, %{email: "linked@eyra.co"})
+
+    assert user.id == provisional.id
+    assert profiles(user) == ["eyra"]
+  end
+
   test "a new account with an @eyra.co address gets the eyra profile, any case; another domain none" do
     for {sub, email, profiles} <- [
           {"surf-1", "Tester@Eyra.co", ["eyra"]},

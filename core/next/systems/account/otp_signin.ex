@@ -37,7 +37,8 @@ defmodule Next.Systems.Account.OtpSignin do
   finished-page "Join Panl" CTA doesn't leave a duplicate user behind.
 
   Returns `{:ok, user, first_time?}`; `first_time?` is true for a newly
-  registered user, who still has to go through onboarding.
+  registered user, who still has to go through onboarding. Either way the code
+  proved the address, so the user gets its domain's profile (`Profile.Public`).
   """
   def resolve_user(_current_user, %{user_id: user_id}) when not is_nil(user_id),
     do: {:ok, Account.Public.get_user!(user_id), false}
@@ -45,7 +46,7 @@ defmodule Next.Systems.Account.OtpSignin do
   def resolve_user(%Account.User{} = current_user, %{email: email} = payload) do
     with true <- Account.Auth.Email.provisional?(current_user),
          {:ok, linked_user} <- Account.Auth.Email.link(current_user, email) do
-      {:ok, linked_user, false}
+      {:ok, with_domain_profile(linked_user), false}
     else
       _ -> register(payload)
     end
@@ -53,13 +54,17 @@ defmodule Next.Systems.Account.OtpSignin do
 
   def resolve_user(_current_user, payload), do: register(payload)
 
-  # The code proved the address, so it gets its domain's profile (`Profile.Public`); this
-  # sign-up dispatches no `{:user, :created}`, which would also send the account-created mail.
+  # This sign-up dispatches no `{:user, :created}`, which would also send the
+  # account-created mail.
   defp register(%{email: email} = payload) do
     with {:ok, user} <-
            Account.Public.register_user_with_email(email, Map.get(payload, :creator?, false)) do
-      :ok = Profile.Public.give_domain_profile(user)
-      {:ok, user, true}
+      {:ok, with_domain_profile(user), true}
     end
+  end
+
+  defp with_domain_profile(user) do
+    :ok = Profile.Public.give_domain_profile(user)
+    user
   end
 end
