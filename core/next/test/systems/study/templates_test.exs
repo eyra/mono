@@ -7,7 +7,6 @@ defmodule Next.Systems.Study.TemplatesTest do
 
   alias Frameworks.Builder.LibraryItemModel
   alias Next.Systems.Study
-  alias Systems.Alliance
   alias Systems.Assignment
   alias Systems.Org
   alias Systems.Project
