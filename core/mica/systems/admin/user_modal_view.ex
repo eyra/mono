@@ -1,18 +1,27 @@
-defmodule Systems.Admin.LicensesModalView do
+defmodule Systems.Admin.UserModalView do
   @moduledoc """
-  The Licenses dialog of a researcher on Admin → Users: Publish and Pay-in,
-  each switched on or off, with an end date picked from a period or a custom
-  date. Saving goes through `License.Public.save/4`, which only system admins
-  pass.
+  The dialog of a user on Admin → Users, opened from the row's menu button. It
+  manages, one tab each (Account first):
+
+  - Account: activate or deactivate the account; make a participant a creator.
+  - Profiles (when the SaaS offers some, `Mica.SaaS.profiles/0`): each switched
+    on or off.
+  - Licenses (creators only): Publish and Pay-in, each switched on or off, with
+    an end date picked from a period or a custom date. Saving goes through
+    `License.Public.save/4`, which only system admins pass.
+
+  Account and profile changes apply at once; licenses on Save. Every event
+  checks that the current user is a system admin.
   """
   use MicaWeb, :modal_live_view
 
   alias Frameworks.Pixel
   alias Frameworks.Pixel.Text
   alias Systems.Account
+  alias Systems.Admin
   alias Systems.License
 
-  @modal_id "licenses-modal"
+  @modal_id "user-modal"
 
   def modal_id, do: @modal_id
 
@@ -34,30 +43,80 @@ defmodule Systems.Admin.LicensesModalView do
   end
 
   @impl true
-  def handle_event("toggle", %{"license" => license}, socket) do
+  def handle_event(event, params, %{assigns: %{current_user: user}} = socket) do
+    if Admin.Public.admin?(user) do
+      handle_admin_event(event, params, socket)
+    else
+      {:noreply, socket}
+    end
+  end
+
+  defp handle_admin_event("select_tab", %{"tab" => tab}, socket) do
+    tab = Enum.find([:account, :profiles, :licenses], :account, &(to_string(&1) == tab))
+    {:noreply, socket |> assign(tab: tab) |> update_view_model()}
+  end
+
+  defp handle_admin_event("activate", _params, %{assigns: %{model: user}} = socket),
+    do: update_user(socket, user, %{confirmed_at: NaiveDateTime.utc_now(:second)})
+
+  defp handle_admin_event("deactivate", _params, %{assigns: %{model: user}} = socket),
+    do: update_user(socket, user, %{confirmed_at: nil})
+
+  defp handle_admin_event("make_creator", _params, %{assigns: %{model: user}} = socket),
+    do: update_user(socket, user, %{creator: true})
+
+  defp handle_admin_event(
+         "toggle_profile",
+         %{"profile" => name},
+         %{assigns: %{model: user}} = socket
+       ) do
+    if Enum.any?(Mica.SaaS.profiles(), &(&1.name() == name)) do
+      if Account.Public.has_profile?(user, name),
+        do: Account.Public.remove_profile(user, name),
+        else: Account.Public.add_profile(user, name)
+
+      {:noreply, reload(socket)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  defp handle_admin_event("toggle", %{"license" => license}, socket) do
     {:noreply, update_draft(socket, license, &Map.put(&1, :on?, not item(socket, license).on?))}
   end
 
-  @impl true
-  def handle_event("pick_period", %{"license" => license, "period" => period}, socket) do
+  defp handle_admin_event("pick_period", %{"license" => license, "period" => period}, socket) do
     period =
       Enum.find([:keep | License.Public.periods()] ++ [:custom], &(to_string(&1) == period))
 
     {:noreply, update_draft(socket, license, &Map.put(&1, :period, period))}
   end
 
-  @impl true
-  def handle_event("custom_date", %{"license" => license, "custom_date" => date}, socket) do
+  defp handle_admin_event("custom_date", %{"license" => license, "custom_date" => date}, socket) do
     {:noreply, update_draft(socket, license, &Map.put(&1, :custom_date, date))}
   end
 
-  @impl true
-  def handle_event("save", _params, %{assigns: %{vm: %{items: items}}} = socket) do
+  defp handle_admin_event(
+         "save",
+         _params,
+         %{assigns: %{vm: %{licenses: %{items: items}}}} = socket
+       ) do
     if Enum.any?(items, &match?({:error, _}, &1.change)) do
       {:noreply, socket |> assign(show_errors?: true) |> update_view_model()}
     else
       save(socket, items)
     end
+  end
+
+  defp handle_admin_event(_event, _params, socket), do: {:noreply, socket}
+
+  defp update_user(socket, user, attrs) do
+    {:ok, _} = Account.Public.admin_update_user(user, attrs)
+    {:noreply, reload(socket)}
+  end
+
+  defp reload(%{assigns: %{model: %Account.User{id: id}}} = socket) do
+    socket |> assign(model: Account.Public.get_user!(id)) |> update_view_model()
   end
 
   defp save(%{assigns: %{current_user: by, model: user}} = socket, items) do
@@ -85,8 +144,10 @@ defmodule Systems.Admin.LicensesModalView do
 
   defp close(socket), do: publish_event(socket, {:close_modal, %{modal_id: @modal_id}})
 
-  defp item(%{assigns: %{vm: %{items: items}}}, license),
+  defp item(%{assigns: %{vm: %{licenses: %{items: items}}}}, license),
     do: Enum.find(items, &(to_string(&1.id) == license))
+
+  defp item(_socket, _license), do: nil
 
   defp update_draft(socket, license_string, fun) do
     case item(socket, license_string) do
@@ -102,24 +163,73 @@ defmodule Systems.Admin.LicensesModalView do
   @impl true
   def render(assigns) do
     ~H"""
-    <div id={modal_id()} data-testid="licenses-modal" class="flex flex-col gap-8">
+    <div id={modal_id()} data-testid="user-modal" class="flex flex-col gap-8">
       <div>
         <Text.title2 margin="mb-2"><%= @vm.title %></Text.title2>
         <Text.body_small color="text-grey2"><%= @vm.user_label %></Text.body_small>
       </div>
 
-      <%= for item <- @vm.items do %>
-        <.license_item item={item} />
-      <% end %>
+      <div role="tablist" class="flex flex-row w-fit h-10 rounded-full overflow-hidden bg-grey5" data-testid="user-tabs">
+        <button
+          :for={tab <- @vm.tabs}
+          type="button"
+          role="tab"
+          id={"user-tab-#{tab.id}"}
+          aria-selected={to_string(tab.active?)}
+          aria-controls={if tab.active?, do: "user-tabpanel"}
+          phx-click="select_tab"
+          phx-value-tab={tab.id}
+          class={["h-full px-4 text-button font-button", if(tab.active?, do: "bg-primary text-white", else: "bg-grey5 text-grey2")]}
+          data-testid={"user-tab-#{tab.id}"}
+        >
+          <%= tab.title %>
+        </button>
+      </div>
 
-      <%= if @vm.error do %>
-        <Pixel.message_bar tone={:warning} data-testid="licenses-error"><%= @vm.error %></Pixel.message_bar>
-      <% end %>
+      <div :if={@vm.tab == :account} id="user-tabpanel" role="tabpanel" aria-labelledby="user-tab-account" class="flex flex-col gap-4" data-testid="user-account">
+        <Text.body_small testid="user-status"><%= @vm.account.status %></Text.body_small>
+        <div class="flex flex-row gap-4">
+          <Pixel.button
+            :for={button <- @vm.account.buttons}
+            variant={:secondary}
+            phx-click={button.event}
+            data-testid={"user-#{button.event}"}
+          >
+            <%= button.label %>
+          </Pixel.button>
+        </div>
+      </div>
 
-      <div>
-        <Pixel.button variant={:primary} phx-click="save" data-testid="licenses-save">
-          <%= @vm.save_label %>
-        </Pixel.button>
+      <div :if={@vm.tab == :profiles} id="user-tabpanel" role="tabpanel" aria-labelledby="user-tab-profiles" class="flex flex-col gap-4" data-testid="user-profiles">
+        <Text.body_small color="text-grey2"><%= @vm.profiles.note %></Text.body_small>
+        <label
+          :for={profile <- @vm.profiles.items}
+          class="flex flex-row gap-3 items-center cursor-pointer w-fit"
+        >
+          <Pixel.checkbox
+            checked={profile.on?}
+            phx-click="toggle_profile"
+            phx-value-profile={profile.id}
+            data-testid={"profile-#{profile.id}-checkbox"}
+          />
+          <Text.title5 align="text-left"><%= profile.label %></Text.title5>
+        </label>
+      </div>
+
+      <div :if={@vm.tab == :licenses} id="user-tabpanel" role="tabpanel" aria-labelledby="user-tab-licenses" class="flex flex-col gap-8" data-testid="user-licenses">
+        <%= for item <- @vm.licenses.items do %>
+          <.license_item item={item} />
+        <% end %>
+
+        <%= if @vm.licenses.error do %>
+          <Pixel.message_bar tone={:warning} data-testid="licenses-error"><%= @vm.licenses.error %></Pixel.message_bar>
+        <% end %>
+
+        <div>
+          <Pixel.button variant={:primary} phx-click="save" data-testid="licenses-save">
+            <%= @vm.licenses.save_label %>
+          </Pixel.button>
+        </div>
       </div>
     </div>
     """

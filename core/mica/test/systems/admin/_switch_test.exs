@@ -80,7 +80,7 @@ defmodule Systems.Admin.SwitchTest do
 
       user =
         Sandbox.unboxed_run(Repo, fn ->
-          Factories.insert!(:member, %{creator: true, confirmed_at: nil})
+          Factories.insert!(:member, %{creator: false, confirmed_at: now()})
         end)
 
       on_exit(fn -> Sandbox.unboxed_run(Repo, fn -> delete_user(user) end) end)
@@ -88,7 +88,7 @@ defmodule Systems.Admin.SwitchTest do
       %{user: user}
     end
 
-    test "another open Accounts view rebuilds with the new user", %{user: user} do
+    test "another open Accounts view rebuilds with the new user, now a creator", %{user: user} do
       test_pid = self()
       topic = "signal:#{Admin.AccountView}:singleton"
 
@@ -99,30 +99,31 @@ defmodule Systems.Admin.SwitchTest do
 
           receive do
             %Phoenix.Socket.Broadcast{topic: ^topic} ->
-              send(test_pid, {:labels, button_labels(user)})
+              send(test_pid, {:listed?, listed?(user)})
               send(test_pid, :read)
           after
-            5_000 -> send(test_pid, {:labels, :no_observation})
+            5_000 -> send(test_pid, {:listed?, :no_observation})
           end
         end)
       end)
 
       assert_receive :subscribed
+      refute Sandbox.unboxed_run(Repo, fn -> listed?(user) end)
 
       Sandbox.unboxed_run(Repo, fn ->
-        {:ok, _} = Account.Public.admin_update_user(user, %{confirmed_at: now()})
+        {:ok, _} = Account.Public.admin_update_user(user, %{creator: true})
       end)
 
-      assert_receive {:labels, ["Deactivate", "Licenses"]}, 6_000
+      assert_receive {:listed?, true}, 6_000
     end
   end
 
-  defp button_labels(%{email: email}) do
+  # The Users list shows creators by default.
+  defp listed?(%{email: email}) do
     %{users: users} =
       Admin.AccountViewBuilder.view_model(Observatory.SingletonModel.instance(), %{})
 
-    %{action_buttons: buttons} = Enum.find(users, &(&1.email == email))
-    Enum.map(buttons, & &1.face.label)
+    Enum.any?(users, &(&1.email == email))
   end
 
   defp now, do: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)

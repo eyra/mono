@@ -4,7 +4,7 @@ defmodule Systems.Admin.AccountViewBuilder do
 
   Builds the view model for user account management including:
   - User list with filtering and search
-  - User action buttons (licenses, activate, etc.)
+  - Per user a menu button that opens the user dialog (`Systems.Admin.UserModalView`)
 
   The user list is capped at @max_users; user_count reflects the
   unfiltered match count so admins can tell when results were trimmed.
@@ -70,18 +70,15 @@ defmodule Systems.Admin.AccountViewBuilder do
       name: user.displayname,
       email: user.email,
       info: build_user_info(user),
-      action_buttons: [
-        build_activate_button(user),
-        build_licenses_button(user)
-      ]
+      action_buttons: [build_menu_button(user)]
     }
   end
 
-  @doc "The Licenses dialog of the user with `user_id`."
-  def build_licenses_modal(user_id) do
+  @doc "The dialog of the user with `user_id`: account, profiles and licenses."
+  def build_user_modal(user_id) do
     LiveNest.Modal.prepare_live_view(
-      Admin.LicensesModalView.modal_id(),
-      Admin.LicensesModalView,
+      Admin.UserModalView.modal_id(),
+      Admin.UserModalView,
       session: [user_id: user_id],
       style: :sheet
     )
@@ -94,31 +91,10 @@ defmodule Systems.Admin.AccountViewBuilder do
     end
   end
 
-  defp build_licenses_button(%Account.User{creator: false, id: id}) do
+  defp build_menu_button(%Account.User{id: id}) do
     %{
-      action: %{type: :send, event: "make_creator", item: id, target: "#admin_account_view"},
-      face: %{type: :plain, label: "Make creator", icon: :add}
-    }
-  end
-
-  defp build_licenses_button(%Account.User{id: id}) do
-    %{
-      action: %{type: :send, event: "licenses", item: id, target: "#admin_account_view"},
-      face: %{type: :plain, label: dgettext("eyra-admin", "licenses.button"), icon: :verify}
-    }
-  end
-
-  defp build_activate_button(%Account.User{confirmed_at: nil, id: id}) do
-    %{
-      action: %{type: :send, event: "activate_user", item: id, target: "#admin_account_view"},
-      face: %{type: :plain, label: "Activate", icon: :verify}
-    }
-  end
-
-  defp build_activate_button(%Account.User{id: id}) do
-    %{
-      action: %{type: :send, event: "deactivate_user", item: id, target: "#admin_account_view"},
-      face: %{type: :plain, label: "Deactivate", icon: :unverify}
+      action: %{type: :send, event: "manage_user", item: id, target: "#admin_account_view"},
+      face: %{type: :icon, icon: :more_horizontal, alt: dgettext("eyra-admin", "user.menu.alt")}
     }
   end
 end

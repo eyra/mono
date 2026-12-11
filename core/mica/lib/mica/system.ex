@@ -88,6 +88,12 @@ defmodule Mica.System do
   @callback account_tabs() :: [module()]
 
   @doc """
+  The system's `Systems.Account.Profile` modules: the profiles an admin can give a
+  user on the Admin page, after those of earlier systems in `c:Mica.SaaS.systems/0`.
+  """
+  @callback profiles() :: [module()]
+
+  @doc """
   The system's `Systems.Desktop.Section` modules: sections on the Desktop page,
   before or after Recent items as each section's `placement/0` says, and after
   the sections of earlier systems in `c:Mica.SaaS.systems/0` with the same
@@ -199,6 +205,7 @@ defmodule Mica.System do
       def admin_panels, do: []
       def account_tabs, do: []
       def desktop_sections, do: []
+      def profiles, do: []
       def sign_in_handoffs, do: []
       def assignment_templates, do: []
       def tools, do: []

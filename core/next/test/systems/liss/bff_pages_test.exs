@@ -7,6 +7,7 @@ defmodule Next.Systems.Liss.BFFPagesTest do
 
   alias Mica.Repo
   alias Next.Systems.Liss
+  alias Next.Systems.Profile
   alias Systems.Account
   alias Systems.Assignment
   alias Systems.Crew
@@ -189,7 +190,7 @@ defmodule Next.Systems.Liss.BFFPagesTest do
       user = Account.Public.get_user!(user.id)
 
       assert {[_, _, %{title: "Welkom"}, contribute, _], []} =
-               Liss.HomeBFFPage.view_model(user, %{})
+               Profile.HomeBFFPage.view_model(user, %{})
 
       assert %{
                title: "Draag bij aan onderzoek",

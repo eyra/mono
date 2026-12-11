@@ -133,12 +133,20 @@ defmodule Systems.Account.Public do
   ## Profiles
 
   @doc """
-  Gives the user the profile `name`, a name the SaaS chooses. A user keeps a profile,
-  and giving one they have changes nothing.
+  Gives the user the profile `name`, a name the SaaS chooses. A user keeps a profile
+  until `remove_profile/2` takes it, and giving one they have changes nothing.
   """
   def add_profile(%User{id: user_id}, name) when is_binary(name) do
     from(u in User, where: u.id == ^user_id and fragment("NOT (? = ANY(?))", ^name, u.profiles))
     |> Repo.update_all(push: [profiles: name])
+
+    :ok
+  end
+
+  @doc "Takes the profile `name` from the user; one they don't have changes nothing."
+  def remove_profile(%User{id: user_id}, name) when is_binary(name) do
+    from(u in User, where: u.id == ^user_id)
+    |> Repo.update_all(pull: [profiles: name])
 
     :ok
   end
