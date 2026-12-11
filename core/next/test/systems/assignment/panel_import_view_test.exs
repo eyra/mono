@@ -25,8 +25,6 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
   setup :login_as_creator
 
   setup %{user: researcher} do
-    set_feature_flag(:probe, true)
-
     # In the Audience of every template: the Panl list, Centerdata's sign-in, the Eyra
     # organisation
     pool_manager = Factories.insert!(:admin)
@@ -216,8 +214,12 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
       end
     end
 
+    # The view's every step checks `may_import?/3` on the server (`authorized?/1`); here
+    # the view never mounts, so the test asks it directly
     test "doesn't see it in the Questionnaire, Data donation and Probe templates, and the server refuses an import there",
          %{conn: conn, project: project, org: org, user: researcher} do
+      set_feature_flag(:probe, true)
+
       for template <- [:questionnaire, :data_donation, :probe] do
         assignment = panel_assignment(template, project, researcher, org)
         assert {:ok, panel} = Assignment.PanelImport.panel(assignment), inspect(template)
