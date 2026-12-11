@@ -113,7 +113,7 @@ defmodule Mica.MixProject do
       {:floki, "== 0.38.5"},
       {:gen_smtp, "1.3.0"},
       {:gettext, "0.26.2"},
-      {:hackney, "4.9.1"},
+      {:hackney, "== 4.12.5"},
       # Frameworks.Pixel.RichText relies on internals of these two; re-check
       # them on a bump of either (rich_text_test.exs and
       # rich_text_timing_test.exs cover each):
@@ -127,7 +127,7 @@ defmodule Mica.MixProject do
       #   bare `&` and raise above U+10FFFF.
       {:html_sanitize_ex, "== 1.5.6"},
       {:mochiweb, "== 3.6.1"},
-      {:httpoison, "3.0.0"},
+      {:httpoison, "== 3.0.1"},
       {:image, "== 0.73.0"},
       {:jason, "1.4.5"},
       {:libcluster, "== 3.6.0"},
