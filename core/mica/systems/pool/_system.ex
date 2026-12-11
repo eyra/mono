@@ -21,4 +21,6 @@ defmodule Systems.Pool.System do
   end
 
   def signal_handlers, do: [Systems.Pool.Switch]
+
+  def audience_selectors, do: [Systems.Pool.MemberSelector]
 end

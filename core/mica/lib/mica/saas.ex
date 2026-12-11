@@ -281,6 +281,7 @@ defmodule Mica.SaaS do
       account_tabs: Enum.flat_map(systems, & &1.account_tabs()),
       desktop_sections: collect_desktop_sections(systems),
       profiles: collect_profiles(systems),
+      audience_selectors: collect_audience_selectors(systems),
       sign_in_handoffs: Enum.flat_map(systems, & &1.sign_in_handoffs()),
       bff_pages: collect_bff_pages(systems),
       assignment_templates: Enum.flat_map(systems, & &1.assignment_templates()),
@@ -426,6 +427,12 @@ defmodule Mica.SaaS do
   @doc "The profiles all systems offer (`Systems.Account.Profile`), in `systems/0` order."
   def profiles, do: fetch(:profiles)
 
+  @doc """
+  The `Frameworks.Audience.Selector` modules all systems offer, as a map from each
+  selector's `name/0` to its module.
+  """
+  def audience_selectors, do: fetch(:audience_selectors)
+
   @doc "The sign-in handoffs of all systems, in `systems/0` order."
   def sign_in_handoffs, do: fetch(:sign_in_handoffs)
 
@@ -545,6 +552,24 @@ defmodule Mica.SaaS do
         end
 
         profiles ++ [profile]
+    end
+  end
+
+  @doc false
+  def collect_audience_selectors(systems) do
+    for system <- systems, selector <- system.audience_selectors(), reduce: %{} do
+      selectors ->
+        case Map.fetch(selectors, selector.name()) do
+          {:ok, existing} ->
+            raise ArgumentError,
+                  "Audience selector #{inspect(selector.name())} is declared by " <>
+                    "#{inspect(existing)} and #{inspect(selector)}"
+
+          :error ->
+            :ok
+        end
+
+        Map.put(selectors, selector.name(), selector)
     end
   end
 

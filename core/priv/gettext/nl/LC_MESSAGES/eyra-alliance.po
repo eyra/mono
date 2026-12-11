@@ -117,3 +117,23 @@ msgstr "Je staat op het punt een vragenlijst te starten. Zodra je de vragenlijst
 #, elixir-autogen, elixir-format
 msgid "status.full.highlight.text"
 msgstr "Volgeboekt"
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.description"
+msgstr "Deelnemers openen deze vragenlijst bij %{name} via een link die Next ondertekent, en komen hier terug als ze klaar zijn. Vul het vragenlijst-ID in dat %{name} eraan gaf."
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.title"
+msgstr "Vragenlijst bij %{name}"
+
+#, elixir-autogen, elixir-format
+msgid "config.questionnaire_id.label"
+msgstr "Vragenlijst-ID"
+
+#, elixir-autogen, elixir-format
+msgid "library.item.description"
+msgstr "Een vragenlijst in %{name}. Je vult alleen het vragenlijst-ID in."
+
+#, elixir-autogen, elixir-format
+msgid "questionnaire_id.required"
+msgstr "Vul het vragenlijst-ID in."
