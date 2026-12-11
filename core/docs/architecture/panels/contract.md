@@ -12,7 +12,7 @@
 
 What an identity provider and a survey host do, and what Next checks of them, is the **specification** in [eyra/reference `spec/`](https://github.com/eyra/reference/tree/master/spec): sign-in and its `sub`, the launch token and the host's checks, keys and key sets, the result token, statuses, return and webhook. A change to those rules lands there first, with its conformance tests, and Next follows. "Spec §3.3" below means that section of the specification.
 
-This document keeps Next's own side: enrollment by CSV, how Next registers partners and stores their members, and what Next does with a launch and a result. The section numbers are the specification's, so "contract §2" in Next's code and "spec §2" are about the same interface.
+This document keeps Next's own side: enrollment by CSV, how Next registers partners and stores their members, and what Next does with a launch and a result. Sections 2 to 4 have the specification's numbers, so "contract §3.3" in Next's code means spec §3.3. Section 1, enrollment, is Next's own and has no counterpart in the specification, whose §1 is its overview.
 
 | § | Interface | Between Next and | Direction | Rules |
 |---|-----------|------------------|-----------|-------|
@@ -31,9 +31,9 @@ In Next's code a survey host is an **Alliance** (`Systems.Alliance`): an externa
 
 What Eyra registers, and what a host gets from Eyra, is in spec §1.3. In Next:
 
-- Only Eyra's system admins register or change a panel or an Alliance, including an Alliance's result keys: a key that arrives by mail or any other channel is never accepted without that.
+- A panel's sign-in is a provider in Next's code and configuration (today only `Systems.Account.Auth.Centerdata`), with its name and its OpenID Connect provider.
+- A survey host is an Alliance of the panel's organisation. Only Eyra's system admins register or change an Alliance, including its result keys: a key that arrives by mail or any other channel is never accepted without that.
 - Next keeps `audience` and `issuer` unique across Alliances, so a token names exactly one.
-- A panel is registered with its name and its OpenID Connect provider; a survey host as an Alliance of the panel's organisation.
 
 **Per assignment**, the panel's operator. An assignment belongs to the panel of the study template it was made from. Next checks every create and every import against that template's audience, only members of the panel's organisation; an import enrolls members of that panel only.
 
@@ -75,8 +75,7 @@ The protocol, the ID token and the rules for `sub` are spec §2. Next's side:
 - Next finds the member by `sub`, never by email: several members may share one email, such as a family. Next stores it as `<name>+<sub>@<domain>` (`jan@example.nl` becomes `jan+12345@example.nl`): unique in Next, and at most providers still delivered to the shared inbox. When the panel's email for a member changes, their next sign-in moves the stored address along (`piet@other.nl` makes it `piet+12345@other.nl`). This includes an account from before Next derived addresses, whose email is the panel's email as it was then (`jan@example.nl`). It keeps that email until the panel's email changes, and then moves to `<name>+<sub>@<domain>` too.
 - A user who signs in through a provider (a panel's sign-in, and likewise Google, SURFconext or Apple) has no password: password reset and email-code sign-in refuse them. That is Next's rule for every provider, not only for panels.
 - If the `<name>+<sub>@<domain>` address is already held by an account other than the one Next found by this `sub`, Next refuses the sign-in and never links the two accounts: anyone can sign up with that address, since its confirmation lands in the shared inbox. The member sees a page, without being signed in, with a short reference code and how to reach support. Next reports an error to its monitoring (AppSignal) carrying that code, the provider, the `sub` and the id of the account that holds the address, but no email address.
-- The same flow serves web and the mobile app: Next runs it server-side.
-- Next uses only the ID token. It does not keep or use the panel's access token, so the panel's own APIs are never part of this contract.
+- Next runs the sign-in server-side, for web and the mobile app alike (spec §2.1), and doesn't keep the panel's access token (spec §2.3).
 
 ## 3. Questionnaire launch
 
@@ -89,7 +88,7 @@ The flow, the launch token (§3.2) and what the survey host checks (§3.3) are s
 
 The result token, what Next checks of it (§4.1), the statuses (§4.2), return (§4.3), webhook (§4.4) and how several results for one task combine (§4.5) are spec §4. Next's side:
 
-- Next stores and reports `reason` but never acts on it. Whether a study rewards, say, screen-outs is a study setting that may read `reason`; it doesn't change the contract.
+- Whether a study rewards, say, screen-outs is a study setting that may read `reason` (spec §4.2); it doesn't change the contract.
 - Next keeps every result it accepts, for reporting.
 
 ## 5. Later extensions

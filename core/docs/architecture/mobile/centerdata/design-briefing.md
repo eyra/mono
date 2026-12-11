@@ -9,7 +9,7 @@
 
 ## What changed since v0.1
 
-Next integrates partners through one [integration contract for panels and survey hosts](../../panels/contract.md). A **panel** owns a pool of participants; a **survey host** runs the questionnaire software. Centerdata is the contract's first implementer, in both roles: the LISS panel, and its survey software Quest. v0.1 described the same mechanisms for Centerdata alone. They now live in the contract, and this briefing keeps only what is specific to Centerdata and the LISS panel.
+Next integrates partners through one [integration contract for panels and survey hosts](../../panels/contract.md). A **panel** owns a pool of participants; a **survey host** runs the questionnaire software. Centerdata is the contract's first implementer, in both roles: the LISS panel, and its survey software Quest. v0.1 described the same mechanisms for Centerdata alone. They now live in the contract and its specification (eyra/reference `spec/`), and this briefing keeps only what is specific to Centerdata and the LISS panel.
 
 Centerdata's proposal of December 2026 — Next calls Centerdata's API with the member's access token to list and start questionnaires — is not adopted; [ADR 0004](../decisions/0004-integrate-panels-and-survey-hosts-through-one-contract.md) gives the reasons. How Centerdata implements its side of the contract, including whether it uses that API internally, is Centerdata's choice.
 
