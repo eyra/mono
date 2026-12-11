@@ -4,8 +4,6 @@ defmodule Frameworks.Pixel.Button do
   """
   use MicaWeb, :pixel
 
-  require Logger
-
   alias Frameworks.Pixel.Button.Action
   alias Frameworks.Pixel.Button.Face
 

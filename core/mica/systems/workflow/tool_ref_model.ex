@@ -2,8 +2,6 @@ defmodule Systems.Workflow.ToolRefModel do
   use Ecto.Schema
   use Frameworks.Utility.Schema
 
-  require Logger
-
   import Ecto.Changeset
   use Gettext, backend: MicaWeb.Gettext
 

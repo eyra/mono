@@ -1,6 +1,5 @@
 defmodule Next.Systems.Student.Public do
   use Mica, :public
-  require Logger
 
   alias Ecto.Multi
   alias Mica.Repo

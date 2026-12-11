@@ -10,8 +10,6 @@ defmodule Systems.Notify.Channel.NA do
   """
   @behaviour Systems.Notify.Channel
 
-  require Logger
-
   alias Mica.Repo
   alias Systems.Account
   alias Systems.NextAction

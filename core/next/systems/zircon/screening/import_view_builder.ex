@@ -242,8 +242,6 @@ defmodule Next.Systems.Zircon.Screening.ImportViewBuilder do
   defp get_url_from_reference_file(%{file: %{ref: ref}}) when not is_nil(ref), do: ref
   defp get_url_from_reference_file(_), do: nil
 
-  defp session_has_errors_or_processing?(nil), do: false
-
   defp session_has_errors_or_processing?(%{status: :activated, phase: phase})
        when phase in [:waiting, :parsing, :processing, :importing] do
     # Show file selector during all processing phases including importing

@@ -1,6 +1,5 @@
 defmodule Systems.Assignment.ContentPageBuilder do
   use MicaWeb, :verified_routes
-  require Logger
   use Systems.Content.PageBuilder
 
   use Gettext, backend: MicaWeb.Gettext

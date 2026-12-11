@@ -3,7 +3,6 @@ defmodule Next.Systems.Paper.RISValidator do
   Validates RIS files before parsing to prevent crashes from invalid files.
   """
 
-  require Logger
   use Gettext, backend: MicaWeb.Gettext
 
   # Maximum time allowed for validation (30 seconds for large files)

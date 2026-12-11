@@ -549,8 +549,6 @@ defmodule Systems.Org.Public do
 
   # NextAction sync for domain-matched users
 
-  defp format_domains(nil), do: ""
-  defp format_domains([]), do: ""
   defp format_domains(domains), do: Enum.join(domains, ", ")
 
   @doc """
