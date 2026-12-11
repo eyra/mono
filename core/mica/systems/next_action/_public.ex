@@ -4,6 +4,7 @@ defmodule Systems.NextAction.Public do
   """
   # This is a macro that imports the Mica module and the public macro from the Mica module.
   use Mica, :public
+  use MicaWeb, :verified_routes
   require Logger
   import Ecto.Query, warn: false
   alias Mica.Repo
@@ -276,24 +277,79 @@ defmodule Systems.NextAction.Public do
   defp view_models(next_actions), do: Enum.flat_map(next_actions, &List.wrap(to_view_model(&1)))
 
   @doc """
+  Opens `user`'s next action of type `action` (its stored name) with `key`:
+  clears it and returns `{:ok, to}` with where its button leads. `:error` when
+  `user` has no such next action.
+  """
+  def open_next_action(user, action, key) do
+    with {:ok, action_type, to} <- target(user, action, key) do
+      clear_next_action(user, action_type, key: key)
+      {:ok, to}
+    end
+  end
+
+  @doc """
+  Where the button of `user`'s next action of type `action` with `key` leads,
+  without clearing it: `{:ok, to}`, or `:error` when `user` has no such next
+  action. For a GET of `/todo/open`, such as the button opened in a new tab:
+  only a click (the POST) clears it.
+  """
+  def next_action_target(user, action, key) do
+    with {:ok, _action_type, to} <- target(user, action, key), do: {:ok, to}
+  end
+
+  defp target(%User{id: user_id}, action, key) do
+    from(na in NextAction.Model, where: na.user_id == ^user_id and na.action == ^action)
+    |> where_key_is(key)
+    |> Repo.one()
+    |> to_view_model()
+    |> case do
+      %{action_type: action_type, cta_action: %{type: :redirect, to: to}} ->
+        {:ok, action_type, to}
+
+      _ ->
+        :error
+    end
+  end
+
+  @doc """
   The view model of a stored next action, or `nil`. A next action whose type
   this release doesn't have (stored by a later release, before a rollback or
   during a rolling deploy) is `nil` too, so lists leave it out instead of
-  failing.
+  failing. It holds its type (`action_type`) and `key`, for `open_action/1`.
   """
   def to_view_model(nil), do: nil
 
-  def to_view_model(%NextAction.Model{action: action, count: count, params: params}) do
+  def to_view_model(%NextAction.Model{action: action, key: key, count: count, params: params}) do
     case action_type(action) do
       {:ok, action_type} ->
         action_type.to_view_model(count, params)
-        |> Map.put(:action_type, action_type)
+        |> Map.merge(%{action_type: action_type, key: key})
 
       :error ->
         Logger.warning("[NextAction] skipped next action of unknown type #{action}")
         nil
     end
   end
+
+  @doc """
+  The action of the button of a next action's view model (`to_view_model/1`)
+  on a web page: a click POSTs to `/todo/open`, which clears the next action
+  (`open_next_action/3`) and then leads where the button of its type leads
+  (`cta_action`). A button of its type that already POSTs, such as a
+  notification's (`Notify.Public.open_action/2`), clears it itself and is
+  returned as it is, as is the button of a map that isn't a next action.
+  """
+  def open_action(%{cta_action: %{type: :redirect}, action_type: action_type} = view_model)
+      when is_atom(action_type) and not is_nil(action_type),
+      do: %{type: :http_post, to: ~m"/todo/open?#{open_params(view_model)}"}
+
+  def open_action(%{cta_action: cta_action}), do: cta_action
+
+  defp open_params(%{action_type: action_type, key: key}) when is_binary(key),
+    do: [action: to_string(action_type), key: key]
+
+  defp open_params(%{action_type: action_type}), do: [action: to_string(action_type)]
 
   defp action_type(action) do
     action_type = String.to_existing_atom(action)
