@@ -1,54 +1,35 @@
-defmodule Next.Systems.Liss.HomeBFFPage do
+defmodule Next.Systems.Profile.HomeBFFPage do
   @moduledoc """
   The app's Home in Next, built from the user's profiles. It replaces Mica's
   (`Systems.Home.BFFPage`), which mirrors the web Home; the web Home is unchanged.
 
-  - With `liss`: the hero with a link to the LISS panel page, Welkom, and the
-    questionnaires to start, or a line and an illustration when there are none.
-  - Without a profile: the hero, a notice that the app is only for the LISS panel for
-    now, Welkom, and the line and illustration.
+  From top to bottom: the hero, the link of each profile that has one (such as the
+  LISS panel page), Welkom, and the questionnaires of every profile under "Contribute
+  to research", or a line and an illustration when there are none. A user without a
+  profile gets a notice that the app is only for the LISS panel for now, under the hero.
 
-  Each profile the user has adds a part: its link under the hero and its
-  questionnaires under "Contribute to research". A second profile is one more entry
-  in `parts/1`.
+  Each profile is a `Next.Systems.Profile.Kind`; its part is its `home_part/1`, in
+  `Profile.Public.kinds/0` order. A questionnaire two profiles both list shows once.
   """
   @behaviour Systems.BFF.Page
 
   use Gettext, backend: MicaWeb.Gettext
 
-  alias Next.Systems.Liss
   alias Next.Systems.Liss.BFFBlocks
+  alias Next.Systems.Profile
   alias Systems.BFF.Blocks
 
   @impl true
   def view_model(user, _params) do
-    parts = parts(user)
+    parts = Enum.map(Profile.Public.kinds_of(user), fn kind -> kind.home_part(user) end)
+    links = for %{link: %Blocks.Section{} = link} <- parts, do: link
 
-    {[hero() | Enum.map(parts, fn %{link: link} -> link end)] ++
-       not_yet(parts) ++
-       [welcome()] ++
-       contribute(
-         Enum.flat_map(parts, fn %{questionnaires: questionnaires} -> questionnaires end)
-       ), []}
-  end
+    questionnaires =
+      parts
+      |> Enum.flat_map(fn %{questionnaires: questionnaires} -> questionnaires end)
+      |> Enum.uniq_by(fn %{id: id} -> id end)
 
-  defp parts(user) do
-    for {member?, part} <- [{&Liss.Public.member?/1, &liss/1}], member?.(user), do: part.(user)
-  end
-
-  defp liss(user) do
-    {available, _finished} = Liss.Public.questionnaires(user)
-
-    %{
-      link: %Blocks.Section{
-        id: "panel/liss",
-        title: dgettext("eyra-liss", "panel.title"),
-        to: BFFBlocks.panel_path(),
-        image_url: BFFBlocks.logo(),
-        style: :card
-      },
-      questionnaires: Enum.map(available, &BFFBlocks.available(&1, logo: true))
-    }
+    {[hero() | links] ++ not_yet(parts) ++ [welcome()] ++ contribute(questionnaires), []}
   end
 
   defp not_yet([]) do

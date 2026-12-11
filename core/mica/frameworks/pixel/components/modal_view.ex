@@ -239,10 +239,13 @@ defmodule Frameworks.Pixel.ModalView do
   defp render_frame(assigns) do
     ~H"""
     <div class={"modal-dynamic #{@frame.width_class} #{@frame.height_class} #{@frame.padding_class}"}>
-      <div class={"relative flex flex-col w-full bg-white rounded shadow-floating #{@frame.inner_height_class} pt-8 pb-8"}>
+      <div class={"relative flex flex-col w-full bg-white rounded shadow-floating #{@frame.inner_height_class} pt-8 #{if @frame.scrollable do "" else "pb-8" end}"}>
         <.header {@frame.header} modal={@modal} />
 
-        <div class={"flex-1 px-8 #{if @frame.scrollable do "overflow-y-auto" else "" end}"}>
+        <%!-- A scrollable body holds the bottom padding itself: a title's glyphs reach a
+             few pixels below their line, and at the very end of the content Chromium
+             counts that as overflow and showed a scroll bar. --%>
+        <div class={"flex-1 px-8 #{if @frame.scrollable do "overflow-y-auto pb-8" else "" end}"}>
           <.element {Map.from_struct(@modal.element)} socket={@socket} />
         </div>
 

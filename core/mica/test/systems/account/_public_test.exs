@@ -25,6 +25,19 @@ defmodule Systems.Account.PublicTest do
     end
   end
 
+  describe "remove_profile/2" do
+    test "takes one profile and leaves the others; one the user lacks changes nothing" do
+      user = Factories.insert!(:member)
+      Account.Public.add_profile(user, "panel_a")
+      Account.Public.add_profile(user, "panel_b")
+
+      assert :ok = Account.Public.remove_profile(user, "panel_a")
+      assert :ok = Account.Public.remove_profile(user, "panel_c")
+
+      assert Account.Public.get_user!(user.id).profiles == ["panel_b"]
+    end
+  end
+
   describe "get_user_by_email/1" do
     test "does not return the user if the email does not exist" do
       refute Account.Public.get_user_by_email("unknown@example.com")

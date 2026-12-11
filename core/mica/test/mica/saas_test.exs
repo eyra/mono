@@ -117,6 +117,24 @@ defmodule Mica.SaaSTest do
     def desktop_sections, do: [TipsSection]
   end
 
+  defmodule PanelProfile do
+    def name, do: "panel"
+  end
+
+  defmodule OtherPanelProfile do
+    def name, do: "panel"
+  end
+
+  defmodule PanelSystem do
+    use Mica.System
+    def profiles, do: [PanelProfile]
+  end
+
+  defmodule OtherPanelSystem do
+    use Mica.System
+    def profiles, do: [OtherPanelProfile]
+  end
+
   defmodule SignInSystem do
     use Mica.System
     def feature_flags, do: [:password_sign_in, :otp]
@@ -333,6 +351,12 @@ defmodule Mica.SaaSTest do
     assert_raise ArgumentError,
                  "Desktop section id :news is declared by more than one section",
                  fn -> Mica.SaaS.collect_desktop_sections([NewsSystem, OtherNewsSystem]) end
+  end
+
+  test "a profile name declared by two modules is an error" do
+    assert_raise ArgumentError,
+                 ~s(Profile "panel" is declared by more than one module),
+                 fn -> Mica.SaaS.collect_profiles([PanelSystem, GoodSystem, OtherPanelSystem]) end
   end
 
   test "Oban queues are collected in system order" do

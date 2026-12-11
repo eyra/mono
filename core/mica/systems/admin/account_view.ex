@@ -6,7 +6,6 @@ defmodule Systems.Admin.AccountView do
   alias Frameworks.Pixel.Text
   alias Frameworks.Pixel.UserListItem
 
-  alias Systems.Account
   alias Systems.Admin
   alias Systems.Observatory
 
@@ -25,40 +24,16 @@ defmodule Systems.Admin.AccountView do
     }
   end
 
-  defp save(socket, user_id_string, attrs) do
-    user = Account.Public.get_user!(String.to_integer(user_id_string))
-    {:ok, _} = Account.Public.admin_update_user(user, attrs)
-    socket
-  end
-
   # Events
 
   @impl true
-  def handle_event("make_creator", %{"item" => user_id_string}, socket) do
-    {:noreply, socket |> save(user_id_string, %{creator: true})}
-  end
-
-  @impl true
-  def handle_event("licenses", %{"item" => user_id_string}, socket) do
+  def handle_event("manage_user", %{"item" => user_id_string}, socket) do
     if Admin.Public.admin?(socket.assigns.current_user) do
-      modal = Admin.AccountViewBuilder.build_licenses_modal(String.to_integer(user_id_string))
+      modal = Admin.AccountViewBuilder.build_user_modal(String.to_integer(user_id_string))
       {:noreply, socket |> present_modal(modal)}
     else
       {:noreply, socket}
     end
-  end
-
-  @impl true
-  def handle_event("activate_user", %{"item" => user_id_string}, socket) do
-    {
-      :noreply,
-      socket |> save(user_id_string, %{confirmed_at: NaiveDateTime.utc_now()})
-    }
-  end
-
-  @impl true
-  def handle_event("deactivate_user", %{"item" => user_id_string}, socket) do
-    {:noreply, socket |> save(user_id_string, %{confirmed_at: nil})}
   end
 
   @impl true

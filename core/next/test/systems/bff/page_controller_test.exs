@@ -92,8 +92,9 @@ defmodule Next.Systems.BFF.PageControllerTest do
 
   defp types(%{"blocks" => blocks}), do: Enum.map(blocks, & &1["type"])
 
-  # Mica's Home BFF page, which mirrors the web Home. Next's app serves the LISS Home at
-  # /bff/page/home instead (Next.Systems.Liss), so it is read as the controller would send it.
+  # Mica's Home BFF page, which mirrors the web Home. Next's app serves a Home built from the
+  # user's profiles at /bff/page/home instead (Next.Systems.Profile), so it is read as the
+  # controller would send it.
   defp mica_home(user) do
     {blocks, markup} = Systems.Home.BFFPage.view_model(user, %{})
     Systems.BFF.Blocks.view_model(blocks, markup) |> JSON.encode!() |> JSON.decode!()

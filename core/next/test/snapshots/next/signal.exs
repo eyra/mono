@@ -20,6 +20,7 @@
     "Systems.Observatory.Switch",
     "Systems.Org.Switch",
     "Systems.Pool.Switch",
+    "Next.Systems.Profile.Switch",
     "Systems.Project.Switch",
     "Systems.Storage.Switch",
     "Next.Systems.Student.Switch",

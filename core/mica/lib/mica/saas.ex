@@ -280,6 +280,7 @@ defmodule Mica.SaaS do
       admin_panels: Enum.flat_map(systems, & &1.admin_panels()),
       account_tabs: Enum.flat_map(systems, & &1.account_tabs()),
       desktop_sections: collect_desktop_sections(systems),
+      profiles: collect_profiles(systems),
       sign_in_handoffs: Enum.flat_map(systems, & &1.sign_in_handoffs()),
       bff_pages: collect_bff_pages(systems),
       assignment_templates: Enum.flat_map(systems, & &1.assignment_templates()),
@@ -422,6 +423,9 @@ defmodule Mica.SaaS do
   @doc "The Desktop sections of all systems, in `systems/0` order."
   def desktop_sections, do: fetch(:desktop_sections)
 
+  @doc "The profiles all systems offer (`Systems.Account.Profile`), in `systems/0` order."
+  def profiles, do: fetch(:profiles)
+
   @doc "The sign-in handoffs of all systems, in `systems/0` order."
   def sign_in_handoffs, do: fetch(:sign_in_handoffs)
 
@@ -528,6 +532,19 @@ defmodule Mica.SaaS do
         end
 
         sections ++ [section]
+    end
+  end
+
+  @doc false
+  def collect_profiles(systems) do
+    for system <- systems, profile <- system.profiles(), reduce: [] do
+      profiles ->
+        if Enum.any?(profiles, &(&1.name() == profile.name())) do
+          raise ArgumentError,
+                "Profile #{inspect(profile.name())} is declared by more than one module"
+        end
+
+        profiles ++ [profile]
     end
   end
 

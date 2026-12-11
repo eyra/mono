@@ -59,69 +59,17 @@ defmodule MicaSaas.Systems.Admin.AccountViewTest do
       assert html =~ "text-primary"
     end
 
-    test "a creator's row offers Licenses", %{conn: conn, creator: creator} do
+    test "every row has one menu button, which opens the user's dialog", %{
+      conn: conn,
+      creator: creator
+    } do
       conn = conn |> Map.put(:request_path, "/admin/accounts")
 
       {:ok, view, _html} = live_isolated(conn, Admin.AccountView, session: %{})
 
-      assert has_element?(view, button_selector("licenses", creator), label("Licenses"))
-      refute render(view) =~ "Verified"
-    end
-
-    test "make_creator event updates user", %{conn: conn} do
-      # Create a non-creator user
-      non_creator =
-        Factories.insert!(:member, %{
-          creator: false,
-          confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
-        })
-
-      conn = conn |> Map.put(:request_path, "/admin/accounts")
-
-      session = %{}
-
-      {:ok, view, _html} = live_isolated(conn, Admin.AccountView, session: session)
-
-      # Click make_creator button
-      view |> render_click("make_creator", %{"item" => "#{non_creator.id}"})
-
-      # View should still be rendered
-      assert view |> has_element?("[data-testid='account-view']")
-    end
-
-    test "activate_user event updates user", %{conn: conn} do
-      # Create an unconfirmed user
-      unconfirmed =
-        Factories.insert!(:member, %{
-          creator: true,
-          confirmed_at: nil
-        })
-
-      conn = conn |> Map.put(:request_path, "/admin/accounts")
-
-      session = %{}
-
-      {:ok, view, _html} = live_isolated(conn, Admin.AccountView, session: session)
-
-      # Click activate button
-      view |> render_click("activate_user", %{"item" => "#{unconfirmed.id}"})
-
-      # View should still be rendered
-      assert view |> has_element?("[data-testid='account-view']")
-    end
-
-    test "deactivate_user event updates user", %{conn: conn, creator: creator} do
-      conn = conn |> Map.put(:request_path, "/admin/accounts")
-
-      session = %{}
-
-      {:ok, view, _html} = live_isolated(conn, Admin.AccountView, session: session)
-
-      # Click deactivate button
-      view |> render_click("deactivate_user", %{"item" => "#{creator.id}"})
-
-      # View should still be rendered
-      assert view |> has_element?("[data-testid='account-view']")
+      assert has_element?(view, ~s([phx-click="manage_user"][phx-value-item="#{creator.id}"]))
+      refute render(view) =~ ~s(phx-click="licenses")
+      refute render(view) =~ ~s(phx-click="activate_user")
     end
 
     # Regression coverage for FX#9905883929 — Pixel.Selector emits parent
@@ -194,9 +142,9 @@ defmodule MicaSaas.Systems.Admin.AccountViewTest do
     end
   end
 
-  # Only a system admin opens the Licenses dialog. Isolated, the view presents the
+  # Only a system admin opens the user dialog. Isolated, the view presents the
   # modal to itself, so the test traces what the view receives.
-  describe "opening the Licenses dialog" do
+  describe "opening the user dialog" do
     setup %{conn: conn} do
       %{
         conn: conn |> Map.put(:request_path, "/admin/accounts"),
@@ -204,19 +152,19 @@ defmodule MicaSaas.Systems.Admin.AccountViewTest do
       }
     end
 
-    defp click_licenses(conn, current_user, researcher) do
+    defp click_menu(conn, current_user, researcher) do
       context = LiveContext.new(%{current_user: current_user})
 
       {:ok, view, _html} =
         live_isolated(conn, Admin.AccountView, session: %{"live_context" => context})
 
       :erlang.trace(view.pid, true, [:receive])
-      render_click(view, "licenses", %{"item" => "#{researcher.id}"})
+      render_click(view, "manage_user", %{"item" => "#{researcher.id}"})
       view
     end
 
     test "a system admin opens it", %{conn: conn, researcher: researcher} do
-      %{pid: pid} = click_licenses(conn, Factories.insert!(:admin), researcher)
+      %{pid: pid} = click_menu(conn, Factories.insert!(:admin), researcher)
 
       assert_receive {:trace, ^pid, :receive,
                       {:live_nest_event, %LiveNest.Event{name: :present_modal}}}
@@ -226,37 +174,10 @@ defmodule MicaSaas.Systems.Admin.AccountViewTest do
       conn: conn,
       researcher: researcher
     } do
-      %{pid: pid} = click_licenses(conn, Factories.insert!(:creator), researcher)
+      %{pid: pid} = click_menu(conn, Factories.insert!(:creator), researcher)
 
       refute_receive {:trace, ^pid, :receive,
                       {:live_nest_event, %LiveNest.Event{name: :present_modal}}}
-    end
-  end
-
-  # FX#10491517688: after a click the row's button kept its old label until a reload.
-  describe "a row's buttons after a click" do
-    setup %{conn: conn} do
-      %{conn: conn |> Map.put(:request_path, "/admin/accounts")}
-    end
-
-    test "Activate switches the button to Deactivate", %{conn: conn} do
-      user = insert_creator(confirmed_at: nil)
-      {:ok, view, _html} = live_isolated(conn, Admin.AccountView, session: %{})
-
-      view |> button("activate_user", user) |> render_click()
-
-      assert has_element?(view, button_selector("deactivate_user", user), label("Deactivate"))
-      refute has_element?(view, button_selector("activate_user", user))
-    end
-
-    test "Deactivate switches the button to Activate", %{conn: conn} do
-      user = insert_creator(confirmed_at: now())
-      {:ok, view, _html} = live_isolated(conn, Admin.AccountView, session: %{})
-
-      view |> button("deactivate_user", user) |> render_click()
-
-      assert has_element?(view, button_selector("activate_user", user), label("Activate"))
-      refute has_element?(view, button_selector("deactivate_user", user))
     end
   end
 
@@ -268,11 +189,4 @@ defmodule MicaSaas.Systems.Admin.AccountViewTest do
   end
 
   defp now, do: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
-
-  defp button(view, event, user), do: element(view, button_selector(event, user))
-
-  defp button_selector(event, user),
-    do: ~s([phx-click="#{event}"][phx-value-item="#{user.id}"])
-
-  defp label(text), do: ~r/^\s*#{text}\s*$/
 end
