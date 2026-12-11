@@ -401,4 +401,43 @@ defmodule Systems.Workflow.PublicTest do
              ]
            } = result
   end
+
+  describe "Mica.Persister.save/2 for ItemModel" do
+    setup do
+      tool = Factories.create_tool()
+      tool_ref = Factories.create_tool_ref(tool, :request_manual)
+      workflow = Factories.create_workflow()
+      %{item: Factories.create_item(workflow, tool_ref, 0)}
+    end
+
+    test "saves a 255-character description", %{item: item} do
+      description = String.duplicate("a", 255)
+      changeset = Workflow.ItemModel.changeset(item, %{description: description})
+
+      assert {:ok, %{description: ^description}} = Mica.Persister.save(item, changeset)
+    end
+
+    test "returns a changeset error for a 256-character description", %{item: item} do
+      changeset = Workflow.ItemModel.changeset(item, %{description: String.duplicate("a", 256)})
+
+      assert {:error, changeset} = Mica.Persister.save(item, changeset)
+      assert %{description: ["should be at most 255 character(s)"]} = errors_on(changeset)
+    end
+
+    test "returns a changeset error for a 256-character title", %{item: item} do
+      changeset = Workflow.ItemModel.changeset(item, %{title: String.duplicate("a", 256)})
+
+      assert {:error, changeset} = Mica.Persister.save(item, changeset)
+      assert %{title: ["should be at most 255 character(s)"]} = errors_on(changeset)
+    end
+
+    test "counts characters as Postgres does, not graphemes", %{item: item} do
+      # 128 graphemes, 256 code points: varchar(255) counts the code points.
+      description = String.duplicate("e\u0301", 128)
+      changeset = Workflow.ItemModel.changeset(item, %{description: description})
+
+      assert {:error, changeset} = Mica.Persister.save(item, changeset)
+      assert %{description: ["should be at most 255 character(s)"]} = errors_on(changeset)
+    end
+  end
 end
