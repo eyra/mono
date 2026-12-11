@@ -48,7 +48,7 @@
     },
     {
       "description": "prism_design gets its own PR, outside the weekly group: each release changes visible UI, so check its pages visually before merging",
-      "matchPackageNames": ["prism_design"],
+      "matchDepNames": ["prism_design"],
       "groupName": "prism_design",
       "groupSlug": "prism-design",
       "prBodyNotes": [
