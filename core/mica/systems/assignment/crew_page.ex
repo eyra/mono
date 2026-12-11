@@ -78,12 +78,8 @@ defmodule Systems.Assignment.CrewPage do
     socket
   end
 
-  defp update_panel_info(socket, %{"panel_info" => panel_info}) do
-    assign(socket, panel_info: panel_info)
-  end
-
-  defp update_panel_info(socket, _session) do
-    assign(socket, panel_info: nil)
+  defp update_panel_info(%{assigns: %{model: %{id: id}}} = socket, session) do
+    assign(socket, panel_info: Assignment.PanelInfo.get(session, id))
   end
 
   @impl true
@@ -201,8 +197,8 @@ defmodule Systems.Assignment.CrewPage do
     ]
   end
 
-  # The id this assignment knows the user by; the session's panel info isn't tied to an
-  # assignment, so it only tells whether a tester of this assignment is previewing it.
+  # The id this assignment knows the user by; its panel info only tells whether a tester
+  # of this assignment is previewing it.
   defp participant(%{assigns: %{model: assignment, current_user: user, panel_info: panel_info}}) do
     if preview?(assignment, user, panel_info) do
       @preview_participant

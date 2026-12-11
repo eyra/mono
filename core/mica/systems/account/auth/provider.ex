@@ -50,5 +50,12 @@ defmodule Systems.Account.Auth.Provider do
   """
   @callback get_user_by_sub(sub :: String.t()) :: User.t() | nil
 
-  @optional_callbacks get_user_by_sub: 1
+  @doc """
+  True for a panel's sign-in (panel contract §2): it signs members in through
+  `Systems.Account.Auth.authenticate_member/2`, so a panel's CSV import may enroll its
+  members by `sub` before their first sign-in (`Systems.Account.Auth.enroll_member/2`).
+  """
+  @callback panel?() :: boolean()
+
+  @optional_callbacks get_user_by_sub: 1, panel?: 0
 end

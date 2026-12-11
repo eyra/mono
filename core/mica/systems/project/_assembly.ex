@@ -76,11 +76,31 @@ defmodule Systems.Project.Assembly do
       )
       |> Ecto.Changeset.put_assoc(:node, project.root)
     end)
+    |> EctoHelper.run(:project_node, &load_storage_node!/1)
+    |> Multi.merge(fn %{project_node: node} -> update_auth(Multi.new(), node) end)
     |> Repo.commit()
   end
 
-  def create_item(template_or_changeset, name, %Project.NodeModel{} = node, user)
+  @doc """
+  Creates a project item in `node`, from an assignment template or from a
+  prepared changeset. A template the user may not choose
+  (`Systems.Project.ItemTemplates.allowed?/2`) gives `{:error, :not_allowed}`.
+  """
+  def create_item(template, name, %Project.NodeModel{} = node, user)
+      when is_atom(template) and is_binary(name) do
+    if Project.ItemTemplates.allowed?(template, user) do
+      insert_item(template, name, node, user)
+    else
+      {:error, :not_allowed}
+    end
+  end
+
+  def create_item(%Ecto.Changeset{} = changeset, name, %Project.NodeModel{} = node, user)
       when is_binary(name) do
+    insert_item(changeset, name, node, user)
+  end
+
+  defp insert_item(template_or_changeset, name, node, user) do
     Multi.new()
     |> Multi.insert(
       :project_item,
@@ -98,6 +118,10 @@ defmodule Systems.Project.Assembly do
 
   defp load_node!(%{project_item: %{node_id: node_id}}) do
     {:ok, Project.Public.get_node!(node_id, Project.NodeModel.preload_graph(:down))}
+  end
+
+  defp load_storage_node!(%{storage_item: storage_item}) do
+    load_node!(%{project_item: storage_item})
   end
 
   # PREPARE

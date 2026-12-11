@@ -25,6 +25,13 @@ defprotocol Systems.Assignment.Template do
   @spec runtime_config(t) :: Systems.Assignment.RuntimeConfig.t()
   def runtime_config(t)
 
+  @doc """
+  Who may choose the template in a project's create dialog. Separate from
+  `runtime_config/1`'s `pool`, which says where a study recruits.
+  """
+  @spec audience(t) :: Systems.Audience.t()
+  def audience(t)
+
   @spec currency(t) :: atom()
   def currency(t)
 end

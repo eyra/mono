@@ -52,20 +52,12 @@ msgid "form.body.label"
 msgstr "Tekst"
 
 #, elixir-autogen, elixir-format
-msgid "form.cancel.button"
-msgstr "Annuleren"
-
-#, elixir-autogen, elixir-format
 msgid "form.kind.label"
 msgstr "Soort"
 
 #, elixir-autogen, elixir-format
 msgid "form.priority.label"
 msgstr "Prioriteit"
-
-#, elixir-autogen, elixir-format
-msgid "form.save.button"
-msgstr "Opslaan"
 
 #, elixir-autogen, elixir-format
 msgid "form.summary.label"
@@ -102,8 +94,8 @@ msgstr "Aankondiging"
 #, elixir-autogen, elixir-format
 msgid "form.audience.count.one"
 msgid_plural "form.audience.count.other"
-msgstr[0] "%{count} creator ontvangt deze aankondiging."
-msgstr[1] "%{count} creators ontvangen deze aankondiging."
+msgstr[0] "%{count} creator ontvangt dit."
+msgstr[1] "%{count} creators ontvangen dit."
 
 #, elixir-autogen, elixir-format
 msgid "form.audience.creators"
@@ -115,19 +107,7 @@ msgstr "Ontvangers"
 
 #, elixir-autogen, elixir-format
 msgid "form.audience.none"
-msgstr "Geen creators gevonden met deze filters en zoekopdracht."
-
-#, elixir-autogen, elixir-format
-msgid "form.audience.search.placeholder"
-msgstr "Zoek op e-mail of naam"
-
-#, elixir-autogen, elixir-format
-msgid "form.email.high"
-msgstr "Elke ontvanger krijgt ook een e-mail."
-
-#, elixir-autogen, elixir-format
-msgid "form.email.normal"
-msgstr "Er wordt geen e-mail verstuurd."
+msgstr "Er zitten geen creators in deze groep."
 
 #, elixir-autogen, elixir-format
 msgid "form.publish.button"
@@ -146,14 +126,8 @@ msgid "form.notice.already_published"
 msgstr "Deze aankondiging is intussen gepubliceerd, dus je wijzigingen zijn niet opgeslagen."
 
 #, elixir-autogen, elixir-format
-msgid "form.notice.audience_changed.one"
-msgid_plural "form.notice.audience_changed.other"
-msgstr[0] "De ontvangers zijn veranderd naar %{count} creator. Druk nogmaals op Publiceren om te versturen."
-msgstr[1] "De ontvangers zijn veranderd naar %{count} creators. Druk nogmaals op Publiceren om te versturen."
-
-#, elixir-autogen, elixir-format
 msgid "form.published.notice"
-msgstr "Deze aankondiging is gepubliceerd. Na opslaan zien de ontvangers je wijzigingen meteen; ze krijgen de aankondiging niet opnieuw. Prioriteit en ontvangers kunnen niet meer veranderen."
+msgstr "Deze aankondiging is gepubliceerd. Wijzigingen zien de ontvangers meteen; ze krijgen de aankondiging niet opnieuw. Wie je toevoegt, krijgt een to-do; wie je weghaalt, verliest die, tenzij die de aankondiging al las."
 
 #, elixir-autogen, elixir-format
 msgid "email.link"
@@ -161,19 +135,7 @@ msgstr "Lees deze aankondiging in Next"
 
 #, elixir-autogen, elixir-format
 msgid "form.notice.changed_since_loaded"
-msgstr "Deze aankondiging is intussen gewijzigd, dus je wijzigingen zijn niet opgeslagen. Annuleer en open de aankondiging opnieuw om de nieuwste versie te zien."
-
-#, elixir-autogen, elixir-format
-msgid "form.notice.no_recipients"
-msgstr "Geen creators gevonden met deze filters en zoekopdracht, dus er is niets gepubliceerd. Pas de filters of zoekopdracht aan en druk nogmaals op Publiceren."
-
-#, elixir-autogen, elixir-format
-msgid "compose.edit"
-msgstr "Aankondiging bewerken"
-
-#, elixir-autogen, elixir-format
-msgid "compose.new"
-msgstr "Nieuwe aankondiging"
+msgstr "Deze aankondiging is intussen gewijzigd, dus je wijzigingen zijn niet opgeslagen. Laad de pagina opnieuw om de nieuwste versie te zien."
 
 #, elixir-autogen, elixir-format
 msgid "desktop.view_all"
@@ -184,5 +146,69 @@ msgid "list.empty"
 msgstr "Je hebt nog geen aankondigingen."
 
 #, elixir-autogen, elixir-format
-msgid "form.copy.button"
-msgstr "Kopiëren als nieuwe aankondiging"
+msgid "form.audience.filter.pay_in"
+msgstr "Pay-in-licentie"
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.filter.publish"
+msgstr "Publish-licentie"
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.group"
+msgstr "Groep"
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.people"
+msgstr "Specifieke personen"
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.people.count.one"
+msgid_plural "form.audience.people.count.other"
+msgstr[0] "%{count} persoon ontvangt dit."
+msgstr[1] "%{count} personen ontvangen dit."
+
+#, elixir-autogen, elixir-format
+msgid "form.audience.people.none"
+msgstr "Voeg de mensen toe die dit moeten ontvangen."
+
+#, elixir-autogen, elixir-format
+msgid "admin.copy.button"
+msgstr "Kopiëren"
+
+#, elixir-autogen, elixir-format
+msgid "admin.untitled"
+msgstr "Zonder titel"
+
+#, elixir-autogen, elixir-format
+msgid "compose.title"
+msgstr "Aankondiging"
+
+#, elixir-autogen, elixir-format
+msgid "form.email.button"
+msgstr "E-mail versturen"
+
+#, elixir-autogen, elixir-format
+msgid "form.email.last.one"
+msgid_plural "form.email.last.other"
+msgstr[0] "Laatst gemaild op %{date} naar %{count} persoon"
+msgstr[1] "Laatst gemaild op %{date} naar %{count} personen"
+
+#, elixir-autogen, elixir-format
+msgid "form.email.never"
+msgstr "Nog niet gemaild"
+
+#, elixir-autogen, elixir-format
+msgid "form.error.empty_group"
+msgstr "Kies een andere groep of specifieke personen."
+
+#, elixir-autogen, elixir-format
+msgid "form.error.no_people"
+msgstr "Voeg minstens één persoon toe."
+
+#, elixir-autogen, elixir-format
+msgid "form.error.required"
+msgstr "Dit mag niet leeg zijn."
+
+#, elixir-autogen, elixir-format
+msgid "form.priority.hint"
+msgstr "Hoog zet de to-do bovenaan in de lijst van ontvangers."

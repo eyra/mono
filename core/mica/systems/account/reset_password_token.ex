@@ -65,7 +65,7 @@ defmodule Systems.Account.ResetPasswordToken do
   def render(assigns) do
     ~H"""
     <.stripped menus={@menus}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Area.form>
           <Text.title2><%= dgettext("eyra-user", "user.password_reset.title") %></Text.title2>
@@ -89,7 +89,7 @@ defmodule Systems.Account.ResetPasswordToken do
             </.form>
           </div>
         </Area.form>
-      </Area.content>
+      </Area.page>
     </.stripped>
     """
   end

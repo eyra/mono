@@ -21,6 +21,7 @@ defmodule MicaSaasWeb.Features.FundAssignmentTest do
   alias Systems.License
   alias Systems.Org
   alias Systems.Payment.ProviderMock
+  alias Systems.Pool
 
   setup :set_mox_global
   setup :verify_on_exit!
@@ -31,6 +32,8 @@ defmodule MicaSaasWeb.Features.FundAssignmentTest do
   end
 
   @card_selector "[data-testid^='card_']"
+  # A project also shows its Data card; unlike that one, an item's card has actions.
+  @item_card_selector "[id^='card-']:has([data-testid^='show_more__action__card_']) [data-testid^='card_']"
 
   @tag :feature
   feature "researcher can assign budget to a questionnaire and complete local payment",
@@ -79,13 +82,13 @@ defmodule MicaSaasWeb.Features.FundAssignmentTest do
     |> click(Query.css("[data-testid='create-first-project-button']"))
     |> assert_has(Query.css(@card_selector, count: 1))
     |> click(Query.css(@card_selector))
-    |> assert_has(Query.css("[data-testid='create-first-item-button']"))
-    |> click(Query.css("[data-testid='create-first-item-button']"))
+    |> assert_has(Query.css("[data-testid='add-item-button']"))
+    |> click(Query.css("[data-testid='add-item-button']"))
     |> assert_has(Query.css("[data-testid='selector-item-questionnaire']"))
     |> click(Query.css("[data-testid='selector-item-questionnaire']"))
     |> click(Query.css("[data-testid='create-item-button']"))
-    |> assert_has(Query.css(@card_selector, count: 1))
-    |> click(Query.css(@card_selector))
+    |> assert_has(Query.css(@item_card_selector, count: 1))
+    |> click(Query.css(@item_card_selector))
     |> click_tab("assignment-tab-participants")
     |> assert_has(Query.css("[data-testid='pay-add-participants-button']"))
     |> click(Query.css("[data-testid='pay-add-participants-button']"))
@@ -101,7 +104,8 @@ defmodule MicaSaasWeb.Features.FundAssignmentTest do
   end
 
   # A member of a research institute with the Pay-in license, so the pay-in
-  # check (`License.Public.check/4`) lets the pay-in go ahead.
+  # check (`License.Public.check/4`) lets the pay-in go ahead, and on the Panl
+  # pool's researcher list, so the dialog offers the questionnaire.
   defp give_pay_in_grounds(researcher) do
     admin = Factories.insert!(:admin, %{email: "admin1@example.org"})
     institute = Factories.insert!(:org_node, %{identifier: ["fund_assignment_institute"]})
@@ -110,5 +114,7 @@ defmodule MicaSaasWeb.Features.FundAssignmentTest do
 
     {:ok, _} =
       License.Public.grant(researcher, :pay_in, Date.add(Date.utc_today(), 30), admin)
+
+    :ok = Pool.Public.add_researcher(Pool.Assembly.get_or_create_panl(), researcher, admin)
   end
 end

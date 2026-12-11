@@ -1,17 +1,21 @@
 defmodule Next.Systems.Announcement.AdminView do
   @moduledoc """
   The Announcements tab on the Admin page: the list of announcements. A row
-  opens its announcement, and New announcement a new one, on the page to
-  compose it (`Next.Systems.Announcement.ComposePage`).
+  opens its announcement on its page (`Next.Systems.Announcement.ComposePage`).
+  New announcement creates a draft and opens it; Copy on a row creates a
+  draft with that announcement's kind, priority and text and opens it.
 
   Only system admins with the `announcements` flag on see the list
-  (`@vm.allowed?`).
+  (`@vm.allowed?`); every event checks both again.
   """
   use NextWeb, :embedded_live_view
+  use Mica.FeatureFlags
 
   alias Frameworks.Pixel.Button
   alias Frameworks.Pixel.Text
+  alias Next.Systems.Announcement
   alias Phoenix.LiveView.JS
+  alias Systems.Admin
   alias Systems.Observatory
 
   def dependencies(), do: [:current_user, :locale]
@@ -26,6 +30,47 @@ defmodule Next.Systems.Announcement.AdminView do
   end
 
   @impl true
+  def handle_event(event, params, %{assigns: %{current_user: user}} = socket) do
+    if feature_enabled?(:announcements) and Admin.Public.admin?(user) do
+      handle_allowed_event(event, params, socket)
+    else
+      {:noreply, socket}
+    end
+  end
+
+  defp handle_allowed_event(
+         "new_announcement",
+         _params,
+         %{assigns: %{current_user: user}} = socket
+       ) do
+    {:ok, announcement} = Announcement.Public.create_announcement(user)
+    {:noreply, open(socket, announcement)}
+  end
+
+  # Ids are bigints: anything else is an unknown announcement.
+  @max_id 9_223_372_036_854_775_807
+
+  defp handle_allowed_event(
+         "copy_announcement",
+         %{"item" => id},
+         %{assigns: %{current_user: user}} = socket
+       ) do
+    with {id, ""} when id in 1..@max_id <- Integer.parse(to_string(id)),
+         %Announcement.Model{} = original <- Announcement.Public.get_announcement(id),
+         {:ok, copy} <- Announcement.Public.copy_announcement(user, original) do
+      {:noreply, open(socket, copy)}
+    else
+      _ -> {:noreply, socket}
+    end
+  end
+
+  defp handle_allowed_event(_event, _params, socket), do: {:noreply, socket}
+
+  defp open(socket, %Announcement.Model{id: id}) do
+    push_navigate(socket, to: Announcement.Private.compose_path(id))
+  end
+
+  @impl true
   def render(%{vm: %{allowed?: false}} = assigns) do
     ~H"""
     <div data-testid="announcement-admin-view"></div>
@@ -35,7 +80,7 @@ defmodule Next.Systems.Announcement.AdminView do
   def render(assigns) do
     ~H"""
     <div data-testid="announcement-admin-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <div class="flex flex-row items-center">
           <Text.title2 margin="">
@@ -53,7 +98,7 @@ defmodule Next.Systems.Announcement.AdminView do
         <% else %>
           <.announcement_list head_cells={@vm.head_cells} items={@vm.items} />
         <% end %>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end
@@ -61,6 +106,8 @@ defmodule Next.Systems.Announcement.AdminView do
   attr(:head_cells, :list, required: true)
   attr(:items, :list, required: true)
 
+  # A click on Copy is handled by Copy alone: LiveView sends the event of the
+  # nearest `phx-click`, not the row's as well.
   defp announcement_list(assigns) do
     ~H"""
     <table class="w-full table-fixed text-left" data-testid="announcement-list">
@@ -69,6 +116,7 @@ defmodule Next.Systems.Announcement.AdminView do
           <%= for cell <- @head_cells do %>
             <th><%= cell %></th>
           <% end %>
+          <th class="w-24"></th>
         </tr>
       </thead>
       <tbody>
@@ -83,6 +131,9 @@ defmodule Next.Systems.Announcement.AdminView do
             <td><%= item.priority %></td>
             <td><%= item.published %></td>
             <td><%= item.recipient_count %></td>
+            <td class="text-right">
+              <Button.dynamic {item.copy_button} testid={"copy-announcement-#{item.id}"} />
+            </td>
           </tr>
         <% end %>
       </tbody>

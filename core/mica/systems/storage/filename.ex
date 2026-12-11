@@ -31,9 +31,12 @@ defmodule Systems.Storage.Filename do
   Returns true when every identifier value is nil, an integer, or a string
   without control characters (such as CR, LF or NUL). Donation keys, tasks and
   sources never need them. Any other value, such as a list or a map, is refused.
+  Only the key, which `generate/1` writes last, may contain `=`: that keeps the
+  other parts of a name apart (`Storage.Donations`), so a task or source can't
+  pose as a participant.
   """
   def valid_identifier?(identifier) do
-    Enum.all?(identifier, fn [_key, value] -> valid_value?(value) end)
+    Enum.all?(identifier, fn [name, value] -> valid_value?(value) and valid_part?(name, value) end)
   end
 
   @doc """
@@ -56,6 +59,9 @@ defmodule Systems.Storage.Filename do
     do: not String.match?(value, ~r/[\x00-\x1F\x7F]/)
 
   defp valid_value?(_value), do: false
+
+  defp valid_part?(name, value) when name in [:key, "key"] or not is_binary(value), do: true
+  defp valid_part?(_name, value), do: not String.contains?(value, "=")
 
   defp path_char?(char), do: URI.char_unreserved?(char) or char in ~c"!$&'()*+,;=:@"
 end

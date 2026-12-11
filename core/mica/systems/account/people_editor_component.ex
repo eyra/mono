@@ -21,6 +21,8 @@ defmodule Systems.Account.PeopleEditorComponent do
       />
 
   ## Optional assigns
+  - `title` - the heading above the people, with their count; without it
+    there is no heading
   - `info` - a map of user id to a short text shown next to that person
   - `keep_last` - when true (the default), the last person can't be removed
   - `show_match_profile` - when false, a person found by email shows only that
@@ -33,6 +35,9 @@ defmodule Systems.Account.PeopleEditorComponent do
     default the address is matched against `users`.
   - `confirm_remove_text` - when given, every removal asks to confirm with
     this text; by default only removing yourself asks
+  - `confirm_self_removal` - when false, removing yourself doesn't ask for
+    confirmation either (default true)
+  - `empty_text` - a text shown below the title while the list is empty
 
   ## Events sent to parent
   - `{:add_user, %{user: user}}` - when a user is added; the parent saves it
@@ -65,13 +70,16 @@ defmodule Systems.Account.PeopleEditorComponent do
     socket =
       socket
       |> assign(assigns)
+      |> assign_new(:title, fn -> nil end)
       |> assign_new(:total_count, fn -> nil end)
       |> assign_new(:info, fn -> %{} end)
       |> assign_new(:keep_last, fn -> true end)
       |> assign_new(:show_match_profile, fn -> true end)
+      |> assign_new(:confirm_self_removal, fn -> true end)
       |> assign_new(:users, fn -> [] end)
       |> assign_new(:find_user, fn -> nil end)
       |> assign_new(:confirm_remove_text, fn -> nil end)
+      |> assign_new(:empty_text, fn -> nil end)
       |> assign_new(:query_string, fn -> "" end)
       |> assign_new(:confirm_removal_user_ids, fn -> MapSet.new() end)
       |> assign_new(:match, fn -> nil end)
@@ -151,6 +159,8 @@ defmodule Systems.Account.PeopleEditorComponent do
 
   defp confirm_remove?(%{assigns: %{confirm_remove_text: text}}, _user) when is_binary(text),
     do: true
+
+  defp confirm_remove?(%{assigns: %{confirm_self_removal: false}}, _user), do: false
 
   defp confirm_remove?(%{assigns: %{current_user: %{id: my_id}}}, %{id: user_id}),
     do: user_id == my_id
@@ -263,7 +273,6 @@ defmodule Systems.Account.PeopleEditorComponent do
 
   defp build_search_result_item(user, false, target) do
     %{
-      id: user.id,
       photo_url: ImageHelpers.get_photo_url(nil),
       name: nil,
       email: user.email,
@@ -280,14 +289,20 @@ defmodule Systems.Account.PeopleEditorComponent do
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col h-full">
-      <Text.title2><%= @title %> <span class="text-primary"><%= @total_count || Enum.count(@people) %></span></Text.title2>
+      <%= if @title do %>
+        <Text.title2><%= @title %> <span class="text-primary"><%= @total_count || Enum.count(@people) %></span></Text.title2>
+      <% end %>
 
       <div class="flex flex-col gap-8">
+        <%= if @people_items == [] and @empty_text do %>
+          <Text.body_large testid="people-editor-empty"><%= @empty_text %></Text.body_large>
+        <% end %>
+
         <%= if @people_items != [] do %>
           <div class="py-3 px-6 border-2 border-grey4 rounded overflow-y-scroll max-h-[40vh]">
             <table class="w-full">
               <%= for people_item <- @people_items do %>
-                <.live_component module={UserListItem} id={"person-#{people_item.email}"} people_item={people_item} />
+                <UserListItem.row item={people_item} />
               <% end %>
             </table>
           </div>
@@ -312,14 +327,14 @@ defmodule Systems.Account.PeopleEditorComponent do
             <.spacing value="S" />
             <div class="py-3 px-6 border-2 border-grey4 rounded">
               <table class="w-full">
-                <.live_component module={UserListItem} id={"search-#{@user_item.id}"} user_item={@user_item} />
+                <UserListItem.row item={@user_item} />
               </table>
             </div>
           <% end %>
 
           <%= if @message do %>
             <.spacing value="S" />
-            <div class="py-3 px-6 border-2 border-grey4 rounded">
+            <div class="py-3 px-6 border-2 border-grey4 rounded" data-testid="people-search-message">
               <div class="h-12 flex flex-col justify-center">
                 <Text.body_medium><%= @message %></Text.body_medium>
               </div>

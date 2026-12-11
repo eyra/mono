@@ -113,6 +113,40 @@ defmodule Systems.NextAction.PublicTest do
     end
   end
 
+  describe "update_priority/2" do
+    test "gives every user's next action of that type and key the priority", %{user: user} do
+      other = Factories.insert!(:member)
+      create_titled(user, "a", priority: :low)
+      create_titled(other, "a", priority: :low)
+      create_titled(user, "b", priority: :low)
+
+      assert Public.update_priority(TitledAction, key: "a", priority: :high) == 2
+
+      assert stored_priority(user, "a") == :high
+      assert stored_priority(other, "a") == :high
+      assert stored_priority(user, "b") == :low
+    end
+
+    test "leaves another type with the same key alone", %{user: user} do
+      create_titled(user, "a", priority: :low)
+      Public.create_next_action(user, SomeAction, key: "a", priority: :low)
+
+      Public.update_priority(SomeAction, key: "a", priority: :high)
+
+      titled = to_string(TitledAction)
+      assert %{priority: :low} = Repo.get_by!(NextAction.Model, key: "a", action: titled)
+    end
+
+    test "reorders the list", %{user: user} do
+      create_titled(user, "first")
+      create_titled(user, "second", priority: :low)
+
+      Public.update_priority(TitledAction, key: "second", priority: :high)
+
+      assert titles(Public.list_next_actions(user)) == ["second", "first"]
+    end
+  end
+
   describe "order" do
     setup %{user: user} do
       create_titled(user, "low-new", priority: :low)

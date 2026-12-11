@@ -10,7 +10,6 @@ defmodule Systems.Pool.ResearchersView do
   """
   use MicaWeb, :embedded_live_view
 
-  alias Frameworks.Pixel.AlertBanner
   alias Frameworks.Pixel.Flash
   alias Systems.Account
   alias Systems.Pool
@@ -64,16 +63,8 @@ defmodule Systems.Pool.ResearchersView do
   def render(assigns) do
     ~H"""
     <div data-testid="pool-researchers-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
-
-        <%= if @vm.empty_message do %>
-          <div data-testid="pool-researchers-empty">
-            <AlertBanner.alert type={:info} message={@vm.empty_message} />
-          </div>
-          <.spacing value="M" />
-        <% end %>
-
         <.live_component
           module={Account.PeopleEditorComponent}
           id="researchers_editor"
@@ -84,9 +75,10 @@ defmodule Systems.Pool.ResearchersView do
           show_match_profile={false}
           find_user={@vm.find_user}
           confirm_remove_text={@vm.confirm_remove_text}
+          empty_text={@vm.empty_text}
           current_user={@current_user}
         />
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

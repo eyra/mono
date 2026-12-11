@@ -12,16 +12,18 @@ defmodule Systems.License.NextActions.Given do
     license = NextActions.license(params)
 
     %{
-      title:
-        dgettext("eyra-nextaction", "license.given.title",
-          license: NextActions.name(license),
-          date: NextActions.format_date(valid_until)
-        ),
+      title: title(license, NextActions.format_date(valid_until)),
       description: description(license),
       cta_label: dgettext("eyra-nextaction", "license.given.cta"),
       cta_action: Notify.Public.open_action(params, ~m"/project")
     }
   end
+
+  defp title(:publish, date),
+    do: dgettext("eyra-nextaction", "license.given.publish.title", date: date)
+
+  defp title(:pay_in, date),
+    do: dgettext("eyra-nextaction", "license.given.pay_in.title", date: date)
 
   defp description(:publish), do: dgettext("eyra-nextaction", "license.given.publish.description")
   defp description(:pay_in), do: dgettext("eyra-nextaction", "license.given.pay_in.description")

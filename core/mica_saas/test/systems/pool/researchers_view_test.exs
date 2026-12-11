@@ -53,6 +53,14 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
     view
   end
 
+  # Each text first appears after the one before it. Strictly after: the
+  # heading "Researchers" is also how the explanation starts, so a heading
+  # below the explanation finds both at the same place.
+  defp assert_in_order(html, texts) do
+    positions = Enum.map(texts, fn text -> html |> :binary.match(text) |> elem(0) end)
+    assert positions == positions |> Enum.uniq() |> Enum.sort()
+  end
+
   # The search bar updates the editor with send_update; render/1 waits for it.
   defp search(view, query) do
     view
@@ -169,20 +177,32 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
   end
 
   describe "the empty list" do
-    test "explains that researchers on it can create studies in the pool", %{
+    test "shows the heading, then the explanation, then the search", %{
       conn: conn,
       context: context,
       researcher: researcher
     } do
       view = open_tab(conn, context)
 
-      assert has_element?(view, "[data-testid='pool-researchers-empty']")
-      assert render(view) =~ "Researchers on this list can create studies in this pool."
+      assert has_element?(
+               view,
+               "[data-testid='people-editor-empty']",
+               "Researchers on this list can publish studies in this pool. Add them by their email address."
+             )
+
+      html = render(view)
+      refute html =~ "No researchers yet"
+
+      assert_in_order(html, [
+        "Researchers",
+        "Researchers on this list can publish studies",
+        "Who do you want to add?"
+      ])
 
       search(view, researcher.email)
       click(view, add_button(researcher))
 
-      refute has_element?(view, "[data-testid='pool-researchers-empty']")
+      refute has_element?(view, "[data-testid='people-editor-empty']")
     end
   end
 
@@ -232,7 +252,7 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
       click(view, remove_button(researcher))
 
       refute Pool.Public.researcher?(pool, researcher)
-      assert has_element?(view, "[data-testid='pool-researchers-empty']")
+      assert has_element?(view, "[data-testid='people-editor-empty']")
     end
 
     test "a manager removing themselves gets the same confirmation", %{
@@ -398,7 +418,7 @@ defmodule MicaSaas.Systems.Pool.ResearchersViewTest do
       click(view, remove_button(researcher))
 
       refute render(other_view) =~ researcher.email
-      assert has_element?(other_view, "[data-testid='pool-researchers-empty']")
+      assert has_element?(other_view, "[data-testid='people-editor-empty']")
     end
   end
 end

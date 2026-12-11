@@ -26,6 +26,7 @@ defmodule Systems.License.Public do
   alias Systems.License
   alias Systems.Notify
   alias Systems.Org
+  alias Systems.Pool
 
   @periods [:days_30, :days_60, :days_90, :year_1]
   @timezone "Europe/Amsterdam"
@@ -69,37 +70,62 @@ defmodule Systems.License.Public do
   condition that fails, for `License.Reason.text/1`.
 
   `:pay_in`, on `%{pool: pool | nil}`, the pool the study recruits from:
-  the user is a member of a research institute (`:no_research_institute`)
-  and has the Pay-in license on (`{:no_license, :pay_in}` when never given or
-  switched off, `{:license_ended, :pay_in}` past its end date). The grounds
-  are what the pay-in rests on: `%{license: License.Model, membership:
-  Org.MembershipModel}`, the oldest current research-institute membership.
+  the user is a member of a research institute (`:no_research_institute`),
+  has the Pay-in license on (`{:no_license, :pay_in}` when never given or
+  switched off, `{:license_ended, :pay_in}` past its end date) and, with a
+  pool, is on that pool's researcher list (`{:not_on_researcher_list, pool}`).
+  The grounds are what the pay-in rests on: `%{license: License.Model,
+  membership: Org.MembershipModel}`, the oldest current research-institute
+  membership.
 
   `:publish`, on any target, for a study, an advert's own publish and a
   leaderboard: the user has the Publish license on (`{:no_license, :publish}`,
   `{:license_ended, :publish}`). Membership of a research institute and a
   place on a pool's list aren't needed. The grounds are `%{license:
   License.Model}`.
+
+  `:advert_online`, on `%{pool: pool}`, the pool of the advert's submission:
+  the advert's own publish, so the Publish license as for `:publish`, and a
+  place on that pool's researcher list (`{:not_on_researcher_list, pool}`).
+  Adverts already online stay online: `Advert.Public.validate_open/1`
+  doesn't ask. The grounds are `%{license: License.Model}`.
+
+  A pool without an organisation has no pool manager who could keep its list
+  (`Pool.Public.can_manage?/2`), so no one gets on it: for both `:pay_in`
+  and `:advert_online` it refuses with `{:no_pool_manager, pool}`, whose
+  text points to support instead.
   """
   def check(user, action, target, now \\ DateTime.utc_now())
 
   def check(%User{} = user, :publish, %{} = _target, %DateTime{} = now) do
     license = get_current(user, :publish)
 
-    case license_reason(license, :publish, today(now)) do
-      nil -> {:ok, %{license: license}}
-      reason -> {:error, [reason]}
-    end
+    [license_reason(license, :publish, today(now))]
+    |> grounds_or_reasons(%{license: license})
   end
 
-  def check(%User{} = user, :pay_in, %{pool: _pool}, %DateTime{} = now) do
+  def check(%User{} = user, :pay_in, %{pool: pool}, %DateTime{} = now) do
     membership = Org.Public.get_research_institute_membership(user)
     license = get_current(user, :pay_in)
 
-    [membership_reason(membership), license_reason(license, :pay_in, today(now))]
-    |> Enum.reject(&is_nil/1)
-    |> case do
-      [] -> {:ok, %{license: license, membership: membership}}
+    [
+      membership_reason(membership),
+      license_reason(license, :pay_in, today(now)),
+      pool_reason(pool, user)
+    ]
+    |> grounds_or_reasons(%{license: license, membership: membership})
+  end
+
+  def check(%User{} = user, :advert_online, %{pool: %Pool.Model{} = pool}, %DateTime{} = now) do
+    license = get_current(user, :publish)
+
+    [license_reason(license, :publish, today(now)), pool_reason(pool, user)]
+    |> grounds_or_reasons(%{license: license})
+  end
+
+  defp grounds_or_reasons(reasons, grounds) do
+    case Enum.reject(reasons, &is_nil/1) do
+      [] -> {:ok, grounds}
       reasons -> {:error, reasons}
     end
   end
@@ -114,6 +140,13 @@ defmodule Systems.License.Public do
 
   defp license_reason(%License.Model{} = record, license, today) do
     if License.Model.active?(record, today), do: nil, else: {:license_ended, license}
+  end
+
+  defp pool_reason(nil, _user), do: nil
+  defp pool_reason(%Pool.Model{org_id: nil} = pool, _user), do: {:no_pool_manager, pool}
+
+  defp pool_reason(%Pool.Model{} = pool, user) do
+    if Pool.Public.researcher?(pool, user), do: nil, else: {:not_on_researcher_list, pool}
   end
 
   @doc "The newest record of `user`'s `license`, its current state, or `nil` when never given."

@@ -164,7 +164,7 @@ defmodule Systems.Workflow.BuilderView do
     <div>
       <div id={:item_builder} class="flex flex-row">
         <div class="flex-grow">
-          <Area.content>
+          <Area.page>
             <Margin.y id={:page_top} />
             <Text.title2><%= @title %></Text.title2>
             <Text.body><%= @description %></Text.body>
@@ -177,7 +177,7 @@ defmodule Systems.Workflow.BuilderView do
               <% end %>
               <.stack fabric={@fabric} />
             </div>
-          </Area.content>
+          </Area.page>
         </div>
         <%= if @render_library? do %>
           <div class="flex-shrink-0 w-side-panel">

@@ -1,9 +1,11 @@
 defmodule Next.Systems.Announcement.AdminViewBuilder do
   @moduledoc """
   View model of the Announcements tab: every announcement, newest first, each
-  with the path of the page that opens it, and the link to compose a new one
-  (`Next.Systems.Announcement.ComposePage`). Only system admins with the
-  `announcements` flag on get announcements (`allowed?`).
+  with the path of the page that opens it
+  (`Next.Systems.Announcement.ComposePage`) and its Copy button, and the New
+  announcement button (`Next.Systems.Announcement.AdminView` handles both).
+  Only system admins with the `announcements` flag on get announcements
+  (`allowed?`).
   """
   use Gettext, backend: MicaWeb.Gettext
   use Mica.FeatureFlags
@@ -34,7 +36,7 @@ defmodule Next.Systems.Announcement.AdminViewBuilder do
 
   defp new_button do
     %{
-      action: %{type: :redirect, to: Announcement.Private.compose_path(:new)},
+      action: %{type: :send, event: "new_announcement", target: nil},
       face: %{
         type: :plain,
         label: dgettext("eyra-announcement", "admin.new.button"),
@@ -53,8 +55,8 @@ defmodule Next.Systems.Announcement.AdminViewBuilder do
     ]
   end
 
-  # The recipient count of a published announcement is its audience, fixed at
-  # publication; its recipient rows follow in a job.
+  # The recipient count of a published announcement is its current audience
+  # (`recipient_ids`); its recipient rows follow.
   defp to_item(
          %Announcement.Model{
            id: id,
@@ -70,12 +72,19 @@ defmodule Next.Systems.Announcement.AdminViewBuilder do
       id: id,
       path: Announcement.Private.compose_path(id),
       kind: Announcement.Private.kind_label(kind),
-      title: title,
+      title: title_label(title),
       priority: Announcement.Private.priority_label(priority),
       published: published_label(published_at, timezone),
-      recipient_count: Map.get(audience_counts, id, 0)
+      recipient_count: Map.get(audience_counts, id, 0),
+      copy_button: %{
+        action: %{type: :send, event: "copy_announcement", item: id, target: nil},
+        face: %{type: :label, label: dgettext("eyra-announcement", "admin.copy.button")}
+      }
     }
   end
+
+  defp title_label(""), do: dgettext("eyra-announcement", "admin.untitled")
+  defp title_label(title), do: title
 
   defp published_label(nil, _timezone),
     do: dgettext("eyra-announcement", "admin.not.published")

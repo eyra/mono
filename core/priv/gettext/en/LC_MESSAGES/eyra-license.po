@@ -12,21 +12,61 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #, elixir-autogen, elixir-format
-msgid "reason.license_ended"
-msgstr "Your %{license} license has ended. Ask support through the helpdesk to extend it."
+msgid "help.license_ended"
+msgstr "Ask for an extension through the helpdesk."
 
 #, elixir-autogen, elixir-format
-msgid "reason.no_license"
-msgstr "You don't have the %{license} license. Ask support for it through the helpdesk."
+msgid "help.no_license"
+msgstr "Ask for it through the helpdesk."
+
+#, elixir-autogen, elixir-format
+msgid "help.no_research_institute"
+msgstr "Ask to be added through the helpdesk."
+
+#, elixir-autogen, elixir-format
+msgid "help.several"
+msgstr "Ask for help through the helpdesk."
+
+#, elixir-autogen, elixir-format
+msgid "reason.license_ended.pay_in"
+msgstr "Your license to pay in has ended."
+
+#, elixir-autogen, elixir-format
+msgid "reason.license_ended.publish"
+msgstr "Your license to publish has ended."
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_license.pay_in"
+msgstr "You don't have the license to pay in."
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_license.publish"
+msgstr "You don't have the license to publish."
 
 #, elixir-autogen, elixir-format
 msgid "reason.no_research_institute"
-msgstr "You're not a member of a research institute. Ask support through the helpdesk to add you."
+msgstr "You're not a member of a research institute."
 
 #, elixir-autogen, elixir-format
 msgid "refusal.title.pay_in"
-msgstr "You can't pay in yet"
+msgstr "Can't pay in yet"
 
 #, elixir-autogen, elixir-format
 msgid "refusal.title.publish"
-msgstr "You can't publish this now"
+msgstr "Can't publish yet"
+
+#, elixir-autogen, elixir-format
+msgid "reason.not_on_researcher_list"
+msgstr "You're not on %{pool}'s researcher list."
+
+#, elixir-autogen, elixir-format
+msgid "reason.no_pool_manager"
+msgstr "%{pool} has no pool manager who can add you to its researcher list."
+
+#, elixir-autogen, elixir-format
+msgid "help.no_pool_manager"
+msgstr "Ask for help through the helpdesk."
+
+#, elixir-autogen, elixir-format
+msgid "help.not_on_researcher_list"
+msgstr "Ask the pool's manager to add you."

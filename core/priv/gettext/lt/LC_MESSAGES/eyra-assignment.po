@@ -837,3 +837,149 @@ msgstr "Kilus klausimų, galima kreiptis į tyrėją, kuris atsiuntė kvietimą.
 #, elixir-autogen, elixir-format
 msgid "participant_task_unavailable.title"
 msgstr "Šios užduoties atlikti nebegalima"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.cancel.button"
+msgstr "Atšaukti"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.confirm.button"
+msgstr "Patvirtinti importą"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.description"
+msgstr "Įkelkite panelės CSV failą su stulpeliu sub ir, jei reikia, stulpeliu label. Failas yra dalyvių sąrašas: į jį neįtraukti dalyviai išjungiami, nebent jau dalyvavo (atidarė užduotį ar davė sutikimą)."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.duplicate_sub"
+msgstr "sub „%{sub}“ nurodytas daugiau nei kartą."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.empty_sub"
+msgstr "sub yra tuščias."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.forbidden"
+msgstr "Čia negalima importuoti dalyvių."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.invalid_sub"
+msgstr "Su sub „%{sub}“ prisijungti negalima: naudokite tik raides, skaitmenis, „.“, „_“ ir „-“, ne daugiau kaip 62 simbolius."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.missing_sub_column"
+msgstr "Antraštėje nėra stulpelio sub."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.no_header"
+msgstr "Failas tuščias: reikia antraštės eilutės su stulpeliu sub."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_applied"
+msgstr "Importo pritaikyti nepavyko, niekas nepakeista. Bandykite dar kartą."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_utf8"
+msgstr "Failas nėra UTF-8 tekstas."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.repeated_column"
+msgstr "Stulpelis „%{column}“ kartojasi."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.row"
+msgstr "Eilutė %{row}: %{message}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unknown_column"
+msgstr "Nežinomas stulpelis „%{column}“: leidžiami tik sub ir label."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.unreadable"
+msgstr "Šios eilutės nepavyksta perskaityti kaip CSV."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.wrong_field_count"
+msgstr "Šioje eilutėje laukų skaičius skiriasi nuo antraštės."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.placeholder"
+msgstr "Pasirinkite panelės CSV failą"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.preview.title"
+msgstr "Importavus %{file}:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.rejected"
+msgstr "%{file} neimportuotas. Ištaisykite šias klaidas ir įkelkite iš naujo:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.result.title"
+msgstr "Importas baigtas:"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.select.button"
+msgstr "Pasirinkti failą"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.title"
+msgstr "Importuoti dalyvius"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.added.one"
+msgid_plural "panel_import.summary.added.other"
+msgstr[0] "Nauji dalyviai: %{count}"
+msgstr[1] "Nauji dalyviai: %{count}"
+msgstr[2] "Nauji dalyviai: %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.deactivated.one"
+msgid_plural "panel_import.summary.deactivated.other"
+msgstr[0] "Išjungti dalyviai: %{count}"
+msgstr[1] "Išjungti dalyviai: %{count}"
+msgstr[2] "Išjungti dalyviai: %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.kept_started.one"
+msgid_plural "panel_import.summary.kept_started.other"
+msgstr[0] "Palikti dalyviai, nes jau dalyvavo (atidarė užduotį ar davė sutikimą): %{count}"
+msgstr[1] "Palikti dalyviai, nes jau dalyvavo (atidarė užduotį ar davė sutikimą): %{count}"
+msgstr[2] "Palikti dalyviai, nes jau dalyvavo (atidarė užduotį ar davė sutikimą): %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.reactivated.one"
+msgid_plural "panel_import.summary.reactivated.other"
+msgstr[0] "Vėl aktyvūs dalyviai: %{count}"
+msgstr[1] "Vėl aktyvūs dalyviai: %{count}"
+msgstr[2] "Vėl aktyvūs dalyviai: %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.relabeled.one"
+msgid_plural "panel_import.summary.relabeled.other"
+msgstr[0] "Atnaujintos etiketės: %{count}"
+msgstr[1] "Atnaujintos etiketės: %{count}"
+msgstr[2] "Atnaujintos etiketės: %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.case_conflict"
+msgstr "sub „%{sub}“ nuo Next jau žinomo nario skiriasi tik didžiosiomis ir mažosiomis raidėmis. Pasitikrinkite su panele."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.not_accepted"
+msgstr "Galima importuoti tik .csv failą."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_large"
+msgstr "Failas didesnis nei 2 MB."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.error.too_many_rows"
+msgstr "Importuojant galima pateikti ne daugiau kaip %{max} narių."
+
+#, elixir-autogen, elixir-format
+msgid "panel_import.summary.ended.one"
+msgid_plural "panel_import.summary.ended.other"
+msgstr[0] "Nepakeisti sąrašo dalyviai, kurių dalyvavimas baigėsi kitaip: %{count}"
+msgstr[1] "Nepakeisti sąrašo dalyviai, kurių dalyvavimas baigėsi kitaip: %{count}"
+msgstr[2] "Nepakeisti sąrašo dalyviai, kurių dalyvavimas baigėsi kitaip: %{count}"

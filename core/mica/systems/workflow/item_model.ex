@@ -25,6 +25,8 @@ defmodule Systems.Workflow.ItemModel do
   def changeset(item, params) do
     item
     |> cast(params, @fields)
+    |> validate_length(:title, max: 255, count: :codepoints)
+    |> validate_length(:description, max: 255, count: :codepoints)
   end
 
   def validate(changeset) do

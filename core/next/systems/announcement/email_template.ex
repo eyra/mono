@@ -1,6 +1,6 @@
 defmodule Next.Systems.Announcement.EmailTemplate do
   @moduledoc """
-  The email of a high-priority announcement, readable on its own: the title,
+  The email of an announcement (Send email), readable on its own: the title,
   the full body and a link to the announcement page, without the summary. The
   HTML part has the cleaned body; the plain-text part has its text.
 

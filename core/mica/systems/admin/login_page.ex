@@ -41,7 +41,7 @@ defmodule Systems.Admin.LoginPage do
   def render(assigns) do
     ~H"""
     <.stripped menus={@menus}>
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Area.form>
           <div class="text-title5 font-title5 sm:text-title3 sm:font-title3 lg:text-title2 lg:font-title2 mb-7 lg:mb-9">
@@ -65,7 +65,7 @@ defmodule Systems.Admin.LoginPage do
             </div>
           </a>
         </Area.form>
-      </Area.content>
+      </Area.page>
     </.stripped>
     """
   end

@@ -62,7 +62,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
     assert has_element?(
              view,
              to_do(user, Given),
-             "You have the Pay-in license until #{date(:year_1)}"
+             "You have the license to pay in until #{date(:year_1)}"
            )
   end
 
@@ -81,7 +81,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
     assert has_element?(
              view,
              to_do(user, SwitchedOff),
-             "Your Publish license is switched off"
+             "Your license to publish is switched off"
            )
 
     refute has_element?(view, given)
@@ -100,7 +100,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
     assert has_element?(
              view,
              reminder,
-             "Your Publish license ends on #{License.Public.format_date(valid_until)}"
+             "Your license to publish ends on #{License.Public.format_date(valid_until)}"
            )
 
     :ok = save(admin, user, %{publish: {:on, end_date(:year_1)}})
@@ -110,7 +110,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
     assert has_element?(
              view,
              highlight(user, Given),
-             "You have the Publish license until #{date(:year_1)}"
+             "You have the license to publish until #{date(:year_1)}"
            )
   end
 
@@ -121,7 +121,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
 
     {:ok, view, _html} = live(conn, ~m"/desktop")
 
-    assert has_element?(view, highlight(user, Ended), "Your Publish license has ended")
+    assert has_element?(view, highlight(user, Ended), "Your license to publish has ended")
   end
 
   describe "clicking the button of a license To-do" do
@@ -192,7 +192,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
   describe "the To-dos say" do
     test "which license support gave, and until when" do
       assert %{
-               title: "You have the Publish license until 24 Feb 2027",
+               title: "You have the license to publish until 24 Feb 2027",
                description: "You can publish studies until then." <> _,
                cta_label: "Go to projects",
                cta_action: %{type: :redirect, to: "/project"}
@@ -211,7 +211,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
 
     test "which license support switched off, that running studies keep running, and how to ask support" do
       assert %{
-               title: "Your Pay-in license is switched off",
+               title: "Your license to pay in is switched off",
                description:
                  "New pay-ins are refused. Running studies keep running. Ask support through the helpdesk if you need it again.",
                cta_label: "Go to helpdesk",
@@ -226,7 +226,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
 
     test "which license ends and when, opening the helpdesk page" do
       assert %{
-               title: "Your Pay-in license ends on 10 Dec 2026",
+               title: "Your license to pay in ends on 10 Dec 2026",
                description: "Ask support through the helpdesk to extend it.",
                cta_label: "Go to helpdesk",
                cta_action: %{type: :redirect, to: "/support/helpdesk"}
@@ -239,7 +239,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
 
     test "which license ended and when, what is refused, and how to ask support" do
       assert %{
-               title: "Your Publish license has ended",
+               title: "Your license to publish has ended",
                description:
                  "It ended on 25 Nov 2026. You can't publish new studies. Running studies keep running. Ask support through the helpdesk if you need it again.",
                cta_label: "Go to helpdesk",
@@ -258,6 +258,39 @@ defmodule MicaSaas.Systems.License.ToDoTest do
                  "license" => "pay_in",
                  "valid_until" => "2026-11-25"
                })
+    end
+
+    # Every To-do names the license as the refusal dialog does (`License.Reason`):
+    # "license to publish" / "license to pay in". Dates stay in English for now.
+    test "each license by the name the refusal dialog gives it, in English and Dutch" do
+      date = "2026-12-10"
+
+      for {to_do, license, en, nl} <- [
+            {Given, "publish", "You have the license to publish until 10 Dec 2026",
+             "Je hebt de licentie om te publiceren tot 10 Dec 2026"},
+            {Given, "pay_in", "You have the license to pay in until 10 Dec 2026",
+             "Je hebt de licentie om een pay-in te doen tot 10 Dec 2026"},
+            {Reminder, "publish", "Your license to publish ends on 10 Dec 2026",
+             "Je licentie om te publiceren loopt af op 10 Dec 2026"},
+            {Reminder, "pay_in", "Your license to pay in ends on 10 Dec 2026",
+             "Je licentie om een pay-in te doen loopt af op 10 Dec 2026"},
+            {SwitchedOff, "publish", "Your license to publish is switched off",
+             "Je licentie om te publiceren staat uit"},
+            {SwitchedOff, "pay_in", "Your license to pay in is switched off",
+             "Je licentie om een pay-in te doen staat uit"},
+            {Ended, "publish", "Your license to publish has ended",
+             "Je licentie om te publiceren is afgelopen"},
+            {Ended, "pay_in", "Your license to pay in has ended",
+             "Je licentie om een pay-in te doen is afgelopen"}
+          ],
+          {locale, title} <- [{"en", en}, {"nl", nl}] do
+        params = %{"license" => license, "valid_until" => date}
+
+        assert %{title: ^title} =
+                 Gettext.with_locale(MicaWeb.Gettext, locale, fn ->
+                   to_do.to_view_model(1, params)
+                 end)
+      end
     end
 
     test "each of them is a notification on the Actions channel" do

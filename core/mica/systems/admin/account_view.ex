@@ -91,7 +91,7 @@ defmodule Systems.Admin.AccountView do
   def render(assigns) do
     ~H"""
     <div data-testid="account-view">
-      <Area.content>
+      <Area.page>
         <Margin.y id={:page_top} />
         <Text.title2 testid="account-title">
           <%= @vm.title %> <span class="text-primary"><%= @vm.user_count %></span>
@@ -119,10 +119,10 @@ defmodule Systems.Admin.AccountView do
 
         <table class="w-full" data-testid="user-list">
           <%= for user_item <- @vm.users do %>
-            <.live_component module={UserListItem} id={user_item.email} user_item={user_item} />
+            <UserListItem.row item={user_item} />
           <% end %>
         </table>
-      </Area.content>
+      </Area.page>
     </div>
     """
   end

@@ -391,7 +391,7 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
 
       conn =
         conn
-        |> put_panel_participant("ext_a")
+        |> put_panel_participant(assignment, "ext_a")
         |> post_donation(%{assignment_id: assignment.id, participant: "ext_a"})
 
       assert json_response(conn, 200) == %{"status" => "ok"}
@@ -411,7 +411,7 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
 
       conn =
         conn
-        |> put_panel_participant(to_string(other_id))
+        |> put_panel_participant(assignment, to_string(other_id))
         |> post_donation(%{assignment_id: assignment.id, participant: other_id})
 
       assert json_response(conn, 200) == %{"status" => "ok"}
@@ -424,7 +424,7 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
 
       conn =
         conn
-        |> put_panel_participant("preview")
+        |> put_panel_participant(assignment, "preview")
         |> post_donation(%{assignment_id: assignment.id, participant: "preview"})
 
       assert json_response(conn, 200) == %{"status" => "ok"}
@@ -441,7 +441,7 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
 
       conn =
         conn
-        |> put_panel_participant("preview")
+        |> put_panel_participant(assignment, "preview")
         |> post_donation(%{assignment_id: assignment.id, participant: "preview"})
 
       assert json_response(conn, 200) == %{"status" => "ok"}
@@ -553,7 +553,7 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
 
       conn =
         conn
-        |> put_panel_participant("preview")
+        |> put_panel_participant(assignment, "preview")
         |> post_donation(%{assignment_id: assignment.id, task: "#{item.id}"})
 
       assert json_response(conn, 200) == %{"status" => "ok"}
@@ -691,6 +691,40 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
 
       assert json_response(conn, 400) == %{"error" => "Invalid key or context"}
       assert [] = all_enqueued(worker: Storage.Delivery)
+    end
+  end
+
+  describe "donate/2 - another participant's name" do
+    setup :login_as_member
+
+    test "returns 400 when the task names another participant", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+
+      conn =
+        post_donation(conn, %{assignment_id: assignment.id, task: "1_participant=victim_source=x"})
+
+      assert json_response(conn, 400) == %{"error" => "Invalid key or context"}
+      assert [] = all_enqueued(worker: Storage.Delivery)
+    end
+
+    test "returns 400 when the group contains =", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: 9, group: "g_key=k"})
+
+      assert json_response(conn, 400) == %{"error" => "Invalid key or context"}
+      assert [] = all_enqueued(worker: Storage.Delivery)
+    end
+
+    test "accepts a key that contains =", %{conn: conn, user: user} do
+      assignment = create_assignment_with_storage()
+      Assignment.Public.add_participant!(assignment, user)
+
+      conn = post_donation(conn, %{assignment_id: assignment.id, task: 9}, "run1/a=b")
+
+      assert json_response(conn, 200) == %{"status" => "ok"}
     end
   end
 
@@ -1377,8 +1411,8 @@ defmodule MicaSaas.Systems.Feldspar.ControllerTest do
     "[#{entries}]"
   end
 
-  defp put_panel_participant(conn, participant) do
-    Plug.Conn.put_session(conn, :panel_info, %{
+  defp put_panel_participant(conn, %{id: id}, participant) do
+    Assignment.PanelInfo.put(conn, id, %{
       panel: :affiliate,
       redirect_url: nil,
       participant: participant

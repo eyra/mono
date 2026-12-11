@@ -94,9 +94,9 @@ defmodule Systems.Support.OverviewTab do
           </div>
         </div>
       <% else %>
-        <Area.content>
+        <Area.page>
           <.list items={@items} />
-        </Area.content>
+        </Area.page>
       <% end %>
     </div>
     """
