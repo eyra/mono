@@ -15,10 +15,12 @@ defmodule MicaSaas.Systems.Admin.UserModalViewTest do
     %{conn: Map.put(conn, :request_path, "/admin/accounts"), researcher: researcher}
   end
 
-  defp open(conn, researcher) do
+  # Most tests here are about licenses: the dialog opens on Account, so they select Licenses.
+  defp open(conn, user, tab \\ "licenses") do
     {:ok, view, _html} =
-      live_isolated(conn, Admin.UserModalView, session: %{"user_id" => researcher.id})
+      live_isolated(conn, Admin.UserModalView, session: %{"user_id" => user.id})
 
+    if tab != "account", do: render_click(view, "select_tab", %{"tab" => tab})
     view
   end
 
@@ -218,9 +220,25 @@ defmodule MicaSaas.Systems.Admin.UserModalViewTest do
       refute License.Public.active?(researcher, :publish)
     end
 
+    test "opens on Account, with a tab for Account and Licenses only, as Self offers no profiles",
+         %{conn: conn, researcher: researcher} do
+      view = open(conn, researcher, "account")
+
+      assert has_element?(view, "[data-testid='user-tab-account'][aria-selected='true']")
+      assert has_element?(view, "[data-testid='user-account']")
+      assert has_element?(view, "[data-testid='user-tab-licenses']")
+      refute has_element?(view, "[data-testid='user-tab-profiles']")
+      refute has_element?(view, "[data-testid='user-licenses']")
+
+      view |> element("[data-testid='user-tab-licenses']") |> render_click()
+
+      assert has_element?(view, "[data-testid='user-licenses']")
+      refute has_element?(view, "[data-testid='user-account']")
+    end
+
     test "deactivates and activates the account, and the dialog follows",
          %{conn: conn, researcher: researcher} do
-      view = open(conn, researcher)
+      view = open(conn, researcher, "account")
 
       view |> element("[data-testid='user-deactivate']") |> render_click()
       assert Account.Public.get_user!(researcher.id).confirmed_at == nil
@@ -231,21 +249,17 @@ defmodule MicaSaas.Systems.Admin.UserModalViewTest do
       assert has_element?(view, "[data-testid='user-deactivate']")
     end
 
-    test "makes a participant a creator, which shows their Licenses",
-         %{conn: conn} do
+    test "makes a participant a creator, which adds the Licenses tab", %{conn: conn} do
       participant = Factories.insert!(:member, %{creator: false})
-      view = open(conn, participant)
-      refute has_element?(view, "[data-testid='user-licenses']")
+      view = open(conn, participant, "account")
+      refute has_element?(view, "[data-testid='user-tab-licenses']")
 
       view |> element("[data-testid='user-make_creator']") |> render_click()
 
       assert Account.Public.get_user!(participant.id).creator
-      assert has_element?(view, "[data-testid='user-licenses']")
       refute has_element?(view, "[data-testid='user-make_creator']")
-    end
-
-    test "shows no Profiles when the SaaS offers none", %{conn: conn, researcher: researcher} do
-      refute has_element?(open(conn, researcher), "[data-testid='user-profiles']")
+      view |> element("[data-testid='user-tab-licenses']") |> render_click()
+      assert has_element?(view, "[data-testid='user-licenses']")
     end
   end
 

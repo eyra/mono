@@ -14,6 +14,7 @@ defmodule Next.Systems.Profile.UserDialogTest do
       |> Map.put(:request_path, "/admin/config")
       |> live_isolated(Admin.UserModalView, session: %{"user_id" => user.id})
 
+    render_click(view, "select_tab", %{"tab" => "profiles"})
     view
   end
 

@@ -30,6 +30,7 @@ defmodule MicaSaasWeb.Features.LicensesTest do
     |> assert_connected(licenses_button)
     |> click(Query.css(licenses_button))
     |> assert_has(Query.css("[data-testid='user-modal']"))
+    |> click(Query.css("[data-testid='user-tab-licenses']"))
     |> assert_has(Query.css("[data-testid='license-pay_in-institute-warning']"))
     |> click(Query.css("[data-testid='license-pay_in-checkbox']"))
     |> click(Query.css("[data-testid='license-pay_in-period-year_1']"))
@@ -38,6 +39,7 @@ defmodule MicaSaasWeb.Features.LicensesTest do
     |> click(Query.css("[data-testid='licenses-save']"))
     |> retry_until(fn -> License.Public.active?(researcher, :pay_in) end)
     |> click(Query.css(licenses_button))
+    |> click(Query.css("[data-testid='user-tab-licenses']"))
     |> assert_has(Query.css("[data-testid='license-pay_in-status']", text: "On until"))
     |> assert_has(Query.css("[data-testid='license-publish-status']", text: "On until"))
 

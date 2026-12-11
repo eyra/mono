@@ -285,28 +285,35 @@ defmodule Systems.Admin.UserModalViewBuilderTest do
   end
 
   describe "the account and the profiles" do
-    test "an active creator: Deactivate, and Licenses", %{researcher: researcher} do
+    test "an active creator: Deactivate, and a Licenses tab", %{researcher: researcher} do
       researcher = %{researcher | confirmed_at: ~N[2026-11-03 09:00:00]}
 
       assert %{
+               tab: :account,
+               tabs: [%{id: :account, active?: true}, %{id: :licenses, active?: false}],
                account: %{
                  status: "Creator, active since 3 Nov 2026",
                  buttons: [%{event: "deactivate"}]
                },
                licenses: %{}
              } = vm(researcher)
+
+      assert %{tab: :licenses} = vm(researcher, %{tab: :licenses})
     end
 
-    test "an inactive participant: Activate and Make creator, and no Licenses" do
+    test "an inactive participant: Activate and Make creator, and no Licenses tab" do
       participant = Factories.insert!(:member, %{creator: false, confirmed_at: nil})
 
       assert %{
+               tabs: [%{id: :account}],
                account: %{
                  status: "Participant, not active",
                  buttons: [%{event: "activate"}, %{event: "make_creator"}]
                },
                licenses: nil
              } = vm(participant)
+
+      assert %{tab: :account} = vm(participant, %{tab: :licenses})
     end
 
     test "lists the profiles the SaaS offers, on or off; none when it offers none",

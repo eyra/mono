@@ -1,7 +1,7 @@
 defmodule Systems.Admin.UserModalView do
   @moduledoc """
   The dialog of a user on Admin → Users, opened from the row's menu button. It
-  manages, in one place:
+  manages, one tab each (Account first):
 
   - Account: activate or deactivate the account; make a participant a creator.
   - Profiles (when the SaaS offers some, `Mica.SaaS.profiles/0`): each switched
@@ -49,6 +49,11 @@ defmodule Systems.Admin.UserModalView do
     else
       {:noreply, socket}
     end
+  end
+
+  defp handle_admin_event("select_tab", %{"tab" => tab}, socket) do
+    tab = Enum.find([:account, :profiles, :licenses], :account, &(to_string(&1) == tab))
+    {:noreply, socket |> assign(tab: tab) |> update_view_model()}
   end
 
   defp handle_admin_event("activate", _params, %{assigns: %{model: user}} = socket),
@@ -158,14 +163,28 @@ defmodule Systems.Admin.UserModalView do
   @impl true
   def render(assigns) do
     ~H"""
-    <div id={modal_id()} data-testid="user-modal" class="flex flex-col gap-10">
+    <div id={modal_id()} data-testid="user-modal" class="flex flex-col gap-8">
       <div>
         <Text.title2 margin="mb-2"><%= @vm.title %></Text.title2>
         <Text.body_small color="text-grey2"><%= @vm.user_label %></Text.body_small>
       </div>
 
-      <div class="flex flex-col gap-4" data-testid="user-account">
-        <Text.title3 margin=""><%= @vm.account.title %></Text.title3>
+      <div role="tablist" class="flex flex-row w-fit h-10 rounded-full overflow-hidden bg-grey5" data-testid="user-tabs">
+        <button
+          :for={tab <- @vm.tabs}
+          type="button"
+          role="tab"
+          aria-selected={to_string(tab.active?)}
+          phx-click="select_tab"
+          phx-value-tab={tab.id}
+          class={["h-full px-4 text-button font-button", if(tab.active?, do: "bg-primary text-white", else: "bg-grey5 text-grey2")]}
+          data-testid={"user-tab-#{tab.id}"}
+        >
+          <%= tab.title %>
+        </button>
+      </div>
+
+      <div :if={@vm.tab == :account} class="flex flex-col gap-4" data-testid="user-account">
         <Text.body_small testid="user-status"><%= @vm.account.status %></Text.body_small>
         <div class="flex flex-row gap-4">
           <Pixel.button
@@ -179,11 +198,8 @@ defmodule Systems.Admin.UserModalView do
         </div>
       </div>
 
-      <div :if={@vm.profiles} class="flex flex-col gap-4" data-testid="user-profiles">
-        <div>
-          <Text.title3 margin="mb-1"><%= @vm.profiles.title %></Text.title3>
-          <Text.body_small color="text-grey2"><%= @vm.profiles.note %></Text.body_small>
-        </div>
+      <div :if={@vm.tab == :profiles} class="flex flex-col gap-4" data-testid="user-profiles">
+        <Text.body_small color="text-grey2"><%= @vm.profiles.note %></Text.body_small>
         <label
           :for={profile <- @vm.profiles.items}
           class="flex flex-row gap-3 items-center cursor-pointer w-fit"
@@ -198,9 +214,7 @@ defmodule Systems.Admin.UserModalView do
         </label>
       </div>
 
-      <div :if={@vm.licenses} class="flex flex-col gap-8" data-testid="user-licenses">
-        <Text.title3 margin=""><%= @vm.licenses.title %></Text.title3>
-
+      <div :if={@vm.tab == :licenses} class="flex flex-col gap-8" data-testid="user-licenses">
         <%= for item <- @vm.licenses.items do %>
           <.license_item item={item} />
         <% end %>

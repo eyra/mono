@@ -1,12 +1,13 @@
 defmodule Systems.Admin.UserModalViewBuilder do
   @moduledoc """
-  ViewBuilder for the user dialog on Admin → Users (`Systems.Admin.UserModalView`).
+  ViewBuilder for the user dialog on Admin → Users (`Systems.Admin.UserModalView`):
+  a tab per part, and the part of the selected tab (`assigns.tab`, Account at first).
 
   - `account`: whether the account is active, with Activate or Deactivate, and
     Make creator for a participant.
   - `profiles`: one item per profile the SaaS offers (`Mica.SaaS.profiles/0`), on
-    or off; nil when it offers none.
-  - `licenses`, for a creator only (nil otherwise): one item per license in
+    or off; no tab when it offers none.
+  - `licenses`, for a creator only (no tab otherwise): one item per license in
     `License.Public.licenses/0`, each with its state and end date, and what
     support changed in the dialog (`draft`): switched on or off, the period
     picked, a custom date. Each item carries the change saving it makes
@@ -21,18 +22,29 @@ defmodule Systems.Admin.UserModalViewBuilder do
   alias Systems.Org
 
   def view_model(%Account.User{email: email} = user, assigns) do
-    %{
-      title: Account.User.label(user),
-      user_label: email,
+    parts = %{
       account: account(user),
       profiles: profiles(user, Mica.SaaS.profiles()),
       licenses: licenses(user, assigns)
     }
+
+    shown = for id <- [:account, :profiles, :licenses], parts[id], do: id
+    tab = Enum.find(shown, :account, &(&1 == Map.get(assigns, :tab)))
+
+    Map.merge(parts, %{
+      title: Account.User.label(user),
+      user_label: email,
+      tab: tab,
+      tabs: Enum.map(shown, &%{id: &1, title: tab_title(&1), active?: &1 == tab})
+    })
   end
+
+  defp tab_title(:account), do: dgettext("eyra-admin", "user.account.title")
+  defp tab_title(:profiles), do: dgettext("eyra-admin", "user.profiles.title")
+  defp tab_title(:licenses), do: dgettext("eyra-admin", "licenses.title")
 
   defp account(%Account.User{confirmed_at: confirmed_at, creator: creator?}) do
     %{
-      title: dgettext("eyra-admin", "user.account.title"),
       status: status(confirmed_at, creator?),
       buttons: [activate_button(confirmed_at) | creator_buttons(creator?)]
     }
@@ -66,7 +78,6 @@ defmodule Systems.Admin.UserModalViewBuilder do
 
   defp profiles(user, profiles) do
     %{
-      title: dgettext("eyra-admin", "user.profiles.title"),
       note: dgettext("eyra-admin", "user.profiles.note"),
       items:
         Enum.map(profiles, fn profile ->
@@ -86,7 +97,6 @@ defmodule Systems.Admin.UserModalViewBuilder do
     today = License.Public.today(Map.get(assigns, :now, DateTime.utc_now()))
 
     %{
-      title: dgettext("eyra-admin", "licenses.title"),
       items:
         Enum.map(License.Public.licenses(), fn license ->
           build_item(license, user, Map.get(draft, license, %{}), today, locale, show_errors?)
