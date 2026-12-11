@@ -1,5 +1,6 @@
 defmodule Next.Systems.Study.TemplatesTest do
-  # The Eyra organisation's identifier is unique: one test at a time
+  # The Eyra organisation's identifier is unique, and the migrations seed it: one test at
+  # a time
   use Mica.DataCase, async: false
 
   import Systems.Alliance.Factories, only: [insert_alliance: 2]
@@ -117,8 +118,14 @@ defmodule Next.Systems.Study.TemplatesTest do
   end
 
   describe "Eyra study" do
+    # Migration 20220721135702 seeds the organisation `["eyra"]`; a database without it
+    # (emptied by another suite) gets one
     setup do
-      %{eyra: Factories.insert!(:org_node, %{identifier: ["eyra"]})}
+      eyra =
+        Systems.Org.Public.get_node(["eyra"]) ||
+          Factories.insert!(:org_node, %{identifier: ["eyra"]})
+
+      %{eyra: eyra}
     end
 
     test "a member of the Eyra organisation can create it", %{eyra: eyra} do
