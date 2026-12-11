@@ -48,7 +48,7 @@ defmodule MicaSaasWeb.Features.LicenseToDosTest do
 
     researcher = create_confirmed_user("researcher@uni.test", password, creator: true)
 
-    licenses_button = "[phx-click='licenses'][phx-value-item='#{researcher.id}']"
+    menu_button = "[phx-click='manage_user'][phx-value-item='#{researcher.id}']"
 
     researcher_session
     |> sign_in(researcher, password)
@@ -58,8 +58,9 @@ defmodule MicaSaasWeb.Features.LicenseToDosTest do
     support_session
     |> sign_in(support, password)
     |> visit("/admin/config?tab=account")
-    |> assert_connected(licenses_button)
-    |> click(Query.css(licenses_button))
+    |> assert_connected(menu_button)
+    |> click(Query.css(menu_button))
+    |> click(Query.css("[data-testid='user-tab-licenses']"))
     |> click(Query.css("[data-testid='license-publish-checkbox']"))
     |> click(Query.css("[data-testid='license-publish-period-days_30']"))
     |> click(Query.css("[data-testid='licenses-save']"))
