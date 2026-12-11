@@ -240,6 +240,8 @@ defmodule Systems.Assignment.Template.Flags.Participants do
   - `:recruit_participants` - Enable organic recruitment link (no pre-assigned participant ID)
   - `:affiliate` - Show affiliate/partner participant options
   - `:paid_slots` - Subject count is managed via paid slot purchasing (Payment tab)
+  - `:panel_import` - Offer the panel CSV import on the Participants tab
+    (`Systems.Assignment.PanelImport.may_import?/3`)
   """
   use Systems.Assignment.Template.Flags, [
     :language_fixed_nl,
@@ -249,7 +251,8 @@ defmodule Systems.Assignment.Template.Flags.Participants do
     :invite_participants,
     :recruit_participants,
     :affiliate,
-    :paid_slots
+    :paid_slots,
+    :panel_import
   ]
 end
 
