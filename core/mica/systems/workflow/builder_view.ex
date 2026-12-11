@@ -6,6 +6,7 @@ defmodule Systems.Workflow.BuilderView do
   import Frameworks.Pixel.SidePanel
   import Frameworks.Builder.HTML, only: [library: 1]
 
+  alias Frameworks.Builder.LibraryItemModel
   alias Systems.Workflow
 
   @impl true
@@ -132,10 +133,10 @@ defmodule Systems.Workflow.BuilderView do
     assign(socket, ordered_items: Workflow.Model.ordered_items(workflow))
   end
 
-  defp get_title(%{tool_ref: %{special: special}}, %{
+  defp get_title(%{tool_ref: %{special: special} = tool_ref}, %{
          workflow_config: %{library: %{items: library_items}}
        }) do
-    case Enum.find(library_items, &(&1.id == special)) do
+    case find_library_item(library_items, special, Workflow.ToolRefModel.flatten(tool_ref)) do
       %{title: title} ->
         title
 
@@ -149,13 +150,23 @@ defmodule Systems.Workflow.BuilderView do
     end
   end
 
-  defp get_library_item(socket, item_id) when is_binary(item_id) do
-    get_library_item(socket, String.to_existing_atom(item_id))
+  # The item the tool came from: of its kind, the one whose tool attributes it has, else
+  # the plain one (a questionnaire at an Alliance the viewer can't add shows as a
+  # questionnaire)
+  defp find_library_item(library_items, special, tool) do
+    library_items
+    |> Enum.filter(&(LibraryItemModel.special(&1) == special))
+    |> Enum.sort_by(&(map_size(&1.tool_attrs) == 0))
+    |> Enum.find(&from_item?(tool, &1))
+  end
+
+  defp from_item?(tool, %LibraryItemModel{tool_attrs: tool_attrs}) do
+    Enum.all?(tool_attrs, fn {key, value} -> Map.get(tool, key) == value end)
   end
 
   defp get_library_item(%{assigns: %{workflow_config: %{library: %{items: items}}}}, item_id)
-       when is_atom(item_id) do
-    Enum.find(items, &(&1.id == item_id))
+       when is_binary(item_id) do
+    Enum.find(items, &(to_string(&1.id) == item_id))
   end
 
   @impl true

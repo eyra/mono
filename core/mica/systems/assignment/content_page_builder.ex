@@ -180,7 +180,8 @@ defmodule Systems.Assignment.ContentPageBuilder do
          show_errors,
          %{uri_origin: _, viewport: _, breakpoint: _} = assigns
        ) do
-    workflow_config = Assignment.Template.workflow_config(template)
+    workflow_config =
+      Assignment.Private.workflow_config(template, Map.get(assigns, :current_user))
 
     template
     |> Assignment.Template.tabs()

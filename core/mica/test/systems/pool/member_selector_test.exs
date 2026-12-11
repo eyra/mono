@@ -1,0 +1,114 @@
+defmodule Systems.Pool.MemberSelectorTest do
+  use Mica.DataCase, async: true
+
+  alias Frameworks.Audience
+  alias Systems.Pool
+
+  setup do
+    pool = insert_pool("Audience Pool", ["audience_pool"])
+    owner = insert_owner(pool)
+
+    researcher = Factories.insert!(:creator)
+    :ok = Pool.Public.add_researcher(pool, researcher, owner)
+
+    %{pool: pool, owner: owner, researcher: researcher}
+  end
+
+  defp insert_pool(name, org_identifier) do
+    org_node = Factories.build(:org_node, %{identifier: org_identifier})
+    Factories.insert!(:pool, %{name: name, director: :citizen, org_node: org_node})
+  end
+
+  defp insert_owner(%{org: org}) do
+    owner = Factories.insert!(:creator)
+    Mica.Authorization.assign_role(owner, org, :owner)
+    owner
+  end
+
+  defp pool_member(slug), do: Audience.new(pool_member: slug)
+
+  test "Pool offers it as pool_member" do
+    assert Mica.SaaS.audience_selectors()[:pool_member] == Pool.MemberSelector
+  end
+
+  test "allows a researcher on the pool's list", %{researcher: researcher} do
+    assert Audience.allows?(pool_member(:audience_pool), researcher)
+  end
+
+  test "doesn't allow a pool manager who isn't on the list", %{owner: owner} do
+    refute Audience.allows?(pool_member(:audience_pool), owner)
+  end
+
+  test "doesn't allow a system admin who isn't on the list" do
+    admin = Factories.insert!(:admin, %{email: "audience-admin@example.org"})
+
+    refute Audience.allows?(pool_member(:audience_pool), admin)
+  end
+
+  test "doesn't allow a participant of the pool", %{pool: pool} do
+    participant = Factories.insert!(:member)
+    Pool.Public.add_participant!(pool, participant)
+
+    refute Audience.allows?(pool_member(:audience_pool), participant)
+  end
+
+  test "doesn't allow a researcher after removal", %{
+    pool: pool,
+    owner: owner,
+    researcher: researcher
+  } do
+    :ok = Pool.Public.remove_researcher(pool, researcher, owner)
+
+    refute Audience.allows?(pool_member(:audience_pool), researcher)
+  end
+
+  test "doesn't allow a researcher on another pool's list", %{owner: owner} do
+    other_pool = Factories.insert!(:pool, %{name: "Other Pool", director: :citizen})
+    Mica.Authorization.assign_role(owner, other_pool.org, :owner)
+    other_researcher = Factories.insert!(:creator)
+    :ok = Pool.Public.add_researcher(other_pool, other_researcher, owner)
+
+    refute Audience.allows?(pool_member(:audience_pool), other_researcher)
+  end
+
+  test "an unknown pool allows no one", %{researcher: researcher} do
+    refute Audience.allows?(pool_member(:unknown_pool), researcher)
+  end
+
+  test "a pool of another organisation renamed to the same slug doesn't block the list", %{
+    researcher: researcher
+  } do
+    look_alike = insert_pool("Look-alike", ["look_alike"])
+    Pool.Public.update!(look_alike, %{name: "AUDIENCE POOL"})
+
+    assert Audience.allows?(pool_member(:audience_pool), researcher)
+  end
+
+  test "a pool of another organisation renamed to a free slug doesn't let its researchers in",
+       %{pool: pool} do
+    Pool.Public.update!(pool, %{name: "Audience Pool 2025"})
+
+    look_alike = insert_pool("Look-alike", ["look_alike"])
+    look_alike_owner = insert_owner(look_alike)
+    Pool.Public.update!(look_alike, %{name: "audience pool"})
+    :ok = Pool.Public.add_researcher(look_alike, look_alike_owner, look_alike_owner)
+
+    refute Audience.allows?(pool_member(:audience_pool), look_alike_owner)
+  end
+
+  test "a string slug lets no one in", %{researcher: researcher} do
+    refute Audience.allows?(pool_member("audience_pool"), researcher)
+  end
+
+  test "allows only a researcher on every pool's list", %{owner: owner, researcher: researcher} do
+    other_pool = insert_pool("Other Pool", ["other_pool"])
+    Mica.Authorization.assign_role(owner, other_pool.org, :owner)
+    audience = Audience.new(pool_member: :audience_pool, pool_member: :other_pool)
+
+    refute Audience.allows?(audience, researcher)
+
+    :ok = Pool.Public.add_researcher(other_pool, researcher, owner)
+
+    assert Audience.allows?(audience, researcher)
+  end
+end

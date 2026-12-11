@@ -966,3 +966,11 @@ msgid "panel_import.summary.ended.one"
 msgid_plural "panel_import.summary.ended.other"
 msgstr[0] "1 aufgeführte Person unverändert: Ihre Teilnahme endete auf andere Weise"
 msgstr[1] "%{count} aufgeführte Personen unverändert: Ihre Teilnahme endete auf andere Weise"
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.body"
+msgstr "Die Forschenden haben diese Aufgabe noch nicht fertig eingerichtet. Bitte versuchen Sie es später erneut oder wenden Sie sich an die Forschenden, die Sie eingeladen haben."
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.title"
+msgstr "Diese Aufgabe ist noch nicht eingerichtet"

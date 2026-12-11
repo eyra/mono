@@ -72,7 +72,7 @@ defmodule Systems.Assignment.TemplateQuestionnaire do
 
     def currency(_t), do: :EUR
 
-    def audience(_t), do: Systems.Audience.pool_member(@panl)
+    def audience(_t), do: Frameworks.Audience.new(pool_member: @panl)
 
     def runtime_config(_t),
       do: %Assignment.RuntimeConfig{pool: @panl}

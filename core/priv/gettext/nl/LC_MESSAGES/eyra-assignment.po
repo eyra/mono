@@ -965,3 +965,11 @@ msgid "panel_import.summary.ended.one"
 msgid_plural "panel_import.summary.ended.other"
 msgstr[0] "1 vermelde deelnemer ongewijzigd: de deelname is op een andere manier beëindigd"
 msgstr[1] "%{count} vermelde deelnemers ongewijzigd: hun deelname is op een andere manier beëindigd"
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.body"
+msgstr "De onderzoeker heeft deze taak nog niet helemaal ingesteld. Probeer het later opnieuw, of neem contact op met de onderzoeker die je heeft uitgenodigd."
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.title"
+msgstr "Deze taak is nog niet klaar"

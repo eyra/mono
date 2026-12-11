@@ -3,7 +3,6 @@ defmodule Systems.Alliance.ToolModel do
   The alliance tool schema.
   """
   use Ecto.Schema
-  use Frameworks.Utility.Model
   use Frameworks.Utility.Schema
 
   import Ecto.Changeset
@@ -49,15 +48,7 @@ defmodule Systems.Alliance.ToolModel do
     def director(%{director: director}), do: Frameworks.Concept.System.director(director)
   end
 
-  @operational_fields ~w(url)a
   @fields ~w(url)a
-  @required_fields ~w()a
-
-  @impl true
-  def operational_fields, do: @operational_fields
-
-  @impl true
-  def operational_validation(changeset), do: changeset
 
   def preload_graph(:down),
     do:
@@ -66,12 +57,14 @@ defmodule Systems.Alliance.ToolModel do
       ])
 
   def preload_graph(:auth_node), do: [auth_node: []]
+  def preload_graph(:alliance), do: [alliance: []]
 
+  # The CMS form: a task at an Alliance takes only its questionnaire ID, a link only its URL
   def changeset(tool, :auto_save, params) do
     tool
-    |> cast(params, @fields)
-    |> validate_required(@required_fields)
+    |> cast(params, auto_save_fields(tool))
     |> validate_url(:url)
+    |> validate_length(:questionnaire_id, max: 255)
   end
 
   def changeset(tool, _, params) do
@@ -87,13 +80,30 @@ defmodule Systems.Alliance.ToolModel do
     |> validate_length(:questionnaire_id, max: 255)
   end
 
-  def validate(changeset) do
-    changeset
-    |> validate_required(required_fields(get_field(changeset, :alliance_id)))
-  end
+  defp auto_save_fields(%__MODULE__{alliance_id: nil}), do: [:url]
+  defp auto_save_fields(%__MODULE__{}), do: [:questionnaire_id]
 
-  defp required_fields(nil), do: @operational_fields
-  defp required_fields(_alliance_id), do: [:questionnaire_id]
+  @doc """
+  Whether a task at an Alliance is set up: it has a questionnaire ID that isn't blank.
+  The one definition readiness (`validate/1`), the launch page and `Alliance.Public.launch/4`
+  share, also for a value written without casting.
+  """
+  def configured?(%__MODULE__{questionnaire_id: id}) when is_binary(id), do: String.trim(id) != ""
+  def configured?(%__MODULE__{}), do: false
+
+  # Not ready without them; the form shows no message for it: the project owner checks
+  # their tasks, and a participant who starts an unfinished one is told it isn't set up
+  def validate(changeset) do
+    case get_field(changeset, :alliance_id) do
+      nil ->
+        validate_required(changeset, [:url])
+
+      _alliance_id ->
+        if configured?(apply_changes(changeset)),
+          do: changeset,
+          else: add_error(changeset, :questionnaire_id, "can't be blank", validation: :required)
+    end
+  end
 
   def validate(changeset, :roundtrip) do
     changeset =

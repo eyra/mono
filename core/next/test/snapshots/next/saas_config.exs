@@ -24,7 +24,11 @@
     org_admin: [:org]
   },
   desktop_sections: [:announcements],
-  assignment_templates: [Next.Systems.Probe.AssignmentTemplate],
+  assignment_templates: [
+    Next.Systems.Probe.AssignmentTemplate,
+    Next.Systems.Study.CenterdataTemplate,
+    Next.Systems.Study.EyraTemplate
+  ],
   tools: %{
     "alliance" => Systems.Alliance.Tool,
     "document" => Systems.Document.Tool,
