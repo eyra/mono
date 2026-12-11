@@ -117,6 +117,11 @@ defmodule Systems.Alliance.ToolModelTest do
       assert [questionnaire_id: {"can't be blank", _}] = changeset.errors
       refute Alliance.ToolModel.ready?(%Alliance.ToolModel{alliance_id: 1})
 
+      refute Alliance.ToolModel.ready?(%Alliance.ToolModel{
+               alliance_id: 1,
+               questionnaire_id: "  "
+             })
+
       assert Alliance.ToolModel.ready?(%Alliance.ToolModel{
                alliance_id: 1,
                questionnaire_id: "sel1"

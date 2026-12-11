@@ -85,12 +85,25 @@ defmodule Systems.Alliance.ToolModel do
   defp auto_save_fields(%__MODULE__{alliance_id: nil}), do: [:url]
   defp auto_save_fields(%__MODULE__{}), do: [:questionnaire_id]
 
+  @doc """
+  Whether a task at an Alliance is set up: it has a questionnaire ID that isn't blank.
+  The one definition readiness (`validate/1`), the launch page and `Alliance.Public.launch/4`
+  share, also for a value written without casting.
+  """
+  def configured?(%__MODULE__{questionnaire_id: id}) when is_binary(id), do: String.trim(id) != ""
+  def configured?(%__MODULE__{}), do: false
+
   # Not ready without them; the form shows no message for it: the project owner checks
   # their tasks, and a participant who starts an unfinished one is told it isn't set up
   def validate(changeset) do
     case get_field(changeset, :alliance_id) do
-      nil -> validate_required(changeset, [:url])
-      _alliance_id -> validate_required(changeset, [:questionnaire_id])
+      nil ->
+        validate_required(changeset, [:url])
+
+      _alliance_id ->
+        if configured?(apply_changes(changeset)),
+          do: changeset,
+          else: add_error(changeset, :questionnaire_id, "can't be blank", validation: :required)
     end
   end
 

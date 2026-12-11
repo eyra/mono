@@ -244,6 +244,19 @@ defmodule Systems.Alliance.LaunchAndResultTest do
       assert {:error, :task_ended} = Alliance.Public.launch(ctx.tool, task, ctx.user, @context)
     end
 
+    test "refuses a task without a questionnaire ID as not set up, and records nothing", ctx do
+      for blank <- [nil, "", "   "] do
+        tool = %{ctx.tool | questionnaire_id: blank}
+
+        assert {:error, :not_configured} =
+                 Alliance.Public.launch(tool, ctx.task, ctx.user, @context),
+               inspect(blank)
+      end
+
+      assert Repo.aggregate(Alliance.LaunchModel, :count) == 0
+      assert Repo.reload!(ctx.task).started_at == nil
+    end
+
     test "marks the task started", ctx do
       launch!(ctx)
 

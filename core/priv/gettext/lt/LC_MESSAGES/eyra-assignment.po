@@ -986,7 +986,7 @@ msgstr[2] "Nepakeisti sąrašo dalyviai, kurių dalyvavimas baigėsi kitaip: %{c
 
 #, elixir-autogen, elixir-format
 msgid "task_not_configured.body"
-msgstr "Tyrėjas dar nebaigė parengti šios užduoties. Bandykite vėliau arba kreipkitės į tyrėją, kuris atsiuntė kvietimą."
+msgstr "Tyrėjas dar nebaigė parengti šios užduoties. Bandyti galima vėliau arba kreiptis į tyrėją, kuris atsiuntė kvietimą."
 
 #, elixir-autogen, elixir-format
 msgid "task_not_configured.title"
