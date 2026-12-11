@@ -53,5 +53,5 @@ Record the selected approach and only the resulting commitments as ADRs after th
 ## Related documentation
 
 - [Authentication session design](designs/authentication-session.md)
-- [Integration contract for panels and survey hosts](../panels/contract.md)
+- [Integration contract for panels and survey hosts](../panels/contract.md): Next's side; the external rules are the [specification in eyra/reference](https://github.com/eyra/reference/tree/master/spec)
 - [Centerdata integration](centerdata/design-briefing.md)
