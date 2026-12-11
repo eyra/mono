@@ -1,0 +1,32 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, elixir-autogen, elixir-format
+msgid "admin.email.label"
+msgstr "E-mailadres"
+
+#, elixir-autogen, elixir-format
+msgid "admin.find.button"
+msgstr "Zoek"
+
+#, elixir-autogen, elixir-format
+msgid "admin.intro"
+msgstr "Een profiel bepaalt wat de Home van de app een account laat zien. Zoek een account op e-mailadres om zijn profielen aan of uit te zetten."
+
+#, elixir-autogen, elixir-format
+msgid "admin.not_found"
+msgstr "Er is geen account met dit e-mailadres."
+
+#, elixir-autogen, elixir-format
+msgid "admin.title"
+msgstr "Profielen"
