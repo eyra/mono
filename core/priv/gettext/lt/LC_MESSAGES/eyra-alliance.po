@@ -127,3 +127,27 @@ msgstr "Jūs ketinate pradėti pildyti anketą. Kai ją užbaigsite, automatišk
 #, elixir-autogen, elixir-format
 msgid "status.full.highlight.text"
 msgstr "Vietų nebėra"
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.description"
+msgstr "Dalyviai atidaro šį klausimyną %{name} per Next pasirašytą nuorodą ir baigę grįžta čia. Įveskite klausimyno ID, kurį suteikė %{name}."
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.title"
+msgstr "Klausimynas %{name}"
+
+#, elixir-autogen, elixir-format
+msgid "config.questionnaire_id.label"
+msgstr "Klausimyno ID"
+
+#, elixir-autogen, elixir-format
+msgid "library.item.description"
+msgstr "Klausimynas %{name} dalyviams, kurie prisijungia per %{name}. Jums reikia įvesti tik klausimyno ID."
+
+#, elixir-autogen, elixir-format
+msgid "library.item.title"
+msgstr "%{name} klausimynas"
+
+#, elixir-autogen, elixir-format
+msgid "questionnaire_id.required"
+msgstr "Įveskite klausimyno ID."

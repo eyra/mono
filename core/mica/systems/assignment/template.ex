@@ -29,7 +29,7 @@ defprotocol Systems.Assignment.Template do
   Who may choose the template in a project's create dialog. Separate from
   `runtime_config/1`'s `pool`, which says where a study recruits.
   """
-  @spec audience(t) :: Systems.Audience.t()
+  @spec audience(t) :: Frameworks.Audience.t()
   def audience(t)
 
   @spec currency(t) :: atom()

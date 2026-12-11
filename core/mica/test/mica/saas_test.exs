@@ -135,6 +135,24 @@ defmodule Mica.SaaSTest do
     def profiles, do: [OtherPanelProfile]
   end
 
+  defmodule StaffSelector do
+    def name, do: :staff
+  end
+
+  defmodule OtherStaffSelector do
+    def name, do: :staff
+  end
+
+  defmodule StaffSystem do
+    use Mica.System
+    def audience_selectors, do: [StaffSelector]
+  end
+
+  defmodule OtherStaffSystem do
+    use Mica.System
+    def audience_selectors, do: [OtherStaffSelector]
+  end
+
   defmodule SignInSystem do
     use Mica.System
     def feature_flags, do: [:password_sign_in, :otp]
@@ -357,6 +375,24 @@ defmodule Mica.SaaSTest do
     assert_raise ArgumentError,
                  ~s(Profile "panel" is declared by more than one module),
                  fn -> Mica.SaaS.collect_profiles([PanelSystem, GoodSystem, OtherPanelSystem]) end
+  end
+
+  test "Audience selectors are collected by name" do
+    assert Mica.SaaS.collect_audience_selectors([GoodSystem, StaffSystem]) == %{
+             staff: StaffSelector
+           }
+  end
+
+  test "an Audience selector name declared by two modules is an error" do
+    assert_raise ArgumentError,
+                 "Audience selector :staff is declared by more than one module",
+                 fn ->
+                   Mica.SaaS.collect_audience_selectors([
+                     StaffSystem,
+                     GoodSystem,
+                     OtherStaffSystem
+                   ])
+                 end
   end
 
   test "Oban queues are collected in system order" do

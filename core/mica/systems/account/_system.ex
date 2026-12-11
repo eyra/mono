@@ -45,6 +45,8 @@ defmodule Systems.Account.System do
 
   def signal_handlers, do: [Systems.Account.Switch]
 
+  def audience_selectors, do: [Systems.Account.IdentityProviderSelector]
+
   def account_tabs do
     [
       Systems.Account.ProfileTab,

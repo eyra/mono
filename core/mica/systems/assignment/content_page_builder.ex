@@ -8,6 +8,7 @@ defmodule Systems.Assignment.ContentPageBuilder do
   alias Mica.Repo
   alias Frameworks.Concept
   alias Next.Systems.Annotation
+  alias Systems.Alliance
   alias Systems.Assignment
   alias Systems.Monitor
   alias Systems.Pool
@@ -181,7 +182,10 @@ defmodule Systems.Assignment.ContentPageBuilder do
          show_errors,
          %{uri_origin: _, viewport: _, breakpoint: _} = assigns
        ) do
-    workflow_config = Assignment.Template.workflow_config(template)
+    workflow_config =
+      template
+      |> Assignment.Template.workflow_config()
+      |> Alliance.Public.add_library_items(Map.get(assigns, :current_user))
 
     template
     |> Assignment.Template.tabs()

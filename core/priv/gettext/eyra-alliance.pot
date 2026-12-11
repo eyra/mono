@@ -117,3 +117,27 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "status.full.highlight.text"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.description"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "config.questionnaire_id.label"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "library.item.description"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "library.item.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "questionnaire_id.required"
+msgstr ""

@@ -23,6 +23,7 @@ defmodule Next.SaaS do
         Next.Systems.Zircon.System,
         Next.Systems.Paper.System,
         Next.Systems.Probe.System,
+        Next.Systems.Study.System,
         Next.Systems.Storybook.System
       ]
   end

@@ -29,9 +29,13 @@ defmodule Systems.Alliance.Public do
   on all screens.
   """
   use Mica, :public
+  use Gettext, backend: MicaWeb.Gettext
   import Ecto.Query, warn: false
   alias Ecto.Multi
   alias Mica.Repo
+
+  alias Frameworks.Builder.LibraryItemModel
+  alias Frameworks.Builder.LibraryModel
 
   alias Frameworks.{
     Signal
@@ -113,6 +117,55 @@ defmodule Systems.Alliance.Public do
   end
 
   def ready?(%Alliance.ToolModel{} = alliance_tool), do: Alliance.ToolModel.ready?(alliance_tool)
+
+  @doc """
+  `workflow_config` with a questionnaire block for each Alliance of an organisation `user`
+  has a role in, right after the template's own questionnaire block (contract, Setup). A
+  template without a questionnaire block, or a page without a signed-in user, gets none.
+
+  The block sets the task's Alliance, which nothing else can change: the task launches
+  only at that Alliance's registered launch URL, and its operator fills in only the
+  questionnaire ID. Only the Alliance's own organisation sees it, so no one else can
+  send participants there or learn who its members are.
+  """
+  def add_library_items(
+        %Workflow.Config{library: %LibraryModel{items: items} = library} = workflow_config,
+        %Account.User{} = user
+      ) do
+    case Enum.split_while(items, &(LibraryItemModel.special(&1) != :questionnaire)) do
+      {_items, []} ->
+        workflow_config
+
+      {before, [questionnaire | rest]} ->
+        alliance_items = user |> list_alliances() |> Enum.map(&library_item/1)
+        items = before ++ [questionnaire | alliance_items] ++ rest
+        %{workflow_config | library: %{library | items: items}}
+    end
+  end
+
+  def add_library_items(%Workflow.Config{} = workflow_config, nil), do: workflow_config
+
+  defp list_alliances(user) do
+    org_auth_node_ids = auth_module().query_node_ids(principal: user)
+
+    from(alliance in Alliance.Model,
+      join: org in assoc(alliance, :org),
+      where: org.auth_node_id in subquery(org_auth_node_ids) and is_nil(org.archived_at),
+      order_by: [alliance.name, alliance.id]
+    )
+    |> Repo.all()
+  end
+
+  defp library_item(%Alliance.Model{id: id, name: name}) do
+    %LibraryItemModel{
+      id: "alliance_questionnaire_#{id}",
+      special: :questionnaire,
+      type: :alliance_tool,
+      tool_attrs: %{alliance_id: id},
+      title: dgettext("eyra-alliance", "library.item.title", name: name),
+      description: dgettext("eyra-alliance", "library.item.description", name: name)
+    }
+  end
 
   @launch_typ "questionnaire-launch+jwt"
   @launch_seconds 60

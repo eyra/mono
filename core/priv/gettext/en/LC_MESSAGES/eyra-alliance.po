@@ -117,3 +117,27 @@ msgstr "You are about to start a questionnaire. Once you have completed it, you 
 #, elixir-autogen, elixir-format
 msgid "status.full.highlight.text"
 msgstr "Fully booked"
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.description"
+msgstr "Participants open this questionnaire at %{name} with a link that Next signs, and come back here when they are done. Fill in the questionnaire ID that %{name} gave it."
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.title"
+msgstr "Questionnaire at %{name}"
+
+#, elixir-autogen, elixir-format
+msgid "config.questionnaire_id.label"
+msgstr "Questionnaire ID"
+
+#, elixir-autogen, elixir-format
+msgid "library.item.description"
+msgstr "A questionnaire at %{name}, for participants who sign in with %{name}. You only fill in its questionnaire ID."
+
+#, elixir-autogen, elixir-format
+msgid "library.item.title"
+msgstr "%{name} questionnaire"
+
+#, elixir-autogen, elixir-format
+msgid "questionnaire_id.required"
+msgstr "Fill in the questionnaire ID."

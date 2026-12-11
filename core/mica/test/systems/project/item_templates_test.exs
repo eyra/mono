@@ -1,7 +1,7 @@
 defmodule Systems.Project.ItemTemplatesTest do
   use Mica.DataCase, async: true
 
-  alias Systems.Audience
+  alias Frameworks.Audience
   alias Systems.Project.ItemTemplates
 
   setup do

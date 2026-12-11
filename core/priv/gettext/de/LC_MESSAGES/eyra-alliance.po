@@ -118,3 +118,27 @@ msgstr "Sie sind im Begriff, einen Fragebogen zu starten. Sobald Sie ihn abgesch
 #, elixir-autogen, elixir-format
 msgid "status.full.highlight.text"
 msgstr "Ausgebucht"
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.description"
+msgstr "Teilnehmende öffnen diesen Fragebogen bei %{name} über einen von Next signierten Link und kehren danach hierher zurück. Geben Sie die Fragebogen-ID ein, die %{name} vergeben hat."
+
+#, elixir-autogen, elixir-format
+msgid "alliance.setup.title"
+msgstr "Fragebogen bei %{name}"
+
+#, elixir-autogen, elixir-format
+msgid "config.questionnaire_id.label"
+msgstr "Fragebogen-ID"
+
+#, elixir-autogen, elixir-format
+msgid "library.item.description"
+msgstr "Ein Fragebogen bei %{name} für Teilnehmende, die sich mit %{name} anmelden. Sie geben nur die Fragebogen-ID ein."
+
+#, elixir-autogen, elixir-format
+msgid "library.item.title"
+msgstr "%{name}-Fragebogen"
+
+#, elixir-autogen, elixir-format
+msgid "questionnaire_id.required"
+msgstr "Geben Sie die Fragebogen-ID ein."
