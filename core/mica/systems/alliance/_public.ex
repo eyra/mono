@@ -120,13 +120,14 @@ defmodule Systems.Alliance.Public do
 
   @doc """
   `workflow_config` with a questionnaire block for each Alliance of an organisation `user`
-  has a role in, right after the template's own questionnaire block (contract, Setup). A
+  is a member of, right after the template's own questionnaire block (contract, Setup). A
   template without a questionnaire block, or a page without a signed-in user, gets none.
+  Members only, as for the panel import (`Systems.Assignment.PanelImport.may_import?/3`):
+  an owner who isn't a member couldn't enroll anyone on such a task.
 
   The block sets the task's Alliance, which nothing else can change: the task launches
   only at that Alliance's registered launch URL, and its operator fills in only the
-  questionnaire ID. Only the Alliance's own organisation sees it, so no one else can
-  send participants there or learn who its members are.
+  questionnaire ID.
   """
   def add_library_items(
         %Workflow.Config{library: %LibraryModel{items: items} = library} = workflow_config,
@@ -146,7 +147,7 @@ defmodule Systems.Alliance.Public do
   def add_library_items(%Workflow.Config{} = workflow_config, nil), do: workflow_config
 
   defp list_alliances(user) do
-    org_auth_node_ids = auth_module().query_node_ids(principal: user)
+    org_auth_node_ids = auth_module().query_node_ids(role: :member, principal: user)
 
     from(alliance in Alliance.Model,
       join: org in assoc(alliance, :org),

@@ -559,9 +559,14 @@ defmodule Mica.SaaS do
   def collect_audience_selectors(systems) do
     for system <- systems, selector <- system.audience_selectors(), reduce: %{} do
       selectors ->
-        if Map.has_key?(selectors, selector.name()) do
-          raise ArgumentError,
-                "Audience selector #{inspect(selector.name())} is declared by more than one module"
+        case Map.fetch(selectors, selector.name()) do
+          {:ok, existing} ->
+            raise ArgumentError,
+                  "Audience selector #{inspect(selector.name())} is declared by " <>
+                    "#{inspect(existing)} and #{inspect(selector)}"
+
+          :error ->
+            :ok
         end
 
         Map.put(selectors, selector.name(), selector)

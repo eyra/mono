@@ -270,8 +270,15 @@ defmodule Frameworks.AudienceTest do
       end
     end
 
-    test "new/1 refuses a condition that doesn't name its selector with an atom" do
+    test "new/1 refuses a condition that isn't {selector, arg} with an atom selector" do
       assert_raise ArgumentError, fn -> Audience.new([{"pool_member", :citizens}]) end
+      assert_raise ArgumentError, fn -> Audience.new([:org_member]) end
+    end
+
+    test "a selector given an argument it doesn't take lets no one in", %{researcher: researcher} do
+      for name <- [:pool_member, :org_member, :identity_provider] do
+        refute Audience.allows?(Audience.new([{name, "not an atom"}]), researcher), inspect(name)
+      end
     end
   end
 end

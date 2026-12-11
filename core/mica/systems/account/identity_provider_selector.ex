@@ -1,8 +1,9 @@
 defmodule Systems.Account.IdentityProviderSelector do
   @moduledoc """
-  The Audience condition `{:identity_provider, method}`: the user's account is linked to
-  the sign-in method `method` (`Systems.Account.Auth.Methods`): it signed in with it and
-  has its satellite. A method that isn't configured with a satellite lets no one in.
+  The Audience condition `{:identity_provider, method}`: the user's account has the
+  satellite of the sign-in method `method` (`Systems.Account.Auth.Methods`): it signed in
+  with it, or a panel import enrolled it there. A method that isn't configured with a
+  satellite lets no one in.
   """
   @behaviour Frameworks.Audience.Selector
 
@@ -24,4 +25,6 @@ defmodule Systems.Account.IdentityProviderSelector do
         false
     end
   end
+
+  def holds?(_arg, _user), do: false
 end

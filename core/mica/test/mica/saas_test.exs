@@ -385,7 +385,7 @@ defmodule Mica.SaaSTest do
 
   test "an Audience selector name declared by two modules is an error" do
     assert_raise ArgumentError,
-                 "Audience selector :staff is declared by more than one module",
+                 "Audience selector :staff is declared by Mica.SaaSTest.StaffSelector and Mica.SaaSTest.OtherStaffSelector",
                  fn ->
                    Mica.SaaS.collect_audience_selectors([
                      StaffSystem,

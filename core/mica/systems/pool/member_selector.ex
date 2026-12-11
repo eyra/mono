@@ -14,4 +14,5 @@ defmodule Systems.Pool.MemberSelector do
 
   @impl true
   def holds?(slug, user) when is_atom(slug), do: Pool.Public.researcher?(slug, user)
+  def holds?(_arg, _user), do: false
 end

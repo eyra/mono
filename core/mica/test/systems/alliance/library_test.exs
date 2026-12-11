@@ -52,11 +52,12 @@ defmodule Systems.Alliance.LibraryTest do
       assert liss_alliance_id == liss.id
     end
 
-    test "an owner of the Alliance's organisation gets its block", %{org: org} do
+    test "an owner of the Alliance's organisation who isn't a member gets no block, as for the import",
+         %{org: org} do
       user = Factories.insert!(:member)
       :ok = Org.Public.assign_owner(org, user)
 
-      assert [%LibraryItemModel{title: "LISS questionnaire"}] = alliance_items(library(user))
+      assert [] = alliance_items(library(user))
     end
 
     test "someone outside the Alliance's organisation gets no block" do

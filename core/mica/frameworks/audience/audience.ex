@@ -35,8 +35,9 @@ defmodule Frameworks.Audience do
   @doc "The Audience whose `conditions` (`{selector, arg}`) all must hold."
   @spec new([condition()]) :: t()
   def new(conditions) when is_list(conditions) do
-    for {selector, _arg} <- conditions, not is_atom(selector) do
-      raise ArgumentError, "an Audience condition names its selector with an atom"
+    unless Enum.all?(conditions, &match?({selector, _arg} when is_atom(selector), &1)) do
+      raise ArgumentError,
+            "an Audience condition is {selector, arg}, the selector an atom: #{inspect(conditions)}"
     end
 
     %__MODULE__{conditions: conditions}

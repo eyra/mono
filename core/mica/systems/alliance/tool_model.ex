@@ -55,8 +55,7 @@ defmodule Systems.Alliance.ToolModel do
   def preload_graph(:down),
     do:
       preload_graph([
-        :auth_node,
-        :alliance
+        :auth_node
       ])
 
   def preload_graph(:auth_node), do: [auth_node: []]

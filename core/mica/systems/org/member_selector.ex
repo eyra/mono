@@ -19,4 +19,6 @@ defmodule Systems.Org.MemberSelector do
       _ -> false
     end
   end
+
+  def holds?(_arg, _user), do: false
 end
