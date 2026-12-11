@@ -114,9 +114,8 @@ defmodule Systems.Admin.AccountViewBuilderTest do
   end
 
   describe "build_user_item/1" do
-    test "builds correct item structure for a creator" do
+    test "has the user's details and one menu button that opens their dialog" do
       user = creator!()
-      Factories.insert!(:license, %{user: user})
 
       user = Account.Public.get_user!(user.id, [:profile])
       item = AccountViewBuilder.build_user_item(user)
@@ -124,44 +123,16 @@ defmodule Systems.Admin.AccountViewBuilderTest do
       assert item.email == user.email
       assert item.name == user.displayname
       assert item.info == ""
-      assert length(item.action_buttons) == 2
 
-      licenses_button = Enum.find(item.action_buttons, &(&1.action.event == "licenses"))
-      assert licenses_button.face.label == "Licenses"
+      assert [
+               %{
+                 action: %{event: "manage_user", item: id},
+                 face: %{type: :icon, icon: :more_horizontal}
+               }
+             ] =
+               item.action_buttons
 
-      # Confirmed user should have deactivate button
-      activate_button = Enum.find(item.action_buttons, &(&1.action.event == "deactivate_user"))
-      assert activate_button != nil
-      assert activate_button.face.label == "Deactivate"
-    end
-
-    test "builds correct item structure for non-creator" do
-      user =
-        Factories.insert!(:member, %{
-          creator: false,
-          confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
-        })
-
-      user = Account.Public.get_user!(user.id, [:profile])
-      item = AccountViewBuilder.build_user_item(user)
-
-      # Non-creator should have make_creator button
-      creator_button = Enum.find(item.action_buttons, &(&1.action.event == "make_creator"))
-      assert creator_button != nil
-      assert creator_button.face.label == "Make creator"
-      refute Enum.find(item.action_buttons, &(&1.action.event == "licenses"))
-    end
-
-    test "builds correct item structure for unconfirmed user" do
-      user = Factories.insert!(:member, %{creator: true, confirmed_at: nil})
-
-      user = Account.Public.get_user!(user.id, [:profile])
-      item = AccountViewBuilder.build_user_item(user)
-
-      # Unconfirmed user should have activate button
-      activate_button = Enum.find(item.action_buttons, &(&1.action.event == "activate_user"))
-      assert activate_button != nil
-      assert activate_button.face.label == "Activate"
+      assert id == user.id
     end
   end
 

@@ -189,10 +189,6 @@ msgid "client_activity.title"
 msgstr "Client activity"
 
 #, elixir-autogen, elixir-format
-msgid "licenses.button"
-msgstr "Licenses"
-
-#, elixir-autogen, elixir-format
 msgid "licenses.custom_date.label"
 msgstr "Custom end date"
 
@@ -303,3 +299,47 @@ msgstr "Their pay-ins are refused until they're added to one."
 #, elixir-autogen, elixir-format
 msgid "licenses.note.deleted_account"
 msgstr "a deleted account"
+
+#, elixir-autogen, elixir-format
+msgid "user.account.title"
+msgstr "Account"
+
+#, elixir-autogen, elixir-format
+msgid "user.activate"
+msgstr "Activate"
+
+#, elixir-autogen, elixir-format
+msgid "user.deactivate"
+msgstr "Deactivate"
+
+#, elixir-autogen, elixir-format
+msgid "user.make_creator"
+msgstr "Make creator"
+
+#, elixir-autogen, elixir-format
+msgid "user.menu.alt"
+msgstr "Manage account"
+
+#, elixir-autogen, elixir-format
+msgid "user.profiles.note"
+msgstr "A profile decides what the app's Home shows."
+
+#, elixir-autogen, elixir-format
+msgid "user.profiles.title"
+msgstr "Profiles"
+
+#, elixir-autogen, elixir-format
+msgid "user.role.creator"
+msgstr "Creator"
+
+#, elixir-autogen, elixir-format
+msgid "user.role.participant"
+msgstr "Participant"
+
+#, elixir-autogen, elixir-format
+msgid "user.status.active"
+msgstr "%{role}, active since %{date}"
+
+#, elixir-autogen, elixir-format
+msgid "user.status.inactive"
+msgstr "%{role}, not active"

@@ -1,5 +1,5 @@
 defmodule Next.Systems.Profile.PublicTest do
-  @moduledoc "Who gets a profile by the domain of their email address, and what an admin may give."
+  @moduledoc "Who gets a profile by the domain of their email address."
   use Mica.DataCase
 
   alias Mica.Factories
@@ -31,15 +31,5 @@ defmodule Next.Systems.Profile.PublicTest do
 
     assert profiles(eyra) == ["liss", "eyra"]
     assert profiles(lookalike) == []
-  end
-
-  test "put gives and takes a known profile, and refuses another name" do
-    user = Factories.insert!(:member)
-
-    assert :ok = Profile.Public.put(user, "eyra", true)
-    assert profiles(user) == ["eyra"]
-    assert :ok = Profile.Public.put(user, "eyra", false)
-    assert {:error, :unknown_profile} = Profile.Public.put(user, "admin", true)
-    assert profiles(user) == []
   end
 end

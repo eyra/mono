@@ -189,10 +189,6 @@ msgid "client_activity.title"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "licenses.button"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "licenses.custom_date.label"
 msgstr ""
 
@@ -302,4 +298,48 @@ msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "licenses.note.deleted_account"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "user.account.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "user.activate"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "user.deactivate"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "user.make_creator"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "user.menu.alt"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "user.profiles.note"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "user.profiles.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "user.role.creator"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "user.role.participant"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "user.status.active"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "user.status.inactive"
 msgstr ""

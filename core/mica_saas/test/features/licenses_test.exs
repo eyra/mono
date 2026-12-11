@@ -1,6 +1,6 @@
 defmodule MicaSaasWeb.Features.LicensesTest do
   @moduledoc """
-  UC-LINK-02: support finds a researcher on Admin → Users, opens Licenses,
+  UC-LINK-02: support finds a researcher on Admin → Users, opens their dialog,
   switches Pay-in on for 1 year and Publish on for 90 days, and saves. The
   dialog warns under Pay-in that the researcher has no research institute.
   """
@@ -22,14 +22,14 @@ defmodule MicaSaasWeb.Features.LicensesTest do
         confirmed_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
       })
 
-    licenses_button = "[phx-click='licenses'][phx-value-item='#{researcher.id}']"
+    licenses_button = "[phx-click='manage_user'][phx-value-item='#{researcher.id}']"
 
     session
     |> sign_in(support, password)
     |> visit("/admin/config?tab=account")
     |> assert_connected(licenses_button)
     |> click(Query.css(licenses_button))
-    |> assert_has(Query.css("[data-testid='licenses-modal']"))
+    |> assert_has(Query.css("[data-testid='user-modal']"))
     |> assert_has(Query.css("[data-testid='license-pay_in-institute-warning']"))
     |> click(Query.css("[data-testid='license-pay_in-checkbox']"))
     |> click(Query.css("[data-testid='license-pay_in-period-year_1']"))

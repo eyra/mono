@@ -1,9 +1,9 @@
-defmodule Systems.Admin.LicensesModalViewBuilderTest do
+defmodule Systems.Admin.UserModalViewBuilderTest do
   use Mica.DataCase, async: false
   use Mica.FeatureFlags.Test
 
   alias Systems.Account
-  alias Systems.Admin.LicensesModalViewBuilder
+  alias Systems.Admin.UserModalViewBuilder
   alias Systems.License
   alias Systems.Org
 
@@ -15,9 +15,9 @@ defmodule Systems.Admin.LicensesModalViewBuilderTest do
   end
 
   defp vm(user, assigns \\ %{}),
-    do: LicensesModalViewBuilder.view_model(user, Map.put_new(assigns, :now, @now))
+    do: UserModalViewBuilder.view_model(user, Map.put_new(assigns, :now, @now))
 
-  defp item(vm, license), do: Enum.find(vm.items, &(&1.id == license))
+  defp item(vm, license), do: Enum.find(vm.licenses.items, &(&1.id == license))
   defp draft(license, draft), do: %{draft: %{license => draft}}
 
   # A system admin with no rows of their own beside the user, so the row can go.
@@ -33,13 +33,13 @@ defmodule Systems.Admin.LicensesModalViewBuilderTest do
 
   describe "the items" do
     test "are Publish and Pay-in", %{researcher: researcher} do
-      assert Enum.map(vm(researcher).items, & &1.id) == [:publish, :pay_in]
+      assert Enum.map(vm(researcher).licenses.items, & &1.id) == [:publish, :pay_in]
     end
 
     test "are Publish only without :panl_post_launch", %{researcher: researcher} do
       set_feature_flag(:panl_post_launch, false)
 
-      assert Enum.map(vm(researcher).items, & &1.id) == [:publish]
+      assert Enum.map(vm(researcher).licenses.items, & &1.id) == [:publish]
     end
 
     test "show a license that is off", %{researcher: researcher} do
@@ -275,6 +275,55 @@ defmodule Systems.Admin.LicensesModalViewBuilderTest do
         item(vm(researcher, draft(:publish, %{on?: true, period: :days_60})), :publish)
 
       assert [:days_60] = for(%{id: id, checked?: true} <- options, do: id)
+    end
+  end
+
+  defmodule PanelProfile do
+    @behaviour Systems.Account.Profile
+    def name, do: "panel_a"
+    def label, do: "Panel A"
+  end
+
+  describe "the account and the profiles" do
+    test "an active creator: Deactivate, and Licenses", %{researcher: researcher} do
+      researcher = %{researcher | confirmed_at: ~N[2026-11-03 09:00:00]}
+
+      assert %{
+               account: %{
+                 status: "Creator, active since 3 Nov 2026",
+                 buttons: [%{event: "deactivate"}]
+               },
+               licenses: %{}
+             } = vm(researcher)
+    end
+
+    test "an inactive participant: Activate and Make creator, and no Licenses" do
+      participant = Factories.insert!(:member, %{creator: false, confirmed_at: nil})
+
+      assert %{
+               account: %{
+                 status: "Participant, not active",
+                 buttons: [%{event: "activate"}, %{event: "make_creator"}]
+               },
+               licenses: nil
+             } = vm(participant)
+    end
+
+    test "lists the profiles the SaaS offers, on or off; none when it offers none",
+         %{researcher: researcher} do
+      previous = Mica.SaaS.put_composition(profiles: [PanelProfile])
+      on_exit(fn -> Mica.SaaS.put_composition(previous) end)
+
+      assert %{profiles: %{items: [%{id: "panel_a", label: "Panel A", on?: false}]}} =
+               vm(researcher)
+
+      Account.Public.add_profile(researcher, "panel_a")
+
+      assert %{profiles: %{items: [%{on?: true}]}} =
+               vm(Account.Public.get_user!(researcher.id))
+
+      Mica.SaaS.put_composition(profiles: [])
+      assert %{profiles: nil} = vm(researcher)
     end
   end
 end

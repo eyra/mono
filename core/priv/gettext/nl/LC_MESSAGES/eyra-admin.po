@@ -189,10 +189,6 @@ msgid "client_activity.title"
 msgstr "Klantactiviteit"
 
 #, elixir-autogen, elixir-format
-msgid "licenses.button"
-msgstr "Licenties"
-
-#, elixir-autogen, elixir-format
 msgid "licenses.custom_date.label"
 msgstr "Eigen einddatum"
 
@@ -303,3 +299,47 @@ msgstr "Pay-ins worden geweigerd tot die aan een instituut is toegevoegd."
 #, elixir-autogen, elixir-format
 msgid "licenses.note.deleted_account"
 msgstr "een verwijderd account"
+
+#, elixir-autogen, elixir-format
+msgid "user.account.title"
+msgstr "Account"
+
+#, elixir-autogen, elixir-format
+msgid "user.activate"
+msgstr "Activeer"
+
+#, elixir-autogen, elixir-format
+msgid "user.deactivate"
+msgstr "Deactiveer"
+
+#, elixir-autogen, elixir-format
+msgid "user.make_creator"
+msgstr "Maak creator"
+
+#, elixir-autogen, elixir-format
+msgid "user.menu.alt"
+msgstr "Beheer account"
+
+#, elixir-autogen, elixir-format
+msgid "user.profiles.note"
+msgstr "Een profiel bepaalt wat de Home van de app laat zien."
+
+#, elixir-autogen, elixir-format
+msgid "user.profiles.title"
+msgstr "Profielen"
+
+#, elixir-autogen, elixir-format
+msgid "user.role.creator"
+msgstr "Creator"
+
+#, elixir-autogen, elixir-format
+msgid "user.role.participant"
+msgstr "Deelnemer"
+
+#, elixir-autogen, elixir-format
+msgid "user.status.active"
+msgstr "%{role}, actief sinds %{date}"
+
+#, elixir-autogen, elixir-format
+msgid "user.status.inactive"
+msgstr "%{role}, niet actief"

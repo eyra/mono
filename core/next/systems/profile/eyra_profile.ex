@@ -4,6 +4,7 @@ defmodule Next.Systems.Profile.EyraProfile do
   Home shows the studies the user takes part in, as for a LISS member, without a panel
   to link to. So Eyra can test the app's Home without a Centerdata account.
   """
+  @behaviour Systems.Account.Profile
   @behaviour Next.Systems.Profile.Kind
 
   alias Next.Systems.Liss

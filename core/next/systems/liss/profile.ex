@@ -4,6 +4,7 @@ defmodule Next.Systems.Liss.Profile do
   Centerdata): on Home, the link to the LISS panel page and the questionnaires to start,
   with the LISS logo.
   """
+  @behaviour Systems.Account.Profile
   @behaviour Next.Systems.Profile.Kind
 
   use Gettext, backend: MicaWeb.Gettext

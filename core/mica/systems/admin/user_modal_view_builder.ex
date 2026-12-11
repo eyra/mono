@@ -1,13 +1,17 @@
-defmodule Systems.Admin.LicensesModalViewBuilder do
+defmodule Systems.Admin.UserModalViewBuilder do
   @moduledoc """
-  ViewBuilder for the Licenses dialog (`Systems.Admin.LicensesModalView`).
+  ViewBuilder for the user dialog on Admin → Users (`Systems.Admin.UserModalView`).
 
-  One item per license in `License.Public.licenses/0`, each with its state and
-  end date, and what support changed in the dialog (`draft`): switched on or
-  off, the period picked, a custom date. Each item carries the change saving
-  it makes (`change`): `:none`, `{:on, end_date}`, `:off`, or `{:error, reason}`
-  when it can't be saved yet. Errors show once support tried to save
-  (`show_errors?`).
+  - `account`: whether the account is active, with Activate or Deactivate, and
+    Make creator for a participant.
+  - `profiles`: one item per profile the SaaS offers (`Mica.SaaS.profiles/0`), on
+    or off; nil when it offers none.
+  - `licenses`, for a creator only (nil otherwise): one item per license in
+    `License.Public.licenses/0`, each with its state and end date, and what
+    support changed in the dialog (`draft`): switched on or off, the period
+    picked, a custom date. Each item carries the change saving it makes
+    (`change`): `:none`, `{:on, end_date}`, `:off`, or `{:error, reason}` when it
+    can't be saved yet. Errors show once support tried to save (`show_errors?`).
   """
   use Gettext, backend: MicaWeb.Gettext
 
@@ -16,25 +20,83 @@ defmodule Systems.Admin.LicensesModalViewBuilder do
   alias Systems.License
   alias Systems.Org
 
-  def view_model(%Account.User{} = user, assigns) do
+  def view_model(%Account.User{email: email} = user, assigns) do
+    %{
+      title: Account.User.label(user),
+      user_label: email,
+      account: account(user),
+      profiles: profiles(user, Mica.SaaS.profiles()),
+      licenses: licenses(user, assigns)
+    }
+  end
+
+  defp account(%Account.User{confirmed_at: confirmed_at, creator: creator?}) do
+    %{
+      title: dgettext("eyra-admin", "user.account.title"),
+      status: status(confirmed_at, creator?),
+      buttons: [activate_button(confirmed_at) | creator_buttons(creator?)]
+    }
+  end
+
+  defp status(nil, creator?),
+    do: dgettext("eyra-admin", "user.status.inactive", role: role(creator?))
+
+  defp status(%NaiveDateTime{} = confirmed_at, creator?) do
+    dgettext("eyra-admin", "user.status.active",
+      role: role(creator?),
+      date: confirmed_at |> NaiveDateTime.to_date() |> License.Public.format_date()
+    )
+  end
+
+  defp role(true), do: dgettext("eyra-admin", "user.role.creator")
+  defp role(_creator?), do: dgettext("eyra-admin", "user.role.participant")
+
+  defp activate_button(nil),
+    do: %{event: "activate", label: dgettext("eyra-admin", "user.activate")}
+
+  defp activate_button(_confirmed_at),
+    do: %{event: "deactivate", label: dgettext("eyra-admin", "user.deactivate")}
+
+  defp creator_buttons(true), do: []
+
+  defp creator_buttons(_creator?),
+    do: [%{event: "make_creator", label: dgettext("eyra-admin", "user.make_creator")}]
+
+  defp profiles(_user, []), do: nil
+
+  defp profiles(user, profiles) do
+    %{
+      title: dgettext("eyra-admin", "user.profiles.title"),
+      note: dgettext("eyra-admin", "user.profiles.note"),
+      items:
+        Enum.map(profiles, fn profile ->
+          %{
+            id: profile.name(),
+            label: profile.label(),
+            on?: Account.Public.has_profile?(user, profile.name())
+          }
+        end)
+    }
+  end
+
+  defp licenses(%Account.User{creator: true} = user, assigns) do
     draft = Map.get(assigns, :draft, %{})
     show_errors? = Map.get(assigns, :show_errors?, false)
     locale = Map.get(assigns, :locale, :en)
     today = License.Public.today(Map.get(assigns, :now, DateTime.utc_now()))
 
-    items =
-      Enum.map(License.Public.licenses(), fn license ->
-        build_item(license, user, Map.get(draft, license, %{}), today, locale, show_errors?)
-      end)
-
     %{
       title: dgettext("eyra-admin", "licenses.title"),
-      user_label: "#{Account.User.label(user)} · #{user.email}",
-      items: items,
+      items:
+        Enum.map(License.Public.licenses(), fn license ->
+          build_item(license, user, Map.get(draft, license, %{}), today, locale, show_errors?)
+        end),
       save_label: dgettext("eyra-admin", "licenses.save"),
       error: save_error(Map.get(assigns, :save_error))
     }
   end
+
+  defp licenses(_user, _assigns), do: nil
 
   defp build_item(license, user, draft, today, locale, show_errors?) do
     record =

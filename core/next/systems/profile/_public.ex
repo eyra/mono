@@ -4,7 +4,7 @@ defmodule Next.Systems.Profile.Public do
   gets one besides a sign-in through Centerdata (`Next.Systems.Liss`): an account whose
   email address is in a domain of `@domains` gets that domain's profile when it is
   created (`Profile.Switch`), and the seeds give it to the accounts that already exist.
-  A system admin adds and removes profiles on the Admin page (`Profile.AdminView`).
+  A system admin adds and removes profiles in a user's dialog on Admin → Users.
   """
   import Ecto.Query
 
@@ -22,15 +22,6 @@ defmodule Next.Systems.Profile.Public do
   @doc "The kinds of the user's profiles, in `kinds/0` order; a name no kind has is left out."
   def kinds_of(%Account.User{profiles: names}),
     do: Enum.filter(kinds(), fn kind -> kind.name() in names end)
-
-  @doc "Gives (`on?`) or takes the profile `name`; a name `kinds/0` doesn't know is refused."
-  def put(%Account.User{} = user, name, on?) when is_binary(name) and is_boolean(on?) do
-    cond do
-      not Enum.any?(kinds(), fn kind -> kind.name() == name end) -> {:error, :unknown_profile}
-      on? -> Account.Public.add_profile(user, name)
-      true -> Account.Public.remove_profile(user, name)
-    end
-  end
 
   @doc "The profile an email address gets by its domain, or nil."
   def domain_profile(email) when is_binary(email) do
