@@ -7,6 +7,7 @@ defmodule Next.Systems.Account.OtpSignin do
   """
 
   alias MicaWeb.ReturnTo
+  alias Next.Systems.Profile
   alias Systems.Account
 
   def valid_email?(email), do: String.match?(email, ~r/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
@@ -52,10 +53,13 @@ defmodule Next.Systems.Account.OtpSignin do
 
   def resolve_user(_current_user, payload), do: register(payload)
 
+  # The code proved the address, so it gets its domain's profile (`Profile.Public`); this
+  # sign-up dispatches no `{:user, :created}`, which would also send the account-created mail.
   defp register(%{email: email} = payload) do
-    case Account.Public.register_user_with_email(email, Map.get(payload, :creator?, false)) do
-      {:ok, user} -> {:ok, user, true}
-      {:error, _changeset} = error -> error
+    with {:ok, user} <-
+           Account.Public.register_user_with_email(email, Map.get(payload, :creator?, false)) do
+      :ok = Profile.Public.give_domain_profile(user)
+      {:ok, user, true}
     end
   end
 end

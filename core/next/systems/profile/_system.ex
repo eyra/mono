@@ -6,7 +6,8 @@ defmodule Next.Systems.Profile.System do
 
   A user gets a profile by signing in through Centerdata (`liss`, `Next.Systems.Liss`),
   by the domain of their email address (`eyra` for @eyra.co, `Profile.Public`), or from a
-  system admin in a user's dialog on Admin → Users, which lists `profiles/0`.
+  system admin in a user's dialog on Admin → Users. It offers `eyra`; `Liss.System`
+  offers `liss`.
   """
   use Mica.System
 
@@ -16,7 +17,7 @@ defmodule Next.Systems.Profile.System do
 
   def override_bff_pages, do: %{home: Profile.HomeBFFPage}
 
-  def profiles, do: Profile.Public.kinds()
+  def profiles, do: [Profile.EyraProfile]
 
   # Gives the domain profiles to the accounts that existed before them.
   def seeds(_deploy_env), do: Profile.Public.give_domain_profiles()

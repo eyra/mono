@@ -17,6 +17,8 @@ defmodule Next.Systems.Liss.System do
 
   def bff_pages, do: %{panel: Liss.PanelBFFPage, helpdesk: Liss.HelpdeskBFFPage}
 
+  def profiles, do: [Liss.Profile]
+
   # Gives `liss` to the users who signed in through Centerdata before the profile existed.
   def seeds(_deploy_env) do
     profile = Liss.Public.profile()

@@ -174,7 +174,9 @@ defmodule Systems.Admin.UserModalView do
           :for={tab <- @vm.tabs}
           type="button"
           role="tab"
+          id={"user-tab-#{tab.id}"}
           aria-selected={to_string(tab.active?)}
+          aria-controls={if tab.active?, do: "user-tabpanel"}
           phx-click="select_tab"
           phx-value-tab={tab.id}
           class={["h-full px-4 text-button font-button", if(tab.active?, do: "bg-primary text-white", else: "bg-grey5 text-grey2")]}
@@ -184,7 +186,7 @@ defmodule Systems.Admin.UserModalView do
         </button>
       </div>
 
-      <div :if={@vm.tab == :account} class="flex flex-col gap-4" data-testid="user-account">
+      <div :if={@vm.tab == :account} id="user-tabpanel" role="tabpanel" aria-labelledby="user-tab-account" class="flex flex-col gap-4" data-testid="user-account">
         <Text.body_small testid="user-status"><%= @vm.account.status %></Text.body_small>
         <div class="flex flex-row gap-4">
           <Pixel.button
@@ -198,7 +200,7 @@ defmodule Systems.Admin.UserModalView do
         </div>
       </div>
 
-      <div :if={@vm.tab == :profiles} class="flex flex-col gap-4" data-testid="user-profiles">
+      <div :if={@vm.tab == :profiles} id="user-tabpanel" role="tabpanel" aria-labelledby="user-tab-profiles" class="flex flex-col gap-4" data-testid="user-profiles">
         <Text.body_small color="text-grey2"><%= @vm.profiles.note %></Text.body_small>
         <label
           :for={profile <- @vm.profiles.items}
@@ -214,7 +216,7 @@ defmodule Systems.Admin.UserModalView do
         </label>
       </div>
 
-      <div :if={@vm.tab == :licenses} class="flex flex-col gap-8" data-testid="user-licenses">
+      <div :if={@vm.tab == :licenses} id="user-tabpanel" role="tabpanel" aria-labelledby="user-tab-licenses" class="flex flex-col gap-8" data-testid="user-licenses">
         <%= for item <- @vm.licenses.items do %>
           <.license_item item={item} />
         <% end %>

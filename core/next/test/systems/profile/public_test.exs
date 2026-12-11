@@ -3,11 +3,20 @@ defmodule Next.Systems.Profile.PublicTest do
   use Mica.DataCase
 
   alias Mica.Factories
+  alias Next.Systems.Account.OtpSignin
   alias Next.Systems.Profile
   alias Systems.Account
   alias Systems.Account.Auth
 
   defp profiles(user), do: Account.Public.get_user!(user.id).profiles
+
+  test "a sign-up with a code gives an @eyra.co address the eyra profile; another domain none" do
+    for {email, profiles} <- [{"Tester@Eyra.co", ["eyra"]}, {"someone@uva.nl", []}] do
+      {:ok, user, true} = OtpSignin.resolve_user(nil, %{email: email})
+
+      assert profiles(user) == profiles, email
+    end
+  end
 
   test "a new account with an @eyra.co address gets the eyra profile, any case; another domain none" do
     for {sub, email, profiles} <- [

@@ -3,13 +3,16 @@ defmodule Next.Systems.Profile.Public do
   The profiles a user can have (`kinds/0`), which build the app's Home, and how a user
   gets one besides a sign-in through Centerdata (`Next.Systems.Liss`): an account whose
   email address is in a domain of `@domains` gets that domain's profile when it is
-  created (`Profile.Switch`), and the seeds give it to the accounts that already exist.
-  A system admin adds and removes profiles in a user's dialog on Admin → Users.
+  created (`Profile.Switch`) or signs up with a code (`Account.OtpSignin`), and the seeds
+  give it to the accounts that already exist. A system admin adds and removes profiles
+  in a user's dialog on Admin → Users.
+
+  Not every way to an account proves its address (the seeds take every stored one), so
+  a domain profile must never gate access: `eyra` only shows the user their own studies.
   """
   import Ecto.Query
 
   alias Mica.Repo
-  alias Next.Systems.Liss
   alias Next.Systems.Profile
   alias Systems.Account
 
@@ -17,7 +20,14 @@ defmodule Next.Systems.Profile.Public do
   # SaaS, its account methods and its pool assets (Next.Config.BundleConfigTest).
   @domains %{"eyra.co" => "eyra"}
 
-  def kinds, do: [Liss.Profile, Profile.EyraProfile]
+  @doc "The SaaS's profiles (`Mica.SaaS.profiles/0`) that are a `Profile.Kind`, in that order."
+  def kinds, do: Enum.filter(Mica.SaaS.profiles(), &kind?/1)
+
+  defp kind?(profile),
+    do:
+      Profile.Kind in List.flatten(
+        Keyword.get_values(profile.module_info(:attributes), :behaviour)
+      )
 
   @doc "The kinds of the user's profiles, in `kinds/0` order; a name no kind has is left out."
   def kinds_of(%Account.User{profiles: names}),
