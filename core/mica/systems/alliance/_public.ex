@@ -29,9 +29,13 @@ defmodule Systems.Alliance.Public do
   on all screens.
   """
   use Mica, :public
+  use Gettext, backend: MicaWeb.Gettext
   import Ecto.Query, warn: false
   alias Ecto.Multi
   alias Mica.Repo
+
+  alias Frameworks.Builder.LibraryItemModel
+  alias Frameworks.Builder.LibraryModel
 
   alias Frameworks.{
     Signal
@@ -114,6 +118,58 @@ defmodule Systems.Alliance.Public do
 
   def ready?(%Alliance.ToolModel{} = alliance_tool), do: Alliance.ToolModel.ready?(alliance_tool)
 
+  @doc """
+  `workflow_config` with a questionnaire block for each Alliance of an organisation `user`
+  is a member of, right after the template's own questionnaire block (contract, Setup). A
+  template without a questionnaire block, or a page without a signed-in user, gets none.
+  Members only, as for the panel import (`Systems.Assignment.PanelImport.may_import?/3`):
+  an owner who isn't a member couldn't enroll anyone on such a task.
+
+  The block sets the task's Alliance, which nothing else can change: the task launches
+  only at that Alliance's registered launch URL, and its operator fills in only the
+  questionnaire ID.
+  """
+  def add_library_items(
+        %Workflow.Config{library: %LibraryModel{items: items} = library} = workflow_config,
+        %Account.User{} = user
+      ) do
+    case Enum.split_while(items, &(LibraryItemModel.special(&1) != :questionnaire)) do
+      {_items, []} ->
+        workflow_config
+
+      {before, [questionnaire | rest]} ->
+        alliance_items = user |> list_alliances() |> Enum.map(&library_item/1)
+        items = before ++ [questionnaire | alliance_items] ++ rest
+        %{workflow_config | library: %{library | items: items}}
+    end
+  end
+
+  def add_library_items(%Workflow.Config{} = workflow_config, nil), do: workflow_config
+
+  defp list_alliances(user) do
+    org_auth_node_ids = auth_module().query_node_ids(role: :member, principal: user)
+
+    from(alliance in Alliance.Model,
+      join: org in assoc(alliance, :org),
+      where: org.auth_node_id in subquery(org_auth_node_ids) and is_nil(org.archived_at),
+      order_by: [alliance.name, alliance.id]
+    )
+    |> Repo.all()
+  end
+
+  # Named after the Alliance as Eyra registered it: the name its operators know the
+  # survey software by
+  defp library_item(%Alliance.Model{id: id, name: name}) do
+    %LibraryItemModel{
+      id: "alliance_questionnaire_#{id}",
+      special: :questionnaire,
+      type: :alliance_tool,
+      tool_attrs: %{alliance_id: id},
+      title: name,
+      description: dgettext("eyra-alliance", "library.item.description", name: name)
+    }
+  end
+
   @launch_typ "questionnaire-launch+jwt"
   @launch_seconds 60
 
@@ -122,19 +178,22 @@ defmodule Systems.Alliance.Public do
   with a launch token Next signed (contract §3.2). `context` carries Next's `issuer` and
   the `return_url` the Alliance sends the participant back to.
 
-  Refuses a task that already ended, and a user who didn't sign in with the Alliance's
-  own sign-in, since the token's `sub` is the one that sign-in issued.
+  Refuses a task whose questionnaire ID the operator hasn't filled in
+  (`{:error, :not_configured}`), a task that already ended, and a user who didn't sign in
+  with the Alliance's own sign-in, since the token's `sub` is the one that sign-in issued.
   """
-  def launch(
-        %Alliance.ToolModel{
-          alliance: %Alliance.Model{} = alliance,
-          questionnaire_id: questionnaire_id
-        },
-        %Crew.TaskModel{status: :pending} = task,
-        %Account.User{} = user,
-        %{issuer: issuer, return_url: return_url}
-      )
-      when is_binary(questionnaire_id) do
+  def launch(%Alliance.ToolModel{alliance: %Alliance.Model{}} = tool, task, user, context) do
+    if Alliance.ToolModel.configured?(tool),
+      do: launch_configured(tool, task, user, context),
+      else: {:error, :not_configured}
+  end
+
+  defp launch_configured(
+         %Alliance.ToolModel{alliance: alliance, questionnaire_id: questionnaire_id},
+         %Crew.TaskModel{status: :pending} = task,
+         %Account.User{} = user,
+         %{issuer: issuer, return_url: return_url}
+       ) do
     with {:ok, sub} <- sub(user, alliance),
          {:ok, token} <-
            record_and_sign(alliance, task, user, sub, questionnaire_id, issuer, return_url) do
@@ -142,13 +201,7 @@ defmodule Systems.Alliance.Public do
     end
   end
 
-  def launch(
-        %Alliance.ToolModel{alliance: %Alliance.Model{}},
-        %Crew.TaskModel{},
-        _user,
-        _context
-      ),
-      do: {:error, :task_ended}
+  defp launch_configured(_tool, %Crew.TaskModel{}, _user, _context), do: {:error, :task_ended}
 
   defp sub(%Account.User{id: user_id}, %Alliance.Model{identity_provider: identity_provider}) do
     with {:ok, satellite} <- satellite(identity_provider),

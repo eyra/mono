@@ -966,3 +966,11 @@ msgid "panel_import.summary.ended.one"
 msgid_plural "panel_import.summary.ended.other"
 msgstr[0] "1 participante de la lista sin cambios: su participación terminó de otra forma"
 msgstr[1] "%{count} participantes de la lista sin cambios: su participación terminó de otra forma"
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.body"
+msgstr "El investigador aún no ha terminado de configurar esta tarea. Inténtalo de nuevo más tarde o ponte en contacto con el investigador que te invitó."
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.title"
+msgstr "Esta tarea aún no está configurada"

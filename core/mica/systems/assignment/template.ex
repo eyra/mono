@@ -29,7 +29,7 @@ defprotocol Systems.Assignment.Template do
   Who may choose the template in a project's create dialog. Separate from
   `runtime_config/1`'s `pool`, which says where a study recruits.
   """
-  @spec audience(t) :: Systems.Audience.t()
+  @spec audience(t) :: Frameworks.Audience.t()
   def audience(t)
 
   @spec currency(t) :: atom()
@@ -240,6 +240,8 @@ defmodule Systems.Assignment.Template.Flags.Participants do
   - `:recruit_participants` - Enable organic recruitment link (no pre-assigned participant ID)
   - `:affiliate` - Show affiliate/partner participant options
   - `:paid_slots` - Subject count is managed via paid slot purchasing (Payment tab)
+  - `:panel_import` - Offer the panel CSV import on the Participants tab
+    (`Systems.Assignment.PanelImport.may_import?/3`)
   """
   use Systems.Assignment.Template.Flags, [
     :language_fixed_nl,
@@ -249,7 +251,8 @@ defmodule Systems.Assignment.Template.Flags.Participants do
     :invite_participants,
     :recruit_participants,
     :affiliate,
-    :paid_slots
+    :paid_slots,
+    :panel_import
   ]
 end
 
@@ -275,8 +278,10 @@ defmodule Systems.Assignment.Template.Flags.Workflow do
 
   Available flags:
   - `:library` - Enable workflow library features
+  - `:survey_hosts` - Offer a library block for each survey host (Alliance) of the user's
+    organisations, after the questionnaire block (`Systems.Alliance.Public.add_library_items/2`)
   """
-  use Systems.Assignment.Template.Flags, [:library]
+  use Systems.Assignment.Template.Flags, [:library, :survey_hosts]
 end
 
 defmodule Systems.Assignment.Template.Flags.Affiliate do

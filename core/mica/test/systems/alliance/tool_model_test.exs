@@ -87,13 +87,45 @@ defmodule Systems.Alliance.ToolModelTest do
       refute Ecto.Changeset.changed?(changeset, :alliance_id)
     end
 
-    test "the CMS form can't set the questionnaire ID" do
+    test "the CMS form sets a task's questionnaire ID at an Alliance, not its URL" do
       changeset =
-        Alliance.ToolModel.changeset(%Alliance.ToolModel{}, :auto_save, %{
-          questionnaire_id: "sel1"
+        Alliance.ToolModel.changeset(%Alliance.ToolModel{alliance_id: 1}, :auto_save, %{
+          alliance_id: 2,
+          questionnaire_id: "sel1",
+          url: "https://example.org/survey"
         })
 
-      refute Ecto.Changeset.changed?(changeset, :questionnaire_id)
+      assert changeset.changes == %{questionnaire_id: "sel1"}
+    end
+
+    test "the CMS form sets a link's URL, not a questionnaire ID" do
+      changeset =
+        Alliance.ToolModel.changeset(%Alliance.ToolModel{}, :auto_save, %{
+          questionnaire_id: "sel1",
+          url: "https://example.org/survey"
+        })
+
+      assert changeset.changes == %{url: "https://example.org/survey"}
+    end
+
+    test "a task at an Alliance without a questionnaire ID isn't ready" do
+      changeset =
+        %Alliance.ToolModel{alliance_id: 1}
+        |> Alliance.ToolModel.changeset(%{})
+        |> Alliance.ToolModel.validate()
+
+      assert [questionnaire_id: {"can't be blank", _}] = changeset.errors
+      refute Alliance.ToolModel.ready?(%Alliance.ToolModel{alliance_id: 1})
+
+      refute Alliance.ToolModel.ready?(%Alliance.ToolModel{
+               alliance_id: 1,
+               questionnaire_id: "  "
+             })
+
+      assert Alliance.ToolModel.ready?(%Alliance.ToolModel{
+               alliance_id: 1,
+               questionnaire_id: "sel1"
+             })
     end
 
     test "a copy keeps the Alliance and the questionnaire ID" do

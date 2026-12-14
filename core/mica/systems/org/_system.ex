@@ -15,4 +15,6 @@ defmodule Systems.Org.System do
   end
 
   def signal_handlers, do: [Systems.Org.Switch]
+
+  def audience_selectors, do: [Systems.Org.MemberSelector]
 end

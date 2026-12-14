@@ -94,6 +94,12 @@ defmodule Mica.System do
   @callback profiles() :: [module()]
 
   @doc """
+  The system's `Frameworks.Audience.Selector` modules: the conditions an Audience can
+  name, as `{name, arg}`. Each selector's name is unique in the SaaS.
+  """
+  @callback audience_selectors() :: [module()]
+
+  @doc """
   The system's `Systems.Desktop.Section` modules: sections on the Desktop page,
   before or after Recent items as each section's `placement/0` says, and after
   the sections of earlier systems in `c:Mica.SaaS.systems/0` with the same
@@ -206,6 +212,7 @@ defmodule Mica.System do
       def account_tabs, do: []
       def desktop_sections, do: []
       def profiles, do: []
+      def audience_selectors, do: []
       def sign_in_handoffs, do: []
       def assignment_templates, do: []
       def tools, do: []

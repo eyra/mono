@@ -8,6 +8,8 @@ defmodule Systems.Alliance.ToolForm do
   import Frameworks.Pixel.Form
   alias Frameworks.Pixel.Button
 
+  alias Mica.Repo
+
   alias Systems.{
     Alliance
   }
@@ -23,6 +25,7 @@ defmodule Systems.Alliance.ToolForm do
         },
         socket
       ) do
+    entity = Repo.preload(entity, :alliance)
     changeset = Alliance.ToolModel.changeset(entity, :create, %{})
 
     {
@@ -70,9 +73,18 @@ defmodule Systems.Alliance.ToolForm do
 
   # Validate
 
+  # A task at an Alliance gets no form warning for a missing questionnaire ID: the project
+  # owner checks their tasks, and the participant is told when one isn't set up
+  def validate_for_publish(%{assigns: %{entity: %Alliance.ToolModel{alliance_id: id}}} = socket)
+      when not is_nil(id) do
+    socket
+  end
+
   def validate_for_publish(%{assigns: %{entity: entity}} = socket) do
     changeset =
-      Alliance.ToolModel.operational_changeset(entity, %{})
+      entity
+      |> Alliance.ToolModel.changeset(%{})
+      |> Alliance.ToolModel.validate()
       |> Map.put(:action, :validate_for_publish)
 
     socket
@@ -111,6 +123,32 @@ defmodule Systems.Alliance.ToolForm do
   end
 
   @impl true
+  def render(%{entity: %Alliance.ToolModel{alliance: %Alliance.Model{name: name}}} = assigns) do
+    assigns = assign(assigns, alliance_name: name)
+
+    ~H"""
+    <div class="-mb-8">
+      <.form id={"#{@id}_alliance_tool_form"} :let={form} for={@changeset} phx-change="save" phx-target={@myself}>
+        <Panel.flat bg_color="bg-grey1">
+          <Text.title3 color="text-white"><%= dgettext("eyra-alliance", "alliance.setup.title", name: @alliance_name) %></Text.title3>
+          <.spacing value="XS" />
+          <Text.body_medium color="text-white"><%= dgettext("eyra-alliance", "alliance.setup.description", name: @alliance_name) %></Text.body_medium>
+        </Panel.flat>
+        <.spacing value="L" />
+
+        <.text_input
+          form={form}
+          field={:questionnaire_id}
+          label_text={dgettext("eyra-alliance", "config.questionnaire_id.label")}
+          maxlength="255"
+          testid="alliance-questionnaire-id"
+        />
+        <.spacing value="XL" />
+      </.form>
+    </div>
+    """
+  end
+
   def render(assigns) do
     ~H"""
     <div class="-mb-8">

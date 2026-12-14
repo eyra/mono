@@ -38,6 +38,16 @@ defmodule Systems.Assignment.ErrorHTML do
     |> Phoenix.Controller.render(:assignment_participant_task_unavailable)
   end
 
+  @doc """
+  A task its researcher hasn't finished setting up, such as a questionnaire at a survey host
+  without its questionnaire ID: shown to a participant, and to a tester in preview.
+  """
+  def task_not_configured(conn) do
+    conn
+    |> Phoenix.Controller.put_view(html: __MODULE__)
+    |> Phoenix.Controller.render(:assignment_task_not_configured)
+  end
+
   def render("assignment_full.html", assigns) do
     page(assigns, %{
       title: dgettext("eyra-assignment", "assignment_full.title"),
@@ -71,6 +81,15 @@ defmodule Systems.Assignment.ErrorHTML do
       body: dgettext("eyra-assignment", "participant_task_unavailable.body"),
       image: "/images/illustrations/404.svg",
       error_code: "participant_task_unavailable"
+    })
+  end
+
+  def render("assignment_task_not_configured.html", assigns) do
+    page(assigns, %{
+      title: dgettext("eyra-assignment", "task_not_configured.title"),
+      body: dgettext("eyra-assignment", "task_not_configured.body"),
+      image: "/images/illustrations/503.svg",
+      error_code: "task_not_configured"
     })
   end
 

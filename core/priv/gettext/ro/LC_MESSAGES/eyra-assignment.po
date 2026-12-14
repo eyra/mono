@@ -983,3 +983,11 @@ msgid_plural "panel_import.summary.ended.other"
 msgstr[0] "Participanți din listă lăsați neschimbați, a căror participare s-a încheiat altfel: %{count}"
 msgstr[1] "Participanți din listă lăsați neschimbați, a căror participare s-a încheiat altfel: %{count}"
 msgstr[2] "Participanți din listă lăsați neschimbați, a căror participare s-a încheiat altfel: %{count}"
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.body"
+msgstr "Cercetătorul nu a terminat încă de configurat această sarcină. Încercați din nou mai târziu sau contactați cercetătorul care v-a invitat."
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.title"
+msgstr "Această sarcină nu este încă pregătită"

@@ -6,6 +6,7 @@ defmodule Systems.Workflow.Public do
   alias Ecto.Multi
   alias Mica.Repo
 
+  alias Frameworks.Builder.LibraryItemModel
   alias Frameworks.Signal
 
   alias Systems.Workflow
@@ -106,12 +107,13 @@ defmodule Systems.Workflow.Public do
 
   def add_item(
         %Workflow.Model{auth_node: workflow_auth_node} = workflow,
-        %{type: tool_type, id: special} = item,
+        %LibraryItemModel{type: tool_type, required?: required?, tool_attrs: tool_attrs} = item,
         director,
         user
       )
       when is_atom(director) do
-    required? = Map.get(item, :required?, true)
+    special = LibraryItemModel.special(item)
+    tool_attrs = Map.put(tool_attrs, :director, director)
 
     Multi.new()
     |> Multi.run(:position, fn _, _ ->
@@ -119,7 +121,7 @@ defmodule Systems.Workflow.Public do
     end)
     |> Multi.insert(
       :tool,
-      prepare_tool(tool_type, %{director: director}, workflow_auth_node, user)
+      prepare_tool(tool_type, tool_attrs, workflow_auth_node, user)
     )
     |> Multi.insert(:workflow_item, fn %{position: position, tool: tool} ->
       tool_ref = prepare_tool_ref(special, tool_type, tool)

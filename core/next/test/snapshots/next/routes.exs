@@ -141,6 +141,8 @@
    Systems.Manual.Builder.PublicPage},
   {:get, "/todo", Phoenix.LiveView.Plug, Systems.NextAction.OverviewPage, "live",
    Systems.NextAction.OverviewPage},
+  {:get, "/todo/open", Systems.NextAction.Controller, :show, "", nil},
+  {:post, "/todo/open", Systems.NextAction.Controller, :open, "", nil},
   {:post, "/api/payment/webhook/:provider", Systems.Payment.Controller, :webhook, "", nil},
   {:get, "/payment/local/:uid", Systems.Payment.Provider.LocalController, :pay, "local", nil},
   {:post, "/payment/local/:uid/complete", Systems.Payment.Provider.LocalController, :complete,

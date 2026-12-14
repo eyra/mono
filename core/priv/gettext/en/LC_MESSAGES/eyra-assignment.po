@@ -965,3 +965,11 @@ msgid "panel_import.summary.ended.one"
 msgid_plural "panel_import.summary.ended.other"
 msgstr[0] "1 listed participant left as is: their participation ended another way"
 msgstr[1] "%{count} listed participants left as is: their participation ended another way"
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.body"
+msgstr "The researcher hasn't finished setting up this task. Please try again later, or contact the researcher who invited you."
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.title"
+msgstr "This task isn't set up yet"

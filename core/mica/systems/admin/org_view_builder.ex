@@ -66,17 +66,14 @@ defmodule Systems.Admin.OrgViewBuilder do
     end
   end
 
-  defp next_action_to_banner(%{
-         title: title,
-         description: description,
-         cta_label: cta_label,
-         cta_action: cta_action
-       }) do
+  defp next_action_to_banner(
+         %{title: title, description: description, cta_label: cta_label} = next_action
+       ) do
     %{
       title: title,
       subtitle: description,
       button: %{
-        action: cta_action,
+        action: NextAction.Public.open_action(next_action),
         face: %{type: :primary, label: cta_label}
       }
     }

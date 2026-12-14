@@ -965,3 +965,11 @@ msgid "panel_import.summary.ended.one"
 msgid_plural "panel_import.summary.ended.other"
 msgstr[0] ""
 msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.body"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.title"
+msgstr ""

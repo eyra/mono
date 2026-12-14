@@ -1,10 +1,14 @@
 defmodule Systems.NextAction.View do
   use MicaWeb, :html
 
+  alias Systems.NextAction
+
   attr(:title, :string, required: true)
   attr(:description, :string, required: true)
   attr(:cta_label, :string, required: true)
   attr(:cta_action, :map, required: true)
+  attr(:action_type, :atom, default: nil)
+  attr(:key, :string, default: nil)
 
   attr(:title_css, :string,
     default: "font-title6 text-title6 md:font-title5 md:text-title5 text-grey1"
@@ -24,6 +28,8 @@ defmodule Systems.NextAction.View do
   attr(:description, :string, required: true)
   attr(:cta_label, :string, required: true)
   attr(:cta_action, :map, required: true)
+  attr(:action_type, :atom, default: nil)
+  attr(:key, :string, default: nil)
   attr(:style, :string, default: nil)
 
   attr(:title_css, :string,
@@ -35,11 +41,12 @@ defmodule Systems.NextAction.View do
   def normal(assigns) do
     assigns =
       assign(assigns, %{
-        colors: colors(assigns)
+        colors: colors(assigns),
+        action: NextAction.Public.open_action(assigns)
       })
 
     ~H"""
-    <Button.action {@cta_action}>
+    <Button.action {@action}>
       <div class={"p-4 md:p-6 flex flex-wrap items-center gap-4 rounded-md #{@colors.bg}"}>
         <div class="flex-1 min-w-[16rem]">
           <div class={"#{@title_css} mb-2 break-words"}>

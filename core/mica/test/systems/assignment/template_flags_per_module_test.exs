@@ -121,7 +121,8 @@ defmodule Systems.Assignment.TemplateFlagsPerModuleTest do
         :recruit_participants,
         :affiliate,
         :language_fixed_nl,
-        :paid_slots
+        :paid_slots,
+        :panel_import
       ]
 
       assert flags_list -- expected == []
@@ -151,7 +152,7 @@ defmodule Systems.Assignment.TemplateFlagsPerModuleTest do
 
     test "flags/0 returns available flags" do
       flags_list = Flags.Workflow.flags()
-      expected = [:library]
+      expected = [:library, :survey_hosts]
       assert flags_list == expected
     end
   end

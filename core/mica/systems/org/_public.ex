@@ -471,11 +471,13 @@ defmodule Systems.Org.Public do
   end
 
   @doc """
-  Checks if a user is a member of the given organisation.
+  Checks if a user is a member of the given organisation: has its `:member` role, in one
+  query.
   """
+  def member?(%Node{auth_node_id: nil}, %User{}), do: false
+
   def member?(%Node{} = org, %User{} = user) do
-    list_members(org)
-    |> Enum.any?(&(&1.id == user.id))
+    auth_module().query_role_assignment(user, org, :member) |> Repo.exists?()
   end
 
   # Research institutes

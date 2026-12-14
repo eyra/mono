@@ -6,7 +6,7 @@ defmodule Systems.Project.ItemTemplates do
   use Mica.FeatureFlags
 
   alias Systems.Assignment
-  alias Systems.Audience
+  alias Frameworks.Audience
 
   @doc "Name of a built-in template or of an assignment template added by the SaaS."
   def name(template) do

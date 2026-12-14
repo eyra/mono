@@ -966,3 +966,11 @@ msgid "panel_import.summary.ended.one"
 msgid_plural "panel_import.summary.ended.other"
 msgstr[0] "1 partecipante in elenco invariato: la sua partecipazione è terminata in altro modo"
 msgstr[1] "%{count} partecipanti in elenco invariati: la loro partecipazione è terminata in altro modo"
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.body"
+msgstr "Il ricercatore non ha ancora finito di configurare questo task. Riprova più tardi, oppure contatta il ricercatore che ti ha inviato l'invito."
+
+#, elixir-autogen, elixir-format
+msgid "task_not_configured.title"
+msgstr "Questo task non è ancora pronto"

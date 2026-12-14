@@ -47,9 +47,9 @@
       ]
     },
     {
-      "description": "certifi stays within hackney 4.9.1's ~> 2.18.0; raise this together with hackney once a hackney release needs a newer certifi",
+      "description": "certifi stays within hackney 4.12's ~> 2.19.0; raise this together with hackney once a hackney release needs a newer certifi",
       "matchPackageNames": ["certifi"],
-      "allowedVersions": "<2.19.0"
+      "allowedVersions": "<2.20.0"
     },
     {
       "description": "gettext 1.0+ blocked by timex 3.7.13 requiring ~> 0.26",
