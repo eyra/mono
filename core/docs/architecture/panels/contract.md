@@ -54,7 +54,7 @@ All of it is plain HTTPS, CSV, OpenID Connect and signed JSON Web Tokens (JWT, [
 - its name;
 - its **audience** — the value Next puts in `aud` of a launch token, chosen by the host (for example its base URL);
 - its **launch URL** — where Next sends a participant with a launch token, one for all its questionnaires;
-- its **result keys** — the public keys that verify its results: either the URL of a [JWK Set](https://datatracker.ietf.org/doc/html/rfc7517) the host publishes, or, for a host that can't publish one, the public keys themselves as JWKs, stored by Eyra. Result keys change only through the registration, by one of Eyra's system admins, like the rest of it: a key that arrives by mail or any other channel is never accepted without that;
+- its **result keys** — the public keys that verify its results: either the URL of a [JWK Set](https://datatracker.ietf.org/doc/html/rfc7517) the host publishes, or, for a host that can't publish one, the public keys themselves as JWKs, stored by Eyra. Next follows at most 3 redirects from that URL, each over https to the same host as the registered URL (host names compared in any letter case); a redirect to another host, such as `www.` or a CDN, isn't followed and the host's results are refused, so register the URL the set is finally served from. Result keys change only through the registration, by one of Eyra's system admins, like the rest of it: a key that arrives by mail or any other channel is never accepted without that;
 - its **issuer** — the value the host puts in `iss` of a result;
 
 Next keeps `audience` and `issuer` unique across Alliances, so a token names exactly one. Only Eyra's system admins register or change an Alliance.
@@ -173,7 +173,7 @@ Next checks, in this order:
 3. `aud` is Next's issuer and `exp` has not passed (30 seconds of clock skew).
 4. `launch` is a launch Next issued **to this host**, for this `sub` and this `questionnaire_id`. A result from another host for the same launch is rejected.
 5. A result Next already has for this `launch` and `status` is acknowledged as it is, without the next check.
-6. `jti` has not been used before (Next keeps used IDs until `exp` plus the 30 seconds of clock skew).
+6. `jti` has not been used before by this host (Next keeps used IDs until `exp` plus the 30 seconds of clock skew).
 
 ### 4.2 Status
 

@@ -2,7 +2,8 @@ defmodule Systems.Alliance.ResultModel do
   @moduledoc """
   A result an Alliance reported for a launch: `completed`, `incomplete` or `unavailable`,
   with the platform's own `reason`. One per launch and status, so a result that arrives by
-  return and by webhook is kept once; `jti` is the result token's, kept against replay.
+  return and by webhook is kept once; `jti` is the result token's, kept against replay and
+  unique per Alliance.
   """
   use Ecto.Schema
   import Ecto.Changeset
@@ -17,6 +18,7 @@ defmodule Systems.Alliance.ResultModel do
     field(:jti, :string)
     field(:expires_at, :utc_datetime)
     belongs_to(:launch, Alliance.LaunchModel)
+    belongs_to(:alliance, Alliance.Model)
 
     timestamps(updated_at: false)
   end
@@ -31,6 +33,6 @@ defmodule Systems.Alliance.ResultModel do
     |> cast(attrs, @fields)
     |> validate_required(@required_fields)
     |> unique_constraint([:launch_id, :status])
-    |> unique_constraint(:jti)
+    |> unique_constraint([:alliance_id, :jti])
   end
 end

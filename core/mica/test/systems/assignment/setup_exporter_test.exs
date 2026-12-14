@@ -2,8 +2,10 @@ defmodule Systems.Assignment.SetupExporterTest do
   use Mica.DataCase
 
   alias Mica.Factories
+  alias Systems.Alliance
   alias Systems.Assignment
   alias Systems.Manual
+  alias Systems.Workflow
 
   defp load(assignment),
     do: Repo.preload(assignment, Assignment.SetupExporter.preload_graph(), force: true)
@@ -263,6 +265,35 @@ defmodule Systems.Assignment.SetupExporterTest do
       {%{workflow: %{tasks: [task | _]}}, _assets} = metadata(assignment)
 
       assert %{type: "questionnaire", link: "https://example.org/alliance/123"} = task
+    end
+
+    test "serializes a questionnaire at an Alliance with its Alliance and questionnaire ID" do
+      assignment = Assignment.Factories.create_assignment_with_multiple_tasks()
+
+      [%{tool_ref: %{alliance_tool: tool}} | _] =
+        Workflow.Model.ordered_items(assignment.workflow)
+
+      org = Factories.insert!(:org_node, %{identifier: ["alliance", "export"]})
+
+      alliance =
+        Mica.Repo.insert!(%Alliance.Model{
+          org: org,
+          name: "Quest",
+          identity_provider: "centerdata",
+          launch_url: "https://quest.example.org/launch",
+          audience: "https://quest.example.org",
+          issuer: "https://quest.example.org",
+          result_jwks_url: "https://quest.example.org/jwks.json"
+        })
+
+      tool
+      |> Ecto.Changeset.change(alliance_id: alliance.id, questionnaire_id: "sel1", url: nil)
+      |> Mica.Repo.update!()
+
+      {%{workflow: %{tasks: [task | _]}}, _assets} = metadata(assignment)
+
+      assert %{type: "questionnaire", alliance: "Quest", questionnaire_id: "sel1"} = task
+      refute Map.has_key?(task, :link)
     end
 
     test "serializes a feldspar tool as a data donation task without bundling the app" do
