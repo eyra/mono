@@ -13,8 +13,6 @@ defmodule Systems.Notify.Channel.Email do
   """
   @behaviour Systems.Notify.Channel
 
-  require Logger
-
   alias Mica.Repo
   alias Systems.Account
   alias Systems.Email

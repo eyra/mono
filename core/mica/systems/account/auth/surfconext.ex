@@ -10,8 +10,6 @@ defmodule Systems.Account.Auth.Surfconext do
   alias Mica.Repo
   import Ecto.Query, warn: false
 
-  require Logger
-
   defmodule SurfconextError do
     defexception [:message]
   end

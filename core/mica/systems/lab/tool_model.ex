@@ -3,8 +3,6 @@ defmodule Systems.Lab.ToolModel do
   use Frameworks.Utility.Model
   use Frameworks.Utility.Schema
 
-  require Mica.Enums.Themes
-
   import Ecto.Changeset
   use Gettext, backend: MicaWeb.Gettext
 

@@ -242,4 +242,22 @@ defmodule Systems.Lab.PublicTest do
       assert [%{id: ^slot1_id}, %{id: ^slot2_id}] = Lab.Public.get_available_time_slots(id)
     end
   end
+
+  describe "remove_day/2" do
+    test "on an assignment's lab tool, disables the day's time slots" do
+      start_time =
+        Timestamp.tomorrow() |> Timex.set(hour: 9, minute: 0, second: 0, microsecond: 0)
+
+      lab_tool =
+        Factories.insert!(:lab_tool, %{
+          director: :assignment,
+          time_slots: [%{start_time: start_time, location: "Lab 1", number_of_seats: 2}]
+        })
+
+      day = %{date: DateTime.to_date(start_time), location: "Lab 1"}
+
+      assert {1, nil} = Lab.Public.remove_day(lab_tool, day)
+      assert [] = Lab.Public.get_available_time_slots(lab_tool.id)
+    end
+  end
 end

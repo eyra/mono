@@ -2,7 +2,6 @@ defmodule Systems.Content.PlugTest do
   use ExUnit.Case
   import Plug.Test
 
-  require Systems.Content.Plug
   alias Systems.Content.Plug
 
   setup do

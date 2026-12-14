@@ -8,7 +8,6 @@ defmodule Next.Systems.Paper.RISProcessor do
   - Categorizing references as new/existing/error
   """
 
-  require Logger
   use Gettext, backend: MicaWeb.Gettext
   alias Next.Systems.Paper
 

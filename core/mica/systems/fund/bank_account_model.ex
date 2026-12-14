@@ -1,6 +1,5 @@
 defmodule Systems.Fund.BankAccountModel do
   use Frameworks.Utility.Schema
-  require Systems.Fund.CurrencyTypes
 
   alias Ecto.Changeset
   import Frameworks.Utility.EctoHelper

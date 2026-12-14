@@ -15,10 +15,6 @@ defmodule Systems.Storage.DeliveryTest do
   alias Systems.Storage.BuiltIn.MockSpecial
   alias Systems.Storage.Yoda
 
-  # Force module load to register atom in atom table
-  require Backend
-  require Yoda.Backend
-
   setup :verify_on_exit!
 
   setup do
@@ -61,7 +57,7 @@ defmodule Systems.Storage.DeliveryTest do
       args = %{
         "file_id" => file_id,
         "endpoint_id" => 1,
-        "backend" => "Elixir.Systems.Storage.BuiltIn.Backend",
+        "backend" => to_string(Backend),
         "special" => %{"key" => "assignment=1"},
         "meta_data" => %{"identifier" => [[:participant, 1]]}
       }
@@ -87,7 +83,7 @@ defmodule Systems.Storage.DeliveryTest do
       args = %{
         "file_id" => file_id,
         "endpoint_id" => 1,
-        "backend" => "Elixir.Systems.Storage.BuiltIn.Backend",
+        "backend" => to_string(Backend),
         "special" => %{"key" => "assignment=1"},
         "meta_data" => %{"identifier" => []}
       }
@@ -101,7 +97,7 @@ defmodule Systems.Storage.DeliveryTest do
       args = %{
         "file_id" => "nonexistent_file_id",
         "endpoint_id" => 1,
-        "backend" => "Elixir.Systems.Storage.BuiltIn.Backend",
+        "backend" => to_string(Backend),
         "special" => %{"key" => "assignment=1"},
         "meta_data" => %{"identifier" => []}
       }
@@ -128,7 +124,7 @@ defmodule Systems.Storage.DeliveryTest do
       args = %{
         "file_id" => file_id,
         "endpoint_id" => 1,
-        "backend" => "Elixir.Systems.Storage.Yoda.Backend",
+        "backend" => to_string(Yoda.Backend),
         "special" => %{
           "user" => "researcher",
           "password" => "secret",
@@ -173,7 +169,7 @@ defmodule Systems.Storage.DeliveryTest do
       args = %{
         "file_id" => file_id,
         "endpoint_id" => 42,
-        "backend" => "Elixir.Systems.Storage.BuiltIn.Backend",
+        "backend" => to_string(Backend),
         "special" => %{"key" => "assignment=1", "secret_access_key" => @secret},
         "meta_data" => %{"identifier" => [[:participant, 4]]}
       }
@@ -290,7 +286,7 @@ defmodule Systems.Storage.DeliveryTest do
       # Legacy job args with data field instead of file_id
       args = %{
         "endpoint_id" => 1,
-        "backend" => "Elixir.Systems.Storage.BuiltIn.Backend",
+        "backend" => to_string(Backend),
         "special" => %{"key" => "assignment=1"},
         "data" => data,
         "meta_data" => %{"identifier" => [[:participant, 1]]}

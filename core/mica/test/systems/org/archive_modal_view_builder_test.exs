@@ -7,7 +7,7 @@ defmodule Systems.Org.ArchiveModalViewBuilderTest do
 
   describe "view_model/2" do
     test "returns archived organisations" do
-      _active_org = Factories.insert!(:org_node, %{identifier: ["active_org"]})
+      active_org = Factories.insert!(:org_node, %{identifier: ["active_org"]})
 
       archived_org =
         Factories.insert!(:org_node, %{
@@ -18,7 +18,7 @@ defmodule Systems.Org.ArchiveModalViewBuilderTest do
       vm = ArchiveModalViewBuilder.view_model(nil, %{locale: :en})
 
       org_ids = Enum.map(vm.organisations, & &1.item)
-      refute _active_org.id in org_ids
+      refute active_org.id in org_ids
       assert archived_org.id in org_ids
     end
 

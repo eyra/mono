@@ -2,7 +2,6 @@ defmodule Next.Systems.Onyx.LandingPage do
   use Systems.Content.Composer, :live_workspace
 
   import LiveNest.HTML
-  require Logger
 
   alias Mica.Repo
   alias Systems.Observatory
@@ -65,11 +64,6 @@ defmodule Next.Systems.Onyx.LandingPage do
       |> assign(model: model, history: history)
       |> update_browser_view()
     }
-  end
-
-  def consume_event(x, socket) do
-    Logger.warning("unsupported event #{inspect(x)}")
-    {:stop, socket}
   end
 
   defp pop_history(history, id) do

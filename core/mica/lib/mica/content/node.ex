@@ -3,7 +3,6 @@ defmodule Mica.Content.Node do
   The content node schema.
   """
   use Ecto.Schema
-  require Mica.Enums.Themes
   import Ecto.Changeset
 
   schema "content_nodes" do

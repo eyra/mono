@@ -51,7 +51,7 @@ defmodule Next.Systems.Annotation.PublicTest do
     annotation_type: type
   } do
     assert_raise FunctionClauseError, fn ->
-      insert_annotation(type, "Comment on nil reference", entity, nil)
+      insert_annotation(type, "Comment on nil reference", entity, Process.get(:unused, nil))
     end
   end
 

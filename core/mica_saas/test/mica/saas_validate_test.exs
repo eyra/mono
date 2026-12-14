@@ -270,8 +270,6 @@ defmodule MicaSaas.SaaSValidateTest do
 
   import ExUnit.CaptureLog
 
-  require Logger
-
   alias Mica.SaaS
   alias MicaSaas.SaaSValidateTest.Systems
 

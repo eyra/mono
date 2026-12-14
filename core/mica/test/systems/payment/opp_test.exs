@@ -99,15 +99,21 @@ defmodule Systems.Payment.Provider.OPPTest do
 
   describe "bank-account guards" do
     test "create_bank_account/2 crashes on a non-binary merchant_uid" do
-      assert_raise FunctionClauseError, fn -> OPP.create_bank_account(nil, %{}) end
+      assert_raise FunctionClauseError, fn ->
+        OPP.create_bank_account(Process.get(:unused, nil), %{})
+      end
     end
 
     test "create_bank_account/2 crashes on non-map attrs" do
-      assert_raise FunctionClauseError, fn -> OPP.create_bank_account("m_1", "nope") end
+      assert_raise FunctionClauseError, fn ->
+        OPP.create_bank_account("m_1", Process.get(:unused, "nope"))
+      end
     end
 
     test "list_bank_accounts/1 crashes on a non-binary merchant_uid" do
-      assert_raise FunctionClauseError, fn -> OPP.list_bank_accounts(nil) end
+      assert_raise FunctionClauseError, fn ->
+        OPP.list_bank_accounts(Process.get(:unused, nil))
+      end
     end
   end
 
