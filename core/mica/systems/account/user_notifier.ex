@@ -49,4 +49,12 @@ defmodule Systems.Account.UserNotifier do
     Email.Factory.account_created(user)
     |> deliver_later(:account_created)
   end
+
+  @doc """
+  Confirm to a deleted account's former address that the account is deleted.
+  """
+  def deliver_account_deleted(user) do
+    Email.Factory.account_deleted(user)
+    |> deliver_later(:account_deleted)
+  end
 end

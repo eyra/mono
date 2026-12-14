@@ -181,6 +181,8 @@
    Systems.Support.TicketPage},
   {:get, "/support/helpdesk", Phoenix.LiveView.Plug, Systems.Support.HelpdeskPage, "live",
    Systems.Support.HelpdeskPage},
+  {:delete, "/user/account", Systems.Account.DeletionController, :delete, "deletion", nil},
+  {:delete, "/user/account/native", Systems.Account.NativeController, :delete, "native", nil},
   {:get, "/user/account/native/profile", Systems.Account.NativeController, :show, "native", nil},
   {:post, "/user/account/native/profile", Systems.Account.NativeController, :update, "native",
    nil},

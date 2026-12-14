@@ -26,7 +26,7 @@ defmodule Systems.Account.ProfileView do
 
     {:ok,
      socket
-     |> assign(user: user, show_errors: false, signout_loading: false)
+     |> assign(user: user, show_errors: false, signout_loading: false, delete_step: :idle)
      |> init_file_uploader(:photo)}
   end
 
@@ -59,6 +59,21 @@ defmodule Systems.Account.ProfileView do
      |> assign(signout_loading: true)
      |> update_view_model()
      |> push_event("auth:signout", %{url: Mica.SaaS.module().session_path()})}
+  end
+
+  # Account deletion: a user who owns something gets told why it can't be done yet
+  def handle_event("delete_account", _params, %{assigns: %{user: user}} = socket) do
+    step = if Account.Deletion.owner?(user), do: :owner, else: :confirm
+    {:noreply, socket |> assign(delete_step: step) |> update_view_model()}
+  end
+
+  def handle_event("cancel_delete_account", _params, socket) do
+    {:noreply, socket |> assign(delete_step: :idle) |> update_view_model()}
+  end
+
+  # The browser sends `DELETE /user/account` (`Account.DeletionController`) as at a sign-out
+  def handle_event("confirm_delete_account", _params, socket) do
+    {:noreply, push_event(socket, "auth:signout", %{url: "/user/account"})}
   end
 
   defp save(socket, %Account.UserProfileEditModel{} = entity, type, attrs) do
@@ -121,6 +136,15 @@ defmodule Systems.Account.ProfileView do
         <.spacing value="M" />
         <div class="flex flex-row justify-start">
           <Button.dynamic {@vm.signout_button} />
+        </div>
+      <% end %>
+      <%= if @vm.delete_account do %>
+        <.spacing value="M" />
+        <div class="flex flex-col gap-4" data-testid="delete-account">
+          <Text.body :if={@vm.delete_account.text}><%= @vm.delete_account.text %></Text.body>
+          <div class="flex flex-row gap-4 items-center">
+            <Button.dynamic :for={button <- @vm.delete_account.buttons} {button} />
+          </div>
         </div>
       <% end %>
     </div>

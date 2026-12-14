@@ -27,6 +27,9 @@ defmodule Systems.Email.EmailHTML do
   def account_created("html", assigns), do: account_created_html(assigns) |> to_binary()
   def account_created("text", assigns), do: account_created_text(assigns) |> to_binary()
 
+  def account_deleted("html", assigns), do: account_deleted_html(assigns) |> to_binary()
+  def account_deleted("text", assigns), do: account_deleted_text(assigns) |> to_binary()
+
   def already_activated_notification("html", assigns),
     do: already_activated_notification_html(assigns) |> to_binary()
 

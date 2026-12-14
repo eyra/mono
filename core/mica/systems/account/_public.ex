@@ -98,6 +98,12 @@ defmodule Systems.Account.Public do
   end
 
   @doc """
+  Deletes the account by anonymising it (`Account.Deletion`). `{:error, :owner}` while
+  the user still owns a project, an organisation or a pool.
+  """
+  defdelegate delete_account(user), to: Account.Deletion, as: :delete
+
+  @doc """
   Saves an admin's change to a user (creator, verified, activated) and signals
   `{:user, :update_and_dispatch}`, so views that show the user update.
   """

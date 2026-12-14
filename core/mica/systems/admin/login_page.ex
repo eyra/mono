@@ -32,7 +32,7 @@ defmodule Systems.Admin.LoginPage do
 
   # FIXME: Move this to Accounts
   defp list_users do
-    from(u in User, order_by: {:asc, :email})
+    from(u in User, where: is_nil(u.deleted_at), order_by: {:asc, :email})
     |> Repo.all()
   end
 

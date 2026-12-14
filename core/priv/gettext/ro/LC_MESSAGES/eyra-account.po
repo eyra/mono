@@ -427,3 +427,23 @@ msgstr "Refuză"
 #, elixir-autogen, elixir-format
 msgid "auth.password.link"
 msgstr "Autentificare cu parolă"
+
+#, elixir-autogen, elixir-format
+msgid "delete.button"
+msgstr "Ștergeți contul"
+
+#, elixir-autogen, elixir-format
+msgid "delete.confirm.button"
+msgstr "Da, ștergeți contul"
+
+#, elixir-autogen, elixir-format
+msgid "delete.done"
+msgstr "Contul dumneavoastră a fost șters."
+
+#, elixir-autogen, elixir-format
+msgid "delete.owner"
+msgstr "Transferați mai întâi proiectele, organizațiile și grupurile pe care le dețineți. Apoi puteți șterge contul."
+
+#, elixir-autogen, elixir-format
+msgid "delete.warning"
+msgstr "Contul și datele dumneavoastră personale vor fi șterse definitiv. Contribuțiile la studii rămân, fără numele dumneavoastră. Recompensele neplătite se pierd. Această acțiune nu poate fi anulată."

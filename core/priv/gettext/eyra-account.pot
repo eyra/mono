@@ -417,3 +417,23 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "auth.password.link"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "delete.button"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "delete.confirm.button"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "delete.done"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "delete.owner"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "delete.warning"
+msgstr ""

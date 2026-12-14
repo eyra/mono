@@ -427,3 +427,23 @@ msgstr "Atmesti"
 #, elixir-autogen, elixir-format
 msgid "auth.password.link"
 msgstr "Prisijungti su slaptažodžiu"
+
+#, elixir-autogen, elixir-format
+msgid "delete.button"
+msgstr "Ištrinti paskyrą"
+
+#, elixir-autogen, elixir-format
+msgid "delete.confirm.button"
+msgstr "Taip, ištrinti paskyrą"
+
+#, elixir-autogen, elixir-format
+msgid "delete.done"
+msgstr "Paskyra ištrinta."
+
+#, elixir-autogen, elixir-format
+msgid "delete.owner"
+msgstr "Pirmiausia perduokite savo projektus, organizacijas ir telkinius. Tada galėsite ištrinti paskyrą."
+
+#, elixir-autogen, elixir-format
+msgid "delete.warning"
+msgstr "Paskyra ir asmeniniai duomenys bus ištrinti visam laikui. Indėlis į tyrimus išliks, bet be vardo. Neišmokėtas atlygis bus prarastas. Šio veiksmo atšaukti negalima."

@@ -48,6 +48,21 @@ defmodule Systems.Content.Public do
   end
 
   @doc """
+  Removes the file behind a public URL of our own content backend; a URL from
+  outside (such as an identity provider's avatar) is left alone.
+  """
+  def remove(url) when is_binary(url) do
+    if stored_url?(url) do
+      case Content.Private.get_backend() do
+        Content.S3 -> Content.S3.remove(Path.basename(URI.parse(url).path))
+        backend -> backend.remove(get_local_path(url))
+      end
+    end
+
+    :ok
+  end
+
+  @doc """
   Resolves a public URL back to the file on disk, or nil when the content is not
   readable from this node.
   """

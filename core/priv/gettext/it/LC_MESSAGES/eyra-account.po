@@ -418,3 +418,23 @@ msgstr "Rifiuta"
 #, elixir-autogen, elixir-format
 msgid "auth.password.link"
 msgstr "Accedi con password"
+
+#, elixir-autogen, elixir-format
+msgid "delete.button"
+msgstr "Elimina account"
+
+#, elixir-autogen, elixir-format
+msgid "delete.confirm.button"
+msgstr "Sì, elimina il mio account"
+
+#, elixir-autogen, elixir-format
+msgid "delete.done"
+msgstr "Il tuo account è stato eliminato."
+
+#, elixir-autogen, elixir-format
+msgid "delete.owner"
+msgstr "Prima trasferisci i progetti, le organizzazioni e i pool di cui sei proprietario. Poi potrai eliminare il tuo account."
+
+#, elixir-autogen, elixir-format
+msgid "delete.warning"
+msgstr "Il tuo account e i tuoi dati personali verranno eliminati definitivamente. I tuoi contributi agli studi restano, senza il tuo nome. Le ricompense non ancora pagate andranno perse. L'operazione non può essere annullata."

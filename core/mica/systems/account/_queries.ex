@@ -25,12 +25,14 @@ defmodule Systems.Account.Queries do
     users_by_pattern(field, "#{prefix}-%")
   end
 
+  # Lists and searches leave deleted accounts out (`Account.Deletion`); a user fetched by
+  # id is found either way, for what still points at it.
   def user_query() do
-    from(User, as: :user)
+    from(u in User, as: :user, where: is_nil(u.deleted_at))
   end
 
   def user_query(user_id) when is_integer(user_id) do
-    build(user_query(), :user, [
+    build(from(User, as: :user), :user, [
       id == ^user_id
     ])
   end

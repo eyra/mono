@@ -419,3 +419,23 @@ msgstr "Weigeren"
 #, elixir-autogen, elixir-format
 msgid "auth.password.link"
 msgstr "Inloggen met wachtwoord"
+
+#, elixir-autogen, elixir-format
+msgid "delete.button"
+msgstr "Account verwijderen"
+
+#, elixir-autogen, elixir-format
+msgid "delete.confirm.button"
+msgstr "Ja, verwijder mijn account"
+
+#, elixir-autogen, elixir-format
+msgid "delete.done"
+msgstr "Je account is verwijderd."
+
+#, elixir-autogen, elixir-format
+msgid "delete.owner"
+msgstr "Draag eerst de projecten, organisaties en pools over die van jou zijn. Daarna kun je je account verwijderen."
+
+#, elixir-autogen, elixir-format
+msgid "delete.warning"
+msgstr "Je account en je persoonlijke gegevens worden definitief verwijderd. Wat je aan onderzoek hebt bijgedragen blijft bewaard, zonder je naam. Een beloning die nog niet is uitbetaald, vervalt. Dit kun je niet ongedaan maken."

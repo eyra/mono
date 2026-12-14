@@ -26,6 +26,9 @@ defmodule Systems.Account.User do
     field(:phone, :string)
     # Profile names the SaaS adds and reads (`Account.Public.add_profile/2`).
     field(:profiles, {:array, :string}, default: [])
+    # When the account was deleted (`Systems.Account.Deletion`); a deleted user stays,
+    # anonymised, and lists and searches leave it out.
+    field(:deleted_at, :naive_datetime)
 
     has_one(:profile, Systems.Account.UserProfileModel)
     has_one(:features, Systems.Account.FeaturesModel)
@@ -46,6 +49,7 @@ defmodule Systems.Account.User do
           merchant_uid: String.t() | nil,
           phone: String.t() | nil,
           profiles: list(String.t()),
+          deleted_at: NaiveDateTime.t() | nil,
           profile: Systems.Account.UserProfileModel.t() | Ecto.Association.NotLoaded.t() | nil,
           features: Systems.Account.FeaturesModel.t() | Ecto.Association.NotLoaded.t() | nil,
           inserted_at: NaiveDateTime.t(),
@@ -256,6 +260,24 @@ defmodule Systems.Account.User do
   def confirm_changeset(user) do
     now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
     change(user, confirmed_at: now)
+  end
+
+  @doc """
+  Anonymises a deleted account: nothing on the user identifies the person or lets
+  anyone sign in with it. `merchant_uid` stays, for the payouts the law makes us keep.
+  """
+  def deleted_changeset(%__MODULE__{} = user) do
+    change(user,
+      email: "deleted-#{Ecto.UUID.generate()}@deleted.invalid",
+      hashed_password: "no-password-set",
+      displayname: nil,
+      phone: nil,
+      visited_pages: [],
+      creator: false,
+      profiles: [],
+      confirmed_at: nil,
+      deleted_at: NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+    )
   end
 
   def new_session_changeset(credentials) do

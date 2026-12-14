@@ -35,6 +35,17 @@ defmodule Systems.Account.NativeController do
     conn |> Account.UserAuth.sign_out_current_user() |> json(%{signed_out: true})
   end
 
+  @doc "Deletes the signed-in user's account (`Account.Deletion`) and ends this session too."
+  def delete(%{assigns: %{current_user: user}} = conn, _params) do
+    case Account.Public.delete_account(user) do
+      {:ok, _deleted} ->
+        conn |> Account.UserAuth.sign_out_current_user() |> json(%{deleted: true})
+
+      {:error, :owner} ->
+        conn |> put_status(:conflict) |> json(%{error: dgettext("eyra-account", "delete.owner")})
+    end
+  end
+
   @max_photo_bytes 2_000_000
 
   def photo(conn, %{"data" => encoded}) when is_binary(encoded) do

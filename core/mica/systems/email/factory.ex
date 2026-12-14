@@ -48,6 +48,13 @@ defmodule Systems.Email.Factory do
     |> render(:account_created)
   end
 
+  def account_deleted(user) do
+    mail_user(user)
+    |> assign(:email_header_image, "notification")
+    |> subject("Your account is deleted")
+    |> render(:account_deleted)
+  end
+
   def debug(subject, message, from_user, to_user) do
     mail_user(to_user)
     |> from(from_user.email)

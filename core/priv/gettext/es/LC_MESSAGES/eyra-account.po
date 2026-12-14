@@ -418,3 +418,23 @@ msgstr "Rechazar"
 #, elixir-autogen, elixir-format
 msgid "auth.password.link"
 msgstr "Iniciar sesión con contraseña"
+
+#, elixir-autogen, elixir-format
+msgid "delete.button"
+msgstr "Eliminar cuenta"
+
+#, elixir-autogen, elixir-format
+msgid "delete.confirm.button"
+msgstr "Sí, eliminar mi cuenta"
+
+#, elixir-autogen, elixir-format
+msgid "delete.done"
+msgstr "Tu cuenta se ha eliminado."
+
+#, elixir-autogen, elixir-format
+msgid "delete.owner"
+msgstr "Primero transfiere los proyectos, organizaciones y pools que te pertenecen. Después podrás eliminar tu cuenta."
+
+#, elixir-autogen, elixir-format
+msgid "delete.warning"
+msgstr "Tu cuenta y tus datos personales se eliminarán definitivamente. Lo que aportaste a los estudios se conserva, sin tu nombre. Las recompensas no pagadas se pierden. Esta acción no se puede deshacer."

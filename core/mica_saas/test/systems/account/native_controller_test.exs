@@ -97,6 +97,43 @@ defmodule MicaSaas.Systems.Account.NativeControllerTest do
     assert response |> recycle() |> get("/user/account/native/profile") |> json_response(401)
   end
 
+  test "delete account anonymises the user, ends the session and returns JSON", ctx do
+    old_token = get_session(ctx.conn, :user_token)
+    {conn, token} = ready(ctx.conn)
+    response = mutate(conn, token, :delete, "/user/account/native", %{})
+    assert %{"deleted" => true} = json_response(response, 200)
+    assert Account.Public.get_user_by_session_token(old_token) == nil
+    assert Account.Public.get_user!(ctx.user.id).deleted_at
+    assert response |> recycle() |> get("/user/account/native/profile") |> json_response(401)
+  end
+
+  test "delete account is refused with 409 while the user owns a project", ctx do
+    Factories.insert!(:project, %{
+      name: "Owned",
+      auth_node:
+        Factories.build(:auth_node, %{
+          role_assignments: [Factories.build(:owner, %{user: ctx.user})]
+        })
+    })
+
+    {conn, token} = ready(ctx.conn)
+    response = mutate(conn, token, :delete, "/user/account/native", %{})
+    assert %{"error" => "First hand over" <> _} = json_response(response, 409)
+    refute Account.Public.get_user!(ctx.user.id).deleted_at
+  end
+
+  test "delete account needs a session" do
+    assert MicaSaasWeb.ConnCase.build_conn()
+           |> delete("/user/account/native")
+           |> json_response(401)
+  end
+
+  test "the web delete anonymises the user and goes to sign-in", ctx do
+    conn = delete(ctx.conn, "/user/account")
+    assert redirected_to(conn) == Mica.SaaS.module().sign_in_page()
+    assert Account.Public.get_user!(ctx.user.id).deleted_at
+  end
+
   test "photo upload uses content storage and changes only the authenticated profile", ctx do
     {conn, token} = ready(ctx.conn)
 

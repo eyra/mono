@@ -419,3 +419,23 @@ msgstr "Decline"
 #, elixir-autogen, elixir-format
 msgid "auth.password.link"
 msgstr "Sign in with password"
+
+#, elixir-autogen, elixir-format
+msgid "delete.button"
+msgstr "Delete account"
+
+#, elixir-autogen, elixir-format
+msgid "delete.confirm.button"
+msgstr "Yes, delete my account"
+
+#, elixir-autogen, elixir-format
+msgid "delete.done"
+msgstr "Your account is deleted."
+
+#, elixir-autogen, elixir-format
+msgid "delete.owner"
+msgstr "First hand over the projects, organisations and pools you own. Then you can delete your account."
+
+#, elixir-autogen, elixir-format
+msgid "delete.warning"
+msgstr "Your account and personal details are deleted for good. What you contributed to studies stays, without your name. Any unpaid reward is lost. This can't be undone."

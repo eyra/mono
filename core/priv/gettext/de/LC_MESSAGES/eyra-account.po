@@ -418,3 +418,23 @@ msgstr "Ablehnen"
 #, elixir-autogen, elixir-format
 msgid "auth.password.link"
 msgstr "Mit Passwort anmelden"
+
+#, elixir-autogen, elixir-format
+msgid "delete.button"
+msgstr "Konto löschen"
+
+#, elixir-autogen, elixir-format
+msgid "delete.confirm.button"
+msgstr "Ja, Konto löschen"
+
+#, elixir-autogen, elixir-format
+msgid "delete.done"
+msgstr "Ihr Konto wurde gelöscht."
+
+#, elixir-autogen, elixir-format
+msgid "delete.owner"
+msgstr "Übergeben Sie zuerst Ihre Projekte, Organisationen und Pools. Danach können Sie Ihr Konto löschen."
+
+#, elixir-autogen, elixir-format
+msgid "delete.warning"
+msgstr "Ihr Konto und Ihre persönlichen Daten werden endgültig gelöscht. Ihre Beiträge zu Studien bleiben erhalten, ohne Ihren Namen. Nicht ausgezahlte Belohnungen verfallen. Dies kann nicht rückgängig gemacht werden."

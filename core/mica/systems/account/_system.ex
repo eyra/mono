@@ -12,8 +12,14 @@ defmodule Systems.Account.System do
         plug(:put_secure_browser_headers)
       end
 
+      scope "/user", Systems.Account do
+        pipe_through([:browser, :require_authenticated_user])
+        delete("/account", DeletionController, :delete)
+      end
+
       scope "/user/account/native", Systems.Account do
         pipe_through([:native_account])
+        delete("/", NativeController, :delete)
         get("/profile", NativeController, :show)
         post("/profile", NativeController, :update)
         post("/photo", NativeController, :photo)
