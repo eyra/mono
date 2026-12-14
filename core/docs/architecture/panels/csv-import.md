@@ -4,7 +4,7 @@ Companion to [`contract.md`](contract.md), Interface 1.1. The contract defines t
 
 ## Flow
 
-1. **Upload.** Operator clicks "Import participants" on an assignment, picks a CSV file.
+1. **Upload.** Operator clicks "Import participants" on an assignment, picks a CSV file. Only an assignment whose template opts in (Participants flag `:panel_import`, in Next the Centerdata study and Eyra study templates) offers the import, and only to an operator who is a member of the panel's organisation (`Assignment.PanelImport.may_import?/3`).
 2. **Validation.** Next parses and validates the file end-to-end (see [Validation](#validation)). If any row fails, the import is rejected with a per-row error list. **All-or-nothing — no partial application.**
 3. **Confirmation dialog.** Next computes the diff against the current participant list (a snapshot at upload time) and shows a summary:
    > Importing this CSV will:

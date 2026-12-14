@@ -14,10 +14,45 @@ defmodule Systems.Assignment.PanelImportTest do
   alias Systems.Crew
   alias Systems.Org
 
+  # A SaaS's template that offers the import: the Questionnaire template, opted in
+  defmodule PanelTemplate do
+    @behaviour Systems.Assignment.TemplateExtension
+
+    defstruct [:id]
+
+    def id, do: :panel_import_test
+    def enabled?, do: true
+    def tool_description(_special), do: nil
+
+    defimpl Systems.Assignment.Template do
+      alias Systems.Assignment
+
+      @questionnaire %Assignment.TemplateQuestionnaire{id: :questionnaire}
+
+      def title(_t), do: "Panel study"
+
+      def tabs(_t) do
+        @questionnaire
+        |> Assignment.Template.tabs()
+        |> Keyword.put(:participants, {"Participants", flags()})
+      end
+
+      defp flags, do: Assignment.Template.Flags.Participants.new(opt_in: [:panel_import])
+
+      def workflow_config(_t), do: Assignment.Template.workflow_config(@questionnaire)
+      def runtime_config(_t), do: Assignment.Template.runtime_config(@questionnaire)
+      def currency(_t), do: Assignment.Template.currency(@questionnaire)
+      def audience(_t), do: Assignment.Template.audience(@questionnaire)
+    end
+  end
+
   setup do
     account = Application.get_env(:mica, :account)
+    previous = Mica.SaaS.put_composition(assignment_templates: [PanelTemplate])
 
     on_exit(fn ->
+      Mica.SaaS.put_composition(previous)
+
       if account,
         do: Application.put_env(:mica, :account, account),
         else: Application.delete_env(:mica, :account)
@@ -53,13 +88,14 @@ defmodule Systems.Assignment.PanelImportTest do
     |> Repo.insert!()
   end
 
-  # An assignment whose questionnaire task goes to an Alliance with the given sign-in
+  # An assignment whose questionnaire task goes to an Alliance with the given sign-in, from a
+  # template that offers the import
   defp panel_assignment(org, identity_provider \\ "centerdata") do
     alliance = insert_alliance(org, identity_provider)
     assignment = Assignment.Factories.create_questionnaire_assignment()
     [%{tool_ref: %{alliance_tool: tool}}] = assignment.workflow.items
     tool |> Ecto.Changeset.change(alliance_id: alliance.id) |> Repo.update!()
-    assignment
+    assignment |> Ecto.Changeset.change(special: PanelTemplate.id()) |> Repo.update!()
   end
 
   # The change applied (`PanelImport.report/1`)
@@ -228,6 +264,17 @@ defmodule Systems.Assignment.PanelImportTest do
       refute PanelImport.may_import?(org_member, assignment, panel)
 
       refute PanelImport.may_import?(nil, assignment, panel)
+    end
+
+    test "only where the assignment's template offers the import", %{
+      assignment: assignment,
+      panel: panel,
+      operator: operator
+    } do
+      questionnaire =
+        assignment |> Ecto.Changeset.change(special: :questionnaire) |> Repo.update!()
+
+      refute PanelImport.may_import?(operator, questionnaire, panel)
     end
   end
 

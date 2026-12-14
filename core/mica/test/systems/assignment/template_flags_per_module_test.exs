@@ -121,7 +121,8 @@ defmodule Systems.Assignment.TemplateFlagsPerModuleTest do
         :recruit_participants,
         :affiliate,
         :language_fixed_nl,
-        :paid_slots
+        :paid_slots,
+        :panel_import
       ]
 
       assert flags_list -- expected == []

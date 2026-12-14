@@ -98,16 +98,25 @@ defmodule Systems.Assignment.PanelImport do
   end
 
   @doc """
-  Whether `user` may import the panel's members on the assignment: an operator of the
-  assignment (who may edit it) who is a member of the panel's organisation.
+  Whether `user` may import the panel's members on the assignment: its template offers the
+  import (Participants flag `:panel_import`), and `user` is an operator of the assignment
+  (who may edit it) who is a member of the panel's organisation.
   """
   @spec may_import?(Account.User.t() | nil, Ecto.Schema.t(), panel()) :: boolean()
   def may_import?(%Account.User{} = user, %Assignment.Model{} = assignment, %{org_id: org_id}) do
-    Mica.Authorization.can_access?(user, assignment, Assignment.ContentPage) and
+    offered?(assignment) and
+      Mica.Authorization.can_access?(user, assignment, Assignment.ContentPage) and
       Org.Public.member?(Org.Public.get_node!(org_id), user)
   end
 
   def may_import?(_user, _assignment, _panel), do: false
+
+  defp offered?(assignment) do
+    case Assignment.Template.tabs(Assignment.Private.get_template(assignment))[:participants] do
+      {_title, %Assignment.Template.Flags.Participants{panel_import: true}} -> true
+      _ -> false
+    end
+  end
 
   @doc """
   The `sub` the assignment's data knows `user_id` by: the one an import enrolled them with,
