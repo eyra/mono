@@ -47,6 +47,15 @@
       ]
     },
     {
+      "description": "prism_design gets its own PR, outside the weekly group: each release changes visible UI, so check its pages visually before merging",
+      "matchDepNames": ["prism_design"],
+      "groupName": "prism_design",
+      "groupSlug": "prism-design",
+      "prBodyNotes": [
+        "prism_design changes visible UI with each release. Before merging, check the affected pages visually against the release notes of novasoftwarefoundation/prism."
+      ]
+    },
+    {
       "description": "certifi stays within hackney 4.12's ~> 2.19.0; raise this together with hackney once a hackney release needs a newer certifi",
       "matchPackageNames": ["certifi"],
       "allowedVersions": "<2.20.0"
