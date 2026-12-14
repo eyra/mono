@@ -2,8 +2,6 @@ defmodule Systems.Support.OverviewPageBuilder do
   use Gettext, backend: MicaWeb.Gettext
   alias Systems.Support
 
-  require Systems.Support.TicketStatus
-
   def view_model(_user, _assigns) do
     %{
       title: dgettext("eyra-admin", "support.title"),

@@ -17,8 +17,6 @@ defmodule Systems.Storage.EndpointModel do
   alias Systems.Storage
   alias Systems.Monitor
 
-  require Storage.ServiceIds
-
   schema "storage_endpoints" do
     belongs_to(:auth_node, Mica.Authorization.Node)
 

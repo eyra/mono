@@ -233,7 +233,7 @@ defmodule Systems.Org.PublicTest do
     end
 
     test "list_archived_nodes/1 returns only archived nodes" do
-      _org = Factories.insert!(:org_node, %{identifier: ["active_org"]})
+      org = Factories.insert!(:org_node, %{identifier: ["active_org"]})
 
       archived_org =
         Factories.insert!(:org_node, %{
@@ -244,7 +244,7 @@ defmodule Systems.Org.PublicTest do
       nodes = Public.list_archived_nodes([])
       node_ids = Enum.map(nodes, & &1.id)
 
-      refute _org.id in node_ids
+      refute org.id in node_ids
       assert archived_org.id in node_ids
     end
   end

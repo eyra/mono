@@ -12,10 +12,8 @@ defmodule Systems.Account.EmailRouter do
     end
   end
 
-  defp route_unknown_email(email), do: organization_idp(email) || :otp
-
-  # ponytail: returns nil until Next Org domains gain an IdP property.
-  defp organization_idp(_email), do: nil
+  # ponytail: unknown emails use OTP until Next Org domains gain an IdP property.
+  defp route_unknown_email(_email), do: :otp
 
   defp identity_provider(user) do
     Methods.satellite_providers()

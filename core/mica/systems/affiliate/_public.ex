@@ -3,8 +3,6 @@ defmodule Systems.Affiliate.Public do
   use MicaWeb, :verified_routes
   use Gettext, backend: MicaWeb.Gettext
 
-  require Logger
-
   import Ecto.Query, warn: true
   import Ecto.Changeset
 

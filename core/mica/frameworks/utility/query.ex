@@ -1,6 +1,4 @@
 defmodule Frameworks.Utility.Query do
-  require Ecto.Query
-
   defmacro or_where(exprs) do
     quote do
       {:or, [], unquote(exprs)}

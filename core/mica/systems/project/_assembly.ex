@@ -2,7 +2,6 @@ defmodule Systems.Project.Assembly do
   import Ecto.Query, warn: false
   use Gettext, backend: MicaWeb.Gettext
 
-  require Logger
   use Mica, :auth
   alias Mica.Repo
   alias Ecto.Changeset

@@ -2,8 +2,6 @@ defmodule Frameworks.Pixel.ModalView do
   use MicaWeb, :pixel
   use Gettext, backend: MicaWeb.Gettext
 
-  require Logger
-
   import LiveNest.HTML
 
   alias Frameworks.Pixel.Button

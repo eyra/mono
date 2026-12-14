@@ -234,12 +234,8 @@ defmodule Systems.Account.UserAuth do
   defp maybe_store_return_to(conn), do: conn
 
   defp redirect_path_after_signin(conn, user) do
-    onboarding_path(user) ||
-      get_session(conn, :user_return_to) ||
-      signed_in_path(user)
+    get_session(conn, :user_return_to) || signed_in_path(user)
   end
-
-  defp onboarding_path(_), do: nil
 
   def signed_in_path(%{creator: true}), do: Mica.SaaS.module().signed_in_page(:creator)
   def signed_in_path(_user), do: Mica.SaaS.module().signed_in_page(:member)

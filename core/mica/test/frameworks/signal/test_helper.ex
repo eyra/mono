@@ -59,7 +59,7 @@ defmodule Frameworks.Signal.TestHelper do
 
   defmacro refute_signal_dispatched(signal) do
     quote bind_quoted: [signal: signal] do
-      refute_received({:signal_test, {^signal, _}}, 1000)
+      refute_received({:signal_test, {^signal, _}})
     end
   end
 
