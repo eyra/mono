@@ -10,7 +10,9 @@ defmodule Next.Systems.Study.Template do
   organisation with a survey host, the assignment's CMS adds a block per survey host
   after it (`Systems.Alliance.Public.add_library_items/2`). It does so only because
   `tabs/0` opts in with the Workflow flag `:survey_hosts`; without it no template
-  offers them (`Systems.Assignment.Private.workflow_config/2`).
+  offers them (`Systems.Assignment.Private.workflow_config/2`). Likewise only the
+  Participants flag `:panel_import` offers the panel CSV import
+  (`Systems.Assignment.PanelImport.may_import?/3`).
 
   A template module implements `Systems.Assignment.TemplateExtension` and delegates
   `Systems.Assignment.Template` to these functions, giving only its title and
@@ -38,7 +40,7 @@ defmodule Next.Systems.Study.Template do
       },
       participants: {
         dgettext("eyra-assignment", "tabbar.item.participants"),
-        Assignment.Template.Flags.Participants.new()
+        Assignment.Template.Flags.Participants.new(opt_in: [:panel_import])
       },
       contributions: nil,
       monitor: {
