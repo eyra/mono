@@ -339,7 +339,8 @@ defmodule Frameworks.Pixel.ModalView do
     <div class="flex flex-row items-center justify-center w-full h-full">
     <div class={"modal-full p-4 2xl:p-20 w-full h-full"}>
       <%!-- No bottom padding below 2xl: the 56px toolbar row already holds its Close button
-           at about the same distance from the bottom edge as the other edges --%>
+           at about the same distance from the bottom edge as the other edges. From 2xl the
+           edges are 32px, so 2xl:pb-4 brings the space below Close close to that. --%>
       <div class={"relative flex flex-col w-full bg-white rounded shadow-floating h-full px-4 pt-4 2xl:px-8 2xl:pt-8 2xl:pb-4 overflow-hidden"}>
           <%!-- HEADER --%>
           <%!-- OPTIONAL LIGHT GREY TITLE THAT DESCRIBES THE CONTEXT OF THE MODAL --%>

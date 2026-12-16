@@ -55,7 +55,7 @@ defmodule MicaSaas.Frameworks.Pixel.ModalViewTest do
   test "max: the white box pads every edge, small up to 2xl and larger from there" do
     box = render_modal(:max) |> box_classes("modal-max")
 
-    assert ["p-4", "2xl:p-8"] == box_padding_classes(box)
+    assert Enum.sort(["p-4", "2xl:p-8"]) == box_padding_classes(box)
   end
 
   # The toolbar row is 56px high with its Close button in the middle, so padding under it
@@ -63,7 +63,8 @@ defmodule MicaSaas.Frameworks.Pixel.ModalViewTest do
   test "full: no bottom padding below the toolbar up to 2xl, a small one from there" do
     box = render_modal(:full) |> box_classes("modal-full")
 
-    assert ["px-4", "pt-4", "2xl:px-8", "2xl:pt-8", "2xl:pb-4"] == box_padding_classes(box)
+    assert Enum.sort(["px-4", "pt-4", "2xl:px-8", "2xl:pt-8", "2xl:pb-4"]) ==
+             box_padding_classes(box)
   end
 
   test "max: only a close button above the body without a title" do
@@ -110,6 +111,6 @@ defmodule MicaSaas.Frameworks.Pixel.ModalViewTest do
   end
 
   defp box_padding_classes(classes) do
-    Enum.filter(classes, &String.match?(&1, ~r/^(\w+:)?p[trblxy]?-/))
+    classes |> Enum.filter(&String.match?(&1, ~r/^(\w+:)?p[trblxy]?-/)) |> Enum.sort()
   end
 end
