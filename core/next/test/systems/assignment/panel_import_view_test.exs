@@ -121,16 +121,17 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
       assert %Crew.MemberModel{expired: false} = Crew.Public.get_member(assignment.crew, user)
     end
 
-    test "sees every error of a rejected file, and nothing changes", %{
+    test "sees every error of a rejected file, and can't confirm it", %{
       conn: conn,
       assignment: assignment
     } do
       view = open(conn, assignment)
 
-      html = upload(view, "label,email\nbatch A,jan@example.nl\n")
+      html = upload(view, "label,label,email\nbatch A,batch B,jan@example.nl\n")
 
       assert html =~ "members.csv was not imported"
       assert html =~ "The header has no sub column."
+      assert html =~ "Column &quot;label&quot; appears more than once."
       refute has_element?(view, "#{@import} [phx-click='confirm']")
     end
 
