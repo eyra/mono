@@ -36,12 +36,11 @@ defmodule MicaSaas.Frameworks.Pixel.ModalViewTest do
       assert ["p-4", "2xl:p-20"] == Enum.filter(margin, &String.match?(&1, ~r/^(\w+:)?p[xy]?-/))
     end
 
-    test "#{style}: only the white box pads the modal, small up to 2xl and larger from there" do
-      html = render_modal(unquote(style))
-      box = box_classes(html, unquote(frame))
-
-      assert ["p-4", "2xl:p-8"] == Enum.filter(box, &String.match?(&1, ~r/^(\w+:)?p[trblxy]?-/))
-      assert [] == html |> body_classes() |> Enum.filter(&String.match?(&1, ~r/^(\w+:)?p[xy]?-/))
+    test "#{style}: only the white box pads the modal, the body has no padding of its own" do
+      assert [] ==
+               render_modal(unquote(style))
+               |> body_classes()
+               |> Enum.filter(&String.match?(&1, ~r/^(\w+:)?p[xy]?-/))
     end
 
     test "#{style}: the body scrolls only when its content overflows" do
@@ -51,6 +50,20 @@ defmodule MicaSaas.Frameworks.Pixel.ModalViewTest do
       refute "overflow-y-scroll" in body
       assert ["flex-1", "min-h-0"] -- body == []
     end
+  end
+
+  test "max: the white box pads every edge, small up to 2xl and larger from there" do
+    box = render_modal(:max) |> box_classes("modal-max")
+
+    assert ["p-4", "2xl:p-8"] == box_padding_classes(box)
+  end
+
+  # The toolbar row is 56px high with its Close button in the middle, so padding under it
+  # left far more space below Close than at the other edges (Flux 10612142800)
+  test "full: no bottom padding below the toolbar up to 2xl, a small one from there" do
+    box = render_modal(:full) |> box_classes("modal-full")
+
+    assert ["px-4", "pt-4", "2xl:px-8", "2xl:pt-8", "2xl:pb-4"] == box_padding_classes(box)
   end
 
   test "max: only a close button above the body without a title" do
@@ -94,5 +107,9 @@ defmodule MicaSaas.Frameworks.Pixel.ModalViewTest do
     |> Floki.attribute("class")
     |> Enum.flat_map(&String.split/1)
     |> Enum.filter(&String.match?(&1, ~r/^(\w+:)?p[xy]?-/))
+  end
+
+  defp box_padding_classes(classes) do
+    Enum.filter(classes, &String.match?(&1, ~r/^(\w+:)?p[trblxy]?-/))
   end
 end

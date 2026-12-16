@@ -338,7 +338,9 @@ defmodule Frameworks.Pixel.ModalView do
     ~H"""
     <div class="flex flex-row items-center justify-center w-full h-full">
     <div class={"modal-full p-4 2xl:p-20 w-full h-full"}>
-      <div class={"relative flex flex-col w-full bg-white rounded shadow-floating h-full p-4 2xl:p-8 overflow-hidden"}>
+      <%!-- No bottom padding below 2xl: the 56px toolbar row already holds its Close button
+           at about the same distance from the bottom edge as the other edges --%>
+      <div class={"relative flex flex-col w-full bg-white rounded shadow-floating h-full px-4 pt-4 2xl:px-8 2xl:pt-8 2xl:pb-4 overflow-hidden"}>
           <%!-- HEADER --%>
           <%!-- OPTIONAL LIGHT GREY TITLE THAT DESCRIBES THE CONTEXT OF THE MODAL --%>
           <div :if={Keyword.get(@modal.element.options, :header)}>
