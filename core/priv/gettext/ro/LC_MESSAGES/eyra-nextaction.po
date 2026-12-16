@@ -194,3 +194,11 @@ msgstr ""
 #, elixir-autogen, elixir-format, fuzzy
 msgid "license.switched_off.publish.title"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "license.switched_off.no_date"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "license.switched_off.on_date"
+msgstr ""

@@ -136,19 +136,19 @@ msgstr "Ask support through the helpdesk to extend it."
 
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.pay_in.description"
-msgstr "New pay-ins are refused. Running studies keep running. Ask support through the helpdesk if you need it again."
+msgstr "You can't pay in for studies; studies already running keep running. To pay in again, ask the helpdesk to switch your license back on."
 
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.publish.description"
-msgstr "You can't publish new studies. Running studies keep running. Ask support through the helpdesk if you need it again."
+msgstr "You can't publish new studies; studies already running keep running. To publish again, ask the helpdesk to switch your license back on."
 
 #, elixir-autogen, elixir-format
 msgid "license.ended.pay_in.description"
-msgstr "It ended on %{date}. New pay-ins are refused. Running studies keep running. Ask support through the helpdesk if you need it again."
+msgstr "Your license ended on %{date}. You can't pay in for studies; studies already running keep running. To pay in again, ask the helpdesk to extend your license."
 
 #, elixir-autogen, elixir-format
 msgid "license.ended.publish.description"
-msgstr "It ended on %{date}. You can't publish new studies. Running studies keep running. Ask support through the helpdesk if you need it again."
+msgstr "Your license ended on %{date}. You can't publish new studies; studies already running keep running. To publish again, ask the helpdesk to extend your license."
 
 #, elixir-autogen, elixir-format
 msgid "pool.create_studies.cta"
@@ -193,3 +193,11 @@ msgstr "Your license to pay in is switched off"
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.publish.title"
 msgstr "Your license to publish is switched off"
+
+#, elixir-autogen, elixir-format
+msgid "license.switched_off.no_date"
+msgstr "Support switched your license off."
+
+#, elixir-autogen, elixir-format
+msgid "license.switched_off.on_date"
+msgstr "Support switched your license off on %{date}."

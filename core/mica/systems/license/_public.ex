@@ -304,8 +304,8 @@ defmodule Systems.License.Public do
         %License.Model{revoked_at: nil, valid_until: valid_until} = record ->
           tell_once(user, license, {:given, valid_until}, record, by)
 
-        %License.Model{} = record ->
-          tell_once(user, license, :switched_off, record, by)
+        %License.Model{revoked_at: revoked_at} = record ->
+          tell_once(user, license, {:switched_off, revoked_at}, record, by)
 
         nil ->
           :ok
@@ -393,7 +393,11 @@ defmodule Systems.License.Public do
   defp correlation_id(license), do: "license:#{license}"
 
   defp event({:given, valid_until}), do: {:license_given, end_date_metadata(valid_until)}
-  defp event(:switched_off), do: {:license_switched_off, %{}}
+
+  # The day support switched it off, in Amsterdam as end dates are counted.
+  defp event({:switched_off, revoked_at}),
+    do: {:license_switched_off, %{"switched_off_on" => Date.to_iso8601(today(revoked_at))}}
+
   defp event({:reminder, valid_until}), do: {:license_reminder, end_date_metadata(valid_until)}
   defp event({:ended, valid_until}), do: {:license_ended, end_date_metadata(valid_until)}
 

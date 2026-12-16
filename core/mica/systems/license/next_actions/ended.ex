@@ -1,8 +1,8 @@
 defmodule Systems.License.NextActions.Ended do
   @moduledoc """
   The To-do once a license's end date has passed: which license ended and
-  when, what is refused now, that running studies keep running, and that
-  they can ask support through the helpdesk page. It replaces the reminder.
+  when, what is refused now, that running studies keep running, and to ask
+  the helpdesk to extend it. It replaces the reminder.
   """
   @behaviour Systems.NextAction.ViewModel
   use MicaWeb, :verified_routes

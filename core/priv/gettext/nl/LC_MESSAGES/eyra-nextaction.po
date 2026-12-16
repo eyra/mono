@@ -136,19 +136,19 @@ msgstr "Vraag support via de helpdesk om je licentie te verlengen."
 
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.pay_in.description"
-msgstr "Nieuwe pay-ins worden geweigerd. Lopende studies lopen gewoon door. Vraag support via de helpdesk als je de licentie weer nodig hebt."
+msgstr "Je kunt geen pay-ins doen voor studies; studies die al lopen, lopen door. Wil je weer pay-ins doen? Vraag de helpdesk om je licentie weer aan te zetten."
 
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.publish.description"
-msgstr "Je kunt geen nieuwe studies publiceren. Lopende studies lopen gewoon door. Vraag support via de helpdesk als je de licentie weer nodig hebt."
+msgstr "Je kunt geen nieuwe studies publiceren; studies die al lopen, lopen door. Wil je weer publiceren? Vraag de helpdesk om je licentie weer aan te zetten."
 
 #, elixir-autogen, elixir-format
 msgid "license.ended.pay_in.description"
-msgstr "Hij is afgelopen op %{date}. Nieuwe pay-ins worden geweigerd. Lopende studies lopen gewoon door. Vraag support via de helpdesk als je de licentie weer nodig hebt."
+msgstr "Je licentie is afgelopen op %{date}. Je kunt geen pay-ins doen voor studies; studies die al lopen, lopen door. Wil je weer pay-ins doen? Vraag de helpdesk om je licentie te verlengen."
 
 #, elixir-autogen, elixir-format
 msgid "license.ended.publish.description"
-msgstr "Hij is afgelopen op %{date}. Je kunt geen nieuwe studies publiceren. Lopende studies lopen gewoon door. Vraag support via de helpdesk als je de licentie weer nodig hebt."
+msgstr "Je licentie is afgelopen op %{date}. Je kunt geen nieuwe studies publiceren; studies die al lopen, lopen door. Wil je weer publiceren? Vraag de helpdesk om je licentie te verlengen."
 
 #, elixir-autogen, elixir-format
 msgid "pool.create_studies.cta"
@@ -193,3 +193,11 @@ msgstr "Je licentie om een pay-in te doen staat uit"
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.publish.title"
 msgstr "Je licentie om te publiceren staat uit"
+
+#, elixir-autogen, elixir-format
+msgid "license.switched_off.no_date"
+msgstr "Support heeft je licentie uitgezet."
+
+#, elixir-autogen, elixir-format
+msgid "license.switched_off.on_date"
+msgstr "Support heeft je licentie op %{date} uitgezet."
