@@ -2,4 +2,4 @@
 
 # Runtime and build-time config: what every deployment runs with, including
 # production (Nova build-image, measure 6).
-/core/config/ @mellelieuwes @JoeriDijkstra
+/core/config/ @mellelieuwes
