@@ -3,11 +3,12 @@ defmodule Systems.License.NextActions do
   The To-dos that show the notifications about a user's license
   (`License.Notify`): `Given` when support gives it or gives it again,
   `SwitchedOff` when support switches it off, `Reminder` from 14 days before
-  its end date, and `Ended` once its end date has passed. Their params are the
-  notification's metadata (`"license"`, `"valid_until"`, `"switched_off_on"`). A user has at most
-  one of them per license: each new one marks the earlier ones seen
-  (`License.Public.tell_current/3`). Clicking the button opens the notification, which
-  marks it seen and clears the To-do (`Notify.Public.open_action/2`).
+  its end date, and `Ended` once its end date has passed. Their params are
+  the notification's metadata (`"license"`, `"valid_until"`,
+  `"switched_off_on"`). A user has at most one of them per license: each new
+  one marks the earlier ones seen (`License.Public.tell_current/3`). Clicking
+  the button opens the notification, which marks it seen and clears the
+  To-do (`Notify.Public.open_action/2`).
   """
   use Gettext, backend: MicaWeb.Gettext
 

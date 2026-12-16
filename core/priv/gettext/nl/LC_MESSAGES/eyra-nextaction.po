@@ -136,11 +136,11 @@ msgstr "Vraag support via de helpdesk om je licentie te verlengen."
 
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.pay_in.description"
-msgstr "Je kunt geen pay-ins doen voor studies; studies die al lopen, lopen door. Wil je weer pay-ins doen? Vraag de helpdesk om je licentie weer aan te zetten."
+msgstr "Support heeft je licentie uitgezet. Je kunt geen pay-ins doen voor studies; studies die al lopen, lopen door. Wil je weer pay-ins doen? Vraag de helpdesk om je licentie weer aan te zetten."
 
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.publish.description"
-msgstr "Je kunt geen nieuwe studies publiceren; studies die al lopen, lopen door. Wil je weer publiceren? Vraag de helpdesk om je licentie weer aan te zetten."
+msgstr "Support heeft je licentie uitgezet. Je kunt geen nieuwe studies publiceren; studies die al lopen, lopen door. Wil je weer publiceren? Vraag de helpdesk om je licentie weer aan te zetten."
 
 #, elixir-autogen, elixir-format
 msgid "license.ended.pay_in.description"
@@ -195,9 +195,9 @@ msgid "license.switched_off.publish.title"
 msgstr "Je licentie om te publiceren staat uit"
 
 #, elixir-autogen, elixir-format
-msgid "license.switched_off.no_date"
-msgstr "Support heeft je licentie uitgezet."
+msgid "license.switched_off.pay_in.dated_description"
+msgstr "Support heeft je licentie op %{date} uitgezet. Je kunt geen pay-ins doen voor studies; studies die al lopen, lopen door. Wil je weer pay-ins doen? Vraag de helpdesk om je licentie weer aan te zetten."
 
 #, elixir-autogen, elixir-format
-msgid "license.switched_off.on_date"
-msgstr "Support heeft je licentie op %{date} uitgezet."
+msgid "license.switched_off.publish.dated_description"
+msgstr "Support heeft je licentie op %{date} uitgezet. Je kunt geen nieuwe studies publiceren; studies die al lopen, lopen door. Wil je weer publiceren? Vraag de helpdesk om je licentie weer aan te zetten."

@@ -136,11 +136,11 @@ msgstr "Ask support through the helpdesk to extend it."
 
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.pay_in.description"
-msgstr "You can't pay in for studies; studies already running keep running. To pay in again, ask the helpdesk to switch your license back on."
+msgstr "Support switched your license off. You can't pay in for studies; studies already running keep running. To pay in again, ask the helpdesk to switch your license back on."
 
 #, elixir-autogen, elixir-format
 msgid "license.switched_off.publish.description"
-msgstr "You can't publish new studies; studies already running keep running. To publish again, ask the helpdesk to switch your license back on."
+msgstr "Support switched your license off. You can't publish new studies; studies already running keep running. To publish again, ask the helpdesk to switch your license back on."
 
 #, elixir-autogen, elixir-format
 msgid "license.ended.pay_in.description"
@@ -195,9 +195,9 @@ msgid "license.switched_off.publish.title"
 msgstr "Your license to publish is switched off"
 
 #, elixir-autogen, elixir-format
-msgid "license.switched_off.no_date"
-msgstr "Support switched your license off."
+msgid "license.switched_off.pay_in.dated_description"
+msgstr "Support switched your license off on %{date}. You can't pay in for studies; studies already running keep running. To pay in again, ask the helpdesk to switch your license back on."
 
 #, elixir-autogen, elixir-format
-msgid "license.switched_off.on_date"
-msgstr "Support switched your license off on %{date}."
+msgid "license.switched_off.publish.dated_description"
+msgstr "Support switched your license off on %{date}. You can't publish new studies; studies already running keep running. To publish again, ask the helpdesk to switch your license back on."

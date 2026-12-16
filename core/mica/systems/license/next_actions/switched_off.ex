@@ -28,20 +28,18 @@ defmodule Systems.License.NextActions.SwitchedOff do
   defp title(:publish), do: dgettext("eyra-nextaction", "license.switched_off.publish.title")
   defp title(:pay_in), do: dgettext("eyra-nextaction", "license.switched_off.pay_in.title")
 
-  defp description(license, %{"switched_off_on" => switched_off_on}) do
-    date = NextActions.format_date(switched_off_on)
+  defp description(license, %{"switched_off_on" => switched_off_on}),
+    do: dated_description(license, NextActions.format_date(switched_off_on))
 
-    dgettext("eyra-nextaction", "license.switched_off.on_date", date: date) <>
-      " " <> consequence(license)
-  end
-
-  defp description(license, _params) do
-    dgettext("eyra-nextaction", "license.switched_off.no_date") <> " " <> consequence(license)
-  end
-
-  defp consequence(:publish),
+  defp description(:publish, _params),
     do: dgettext("eyra-nextaction", "license.switched_off.publish.description")
 
-  defp consequence(:pay_in),
+  defp description(:pay_in, _params),
     do: dgettext("eyra-nextaction", "license.switched_off.pay_in.description")
+
+  defp dated_description(:publish, date),
+    do: dgettext("eyra-nextaction", "license.switched_off.publish.dated_description", date: date)
+
+  defp dated_description(:pay_in, date),
+    do: dgettext("eyra-nextaction", "license.switched_off.pay_in.dated_description", date: date)
 end

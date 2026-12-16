@@ -196,9 +196,9 @@ msgid "license.switched_off.publish.title"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "license.switched_off.no_date"
+msgid "license.switched_off.pay_in.dated_description"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "license.switched_off.on_date"
+msgid "license.switched_off.publish.dated_description"
 msgstr ""

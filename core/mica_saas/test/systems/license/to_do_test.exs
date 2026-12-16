@@ -84,10 +84,13 @@ defmodule MicaSaas.Systems.License.ToDoTest do
              "Your license to publish is switched off"
            )
 
+    %{revoked_at: revoked_at} = License.Public.get_current(user, :publish)
+    day = revoked_at |> License.Public.today() |> License.Public.format_date()
+
     assert has_element?(
              view,
-             "#next-actions",
-             "Support switched your license off on #{License.Public.format_date(License.Public.today())}."
+             to_do(user, SwitchedOff),
+             "Support switched your license off on #{day}."
            )
 
     refute has_element?(view, given)
