@@ -3,6 +3,8 @@
 # that is not listed here, and reports entries that are no longer a difference.
 %{
   # Read by the release, set on production only
+  "ANDROID_APP_CERT_FINGERPRINTS" =>
+    "production serves app links for co.eyra.next; staging has no Android app",
   "DB_CA_PATH" =>
     "production connects to RDS over TLS; staging's database is on Fly's private network",
   "DB_TLS_VERIFY" => "goes with DB_CA_PATH",
