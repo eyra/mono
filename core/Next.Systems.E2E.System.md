@@ -10,6 +10,8 @@ fixtures. The controller answers only when the `:e2e` feature is on.
 
 # `assignment_templates`
 
+# `audience_selectors`
+
 # `bff_pages`
 
 # `children`
@@ -35,6 +37,8 @@ fixtures. The controller answers only when the `:e2e` feature is on.
 # `override_bff_pages`
 
 # `override_routes`
+
+# `profiles`
 
 # `project_items`
 

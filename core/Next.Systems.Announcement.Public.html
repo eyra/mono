@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -143,9 +143,21 @@ row may open a published announcement (<a href="#get_received/2"><code class="in
 
       </div>
 
-        <div class="summary-synopsis"><p>The filters that narrow the audience of an announcement: one per license
-(<a href="Systems.License.Public.html#licenses/0"><code class="inline">Systems.License.Public.licenses/0</code></a>, so Pay-in only behind its flag). The
-audience is always creators; these come on top, combined with AND.</p></div>
+        <div class="summary-synopsis"><p>The filters that narrow the group audience of an announcement: one per
+license (<a href="Systems.License.Public.html#licenses/0"><code class="inline">Systems.License.Public.licenses/0</code></a>, so Pay-in only behind its
+flag). The group is always creators; these come on top, combined with AND.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#copy_announcement/2" data-no-tooltip="" translate="no">copy_announcement(user, original)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Creates a draft by <code class="inline">author</code> with the kind, title, summary, body and priority
+of <code class="inline">original</code> (<a href="Next.Systems.Announcement.Model.html#copy/1"><code class="inline">Next.Systems.Announcement.Model.copy/1</code></a>), for an audience
+chosen anew. The original stays as it is.</p></div>
 
     </div>
 
@@ -162,11 +174,12 @@ a map from announcement id to count. Unpublished announcements count 0.</p></div
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#create_announcement/2" data-no-tooltip="" translate="no">create_announcement(user, attrs)</a>
+        <a href="#create_announcement/2" data-no-tooltip="" translate="no">create_announcement(user, attrs \\ %{})</a>
 
       </div>
 
-        <div class="summary-synopsis"><p>Creates an announcement by <code class="inline">author</code>.</p></div>
+        <div class="summary-synopsis"><p>Creates an announcement by <code class="inline">author</code>: a draft, with the fields in <code class="inline">attrs</code> and
+the defaults for the rest (no text yet, normal priority, all creators).</p></div>
 
     </div>
 
@@ -178,11 +191,9 @@ a map from announcement id to count. Unpublished announcements count 0.</p></div
 
         <div class="summary-synopsis"><p>Gives every recipient of a published announcement a recipient row and a
 To-do, with one insert for the rows and batched inserts for the To-dos.
-For a high-priority announcement it also queues one email per recipient
-(<a href="Next.Systems.Announcement.EmailTemplate.html"><code class="inline">Next.Systems.Announcement.EmailTemplate</code></a>), in batches. Recipients who already
-have a row are skipped, so running it again adds and sends nothing. Users
-deleted since publication are left out. Returns <code class="inline">{:ok, count}</code> with the
-number of recipients added.</p></div>
+Recipients who already have a row are skipped, so running it again adds
+nothing. Users deleted since publication are left out. Returns
+<code class="inline">{:ok, count}</code> with the number of recipients added.</p></div>
 
     </div>
 
@@ -199,6 +210,18 @@ number of recipients added.</p></div>
         <a href="#get_announcement!/2" data-no-tooltip="" translate="no">get_announcement!(id, preload \\ [])</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#get_audience_person_by_email/1" data-no-tooltip="" translate="no">get_audience_person_by_email(email)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The confirmed creator whose email is exactly <code class="inline">email</code>, with their profile
+preloaded, or <code class="inline">nil</code>: who an admin can add to the people an announcement
+goes to (<a href="Systems.Account.PeopleEditorComponent.html"><code class="inline">Systems.Account.PeopleEditorComponent</code></a>'s <code class="inline">find_user</code>).</p></div>
 
     </div>
 
@@ -226,15 +249,23 @@ is not published.</p></div>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#list_audience_ids/2" data-no-tooltip="" translate="no">list_audience_ids(filters, query)</a>
+        <a href="#list_audience_ids/1" data-no-tooltip="" translate="no">list_audience_ids(model)</a>
 
       </div>
 
-        <div class="summary-synopsis"><p>The ids of the users an announcement for the audience of <code class="inline">filters</code> and
-<code class="inline">query</code> reaches: creators with a confirmed account that match every filter
-and every word of the search, with the matching of Admin → Users
-(<a href="Systems.Admin.Public.html#list_matching_users/2"><code class="inline">Systems.Admin.Public.list_matching_users/2</code></a>). Filters other than
-<a href="#audience_filters/0"><code class="inline">audience_filters/0</code></a> are ignored.</p></div>
+        <div class="summary-synopsis"><p>The ids of the users the audience of <code class="inline">announcement</code> reaches today, always
+creators with a confirmed account</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#list_audience_people/1" data-no-tooltip="" translate="no">list_audience_people(user_ids)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The users of <code class="inline">user_ids</code> an announcement can be sent to (confirmed
+creators), in the order of <code class="inline">user_ids</code>, with their profile preloaded.</p></div>
 
     </div>
 
@@ -274,14 +305,31 @@ the first opening goes too. Returns the recipient with <code class="inline">read
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#publish_announcement/4" data-no-tooltip="" translate="no">publish_announcement(announcement, filters, query, shown_count)</a>
+        <a href="#publish_announcement/1" data-no-tooltip="" translate="no">publish_announcement(loaded)</a>
 
       </div>
 
-        <div class="summary-synopsis"><p>Publishes an unpublished announcement to the audience of <code class="inline">filters</code> and
-<code class="inline">query</code> (<a href="#list_audience_ids/2"><code class="inline">list_audience_ids/2</code></a>). The audience is resolved here, once, and
-stored on the announcement; a job then gives every recipient a recipient
-row and a To-do (<a href="#deliver_announcement/1"><code class="inline">deliver_announcement/1</code></a>).</p></div>
+        <div class="summary-synopsis"><p>Publishes an unpublished announcement to its audience
+(<a href="#list_audience_ids/1"><code class="inline">list_audience_ids/1</code></a>), as last saved. The audience is resolved here,
+once, and stored on the announcement; a job then gives every recipient a
+recipient row and a To-do (<a href="#deliver_announcement/1"><code class="inline">deliver_announcement/1</code></a>). Publishing sends no
+email (<a href="#send_email/1"><code class="inline">send_email/1</code></a>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#send_email/1" data-no-tooltip="" translate="no">send_email(model)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Emails a published announcement, with its current title and body
+(<a href="Next.Systems.Announcement.EmailTemplate.html"><code class="inline">Next.Systems.Announcement.EmailTemplate</code></a>), to its recipients whose
+account still exists, in batches, and records when and to how many on the
+announcement (<code class="inline">last_emailed_at</code>, <code class="inline">last_emailed_count</code>). It can be sent
+again, such as after a big change; each time emails everyone once.
+Returns the announcement with the new record, or
+<code class="inline">{:error, :not_published}</code> for a draft.</p></div>
 
     </div>
 
@@ -292,8 +340,9 @@ row and a To-do (<a href="#deliver_announcement/1"><code class="inline">deliver_
       </div>
 
         <div class="summary-synopsis"><p>Changes an announcement and dispatches <code class="inline">{:announcement, :updated}</code>, so the
-pages that show it refresh. Nothing is sent again and the recipients keep
-their read status.</p></div>
+pages that show it refresh. A published announcement's changes show to its
+recipients at once: nothing is sent again, the recipients keep their read
+status, and a new priority moves their unread To-dos.</p></div>
 
     </div>
 
@@ -321,7 +370,7 @@ their read status.</p></div>
       <h1 class="signature" translate="no">audience_filters()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L160" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L256" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -330,9 +379,33 @@ their read status.</p></div>
 
   <section class="docstring">
 
-<p>The filters that narrow the audience of an announcement: one per license
-(<a href="Systems.License.Public.html#licenses/0"><code class="inline">Systems.License.Public.licenses/0</code></a>, so Pay-in only behind its flag). The
-audience is always creators; these come on top, combined with AND.</p>
+<p>The filters that narrow the group audience of an announcement: one per
+license (<a href="Systems.License.Public.html#licenses/0"><code class="inline">Systems.License.Public.licenses/0</code></a>, so Pay-in only behind its
+flag). The group is always creators; these come on top, combined with AND.</p>
+  </section>
+</section>
+<section class="detail" id="copy_announcement/2">
+
+  <div class="detail-header">
+    <a href="#copy_announcement/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">copy_announcement(user, original)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Creates a draft by <code class="inline">author</code> with the kind, title, summary, body and priority
+of <code class="inline">original</code> (<a href="Next.Systems.Announcement.Model.html#copy/1"><code class="inline">Next.Systems.Announcement.Model.copy/1</code></a>), for an audience
+chosen anew. The original stays as it is.</p>
   </section>
 </section>
 <section class="detail" id="count_audiences/1">
@@ -345,7 +418,7 @@ audience is always creators; these come on top, combined with AND.</p>
       <h1 class="signature" translate="no">count_audiences(announcements)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L253" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L395" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -360,15 +433,17 @@ a map from announcement id to count. Unpublished announcements count 0.</p>
 </section>
 <section class="detail" id="create_announcement/2">
 
+    <span id="create_announcement/1"></span>
+
   <div class="detail-header">
     <a href="#create_announcement/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">create_announcement(user, attrs)</h1>
+      <h1 class="signature" translate="no">create_announcement(user, attrs \\ %{})</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L27" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -377,7 +452,8 @@ a map from announcement id to count. Unpublished announcements count 0.</p>
 
   <section class="docstring">
 
-<p>Creates an announcement by <code class="inline">author</code>.</p>
+<p>Creates an announcement by <code class="inline">author</code>: a draft, with the fields in <code class="inline">attrs</code> and
+the defaults for the rest (no text yet, normal priority, all creators).</p>
   </section>
 </section>
 <section class="detail" id="deliver_announcement/1">
@@ -390,7 +466,7 @@ a map from announcement id to count. Unpublished announcements count 0.</p>
       <h1 class="signature" translate="no">deliver_announcement(announcement_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L272" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L416" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -401,11 +477,11 @@ a map from announcement id to count. Unpublished announcements count 0.</p>
 
 <p>Gives every recipient of a published announcement a recipient row and a
 To-do, with one insert for the rows and batched inserts for the To-dos.
-For a high-priority announcement it also queues one email per recipient
-(<a href="Next.Systems.Announcement.EmailTemplate.html"><code class="inline">Next.Systems.Announcement.EmailTemplate</code></a>), in batches. Recipients who already
-have a row are skipped, so running it again adds and sends nothing. Users
-deleted since publication are left out. Returns <code class="inline">{:ok, count}</code> with the
-number of recipients added.</p>
+Recipients who already have a row are skipped, so running it again adds
+nothing. Users deleted since publication are left out. Returns
+<code class="inline">{:ok, count}</code> with the number of recipients added.</p><p>The announcement is read with a share lock in the same transaction, so a
+priority change (<a href="#update_announcement/2"><code class="inline">update_announcement/2</code></a>) waits for the To-dos and then
+moves them, or comes first and they get the new priority.</p>
   </section>
 </section>
 <section class="detail" id="get_announcement/2">
@@ -420,7 +496,7 @@ number of recipients added.</p>
       <h1 class="signature" translate="no">get_announcement(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L115" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L211" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -444,7 +520,7 @@ number of recipients added.</p>
       <h1 class="signature" translate="no">get_announcement!(id, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L109" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L205" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -454,6 +530,30 @@ number of recipients added.</p>
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="get_audience_person_by_email/1">
+
+  <div class="detail-header">
+    <a href="#get_audience_person_by_email/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">get_audience_person_by_email(email)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L305" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The confirmed creator whose email is exactly <code class="inline">email</code>, with their profile
+preloaded, or <code class="inline">nil</code>: who an admin can add to the people an announcement
+goes to (<a href="Systems.Account.PeopleEditorComponent.html"><code class="inline">Systems.Account.PeopleEditorComponent</code></a>'s <code class="inline">find_user</code>).</p>
   </section>
 </section>
 <section class="detail" id="get_received/2">
@@ -466,7 +566,7 @@ number of recipients added.</p>
       <h1 class="signature" translate="no">get_received(user, announcement_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L140" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L236" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -492,7 +592,7 @@ is not published.</p>
       <h1 class="signature" translate="no">list_announcements(preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L244" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -504,17 +604,17 @@ is not published.</p>
 <p>All announcements, newest first.</p>
   </section>
 </section>
-<section class="detail" id="list_audience_ids/2">
+<section class="detail" id="list_audience_ids/1">
 
   <div class="detail-header">
-    <a href="#list_audience_ids/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#list_audience_ids/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">list_audience_ids(filters, query)</h1>
+      <h1 class="signature" translate="no">list_audience_ids(model)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L169" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L267" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -523,11 +623,33 @@ is not published.</p>
 
   <section class="docstring">
 
-<p>The ids of the users an announcement for the audience of <code class="inline">filters</code> and
-<code class="inline">query</code> reaches: creators with a confirmed account that match every filter
-and every word of the search, with the matching of Admin → Users
-(<a href="Systems.Admin.Public.html#list_matching_users/2"><code class="inline">Systems.Admin.Public.list_matching_users/2</code></a>). Filters other than
-<a href="#audience_filters/0"><code class="inline">audience_filters/0</code></a> are ignored.</p>
+<p>The ids of the users the audience of <code class="inline">announcement</code> reaches today, always
+creators with a confirmed account:</p><ul><li><code class="inline">:group</code>: every creator that has every license in <code class="inline">audience_filters</code>.
+Filters other than <a href="#audience_filters/0"><code class="inline">audience_filters/0</code></a> are ignored.</li><li><code class="inline">:people</code>: the users in <code class="inline">audience_user_ids</code>, in that order, without the
+ones who are no longer a confirmed creator or whose account is gone.</li></ul>
+  </section>
+</section>
+<section class="detail" id="list_audience_people/1">
+
+  <div class="detail-header">
+    <a href="#list_audience_people/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">list_audience_people(user_ids)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L288" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The users of <code class="inline">user_ids</code> an announcement can be sent to (confirmed
+creators), in the order of <code class="inline">user_ids</code>, with their profile preloaded.</p>
   </section>
 </section>
 <section class="detail" id="list_received/2">
@@ -542,7 +664,7 @@ and every word of the search, with the matching of Admin → Users
       <h1 class="signature" translate="no">list_received(user, opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L125" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L221" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -567,7 +689,7 @@ preloaded, newest publication first. <code class="inline">limit: n</code> return
       <h1 class="signature" translate="no">list_recipients(announcement, preload \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L386" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L568" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -589,7 +711,7 @@ preloaded, newest publication first. <code class="inline">limit: n</code> return
       <h1 class="signature" translate="no">mark_read(recipient)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L356" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L538" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -604,17 +726,17 @@ To-do is cleared on every call, so one that is left or comes back after
 the first opening goes too. Returns the recipient with <code class="inline">read_at</code> set.</p>
   </section>
 </section>
-<section class="detail" id="publish_announcement/4">
+<section class="detail" id="publish_announcement/1">
 
   <div class="detail-header">
-    <a href="#publish_announcement/4" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#publish_announcement/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">publish_announcement(announcement, filters, query, shown_count)</h1>
+      <h1 class="signature" translate="no">publish_announcement(loaded)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L193" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L335" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -623,13 +745,45 @@ the first opening goes too. Returns the recipient with <code class="inline">read
 
   <section class="docstring">
 
-<p>Publishes an unpublished announcement to the audience of <code class="inline">filters</code> and
-<code class="inline">query</code> (<a href="#list_audience_ids/2"><code class="inline">list_audience_ids/2</code></a>). The audience is resolved here, once, and
-stored on the announcement; a job then gives every recipient a recipient
-row and a To-do (<a href="#deliver_announcement/1"><code class="inline">deliver_announcement/1</code></a>).</p><p><code class="inline">shown_count</code> is the recipient count the admin saw and confirmed. When the
-audience has changed since, nothing is published and the result is
-<code class="inline">{:error, {:audience_changed, count}}</code> with the current count.</p><p>Returns <code class="inline">{:error, :no_recipients}</code> when the audience is empty and
+<p>Publishes an unpublished announcement to its audience
+(<a href="#list_audience_ids/1"><code class="inline">list_audience_ids/1</code></a>), as last saved. The audience is resolved here,
+once, and stored on the announcement; a job then gives every recipient a
+recipient row and a To-do (<a href="#deliver_announcement/1"><code class="inline">deliver_announcement/1</code></a>). Publishing sends no
+email (<a href="#send_email/1"><code class="inline">send_email/1</code></a>).</p><p><code class="inline">announcement</code> is the copy the page saved last. The row is locked and
+checked in the same transaction as the publication: returns
+<code class="inline">{:error, :changed_since_loaded}</code> when it was saved since that copy, so
+what is published is what the page shows.</p><p>Returns <code class="inline">{:error, changeset}</code> with an error on each field Publish needs and
+doesn't have (<a href="Next.Systems.Announcement.Model.html#publish_changeset/2"><code class="inline">Next.Systems.Announcement.Model.publish_changeset/2</code></a>): an
+empty title, summary or body, or nobody in the audience. Returns
 <code class="inline">{:error, :already_published}</code> when it was published before.</p>
+  </section>
+</section>
+<section class="detail" id="send_email/1">
+
+  <div class="detail-header">
+    <a href="#send_email/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">send_email(model)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L465" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Emails a published announcement, with its current title and body
+(<a href="Next.Systems.Announcement.EmailTemplate.html"><code class="inline">Next.Systems.Announcement.EmailTemplate</code></a>), to its recipients whose
+account still exists, in batches, and records when and to how many on the
+announcement (<code class="inline">last_emailed_at</code>, <code class="inline">last_emailed_count</code>). It can be sent
+again, such as after a big change; each time emails everyone once.
+Returns the announcement with the new record, or
+<code class="inline">{:error, :not_published}</code> for a draft.</p>
   </section>
 </section>
 <section class="detail" id="update_announcement/2">
@@ -642,7 +796,7 @@ audience has changed since, nothing is published and the result is
       <h1 class="signature" translate="no">update_announcement(loaded, attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_public.ex#L64" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -652,15 +806,18 @@ audience has changed since, nothing is published and the result is
   <section class="docstring">
 
 <p>Changes an announcement and dispatches <code class="inline">{:announcement, :updated}</code>, so the
-pages that show it refresh. Nothing is sent again and the recipients keep
-their read status.</p><p><code class="inline">announcement</code> is the copy the change was made on, such as the one a form
+pages that show it refresh. A published announcement's changes show to its
+recipients at once: nothing is sent again, the recipients keep their read
+status, and a new priority moves their unread To-dos.</p><p>Its audience can change too, and its recipients follow: people who come into it
+get a recipient row and a To-do; people who leave it lose their unread
+To-do and, unless they read it, their recipient row. An audience without
+anyone in it is refused with the error on its field
+(<a href="Next.Systems.Announcement.Model.html#validate_audience/2"><code class="inline">Next.Systems.Announcement.Model.validate_audience/2</code></a>).</p><p><code class="inline">announcement</code> is the copy the change was made on, such as the one a form
 opened. Returns <code class="inline">{:error, :changed_since_loaded}</code> when the announcement was
 saved since that copy was loaded, so two forms can't undo each other's
-changes. After publication only the title, summary and body may change
-(<a href="Next.Systems.Announcement.Model.html#fixed_after_publishing/0"><code class="inline">Next.Systems.Announcement.Model.fixed_after_publishing/0</code></a>). Returns
-<code class="inline">{:error, :already_published}</code> when the change touches another field, and
-when the copy was loaded before it was published. The row is locked and
-checked in the same transaction as the update.</p>
+changes, and <code class="inline">{:error, :already_published}</code> when the copy was loaded before
+it was published. The row is locked and checked in the same transaction as
+the update.</p>
   </section>
 </section>
 
@@ -690,7 +847,7 @@ checked in the same transaction as the update.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

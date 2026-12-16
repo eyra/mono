@@ -2,16 +2,17 @@
 [🔗](https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L1)
 
 The LISS panel in the native app. A user who signs in through Centerdata gets the
-`liss` profile and keeps it. The app's Home is built from the user's profiles
-(`Liss.HomeBFFPage`, in place of Mica's Home); the `panel` page lists the LISS
-questionnaires, available and finished, and the `helpdesk` page says how to reach
-the LISS helpdesk.
+`liss` profile (`Liss.Profile`), which puts the LISS panel on the app's Home
+(`Next.Systems.Profile`); the `panel` page lists the LISS questionnaires, available
+and finished, and the `helpdesk` page says how to reach the LISS helpdesk.
 
 # `account_tabs`
 
 # `admin_panels`
 
 # `assignment_templates`
+
+# `audience_selectors`
 
 # `bff_pages`
 
@@ -38,6 +39,8 @@ the LISS helpdesk.
 # `override_bff_pages`
 
 # `override_routes`
+
+# `profiles`
 
 # `project_items`
 

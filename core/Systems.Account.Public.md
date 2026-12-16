@@ -5,8 +5,8 @@
 
 # `add_profile`
 
-Gives the user the profile `name`, a name the SaaS chooses. A user keeps a profile,
-and giving one they have changes nothing.
+Gives the user the profile `name`, a name the SaaS chooses. A user keeps a profile
+until `remove_profile/2` takes it, and giving one they have changes nothing.
 
 # `admin_update_user`
 
@@ -222,6 +222,10 @@ Dispatches `{:user, :created}`. It gives no licenses (`Systems.License`).
 `user_attrs/1` callback — the User vs Profile schema split is an internal
 concern handled here, not something the IdP has to know about. See
 `Systems.Account.Auth.Provider.user_attrs/0` for the allowed keys.
+
+# `remove_profile`
+
+Takes the profile `name` from the user; one they don't have changes nothing.
 
 # `renew_mobile_session_token`
 

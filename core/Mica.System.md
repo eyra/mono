@@ -64,6 +64,15 @@ after the panels of earlier systems in `c:Mica.SaaS.systems/0`.
 The system's `Systems.Assignment.TemplateExtension` modules: assignment
 templates offered next to the built-in `Systems.Assignment.Templates`.
 
+# `audience_selectors`
+
+```elixir
+@callback audience_selectors() :: [module()]
+```
+
+The system's `Frameworks.Audience.Selector` modules: the conditions an Audience can
+name, as `{name, arg}`. Each selector's name is unique in the SaaS.
+
 # `bff_pages`
 
 ```elixir
@@ -194,6 +203,15 @@ replaces routes. Two systems replacing the same page fail at boot.
 Routes that must match before every other route, such as a SaaS's own sign-in
 pages. Spliced at the top of each SaaS router by
 `Mica.SaaS.Routes.override_routes/1`, in `c:Mica.SaaS.systems/0` order.
+
+# `profiles`
+
+```elixir
+@callback profiles() :: [module()]
+```
+
+The system's `Systems.Account.Profile` modules: the profiles an admin can give a
+user on the Admin page, after those of earlier systems in `c:Mica.SaaS.systems/0`.
 
 # `project_items`
 

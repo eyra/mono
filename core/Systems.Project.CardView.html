@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -151,6 +151,16 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#data/1" data-no-tooltip="" translate="no">data(assigns)</a>
+
+      </div>
+
+        <div class="summary-synopsis"></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#dynamic/1" data-no-tooltip="" translate="no">dynamic(assigns)</a>
 
       </div>
@@ -249,7 +259,7 @@ mica
       <h1 class="signature" translate="no">basic(assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/card_view.ex#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/card_view.ex#L84" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -258,7 +268,29 @@ mica
 
   <section class="docstring">
 
-<h2 id="basic/1-attributes" class="section-heading"><a href="#basic/1-attributes" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Attributes</span></h2><ul><li><code class="inline">id</code> (<code class="inline">:any</code>) (required)</li><li><code class="inline">title</code> (<code class="inline">:string</code>) (required)</li><li><code class="inline">label</code> (<code class="inline">:map</code>) (required)</li><li><code class="inline">tags</code> (<code class="inline">:list</code>) - Defaults to <code class="inline">[]</code>.</li><li><code class="inline">image_info</code> (<code class="inline">:map</code>) - Defaults to <code class="inline">nil</code>.</li><li><code class="inline">icon_url</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">nil</code>.</li><li><code class="inline">bg_color</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;grey1&quot;</code>.</li><li><code class="inline">text_color</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;text-white&quot;</code>.</li><li><code class="inline">label_type</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;tertiary&quot;</code>.</li><li><code class="inline">tag_type</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;grey2&quot;</code>.</li><li><code class="inline">info1_color</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;text-tertiary&quot;</code>.</li><li><code class="inline">info2_color</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;text-white&quot;</code>.</li><li><code class="inline">left_actions</code> (<code class="inline">:list</code>) - Defaults to <code class="inline">nil</code>.</li><li><code class="inline">right_actions</code> (<code class="inline">:list</code>) - Defaults to <code class="inline">nil</code>.</li></ul>
+<h2 id="basic/1-attributes" class="section-heading"><a href="#basic/1-attributes" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Attributes</span></h2><ul><li><code class="inline">id</code> (<code class="inline">:any</code>) (required)</li><li><code class="inline">title</code> (<code class="inline">:string</code>) (required)</li><li><code class="inline">label</code> (<code class="inline">:map</code>) (required)</li><li><code class="inline">tags</code> (<code class="inline">:list</code>) - Defaults to <code class="inline">[]</code>.</li><li><code class="inline">image_info</code> (<code class="inline">:map</code>) - Defaults to <code class="inline">nil</code>.</li><li><code class="inline">illustration</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">nil</code>.</li><li><code class="inline">icon_url</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">nil</code>.</li><li><code class="inline">bg_color</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;grey1&quot;</code>.</li><li><code class="inline">text_color</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;text-white&quot;</code>.</li><li><code class="inline">label_type</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;tertiary&quot;</code>.</li><li><code class="inline">tag_type</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;grey2&quot;</code>.</li><li><code class="inline">info1_color</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;text-tertiary&quot;</code>.</li><li><code class="inline">info2_color</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;text-white&quot;</code>.</li><li><code class="inline">left_actions</code> (<code class="inline">:list</code>) - Defaults to <code class="inline">nil</code>.</li><li><code class="inline">right_actions</code> (<code class="inline">:list</code>) - Defaults to <code class="inline">nil</code>.</li></ul>
+  </section>
+</section>
+<section class="detail" id="data/1">
+
+  <div class="detail-header">
+    <a href="#data/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">data(assigns)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/card_view.ex#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<h2 id="data/1-attributes" class="section-heading"><a href="#data/1-attributes" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Attributes</span></h2><ul><li><code class="inline">card</code> (<code class="inline">:any</code>) (required)</li></ul>
   </section>
 </section>
 <section class="detail" id="dynamic/1">
@@ -315,7 +347,7 @@ mica
       <h1 class="signature" translate="no">primary(assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/card_view.ex#L35" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/card_view.ex#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -359,7 +391,7 @@ mica
       <h1 class="signature" translate="no">secondary(assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/card_view.ex#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/card_view.ex#L52" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -420,7 +452,7 @@ mica
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

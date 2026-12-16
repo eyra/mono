@@ -7,6 +7,11 @@
 
 # `provider_for_mx_provider`
 
+# `provider_module`
+
+The provider module of a sign-in method: `Systems.Account.Auth.Centerdata` for
+`:centerdata`, or the SaaS's own, found the same way as its satellite.
+
 # `providers`
 
 # `satellite`

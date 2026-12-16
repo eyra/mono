@@ -1,15 +1,20 @@
 # `Systems.Assignment.Template.Flags.Workflow`
-[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L265)
+[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L275)
 
 Feature flags for controlling workflow functionality.
 
 Available flags:
 - `:library` - Enable workflow library features
+- `:survey_hosts` - Offer a library block for each survey host (Alliance) of the user's
+  organisations, after the questionnaire block (`Systems.Alliance.Public.add_library_items/2`)
 
 # `t`
 
 ```elixir
-@type t() :: %Systems.Assignment.Template.Flags.Workflow{library: boolean()}
+@type t() :: %Systems.Assignment.Template.Flags.Workflow{
+  library: boolean(),
+  survey_hosts: boolean()
+}
 ```
 
 A struct containing boolean flags for controlling feature availability.

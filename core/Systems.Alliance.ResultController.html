@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -169,7 +169,10 @@ with <code class="inline">Alliance.Public.record_result/2</code>, once per launc
 
       </div>
 
-        <div class="summary-synopsis"><p>The return: records the result, then redirects to the assignment without the token.</p></div>
+        <div class="summary-synopsis"><p>The return: records the result, then redirects to the assignment, so the token leaves
+the address bar. A refused result redirects to this route without it and shows the
+error there: the token names the member's <code class="inline">sub</code>, and shouldn't stay in the browser's
+history either.</p></div>
 
     </div>
 
@@ -219,7 +222,7 @@ with <code class="inline">Alliance.Public.record_result/2</code>, once per launc
       <h1 class="signature" translate="no">create(conn, params)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/result_controller.ex#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/result_controller.ex#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -263,7 +266,7 @@ with <code class="inline">Alliance.Public.record_result/2</code>, once per launc
       <h1 class="signature" translate="no">return(conn, arg2)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/result_controller.ex#L18" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/result_controller.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -272,7 +275,10 @@ with <code class="inline">Alliance.Public.record_result/2</code>, once per launc
 
   <section class="docstring">
 
-<p>The return: records the result, then redirects to the assignment without the token.</p>
+<p>The return: records the result, then redirects to the assignment, so the token leaves
+the address bar. A refused result redirects to this route without it and shows the
+error there: the token names the member's <code class="inline">sub</code>, and shouldn't stay in the browser's
+history either.</p>
   </section>
 </section>
 
@@ -302,7 +308,7 @@ with <code class="inline">Alliance.Public.record_result/2</code>, once per launc
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

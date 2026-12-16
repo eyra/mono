@@ -32,6 +32,15 @@ All the types that implement this protocol.
 @type title() :: binary()
 ```
 
+# `audience`
+
+```elixir
+@spec audience(t()) :: Frameworks.Audience.t()
+```
+
+Who may choose the template in a project's create dialog. Separate from
+`runtime_config/1`'s `pool`, which says where a study recruits.
+
 # `currency`
 
 ```elixir

@@ -7,9 +7,13 @@ The alliance tool schema.
 
 # `changeset`
 
-# `external_path`
+# `configured?`
 
-# `operational_changeset`
+Whether a task at an Alliance is set up: it has a questionnaire ID that isn't blank.
+The one definition readiness (`validate/1`), the launch page and `Alliance.Public.launch/4`
+share, also for a value written without casting.
+
+# `external_path`
 
 # `preload_graph`
 

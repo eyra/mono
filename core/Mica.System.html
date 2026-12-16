@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -194,6 +194,17 @@ templates offered next to the built-in <a href="Systems.Assignment.Templates.htm
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#c:audience_selectors/0" data-no-tooltip="" translate="no">audience_selectors()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The system's <a href="Frameworks.Audience.Selector.html"><code class="inline">Frameworks.Audience.Selector</code></a> modules: the conditions an Audience can
+name, as <code class="inline">{name, arg}</code>. Each selector's name is unique in the SaaS.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#c:bff_pages/0" data-no-tooltip="" translate="no">bff_pages()</a>
 
       </div>
@@ -342,6 +353,17 @@ replaces routes. Two systems replacing the same page fail at boot.</p></div>
         <div class="summary-synopsis"><p>Routes that must match before every other route, such as a SaaS's own sign-in
 pages. Spliced at the top of each SaaS router by
 <a href="Mica.SaaS.Routes.html#override_routes/1"><code class="inline">Mica.SaaS.Routes.override_routes/1</code></a>, in <a href="Mica.SaaS.html#c:systems/0"><code class="inline">Mica.SaaS.systems/0</code></a> order.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:profiles/0" data-no-tooltip="" translate="no">profiles()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The system's <a href="Systems.Account.Profile.html"><code class="inline">Systems.Account.Profile</code></a> modules: the profiles an admin can give a
+user on the Admin page, after those of earlier systems in <a href="Mica.SaaS.html#c:systems/0"><code class="inline">Mica.SaaS.systems/0</code></a>.</p></div>
 
     </div>
 
@@ -507,7 +529,7 @@ after the panels of earlier systems in <a href="Mica.SaaS.html#c:systems/0"><cod
       <h1 class="signature" translate="no">assignment_templates()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L109" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L121" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -526,6 +548,35 @@ after the panels of earlier systems in <a href="Mica.SaaS.html#c:systems/0"><cod
 templates offered next to the built-in <a href="Systems.Assignment.Templates.html"><code class="inline">Systems.Assignment.Templates</code></a>.</p>
   </section>
 </section>
+<section class="detail" id="c:audience_selectors/0">
+
+  <div class="detail-header">
+    <a href="#c:audience_selectors/0" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">audience_selectors()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L100" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> audience_selectors() :: [<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>()]</pre>
+
+      </div>
+
+<p>The system's <a href="Frameworks.Audience.Selector.html"><code class="inline">Frameworks.Audience.Selector</code></a> modules: the conditions an Audience can
+name, as <code class="inline">{name, arg}</code>. Each selector's name is unique in the SaaS.</p>
+  </section>
+</section>
 <section class="detail" id="c:bff_pages/0">
 
   <div class="detail-header">
@@ -536,7 +587,7 @@ templates offered next to the built-in <a href="Systems.Assignment.Templates.htm
       <h1 class="signature" translate="no">bff_pages()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L135" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L147" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -566,7 +617,7 @@ mica-bff spec lists it (<a href="Systems.BFF.Blocks.html#pages/0"><code class="i
       <h1 class="signature" translate="no">children()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L160" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -595,7 +646,7 @@ mica-bff spec lists it (<a href="Systems.BFF.Blocks.html#pages/0"><code class="i
       <h1 class="signature" translate="no">desktop_sections()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -626,7 +677,7 @@ placement.</p>
       <h1 class="signature" translate="no">directors()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L128" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L140" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -656,7 +707,7 @@ pool or promotion names one of them; <a href="Mica.Directors.html"><code class="
       <h1 class="signature" translate="no">feature_flags()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L172" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L184" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -721,7 +772,7 @@ is logged at boot.</p>
       <h1 class="signature" translate="no">migrations_path()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L187" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L199" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -807,7 +858,7 @@ tables are in Mica's migrations. Migrated with Mica's, see
       <h1 class="signature" translate="no">oban_crons()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L159" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L171" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -839,7 +890,7 @@ name is enabled (<a href="Mica.ObanConfig.html"><code class="inline">Mica.ObanCo
       <h1 class="signature" translate="no">oban_queues()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L163" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -867,7 +918,7 @@ name is enabled (<a href="Mica.ObanConfig.html"><code class="inline">Mica.ObanCo
       <h1 class="signature" translate="no">override_bff_pages()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L142" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L154" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -917,6 +968,35 @@ pages. Spliced at the top of each SaaS router by
 <a href="Mica.SaaS.Routes.html#override_routes/1"><code class="inline">Mica.SaaS.Routes.override_routes/1</code></a>, in <a href="Mica.SaaS.html#c:systems/0"><code class="inline">Mica.SaaS.systems/0</code></a> order.</p>
   </section>
 </section>
+<section class="detail" id="c:profiles/0">
+
+  <div class="detail-header">
+    <a href="#c:profiles/0" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">profiles()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L94" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> profiles() :: [<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>()]</pre>
+
+      </div>
+
+<p>The system's <a href="Systems.Account.Profile.html"><code class="inline">Systems.Account.Profile</code></a> modules: the profiles an admin can give a
+user on the Admin page, after those of earlier systems in <a href="Mica.SaaS.html#c:systems/0"><code class="inline">Mica.SaaS.systems/0</code></a>.</p>
+  </section>
+</section>
 <section class="detail" id="c:project_items/0">
 
   <div class="detail-header">
@@ -927,7 +1007,7 @@ pages. Spliced at the top of each SaaS router by
       <h1 class="signature" translate="no">project_items()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L121" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L133" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -956,7 +1036,7 @@ Each type name is unique in the composition; <a href="Mica.ProjectItems.html"><c
       <h1 class="signature" translate="no">rate_quotas()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L165" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L177" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1014,7 +1094,7 @@ lists: <code class="inline">[service: :signup, limit: 5, unit: :call, window: :m
       <h1 class="signature" translate="no">seeds(deploy_env)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L180" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L192" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1045,7 +1125,7 @@ it must be idempotent.</p>
       <h1 class="signature" translate="no">sign_in_handoffs()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L103" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L115" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1104,7 +1184,7 @@ of the site, in <a href="Mica.SaaS.html#c:systems/0"><code class="inline">Mica.S
       <h1 class="signature" translate="no">tools()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L115" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica/system.ex#L127" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1150,7 +1230,7 @@ Each type name is unique in the composition; <a href="Mica.Tools.html"><code cla
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

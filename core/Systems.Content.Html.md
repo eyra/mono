@@ -16,7 +16,7 @@ See `Systems.Content.Adaptable` for full documentation.
 * `initial_item` (`:any`) - Defaults to `nil`.
 * `empty_state` (`:map`) - Defaults to `nil`.
 * `toolbar_buttons` (`:list`) - Defaults to `[]`.
-* `area_type` (`:atom`) - Defaults to `:content`.
+* `area_type` (`:atom`) - Defaults to `:page`. Must be one of `:page`, `:form`, `:sheet`, or `:fullpage`.
 
 # `auth_module`
 

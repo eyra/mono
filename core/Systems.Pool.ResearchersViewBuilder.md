@@ -8,7 +8,7 @@ page. Feeds `Account.PeopleEditorComponent`:
 - find_user: the exact-email lookup on the server; an account that isn't a
   researcher account comes back as the message that only researcher accounts
   can be invited
-- empty_message: the explanation shown while the list is empty
+- empty_text: the explanation shown while the list is empty
 
 The list and the lookup are only for whoever can manage the pool, checked
 again on every refresh and every lookup: someone whose manage rights went

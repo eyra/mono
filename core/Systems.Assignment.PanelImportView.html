@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
-    <title>Systems.Storage.EndpointMonitorView — mica v0.1.0</title>
+    <title>Systems.Assignment.PanelImportView — mica v0.1.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -97,25 +97,32 @@ mica
 <div id="top-content">
   <div class="heading-with-actions top-heading">
     <h1>
-      <span translate="no">Systems.<wbr />Storage.<wbr />EndpointMonitorView</span> 
+      <span translate="no">Systems.<wbr />Assignment.<wbr />PanelImportView</span> 
       <small class="app-vsn" translate="no">(mica v0.1.0)</small>
 
     </h1>
 
-<a href="Systems.Storage.EndpointMonitorView.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+<a href="Systems.Assignment.PanelImportView.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
   <i class="ri-markdown-line" aria-hidden="true"></i>
   <span class="sr-only">Copy Markdown</span>
 </a>
 
 
 
-      <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
 
   </div>
 
+
+    <section id="moduledoc">
+<p>&quot;Import participants&quot; on an assignment whose questionnaire tasks go to a panel's survey
+host (<a href="Systems.Assignment.PanelImport.html"><code class="inline">Systems.Assignment.PanelImport</code></a>): the operator picks the panel's CSV, sees what the
+import will do, confirms, and sees what it did.</p><p>The file is read in memory and never stored, and an import is not recorded. Every step
+checks on the server that the user may import (<code class="inline">PanelImport.may_import?/3</code>).</p>
+    </section>
 
 </div>
 
@@ -183,7 +190,25 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#error_message/1" data-no-tooltip="" translate="no">error_message(arg)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The message for a reason <code class="inline">PanelImport.parse/1</code> rejected a file.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#handle_info/2" data-no-tooltip="" translate="no">handle_info(arg1, socket)</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#handle_progress/3" data-no-tooltip="" translate="no">handle_progress(atom, entry, socket)</a>
 
       </div>
 
@@ -245,7 +270,7 @@ mica
       <h1 class="signature" translate="no">add_child(socket, child_name, child_map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -267,7 +292,7 @@ mica
       <h1 class="signature" translate="no">async(socket, name, closure)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -289,7 +314,7 @@ mica
       <h1 class="signature" translate="no">auth_module()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -311,7 +336,7 @@ mica
       <h1 class="signature" translate="no">compose(id, assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -333,7 +358,7 @@ mica
       <h1 class="signature" translate="no">compose_child(socket, child_name)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -355,7 +380,7 @@ mica
       <h1 class="signature" translate="no">compose_element(socket, element_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -365,6 +390,28 @@ mica
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="error_message/1">
+
+  <div class="detail-header">
+    <a href="#error_message/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">error_message(arg)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L143" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The message for a reason <code class="inline">PanelImport.parse/1</code> rejected a file.</p>
   </section>
 </section>
 <section class="detail" id="handle_info/2">
@@ -377,7 +424,29 @@ mica
       <h1 class="signature" translate="no">handle_info(arg1, socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+
+  </section>
+</section>
+<section class="detail" id="handle_progress/3">
+
+  <div class="detail-header">
+    <a href="#handle_progress/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">handle_progress(atom, entry, socket)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L50" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -399,7 +468,7 @@ mica
       <h1 class="signature" translate="no">print_auth_roles(term)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -421,7 +490,7 @@ mica
       <h1 class="signature" translate="no">reset_fabric(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -443,7 +512,7 @@ mica
       <h1 class="signature" translate="no">update_child(context, child_name)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -465,7 +534,7 @@ mica
       <h1 class="signature" translate="no">version()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -504,7 +573,7 @@ mica
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

@@ -17,6 +17,12 @@
 
 # `handle_info`
 
+# `participants_table`
+
+## Attributes
+
+* `participants` (`:list`) (required)
+
 # `print_auth_roles`
 
 # `version`

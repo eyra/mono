@@ -22,6 +22,8 @@
 ) :: Ecto.Changeset.t()
 ```
 
+# `file_count`
+
 # `preload_graph`
 
 # `ready?`

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -119,7 +119,9 @@ mica
 
     <section id="moduledoc">
 <p>An item a builder can add. <code class="inline">required?</code> is copied onto what is added: only required
-items count when deciding whether a participant finished their tasks.</p>
+items count when deciding whether a participant finished their tasks.</p><p><code class="inline">special</code> is the kind stored on what is added; it is <code class="inline">id</code> unless several items of one
+kind are offered, such as a questionnaire block per Alliance. <code class="inline">tool_attrs</code> are given to
+the tool the item creates, such as the Alliance a questionnaire launches at.</p>
     </section>
 
 </div>
@@ -141,6 +143,22 @@ items count when deciding whether a participant finished their tasks.</p>
         <a href="#t:t/0" data-no-tooltip="" translate="no">t()</a>
 
       </div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#special/1" data-no-tooltip="" translate="no">special(library_item_model)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The kind stored on what <code class="inline">item</code> adds.</p></div>
 
     </div>
 
@@ -168,7 +186,7 @@ items count when deciding whether a participant finished their tasks.</p>
       <h1 class="signature" translate="no">t()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/builder/library_item_model.ex#L7" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/builder/library_item_model.ex#L11" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -183,14 +201,51 @@ items count when deciding whether a participant finished their tasks.</p>
   description: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">binary</a>() | nil,
   id: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>() | <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">binary</a>(),
   required?: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>(),
+  special: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>() | nil,
   tags: [<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">binary</a>()] | nil,
   title: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">binary</a>(),
+  tool_attrs: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>(),
   type: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>() | <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">tuple</a>()
 }</pre>
 
       </div>
 
 
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="special/1">
+
+  <div class="detail-header">
+    <a href="#special/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">special(library_item_model)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/builder/library_item_model.ex#L25" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The kind stored on what <code class="inline">item</code> adds.</p>
   </section>
 </section>
 
@@ -220,7 +275,7 @@ items count when deciding whether a participant finished their tasks.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

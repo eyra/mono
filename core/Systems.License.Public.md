@@ -27,17 +27,30 @@ itself. Returns `{:ok, grounds}`, or `{:error, reasons}` with every
 condition that fails, for `License.Reason.text/1`.
 
 `:pay_in`, on `%{pool: pool | nil}`, the pool the study recruits from:
-the user is a member of a research institute (`:no_research_institute`)
-and has the Pay-in license on (`{:no_license, :pay_in}` when never given or
-switched off, `{:license_ended, :pay_in}` past its end date). The grounds
-are what the pay-in rests on: `%{license: License.Model, membership:
-Org.MembershipModel}`, the oldest current research-institute membership.
+the user is a member of a research institute (`:no_research_institute`),
+has the Pay-in license on (`{:no_license, :pay_in}` when never given or
+switched off, `{:license_ended, :pay_in}` past its end date) and, with a
+pool, is on that pool's researcher list (`{:not_on_researcher_list, pool}`).
+The grounds are what the pay-in rests on: `%{license: License.Model,
+membership: Org.MembershipModel}`, the oldest current research-institute
+membership.
 
 `:publish`, on any target, for a study, an advert's own publish and a
 leaderboard: the user has the Publish license on (`{:no_license, :publish}`,
 `{:license_ended, :publish}`). Membership of a research institute and a
 place on a pool's list aren't needed. The grounds are `%{license:
 License.Model}`.
+
+`:advert_online`, on `%{pool: pool}`, the pool of the advert's submission:
+the advert's own publish, so the Publish license as for `:publish`, and a
+place on that pool's researcher list (`{:not_on_researcher_list, pool}`).
+Adverts already online stay online: `Advert.Public.validate_open/1`
+doesn't ask. The grounds are `%{license: License.Model}`.
+
+A pool without an organisation has no pool manager who could keep its list
+(`Pool.Public.can_manage?/2`), so no one gets on it: for both `:pay_in`
+and `:advert_online` it refuses with `{:no_pool_manager, pool}`, whose
+text points to support instead.
 
 # `end_date`
 

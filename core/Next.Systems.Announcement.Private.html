@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -137,18 +137,7 @@ mica
 
       </div>
 
-        <div class="summary-synopsis"><p>The path of the page to compose a new announcement (<code class="inline">:new</code>) or to open one, a
-plain path like <a href="#page_path/1"><code class="inline">page_path/1</code></a>.</p></div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#copy_path/1" data-no-tooltip="" translate="no">copy_path(announcement_id)</a>
-
-      </div>
-
-        <div class="summary-synopsis"><p>The path of the page to compose a new announcement as a copy of another (<a href="#compose_path/1"><code class="inline">compose_path/1</code></a>).</p></div>
+        <div class="summary-synopsis"><p>The path of the page of an announcement for admins, a plain path like <a href="#page_path/1"><code class="inline">page_path/1</code></a>.</p></div>
 
     </div>
 
@@ -209,6 +198,16 @@ path, not <code class="inline">~p</code>: other SaaS builds compile this system 
 
     </div>
 
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#short_datetime/2" data-no-tooltip="" translate="no">short_datetime(datetime, timezone)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The date and time of <code class="inline">datetime</code> in <code class="inline">timezone</code> and the current locale, such as &quot;9 Dec, 21:30&quot;.</p></div>
+
+    </div>
+
 </div>
 
   </section>
@@ -233,7 +232,7 @@ path, not <code class="inline">~p</code>: other SaaS builds compile this system 
       <h1 class="signature" translate="no">compose_path(announcement_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_private.ex#L22" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_private.ex#L19" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -242,30 +241,7 @@ path, not <code class="inline">~p</code>: other SaaS builds compile this system 
 
   <section class="docstring">
 
-<p>The path of the page to compose a new announcement (<code class="inline">:new</code>) or to open one, a
-plain path like <a href="#page_path/1"><code class="inline">page_path/1</code></a>.</p>
-  </section>
-</section>
-<section class="detail" id="copy_path/1">
-
-  <div class="detail-header">
-    <a href="#copy_path/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">copy_path(announcement_id)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_private.ex#L26" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-<p>The path of the page to compose a new announcement as a copy of another (<a href="#compose_path/1"><code class="inline">compose_path/1</code></a>).</p>
+<p>The path of the page of an announcement for admins, a plain path like <a href="#page_path/1"><code class="inline">page_path/1</code></a>.</p>
   </section>
 </section>
 <section class="detail" id="kind_label/1">
@@ -401,6 +377,28 @@ path, not <code class="inline">~p</code>: other SaaS builds compile this system 
 <p>The publication date in <code class="inline">timezone</code> and the current locale, such as &quot;28 October 2026&quot;.</p>
   </section>
 </section>
+<section class="detail" id="short_datetime/2">
+
+  <div class="detail-header">
+    <a href="#short_datetime/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">short_datetime(datetime, timezone)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/_private.ex#L22" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The date and time of <code class="inline">datetime</code> in <code class="inline">timezone</code> and the current locale, such as &quot;9 Dec, 21:30&quot;.</p>
+  </section>
+</section>
 
     </div>
   </section>
@@ -428,7 +426,7 @@ path, not <code class="inline">~p</code>: other SaaS builds compile this system 
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

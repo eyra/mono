@@ -42,9 +42,10 @@ of the org that the pool belongs to.
 
 # `get_by_org_slug`
 
-The pool whose name gives `slug` in the organisation whose identifier is
-`[slug]`, such as the pool "Citizens" in the organisation `["citizens"]`, or nil when
-there isn't exactly one.
+The active pool whose name gives `slug` in the organisation whose identifier
+is `[slug]`, such as the pool "Citizens" in the organisation `["citizens"]`, or
+nil when there isn't exactly one. An archived pool, or a pool in an archived
+organisation, isn't found.
 
 Unlike `get_by_slug/1`, an owner of another organisation can't make their
 pool match by renaming it: an organisation's identifier is unique and only
@@ -123,7 +124,8 @@ who isn't on the list changes nothing.
 Whether `user` is on the pool's researcher list: the `:beneficiary` role on the
 pool's own auth node. Managing the pool or a role elsewhere doesn't count.
 The pool can also be given by slug, found with `get_by_org_slug/1`; a pool
-that isn't found has no one on its list.
+that isn't found, also an archived one or one in an archived organisation,
+has no one on its list.
 
 # `researcher_account?`
 

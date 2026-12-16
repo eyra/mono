@@ -9,6 +9,8 @@ Next's sign-in pages, which shadow Mica's sign-in routes, and the native app's s
 
 # `assignment_templates`
 
+# `audience_selectors`
+
 # `bff_pages`
 
 # `children`
@@ -34,6 +36,8 @@ Next's sign-in pages, which shadow Mica's sign-in routes, and the native app's s
 # `override_bff_pages`
 
 # `override_routes`
+
+# `profiles`
 
 # `project_items`
 

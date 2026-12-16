@@ -18,10 +18,6 @@ An end date in a To-do's params, written as `License.Public.format_date/1` does.
 
 The license of a To-do's params.
 
-# `name`
-
-The name of `license` in a To-do.
-
 ---
 
 *Consult [api-reference.md](api-reference.md) for complete listing*

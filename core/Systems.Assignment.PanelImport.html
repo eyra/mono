@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="generator" content="ExDoc v0.40.5">
+    <meta name="project" content="mica v0.1.0">
+
+
+    <title>Systems.Assignment.PanelImport — mica v0.1.0</title>
+
+    <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
+
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="docs_config.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
+
+  </head>
+  <body>
+    <script>(()=>{var t="ex_doc:settings",e="dark";var o="dark",s="light";var E="sidebar_state",n="closed";var r="sidebar_width";var a="sidebar-open";var i=new URLSearchParams(window.location.search),S=i.get("theme")||JSON.parse(localStorage.getItem(t)||"{}").theme;(S===o||S!==s&&window.matchMedia("(prefers-color-scheme: dark)").matches)&&document.body.classList.add(e);var d=sessionStorage.getItem(E),A=d!==n&&!window.matchMedia(`screen and (max-width: ${768}px)`).matches;document.body.classList.toggle(a,A);var c=sessionStorage.getItem(r);c&&document.body.style.setProperty("--sidebarWidth",`${c}px`);var p=/(Macintosh|iPhone|iPad|iPod)/.test(window.navigator.userAgent);document.documentElement.classList.toggle("apple-os",p);})();
+</script>
+
+<div class="body-wrapper">
+
+<button id="sidebar-menu" class="sidebar-button sidebar-toggle" aria-label="toggle sidebar" aria-controls="sidebar">
+  <i class="ri-menu-line ri-lg" title="Collapse/expand sidebar"></i>
+</button>
+
+<nav id="sidebar" class="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-projectInfo">
+
+        <a href="readme.html" class="sidebar-projectImage">
+          <img src="assets/logo.svg" alt="mica" />
+        </a>
+
+      <div>
+        <a href="readme.html" class="sidebar-projectName" translate="no">
+mica
+        </a>
+        <div class="sidebar-projectVersion" translate="no">
+          v0.1.0
+        </div>
+      </div>
+    </div>
+    <ul id="sidebar-list-nav" class="sidebar-list-nav" role="tablist" data-extras="Pages"></ul>
+  </div>
+</nav>
+
+<output role="status" id="toast"></output>
+
+<main class="content page-module" id="main" data-type="modules">
+  <div id="content" class="content-inner">
+    <div class="top-search">
+      <div class="search-settings">
+        <form class="search-bar" action="search.html">
+          <label class="search-label">
+            <span class="sr-only">Search documentation of mica</span>
+            <div class="search-input-wrapper">
+              <input name="q" type="text" class="search-input" placeholder="Press / to search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" tabindex="-1" class="search-close-button" aria-hidden="true">
+                <i class="ri-close-line ri-lg" title="Cancel search"></i>
+              </button>
+            </div>
+          </label>
+        </form>
+        <div class="autocomplete">
+        </div>
+        <div class="engine-selector" data-multiple="false">
+          <button type="button" class="engine-button" aria-label="Select search engine" aria-haspopup="true" aria-expanded="false">
+            <i class="ri-search-2-line" aria-hidden="true"></i>
+            <span class="engine-name">Default</span>
+            <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+          </button>
+          <div class="engine-dropdown" hidden role="menu">
+
+              <button type="button"
+                      class="engine-option"
+                      data-engine-url="search.html?q="
+                      role="menuitemradio"
+                      aria-checked="true">
+                <span class="name">Default</span>
+                <span class="help">In-browser search</span>
+              </button>
+
+          </div>
+        </div>
+        <button class="icon-settings display-settings">
+          <i class="ri-settings-3-line"></i>
+          <span class="sr-only">Settings</span>
+        </button>
+      </div>
+    </div>
+
+<div id="top-content">
+  <div class="heading-with-actions top-heading">
+    <h1>
+      <span translate="no">Systems.<wbr />Assignment.<wbr />PanelImport</span> 
+      <small class="app-vsn" translate="no">(mica v0.1.0)</small>
+
+    </h1>
+
+<a href="Systems.Assignment.PanelImport.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+  <i class="ri-markdown-line" aria-hidden="true"></i>
+  <span class="sr-only">Copy Markdown</span>
+</a>
+
+
+
+      <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
+        <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        <span class="sr-only">View Source</span>
+      </a>
+
+  </div>
+
+
+    <section id="moduledoc">
+<p>Enrolls a panel's members on an assignment by CSV, by the panel contract
+(<code class="inline">core/docs/architecture/panels/contract.md</code>, §1.1) and
+<code class="inline">core/docs/architecture/panels/csv-import.md</code>.</p><p>The CSV is the truth for the assignment's participants of that panel: an import adds the
+members it lists, makes deactivated ones active again, updates their labels, and
+deactivates the participants it leaves out, except those who already started. It never
+deletes a participant, and never changes a user that already exists.</p><p>The flow: <a href="#parse/1"><code class="inline">parse/1</code></a> validates the whole file, <a href="#preview/3"><code class="inline">preview/3</code></a> shows what the import would do,
+and <code class="inline">commit/4</code> applies it in one transaction, working the change out again at that moment.</p><p>An assignment's panel is the sign-in of the Alliance its questionnaire tasks go to
+(<a href="#panel/1"><code class="inline">panel/1</code></a>); only that panel's members are enrolled, found by the <code class="inline">sub</code> of its sign-in.</p>
+    </section>
+
+</div>
+
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-types summary">
+  <h3>
+    <a href="#types">Types</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:error/0" data-no-tooltip="" translate="no">error()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A reason a file is rejected, for the row it is about (<code class="inline">nil</code> for the file or its header).
+Rows are numbered as in the file, the header being row 1.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:panel/0" data-no-tooltip="" translate="no">panel()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The panel of an assignment: its sign-in method and the organisation it belongs to.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#t:row/0" data-no-tooltip="" translate="no">row()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A valid row: the member's <code class="inline">sub</code>, the operator's label and its row in the file.</p></div>
+
+    </div>
+
+</div>
+<div class="summary-functions summary">
+  <h3>
+    <a href="#functions">Functions</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#check/2" data-no-tooltip="" translate="no">check(map, rows)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Checks parsed rows against the panel's members Next knows: a <code class="inline">sub</code> that differs only in
+letter case from a known member's <code class="inline">sub</code> is refused (<code class="inline">:case_conflict</code>). Sign-in tells them
+apart, but their <code class="inline">&lt;name&gt;+&lt;sub&gt;</code> addresses would be the same, so one person could get two
+accounts or none.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#commit/3" data-no-tooltip="" translate="no">commit(assignment, panel, rows)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Applies an import in one transaction, working out the change again at that moment, so a
+participant who started after the preview is kept. Returns the change applied
+(<a href="#report/1"><code class="inline">report/1</code></a>), or <code class="inline">{:error, reason}</code> when nothing was applied. An import is not recorded:
+there is no import history.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#may_import?/3" data-no-tooltip="" translate="no">may_import?(user, assignment, arg3)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether <code class="inline">user</code> may import the panel's members on the assignment: its template offers the
+import (Participants flag <code class="inline">:panel_import</code>), and <code class="inline">user</code> is an operator of the assignment
+(who may edit it) who is a member of the panel's organisation.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#member_sub/2" data-no-tooltip="" translate="no">member_sub(model, user_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The <code class="inline">sub</code> the assignment's data knows <code class="inline">user_id</code> by: the one an import enrolled them with,
+the id the panel's own sign-in gives them (<code class="inline">PanelParticipantModel</code>, <code class="inline">enrolled_sub</code>).
+<code class="inline">nil</code> for a participant who joined another way. The participant export reads the same
+column (<code class="inline">Assignment.Queries.participant_query/1</code>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#panel/1" data-no-tooltip="" translate="no">panel(model)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The panel whose members the assignment enrolls: the sign-in of the Alliance its
+questionnaire tasks go to, when that sign-in finds members by <code class="inline">sub</code> (a provider with
+<code class="inline">get_user_by_sub/1</code>). <code class="inline">{:error, :no_panel}</code> when no task goes to such an Alliance,
+<code class="inline">{:error, :several_panels}</code> when tasks go to more than one panel.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#parse/1" data-no-tooltip="" translate="no">parse(content)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Parses and validates a whole CSV file (RFC 4180, UTF-8 with an optional BOM, a header row,
+columns in any order, LF or CRLF). Rejected, with every error found: a missing <code class="inline">sub</code>
+column, an unknown or repeated column, a row that can't be read, an empty <code class="inline">sub</code>, a <code class="inline">sub</code>
+the panel's sign-in would always refuse (<code class="inline">Account.Auth.valid_member_sub?/1</code>), and a <code class="inline">sub</code>
+listed twice, also in other letter case: their addresses would be the same at sign-in.
+Blank lines are skipped. A file of more than 50,000 members is rejected: an import applies
+in a single transaction.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#preview/3" data-no-tooltip="" translate="no">preview(assignment, panel, rows)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>What importing <code class="inline">rows</code> would do now (<a href="#report/1"><code class="inline">report/1</code></a>): the members to add, those to make active
+again, those whose label changes, the participants to deactivate, and those kept because
+they already started.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#report/1" data-no-tooltip="" translate="no">report(plan)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A plan as shown before and after an import: the number of members per change
+(<code class="inline">&quot;added&quot;</code>, <code class="inline">&quot;reactivated&quot;</code>, <code class="inline">&quot;relabeled&quot;</code>, <code class="inline">&quot;unchanged&quot;</code>, <code class="inline">&quot;ended&quot;</code>: listed but their
+participation ended another way, left as it is, <code class="inline">&quot;deactivated&quot;</code>, <code class="inline">&quot;kept_started&quot;</code>: left
+out but engaged), and under <code class="inline">&quot;subs&quot;</code> the members' subs per change, all but unchanged.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="types" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#types">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Types</span>
+    </h2>
+
+    <div class="types-list">
+<section class="detail" id="t:error/0">
+
+  <div class="detail-header">
+    <a href="#t:error/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">error()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L45" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> error() :: %{row: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">pos_integer</a>() | nil, reason: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>(), value: <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>() | nil}</pre>
+
+      </div>
+
+<p>A reason a file is rejected, for the row it is about (<code class="inline">nil</code> for the file or its header).
+Rows are numbered as in the file, the header being row 1.</p>
+  </section>
+</section>
+<section class="detail" id="t:panel/0">
+
+  <div class="detail-header">
+    <a href="#t:panel/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">panel()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> panel() :: %{method: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>(), org_id: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">integer</a>()}</pre>
+
+      </div>
+
+<p>The panel of an assignment: its sign-in method and the organisation it belongs to.</p>
+  </section>
+</section>
+<section class="detail" id="t:row/0">
+
+  <div class="detail-header">
+    <a href="#t:row/0" class="detail-link" data-no-tooltip="" aria-label="Link to this type">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">row()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L39" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@type</span> row() :: %{sub: <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>(), label: <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>() | nil, row: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">pos_integer</a>()}</pre>
+
+      </div>
+
+<p>A valid row: the member's <code class="inline">sub</code>, the operator's label and its row in the file.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+  <section id="functions" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#functions">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Functions</span>
+    </h2>
+
+    <div class="functions-list">
+<section class="detail" id="check/2">
+
+  <div class="detail-header">
+    <a href="#check/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">check(map, rows)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L217" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> check(<a href="#t:panel/0">panel</a>(), [<a href="#t:row/0">row</a>()]) :: :ok | {:error, [<a href="#t:error/0">error</a>()]}</pre>
+
+      </div>
+
+<p>Checks parsed rows against the panel's members Next knows: a <code class="inline">sub</code> that differs only in
+letter case from a known member's <code class="inline">sub</code> is refused (<code class="inline">:case_conflict</code>). Sign-in tells them
+apart, but their <code class="inline">&lt;name&gt;+&lt;sub&gt;</code> addresses would be the same, so one person could get two
+accounts or none.</p>
+  </section>
+</section>
+<section class="detail" id="commit/3">
+
+  <div class="detail-header">
+    <a href="#commit/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">commit(assignment, panel, rows)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L291" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> commit(<a href="https://ecto.hexdocs.pm/3.15.0/Ecto.Schema.html#t:t/0">Ecto.Schema.t</a>(), <a href="#t:panel/0">panel</a>(), [<a href="#t:row/0">row</a>()]) :: {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()} | {:error, <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>()}</pre>
+
+      </div>
+
+<p>Applies an import in one transaction, working out the change again at that moment, so a
+participant who started after the preview is kept. Returns the change applied
+(<a href="#report/1"><code class="inline">report/1</code></a>), or <code class="inline">{:error, reason}</code> when nothing was applied. An import is not recorded:
+there is no import history.</p>
+  </section>
+</section>
+<section class="detail" id="may_import?/3">
+
+  <div class="detail-header">
+    <a href="#may_import?/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">may_import?(user, assignment, arg3)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L106" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> may_import?(<a href="Systems.Account.User.html#t:t/0">Systems.Account.User.t</a>() | nil, <a href="https://ecto.hexdocs.pm/3.15.0/Ecto.Schema.html#t:t/0">Ecto.Schema.t</a>(), <a href="#t:panel/0">panel</a>()) ::
+  <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Whether <code class="inline">user</code> may import the panel's members on the assignment: its template offers the
+import (Participants flag <code class="inline">:panel_import</code>), and <code class="inline">user</code> is an operator of the assignment
+(who may edit it) who is a member of the panel's organisation.</p>
+  </section>
+</section>
+<section class="detail" id="member_sub/2">
+
+  <div class="detail-header">
+    <a href="#member_sub/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">member_sub(model, user_id)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L128" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> member_sub(<a href="https://ecto.hexdocs.pm/3.15.0/Ecto.Schema.html#t:t/0">Ecto.Schema.t</a>(), <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">integer</a>()) :: <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>() | nil</pre>
+
+      </div>
+
+<p>The <code class="inline">sub</code> the assignment's data knows <code class="inline">user_id</code> by: the one an import enrolled them with,
+the id the panel's own sign-in gives them (<code class="inline">PanelParticipantModel</code>, <code class="inline">enrolled_sub</code>).
+<code class="inline">nil</code> for a participant who joined another way. The participant export reads the same
+column (<code class="inline">Assignment.Queries.participant_query/1</code>).</p>
+  </section>
+</section>
+<section class="detail" id="panel/1">
+
+  <div class="detail-header">
+    <a href="#panel/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">panel(model)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L56" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> panel(<a href="https://ecto.hexdocs.pm/3.15.0/Ecto.Schema.html#t:t/0">Ecto.Schema.t</a>()) :: {:ok, <a href="#t:panel/0">panel</a>()} | {:error, :no_panel | :several_panels}</pre>
+
+      </div>
+
+<p>The panel whose members the assignment enrolls: the sign-in of the Alliance its
+questionnaire tasks go to, when that sign-in finds members by <code class="inline">sub</code> (a provider with
+<code class="inline">get_user_by_sub/1</code>). <code class="inline">{:error, :no_panel}</code> when no task goes to such an Alliance,
+<code class="inline">{:error, :several_panels}</code> when tasks go to more than one panel.</p>
+  </section>
+</section>
+<section class="detail" id="parse/1">
+
+  <div class="detail-header">
+    <a href="#parse/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">parse(content)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> parse(<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">binary</a>()) :: {:ok, [<a href="#t:row/0">row</a>()]} | {:error, [<a href="#t:error/0">error</a>()]}</pre>
+
+      </div>
+
+<p>Parses and validates a whole CSV file (RFC 4180, UTF-8 with an optional BOM, a header row,
+columns in any order, LF or CRLF). Rejected, with every error found: a missing <code class="inline">sub</code>
+column, an unknown or repeated column, a row that can't be read, an empty <code class="inline">sub</code>, a <code class="inline">sub</code>
+the panel's sign-in would always refuse (<code class="inline">Account.Auth.valid_member_sub?/1</code>), and a <code class="inline">sub</code>
+listed twice, also in other letter case: their addresses would be the same at sign-in.
+Blank lines are skipped. A file of more than 50,000 members is rejected: an import applies
+in a single transaction.</p>
+  </section>
+</section>
+<section class="detail" id="preview/3">
+
+  <div class="detail-header">
+    <a href="#preview/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">preview(assignment, panel, rows)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L277" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> preview(<a href="https://ecto.hexdocs.pm/3.15.0/Ecto.Schema.html#t:t/0">Ecto.Schema.t</a>(), <a href="#t:panel/0">panel</a>(), [<a href="#t:row/0">row</a>()]) :: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()</pre>
+
+      </div>
+
+<p>What importing <code class="inline">rows</code> would do now (<a href="#report/1"><code class="inline">report/1</code></a>): the members to add, those to make active
+again, those whose label changes, the participants to deactivate, and those kept because
+they already started.</p>
+  </section>
+</section>
+<section class="detail" id="report/1">
+
+  <div class="detail-header">
+    <a href="#report/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">report(plan)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L335" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>A plan as shown before and after an import: the number of members per change
+(<code class="inline">&quot;added&quot;</code>, <code class="inline">&quot;reactivated&quot;</code>, <code class="inline">&quot;relabeled&quot;</code>, <code class="inline">&quot;unchanged&quot;</code>, <code class="inline">&quot;ended&quot;</code>: listed but their
+participation ended another way, left as it is, <code class="inline">&quot;deactivated&quot;</code>, <code class="inline">&quot;kept_started&quot;</code>: left
+out but engaged), and under <code class="inline">&quot;subs&quot;</code> the members' subs per change, all but unchanged.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
+
+    <footer class="footer">
+
+        <p>
+
+          <span class="line">
+            <button class="a-main footer-button display-quick-switch" title="Go to package docs">
+              Go to package docs
+            </button>
+
+              <a href="llms.txt" target="_blank">
+                View llms.txt
+              </a>
+
+
+              <a href="mica.epub">
+                Download ePub version
+              </a>
+
+          </span>
+        </p>
+
+        <p class="built-using">
+          Built using
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
+
+            <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
+
+        </p>
+
+
+    </footer>
+  </div>
+</main>
+</div>
+
+  </body>
+</html>

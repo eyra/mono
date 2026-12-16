@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -118,11 +118,20 @@ mica
 
 
     <section id="moduledoc">
-<p>An announcement written by a system admin for a group of creators. The body is
-the HTML of the rich-text editor (Trix), stored cleaned
-(<a href="Frameworks.Pixel.RichText.html#clean/1"><code class="inline">Frameworks.Pixel.RichText.clean/1</code></a>).</p><p><code class="inline">recipient_ids</code> is the audience, resolved once when it is published
-(<a href="Next.Systems.Announcement.Public.html#publish_announcement/4"><code class="inline">Next.Systems.Announcement.Public.publish_announcement/4</code></a>); it does not change after that.
-It can be long, so reads leave it out unless they select it.</p>
+<p>An announcement written by a system admin for a group of creators or for
+specific people. The body is the HTML of the rich-text editor (Trix), stored
+cleaned (<a href="Frameworks.Pixel.RichText.html#clean/1"><code class="inline">Frameworks.Pixel.RichText.clean/1</code></a>).</p><p>A draft is saved as it is typed, so its title, summary and body may be
+empty (<code class="inline">&quot;&quot;</code>); publishing requires them (<a href="#publish_changeset/2"><code class="inline">publish_changeset/2</code></a>), and once it
+is published a save may not empty them.</p><p>The audience is what the admin chose: <code class="inline">audience</code> is <code class="inline">:group</code> for creators,
+narrowed by <code class="inline">audience_filters</code> (licenses, <a href="Next.Systems.Announcement.Public.html#audience_filters/0"><code class="inline">Next.Systems.Announcement.Public.audience_filters/0</code></a>),
+or <code class="inline">:people</code> for the creators in <code class="inline">audience_user_ids</code>. A draft keeps it, so it
+opens again with the same group or list. It stays editable once published.</p><p><code class="inline">recipient_ids</code> is who it reaches: resolved from the audience when it is
+published (<a href="Next.Systems.Announcement.Public.html#publish_announcement/1"><code class="inline">Next.Systems.Announcement.Public.publish_announcement/1</code></a>) and
+again each time a published announcement's audience changes
+(<a href="Next.Systems.Announcement.Public.html#update_announcement/2"><code class="inline">Next.Systems.Announcement.Public.update_announcement/2</code></a>). It can be long,
+so reads leave it out unless they select it.</p><p><code class="inline">last_emailed_at</code> and <code class="inline">last_emailed_count</code> say when the announcement was
+last emailed to its recipients, and to how many
+(<a href="Next.Systems.Announcement.Public.html#send_email/1"><code class="inline">Next.Systems.Announcement.Public.send_email/1</code></a>).</p>
     </section>
 
 </div>
@@ -141,9 +150,30 @@ It can be long, so reads leave it out unless they select it.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#audience_fields/0" data-no-tooltip="" translate="no">audience_fields()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The fields that make up the audience.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#audiences/0" data-no-tooltip="" translate="no">audiences()</a>
+
+      </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#changeset/2" data-no-tooltip="" translate="no">changeset(announcement, attrs)</a>
 
       </div>
+
+        <div class="summary-synopsis"><p>The changes of a save. Empty text is kept as <code class="inline">&quot;&quot;</code> in a draft; a published
+announcement requires its title, summary and body.</p></div>
 
     </div>
 
@@ -154,7 +184,7 @@ It can be long, so reads leave it out unless they select it.</p>
       </div>
 
         <div class="summary-synopsis"><p>A new, unsaved announcement with the kind, title, summary, body and priority
-of <code class="inline">announcement</code>, and nothing else: no author, audience or publication.</p></div>
+of <code class="inline">announcement</code>, and nothing else: no author, audience, publication or email.</p></div>
 
     </div>
 
@@ -165,17 +195,6 @@ of <code class="inline">announcement</code>, and nothing else: no author, audien
       </div>
 
         <div class="summary-synopsis"><p>The fields a save can change.</p></div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#fixed_after_publishing/0" data-no-tooltip="" translate="no">fixed_after_publishing()</a>
-
-      </div>
-
-        <div class="summary-synopsis"><p>The fields that can't change once it is published. The audience can't
-either: <code class="inline">recipient_ids</code> is never cast.</p></div>
 
     </div>
 
@@ -205,6 +224,30 @@ either: <code class="inline">recipient_ids</code> is never cast.</p></div>
 
     </div>
 
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#publish_changeset/2" data-no-tooltip="" translate="no">publish_changeset(announcement, recipient_count)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The checks of Publish on <code class="inline">announcement</code> as saved: a title, summary and body,
+and someone in the audience (<code class="inline">recipient_count</code>). Each error is on its field:
+<code class="inline">:audience_user_ids</code> for specific people without anyone, <code class="inline">:audience</code> for a
+group without anyone in it.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#validate_audience/2" data-no-tooltip="" translate="no">validate_audience(changeset, recipient_count)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Adds the error of an audience without anyone in it (<code class="inline">recipient_count</code> 0):
+on <code class="inline">:audience_user_ids</code> for specific people, on <code class="inline">:audience</code> for a group.</p></div>
+
+    </div>
+
 </div>
 
   </section>
@@ -219,6 +262,50 @@ either: <code class="inline">recipient_ids</code> is never cast.</p></div>
     </h2>
 
     <div class="functions-list">
+<section class="detail" id="audience_fields/0">
+
+  <div class="detail-header">
+    <a href="#audience_fields/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">audience_fields()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The fields that make up the audience.</p>
+  </section>
+</section>
+<section class="detail" id="audiences/0">
+
+  <div class="detail-header">
+    <a href="#audiences/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">audiences()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L68" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+
+  </section>
+</section>
 <section class="detail" id="changeset/2">
 
   <div class="detail-header">
@@ -229,7 +316,7 @@ either: <code class="inline">recipient_ids</code> is never cast.</p></div>
       <h1 class="signature" translate="no">changeset(announcement, attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -238,7 +325,8 @@ either: <code class="inline">recipient_ids</code> is never cast.</p></div>
 
   <section class="docstring">
 
-
+<p>The changes of a save. Empty text is kept as <code class="inline">&quot;&quot;</code> in a draft; a published
+announcement requires its title, summary and body.</p>
   </section>
 </section>
 <section class="detail" id="copy/1">
@@ -251,7 +339,7 @@ either: <code class="inline">recipient_ids</code> is never cast.</p></div>
       <h1 class="signature" translate="no">copy(announcement)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L57" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L80" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -261,7 +349,7 @@ either: <code class="inline">recipient_ids</code> is never cast.</p></div>
   <section class="docstring">
 
 <p>A new, unsaved announcement with the kind, title, summary, body and priority
-of <code class="inline">announcement</code>, and nothing else: no author, audience or publication.</p>
+of <code class="inline">announcement</code>, and nothing else: no author, audience, publication or email.</p>
   </section>
 </section>
 <section class="detail" id="fields/0">
@@ -274,7 +362,7 @@ of <code class="inline">announcement</code>, and nothing else: no author, audien
       <h1 class="signature" translate="no">fields()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L45" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L71" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -284,29 +372,6 @@ of <code class="inline">announcement</code>, and nothing else: no author, audien
   <section class="docstring">
 
 <p>The fields a save can change.</p>
-  </section>
-</section>
-<section class="detail" id="fixed_after_publishing/0">
-
-  <div class="detail-header">
-    <a href="#fixed_after_publishing/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">fixed_after_publishing()</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L51" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-<p>The fields that can't change once it is published. The audience can't
-either: <code class="inline">recipient_ids</code> is never cast.</p>
   </section>
 </section>
 <section class="detail" id="kinds/0">
@@ -319,7 +384,7 @@ either: <code class="inline">recipient_ids</code> is never cast.</p>
       <h1 class="signature" translate="no">kinds()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L41" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L66" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -341,7 +406,7 @@ either: <code class="inline">recipient_ids</code> is never cast.</p>
       <h1 class="signature" translate="no">preload_graph(fields)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L12" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L27" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -363,7 +428,7 @@ either: <code class="inline">recipient_ids</code> is never cast.</p>
       <h1 class="signature" translate="no">priorities()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L67" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -373,6 +438,54 @@ either: <code class="inline">recipient_ids</code> is never cast.</p>
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="publish_changeset/2">
+
+  <div class="detail-header">
+    <a href="#publish_changeset/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">publish_changeset(announcement, recipient_count)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L113" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The checks of Publish on <code class="inline">announcement</code> as saved: a title, summary and body,
+and someone in the audience (<code class="inline">recipient_count</code>). Each error is on its field:
+<code class="inline">:audience_user_ids</code> for specific people without anyone, <code class="inline">:audience</code> for a
+group without anyone in it.</p>
+  </section>
+</section>
+<section class="detail" id="validate_audience/2">
+
+  <div class="detail-header">
+    <a href="#validate_audience/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">validate_audience(changeset, recipient_count)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/model.ex#L136" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Adds the error of an audience without anyone in it (<code class="inline">recipient_count</code> 0):
+on <code class="inline">:audience_user_ids</code> for specific people, on <code class="inline">:audience</code> for a group.</p>
   </section>
 </section>
 
@@ -402,7 +515,7 @@ either: <code class="inline">recipient_ids</code> is never cast.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

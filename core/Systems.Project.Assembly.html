@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -165,9 +165,13 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#create_item/4" data-no-tooltip="" translate="no">create_item(template_or_changeset, name, node, user)</a>
+        <a href="#create_item/4" data-no-tooltip="" translate="no">create_item(template, name, node, user)</a>
 
       </div>
+
+        <div class="summary-synopsis"><p>Creates a project item in <code class="inline">node</code>, from an assignment template or from a
+prepared changeset. A template the user may not choose
+(<a href="Systems.Project.ItemTemplates.html#allowed?/2"><code class="inline">Systems.Project.ItemTemplates.allowed?/2</code></a>) gives <code class="inline">{:error, :not_allowed}</code>.</p></div>
 
     </div>
 
@@ -251,7 +255,7 @@ mica
       <h1 class="signature" translate="no">append_path(path, sub_path)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L183" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L206" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -273,7 +277,7 @@ mica
       <h1 class="signature" translate="no">attach_storage_to_project(project)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -295,7 +299,7 @@ mica
       <h1 class="signature" translate="no">auth_module()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L6" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L5" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -317,7 +321,7 @@ mica
       <h1 class="signature" translate="no">create(name, user, atom)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -342,10 +346,10 @@ mica
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">create_item(template_or_changeset, name, node, user)</h1>
+      <h1 class="signature" translate="no">create_item(template, name, node, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L82" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L88" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -354,7 +358,9 @@ mica
 
   <section class="docstring">
 
-
+<p>Creates a project item in <code class="inline">node</code>, from an assignment template or from a
+prepared changeset. A template the user may not choose
+(<a href="Systems.Project.ItemTemplates.html#allowed?/2"><code class="inline">Systems.Project.ItemTemplates.allowed?/2</code></a>) gives <code class="inline">{:error, :not_allowed}</code>.</p>
   </section>
 </section>
 <section class="detail" id="delete/1">
@@ -367,7 +373,7 @@ mica
       <h1 class="signature" translate="no">delete(item)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L25" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -389,7 +395,7 @@ mica
       <h1 class="signature" translate="no">print_auth_roles(term)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L6" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L5" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -411,7 +417,7 @@ mica
       <h1 class="signature" translate="no">template(item)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L16" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L15" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -433,7 +439,7 @@ mica
       <h1 class="signature" translate="no">update_auth(multi, project)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L190" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L213" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -455,7 +461,7 @@ mica
       <h1 class="signature" translate="no">update_path(multi, arg2)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L122" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L145" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -477,7 +483,7 @@ mica
       <h1 class="signature" translate="no">update_path(multi, node, project_path)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L139" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L162" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -489,7 +495,7 @@ mica
       <div class="specs">
 
           <pre translate="no"><span class="attribute">@spec</span> update_path(
-  <a href="https://ecto.hexdocs.pm/3.14.3/Ecto.Multi.html#t:t/0">Ecto.Multi.t</a>(),
+  <a href="https://ecto.hexdocs.pm/3.15.0/Ecto.Multi.html#t:t/0">Ecto.Multi.t</a>(),
   %{
     :__struct__ =&gt; Systems.Project.ItemModel | Systems.Project.NodeModel,
     optional(<a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>()) =&gt; <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">any</a>()
@@ -512,7 +518,7 @@ mica
       <h1 class="signature" translate="no">update_paths(multi, elements, project_path)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L175" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/project/_assembly.ex#L198" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -551,7 +557,7 @@ mica
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

@@ -15,7 +15,10 @@ The webhook: the body is the result token (`application/jwt`); 204 once recorded
 
 # `return`
 
-The return: records the result, then redirects to the assignment without the token.
+The return: records the result, then redirects to the assignment, so the token leaves
+the address bar. A refused result redirects to this route without it and shows the
+error there: the token names the member's `sub`, and shouldn't stay in the browser's
+history either.
 
 ---
 

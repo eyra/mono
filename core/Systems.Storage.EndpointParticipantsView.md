@@ -1,5 +1,5 @@
-# `Systems.Storage.EndpointMonitorView`
-[🔗](https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_monitor_view.ex#L1)
+# `Systems.Storage.EndpointParticipantsView`
+[🔗](https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L1)
 
 # `add_child`
 

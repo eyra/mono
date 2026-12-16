@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -109,7 +109,7 @@ mica
 
 
 
-      <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L224" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L231" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -118,7 +118,8 @@ mica
 
 
     <section id="moduledoc">
-<p>Feature flags for controlling participant management functionality.</p><p>Available flags:</p><ul><li><code class="inline">:expected</code> - Show expected completion time/duration</li><li><code class="inline">:language</code> - Show language selection options</li><li><code class="inline">:advert_in_pool</code> - Allow advertising in participant pool</li><li><code class="inline">:invite_participants</code> - Enable participant invitation features</li><li><code class="inline">:recruit_participants</code> - Enable organic recruitment link (no pre-assigned participant ID)</li><li><code class="inline">:affiliate</code> - Show affiliate/partner participant options</li><li><code class="inline">:paid_slots</code> - Subject count is managed via paid slot purchasing (Payment tab)</li></ul>
+<p>Feature flags for controlling participant management functionality.</p><p>Available flags:</p><ul><li><code class="inline">:expected</code> - Show expected completion time/duration</li><li><code class="inline">:language</code> - Show language selection options</li><li><code class="inline">:advert_in_pool</code> - Allow advertising in participant pool</li><li><code class="inline">:invite_participants</code> - Enable participant invitation features</li><li><code class="inline">:recruit_participants</code> - Enable organic recruitment link (no pre-assigned participant ID)</li><li><code class="inline">:affiliate</code> - Show affiliate/partner participant options</li><li><code class="inline">:paid_slots</code> - Subject count is managed via paid slot purchasing (Payment tab)</li><li><code class="inline">:panel_import</code> - Offer the panel CSV import on the Participants tab
+(<a href="Systems.Assignment.PanelImport.html#may_import?/3"><code class="inline">Systems.Assignment.PanelImport.may_import?/3</code></a>)</li></ul>
     </section>
 
 </div>
@@ -230,7 +231,7 @@ Allows pattern: {value, new_flags} = pop(flags, :flag_name, default_value)</p></
       <h1 class="signature" translate="no">t()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -249,6 +250,7 @@ Allows pattern: {value, new_flags} = pop(flags, :flag_name, default_value)</p></
   language: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>(),
   language_fixed_nl: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>(),
   paid_slots: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>(),
+  panel_import: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>(),
   recruit_participants: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>()
 }</pre>
 
@@ -281,7 +283,7 @@ Each flag can be true (enabled) or false (disabled).</p>
       <h1 class="signature" translate="no">fetch(flags_struct, flag_key)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -304,7 +306,7 @@ Returns {:ok, value} if key exists, :error otherwise.</p>
       <h1 class="signature" translate="no">flags()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -333,7 +335,7 @@ Useful for introspection and validation.</p>
       <h1 class="signature" translate="no">get_and_update(flags_struct, flag_key, update_function)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -358,7 +360,7 @@ Allows pattern: get_and_update(flags, :flag_name, fn current -&gt; {current, new
       <h1 class="signature" translate="no">new(options_list \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -392,7 +394,7 @@ Allows pattern: get_and_update(flags, :flag_name, fn current -&gt; {current, new
       <h1 class="signature" translate="no">pop(flags_struct, flag_key, default_value_if_missing \\ nil)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L237" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -432,7 +434,7 @@ Allows pattern: {value, new_flags} = pop(flags, :flag_name, default_value)</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

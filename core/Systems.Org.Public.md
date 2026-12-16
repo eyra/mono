@@ -13,7 +13,8 @@ code during a rolling deploy, a rollback) is closed before the new one starts.
 
 # `archive`
 
-Archives an organisation node.
+Archives an organisation node and clears its AddDomainMembers NextAction
+for everyone who has it: an archived organisation takes no new members.
 
 # `assign_owner`
 
@@ -116,7 +117,8 @@ records who did it and when. Only system admins may; anyone else gets
 
 # `member?`
 
-Checks if a user is a member of the given organisation.
+Checks if a user is a member of the given organisation: has its `:member` role, in one
+query.
 
 # `owns_any?`
 
@@ -132,7 +134,9 @@ Auth roles are the source of truth for membership (Option C pattern).
 
 # `restore`
 
-Restores an archived organisation node.
+Restores an archived organisation node and syncs the AddDomainMembers
+NextAction of its owners. System admins get theirs on their next admin visit
+(`sync_all_domain_match_next_actions/1`).
 
 # `revoke_owner`
 
@@ -150,7 +154,8 @@ Used as a fallback when opening admin pages.
 # `sync_domain_match_next_action`
 
 Syncs the NextAction for domain-matched users.
-Creates the action if domain-matched users exist, clears it otherwise.
+Creates the action if domain-matched users exist and the organisation isn't
+archived, clears it otherwise.
 
 # `sync_next_actions_for_new_user`
 

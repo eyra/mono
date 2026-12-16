@@ -75,6 +75,12 @@ Which task view the participant gets: none without tasks, the single task
 view for one task, and for more the task list the template chose: the
 vertical `:list` or the `:horizontal_list`.
 
+# `workflow_config`
+
+The workflow library `user` gets in the CMS for `template`: the template's own, plus a
+block per survey host of `user`'s organisations when the template's Workflow tab opts in
+with `:survey_hosts` (`Systems.Alliance.Public.add_library_items/2`).
+
 # `workflow_item_id`
 
 ---

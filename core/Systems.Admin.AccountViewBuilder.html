@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -118,7 +118,7 @@ mica
 
 
     <section id="moduledoc">
-<p>ViewBuilder for the Admin AccountView.</p><p>Builds the view model for user account management including:</p><ul><li>User list with filtering and search</li><li>User action buttons (licenses, activate, etc.)</li></ul><p>The user list is capped at @max_users; user_count reflects the
+<p>ViewBuilder for the Admin AccountView.</p><p>Builds the view model for user account management including:</p><ul><li>User list with filtering and search</li><li>Per user a menu button that opens the user dialog (<a href="Systems.Admin.UserModalView.html"><code class="inline">Systems.Admin.UserModalView</code></a>)</li></ul><p>The user list is capped at @max_users; user_count reflects the
 unfiltered match count so admins can tell when results were trimmed.</p><p>The matching itself is <a href="Systems.Admin.Public.html#list_matching_users/2"><code class="inline">Systems.Admin.Public.list_matching_users/2</code></a>.</p>
     </section>
 
@@ -138,16 +138,6 @@ unfiltered match count so admins can tell when results were trimmed.</p><p>The m
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#build_licenses_modal/1" data-no-tooltip="" translate="no">build_licenses_modal(user_id)</a>
-
-      </div>
-
-        <div class="summary-synopsis"><p>The Licenses dialog of the user with <code class="inline">user_id</code>.</p></div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
         <a href="#build_user_item/1" data-no-tooltip="" translate="no">build_user_item(user)</a>
 
       </div>
@@ -164,6 +154,16 @@ unfiltered match count so admins can tell when results were trimmed.</p><p>The m
 
         <div class="summary-synopsis"><p>Builds the (uncapped) list of user items with filters and search query
 applied. Kept public to support direct testing of filter behaviour.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#build_user_modal/1" data-no-tooltip="" translate="no">build_user_modal(user_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The dialog of the user with <code class="inline">user_id</code>: account, profiles and licenses.</p></div>
 
     </div>
 
@@ -189,28 +189,6 @@ applied. Kept public to support direct testing of filter behaviour.</p></div>
     </h2>
 
     <div class="functions-list">
-<section class="detail" id="build_licenses_modal/1">
-
-  <div class="detail-header">
-    <a href="#build_licenses_modal/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">build_licenses_modal(user_id)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/account_view_builder.ex#L81" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-<p>The Licenses dialog of the user with <code class="inline">user_id</code>.</p>
-  </section>
-</section>
 <section class="detail" id="build_user_item/1">
 
   <div class="detail-header">
@@ -254,6 +232,28 @@ applied. Kept public to support direct testing of filter behaviour.</p></div>
 
 <p>Builds the (uncapped) list of user items with filters and search query
 applied. Kept public to support direct testing of filter behaviour.</p>
+  </section>
+</section>
+<section class="detail" id="build_user_modal/1">
+
+  <div class="detail-header">
+    <a href="#build_user_modal/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">build_user_modal(user_id)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/account_view_builder.ex#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The dialog of the user with <code class="inline">user_id</code>: account, profiles and licenses.</p>
   </section>
 </section>
 <section class="detail" id="view_model/2">
@@ -305,7 +305,7 @@ applied. Kept public to support direct testing of filter behaviour.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

@@ -3,12 +3,7 @@
 
 # `compose_path`
 
-The path of the page to compose a new announcement (`:new`) or to open one, a
-plain path like `page_path/1`.
-
-# `copy_path`
-
-The path of the page to compose a new announcement as a copy of another (`compose_path/1`).
+The path of the page of an announcement for admins, a plain path like `page_path/1`.
 
 # `kind_label`
 
@@ -30,6 +25,10 @@ The full address of the announcement page, for use outside Next such as in email
 # `published_date`
 
 The publication date in `timezone` and the current locale, such as "28 October 2026".
+
+# `short_datetime`
+
+The date and time of `datetime` in `timezone` and the current locale, such as "9 Dec, 21:30".
 
 ---
 

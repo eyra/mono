@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -118,7 +118,7 @@ mica
 
 
     <section id="moduledoc">
-<p>The public keys that verify an Alliance's result tokens: the JWK Set Eyra stored for it,
+<p>The public keys that verify an Alliance's result tokens: the JWK Set stored for it at registration,
 or the one it publishes at <code class="inline">result_jwks_url</code>.</p><p>A published set is fetched once and kept for 5 minutes. A key in it is used at once,
 also once the set is older: that only starts a refresh in the background, so a result
 never waits for a fetch of a set that has its key. An unknown <code class="inline">kid</code> fetches the set again
@@ -130,8 +130,9 @@ last fetched more than 15 minutes ago is no longer used, however the fetches fai
 key the Alliance removed from its set stops working within 15 minutes, also while Next
 can't reach the set; until a fetch succeeds again, results wait (the Alliance's webhook
 retries them).</p><p>A fetch follows up to 3 redirects, each to a URL an Alliance may have (https outside
-development and tests), and gives up after 10 seconds in all, however slowly a server
-sends.</p>
+development and tests) on the same host as the registered URL (in any letter case), and
+gives up after 10 seconds in all, however slowly a server sends. A redirect to another
+host is logged and not followed.</p>
     </section>
 
 </div>
@@ -182,7 +183,7 @@ sends.</p>
       <h1 class="signature" translate="no">key(model, kid)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/key_set.ex#L37" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/key_set.ex#L40" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -227,7 +228,7 @@ sends.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

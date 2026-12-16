@@ -9,6 +9,8 @@ The component storybook of Next's own components (`Next.Storybook`), next to Mic
 
 # `assignment_templates`
 
+# `audience_selectors`
+
 # `bff_pages`
 
 # `children`
@@ -34,6 +36,8 @@ The component storybook of Next's own components (`Next.Storybook`), next to Mic
 # `override_bff_pages`
 
 # `override_routes`
+
+# `profiles`
 
 # `project_items`
 

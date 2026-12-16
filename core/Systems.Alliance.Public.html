@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -145,6 +145,20 @@ on all screens.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#add_library_items/2" data-no-tooltip="" translate="no">add_library_items(workflow_config, user)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">workflow_config</code> with a questionnaire block for each Alliance of an organisation <code class="inline">user</code>
+is a member of, right after the template's own questionnaire block (contract, Setup). A
+template without a questionnaire block, or a page without a signed-in user, gets none.
+Members only, as for the panel import (<a href="Systems.Assignment.PanelImport.html#may_import?/3"><code class="inline">Systems.Assignment.PanelImport.may_import?/3</code></a>):
+an owner who isn't a member couldn't enroll anyone on such a task.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#auth_module/0" data-no-tooltip="" translate="no">auth_module()</a>
 
       </div>
@@ -189,7 +203,7 @@ on all screens.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#launch/4" data-no-tooltip="" translate="no">launch(tool_model, task, user, arg4)</a>
+        <a href="#launch/4" data-no-tooltip="" translate="no">launch(tool, task, user, context)</a>
 
       </div>
 
@@ -244,7 +258,7 @@ the <code class="inline">return_url</code> the Alliance sends the participant ba
         <div class="summary-synopsis"><p>Records a result token an Alliance sent, by return or by webhook, and applies it to the
 task (contract §4.5): <code class="inline">completed</code> and <code class="inline">unavailable</code> are final and the first one ends the
 task; <code class="inline">incomplete</code> leaves it open. A result Next already has for that launch and status
-is acknowledged as it is; a reused <code class="inline">jti</code> is refused.</p></div>
+is acknowledged as it is; a <code class="inline">jti</code> the Alliance used before is refused.</p></div>
 
     </div>
 
@@ -291,6 +305,34 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p></di
     </h2>
 
     <div class="functions-list">
+<section class="detail" id="add_library_items/2">
+
+  <div class="detail-header">
+    <a href="#add_library_items/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">add_library_items(workflow_config, user)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p><code class="inline">workflow_config</code> with a questionnaire block for each Alliance of an organisation <code class="inline">user</code>
+is a member of, right after the template's own questionnaire block (contract, Setup). A
+template without a questionnaire block, or a page without a signed-in user, gets none.
+Members only, as for the panel import (<a href="Systems.Assignment.PanelImport.html#may_import?/3"><code class="inline">Systems.Assignment.PanelImport.may_import?/3</code></a>):
+an owner who isn't a member couldn't enroll anyone on such a task.</p><p>The block sets the task's Alliance, which nothing else can change: the task launches
+only at that Alliance's registered launch URL, and its operator fills in only the
+questionnaire ID.</p>
+  </section>
+</section>
 <section class="detail" id="auth_module/0">
 
   <div class="detail-header">
@@ -325,7 +367,7 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p></di
       <h1 class="signature" translate="no">change_tool(alliance_tool, type, attrs \\ %{})</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L100" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L104" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -347,7 +389,7 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p></di
       <h1 class="signature" translate="no">copy(tool, auth_node)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L108" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L112" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -369,7 +411,7 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p></di
       <h1 class="signature" translate="no">get_tool(id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L66" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -391,7 +433,7 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p></di
       <h1 class="signature" translate="no">get_tool!(id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L65" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -400,7 +442,7 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p></di
 
   <section class="docstring">
 
-<p>Gets a single alliance_tool.</p><p>Raises <a href="https://ecto.hexdocs.pm/3.14.3/Ecto.NoResultsError.html"><code class="inline">Ecto.NoResultsError</code></a> if the Alliance tool does not exist.</p>
+<p>Gets a single alliance_tool.</p><p>Raises <a href="https://ecto.hexdocs.pm/3.15.0/Ecto.NoResultsError.html"><code class="inline">Ecto.NoResultsError</code></a> if the Alliance tool does not exist.</p>
   </section>
 </section>
 <section class="detail" id="launch/4">
@@ -410,10 +452,10 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p></di
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">launch(tool_model, task, user, arg4)</h1>
+      <h1 class="signature" translate="no">launch(tool, task, user, context)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L128" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L185" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -424,8 +466,9 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p></di
 
 <p>The URL that starts <code class="inline">task</code> at the tool's Alliance for <code class="inline">user</code>: the Alliance's launch URL
 with a launch token Next signed (contract §3.2). <code class="inline">context</code> carries Next's <code class="inline">issuer</code> and
-the <code class="inline">return_url</code> the Alliance sends the participant back to.</p><p>Refuses a task that already ended, and a user who didn't sign in with the Alliance's
-own sign-in, since the token's <code class="inline">sub</code> is the one that sign-in issued.</p>
+the <code class="inline">return_url</code> the Alliance sends the participant back to.</p><p>Refuses a task whose questionnaire ID the operator hasn't filled in
+(<code class="inline">{:error, :not_configured}</code>), a task that already ended, and a user who didn't sign in
+with the Alliance's own sign-in, since the token's <code class="inline">sub</code> is the one that sign-in issued.</p>
   </section>
 </section>
 <section class="detail" id="list_tools/0">
@@ -438,7 +481,7 @@ own sign-in, since the token's <code class="inline">sub</code> is the one that s
       <h1 class="signature" translate="no">list_tools()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L52" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L56" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -462,7 +505,7 @@ own sign-in, since the token's <code class="inline">sub</code> is the one that s
       <h1 class="signature" translate="no">prepare_tool(attrs, auth_node \\ auth_module().prepare_node())</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L67" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L71" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -506,7 +549,7 @@ own sign-in, since the token's <code class="inline">sub</code> is the one that s
       <h1 class="signature" translate="no">ready?(alliance_tool)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L115" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -528,7 +571,7 @@ own sign-in, since the token's <code class="inline">sub</code> is the one that s
       <h1 class="signature" translate="no">record_result(token, issuer)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L287" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L340" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -540,7 +583,7 @@ own sign-in, since the token's <code class="inline">sub</code> is the one that s
 <p>Records a result token an Alliance sent, by return or by webhook, and applies it to the
 task (contract §4.5): <code class="inline">completed</code> and <code class="inline">unavailable</code> are final and the first one ends the
 task; <code class="inline">incomplete</code> leaves it open. A result Next already has for that launch and status
-is acknowledged as it is; a reused <code class="inline">jti</code> is refused.</p>
+is acknowledged as it is; a <code class="inline">jti</code> the Alliance used before is refused.</p>
   </section>
 </section>
 <section class="detail" id="signed_result_required?/1">
@@ -553,7 +596,7 @@ is acknowledged as it is; a reused <code class="inline">jti</code> is refused.</
       <h1 class="signature" translate="no">signed_result_required?(task)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L261" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L314" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -576,7 +619,7 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p>
       <h1 class="signature" translate="no">update_tool(changeset)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L84" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L88" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -598,7 +641,7 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p>
       <h1 class="signature" translate="no">update_tool(alliance_tool, type, attrs)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L76" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L80" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -637,7 +680,7 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

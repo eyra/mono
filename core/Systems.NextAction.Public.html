@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -155,6 +155,17 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#clear_next_action_for_all/2" data-no-tooltip="" translate="no">clear_next_action_for_all(action, opts \\ [])</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Clears the next action of type <code class="inline">action</code> for every user who has it, as
+<a href="#clear_next_action/3"><code class="inline">clear_next_action/3</code></a> does for one user. Takes the same options.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#count_next_actions/1" data-no-tooltip="" translate="no">count_next_actions(user)</a>
 
       </div>
@@ -208,6 +219,19 @@ options. Users who already have it get its count increased, as with
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#next_action_target/3" data-no-tooltip="" translate="no">next_action_target(user, action, key)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Where the button of <code class="inline">user</code>'s next action of type <code class="inline">action</code> with <code class="inline">key</code> leads,
+without clearing it: <code class="inline">{:ok, to}</code>, or <code class="inline">:error</code> when <code class="inline">user</code> has no such next
+action. For a GET of <code class="inline">/todo/open</code>, such as the button opened in a new tab:
+only a click (the POST) clears it.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#next_best_action/1" data-no-tooltip="" translate="no">next_best_action(user)</a>
 
       </div>
@@ -250,6 +274,35 @@ in a project, pools in an org, etc.). Returns <code class="inline">nil</code> wh
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#open_action/1" data-no-tooltip="" translate="no">open_action(view_model)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The action of the button of a next action's view model (<a href="#to_view_model/1"><code class="inline">to_view_model/1</code></a>)
+on a web page: a click POSTs to <code class="inline">/todo/open</code>, which clears the next action
+(<a href="#open_next_action/3"><code class="inline">open_next_action/3</code></a>) and then leads where the button of its type leads
+(<code class="inline">cta_action</code>). It carries that path too (<code class="inline">to</code>), so a second click, after
+the first cleared the next action, still leads there. A button of its type
+that already POSTs, such as a notification's (<code class="inline">Notify.Public.open_action/2</code>),
+clears it itself and is returned as it is, as is the button of a map that
+isn't a next action.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#open_next_action/3" data-no-tooltip="" translate="no">open_next_action(user, action, key)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Opens <code class="inline">user</code>'s next action of type <code class="inline">action</code> (its stored name) with <code class="inline">key</code>:
+clears it and returns <code class="inline">{:ok, to}</code> with where its button leads. <code class="inline">:error</code> when
+<code class="inline">user</code> has no such next action.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#print_auth_roles/1" data-no-tooltip="" translate="no">print_auth_roles(term)</a>
 
       </div>
@@ -265,7 +318,18 @@ in a project, pools in an org, etc.). Returns <code class="inline">nil</code> wh
         <div class="summary-synopsis"><p>The view model of a stored next action, or <code class="inline">nil</code>. A next action whose type
 this release doesn't have (stored by a later release, before a rollback or
 during a rolling deploy) is <code class="inline">nil</code> too, so lists leave it out instead of
-failing.</p></div>
+failing. It holds its type (<code class="inline">action_type</code>) and <code class="inline">key</code>, for <a href="#open_action/1"><code class="inline">open_action/1</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#update_priority/2" data-no-tooltip="" translate="no">update_priority(action, opts)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Gives every user's next action of type <code class="inline">action</code> with <code class="inline">:key</code> the
+<code class="inline">:priority</code>, so lists order it anew. Returns how many changed.</p></div>
 
     </div>
 
@@ -317,7 +381,7 @@ failing.</p></div>
       <h1 class="signature" translate="no">clear_next_action(audience, action, opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L194" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L195" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -331,6 +395,31 @@ hold such a param at all (one stored before it was). Clears nothing that
 was created again for something else in the meantime.</li></ul>
   </section>
 </section>
+<section class="detail" id="clear_next_action_for_all/2">
+
+    <span id="clear_next_action_for_all/1"></span>
+
+  <div class="detail-header">
+    <a href="#clear_next_action_for_all/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">clear_next_action_for_all(action, opts \\ [])</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L241" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Clears the next action of type <code class="inline">action</code> for every user who has it, as
+<a href="#clear_next_action/3"><code class="inline">clear_next_action/3</code></a> does for one user. Takes the same options.</p>
+  </section>
+</section>
 <section class="detail" id="count_next_actions/1">
 
   <div class="detail-header">
@@ -341,7 +430,7 @@ was created again for something else in the meantime.</li></ul>
       <h1 class="signature" translate="no">count_next_actions(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L17" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L18" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -365,7 +454,7 @@ was created again for something else in the meantime.</li></ul>
       <h1 class="signature" translate="no">create_next_action(audience, action, opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L102" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L103" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -392,7 +481,7 @@ option out instead of passing <code class="inline">nil</code>, which the changes
       <h1 class="signature" translate="no">create_next_actions(user_ids, action, opts \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L150" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L151" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -419,7 +508,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">list_next_actions(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L25" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -441,7 +530,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">list_next_actions_by_type(user, action_type)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L79" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L80" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -451,6 +540,31 @@ inserted or updated.</p>
   <section class="docstring">
 
 <p>Lists all next actions of a specific type for a user.</p>
+  </section>
+</section>
+<section class="detail" id="next_action_target/3">
+
+  <div class="detail-header">
+    <a href="#next_action_target/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">next_action_target(user, action, key)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L297" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Where the button of <code class="inline">user</code>'s next action of type <code class="inline">action</code> with <code class="inline">key</code> leads,
+without clearing it: <code class="inline">{:ok, to}</code>, or <code class="inline">:error</code> when <code class="inline">user</code> has no such next
+action. For a GET of <code class="inline">/todo/open</code>, such as the button opened in a new tab:
+only a click (the POST) clears it.</p>
   </section>
 </section>
 <section class="detail" id="next_best_action/1">
@@ -463,7 +577,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">next_best_action(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L34" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -485,7 +599,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">next_best_action!(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L43" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -507,7 +621,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">next_best_action_for_key(user, key)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L50" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L51" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -529,7 +643,7 @@ inserted or updated.</p>
       <h1 class="signature" translate="no">next_best_action_for_scope(user, action, scope_ids)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L62" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L63" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -541,6 +655,59 @@ inserted or updated.</p>
 <p>Returns the top next action for a user, scoped to a specific action module
 and a set of key values (typically ids of the scoping object — assignments
 in a project, pools in an org, etc.). Returns <code class="inline">nil</code> when nothing matches.</p>
+  </section>
+</section>
+<section class="detail" id="open_action/1">
+
+  <div class="detail-header">
+    <a href="#open_action/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">open_action(view_model)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L345" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The action of the button of a next action's view model (<a href="#to_view_model/1"><code class="inline">to_view_model/1</code></a>)
+on a web page: a click POSTs to <code class="inline">/todo/open</code>, which clears the next action
+(<a href="#open_next_action/3"><code class="inline">open_next_action/3</code></a>) and then leads where the button of its type leads
+(<code class="inline">cta_action</code>). It carries that path too (<code class="inline">to</code>), so a second click, after
+the first cleared the next action, still leads there. A button of its type
+that already POSTs, such as a notification's (<code class="inline">Notify.Public.open_action/2</code>),
+clears it itself and is returned as it is, as is the button of a map that
+isn't a next action.</p>
+  </section>
+</section>
+<section class="detail" id="open_next_action/3">
+
+  <div class="detail-header">
+    <a href="#open_next_action/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">open_next_action(user, action, key)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L284" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Opens <code class="inline">user</code>'s next action of type <code class="inline">action</code> (its stored name) with <code class="inline">key</code>:
+clears it and returns <code class="inline">{:ok, to}</code> with where its button leads. <code class="inline">:error</code> when
+<code class="inline">user</code> has no such next action.</p>
   </section>
 </section>
 <section class="detail" id="print_auth_roles/1">
@@ -575,7 +742,7 @@ in a project, pools in an org, etc.). Returns <code class="inline">nil</code> wh
       <h1 class="signature" translate="no">to_view_model(arg1)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L246" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L321" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -587,7 +754,30 @@ in a project, pools in an org, etc.). Returns <code class="inline">nil</code> wh
 <p>The view model of a stored next action, or <code class="inline">nil</code>. A next action whose type
 this release doesn't have (stored by a later release, before a rollback or
 during a rolling deploy) is <code class="inline">nil</code> too, so lists leave it out instead of
-failing.</p>
+failing. It holds its type (<code class="inline">action_type</code>) and <code class="inline">key</code>, for <a href="#open_action/1"><code class="inline">open_action/1</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="update_priority/2">
+
+  <div class="detail-header">
+    <a href="#update_priority/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">update_priority(action, opts)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/next_action/_public.ex#L222" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Gives every user's next action of type <code class="inline">action</code> with <code class="inline">:key</code> the
+<code class="inline">:priority</code>, so lists order it anew. Returns how many changed.</p>
   </section>
 </section>
 
@@ -617,7 +807,7 @@ failing.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

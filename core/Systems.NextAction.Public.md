@@ -15,6 +15,11 @@ Options:
     hold such a param at all (one stored before it was). Clears nothing that
     was created again for something else in the meantime.
 
+# `clear_next_action_for_all`
+
+Clears the next action of type `action` for every user who has it, as
+`clear_next_action/3` does for one user. Takes the same options.
+
 # `count_next_actions`
 
 # `create_next_action`
@@ -46,6 +51,13 @@ inserted or updated.
 
 Lists all next actions of a specific type for a user.
 
+# `next_action_target`
+
+Where the button of `user`'s next action of type `action` with `key` leads,
+without clearing it: `{:ok, to}`, or `:error` when `user` has no such next
+action. For a GET of `/todo/open`, such as the button opened in a new tab:
+only a click (the POST) clears it.
+
 # `next_best_action`
 
 # `next_best_action!`
@@ -60,6 +72,23 @@ Returns the top next action for a user, scoped to a specific action module
 and a set of key values (typically ids of the scoping object — assignments
 in a project, pools in an org, etc.). Returns `nil` when nothing matches.
 
+# `open_action`
+
+The action of the button of a next action's view model (`to_view_model/1`)
+on a web page: a click POSTs to `/todo/open`, which clears the next action
+(`open_next_action/3`) and then leads where the button of its type leads
+(`cta_action`). It carries that path too (`to`), so a second click, after
+the first cleared the next action, still leads there. A button of its type
+that already POSTs, such as a notification's (`Notify.Public.open_action/2`),
+clears it itself and is returned as it is, as is the button of a map that
+isn't a next action.
+
+# `open_next_action`
+
+Opens `user`'s next action of type `action` (its stored name) with `key`:
+clears it and returns `{:ok, to}` with where its button leads. `:error` when
+`user` has no such next action.
+
 # `print_auth_roles`
 
 # `to_view_model`
@@ -67,7 +96,12 @@ in a project, pools in an org, etc.). Returns `nil` when nothing matches.
 The view model of a stored next action, or `nil`. A next action whose type
 this release doesn't have (stored by a later release, before a rollback or
 during a rolling deploy) is `nil` too, so lists leave it out instead of
-failing.
+failing. It holds its type (`action_type`) and `key`, for `open_action/1`.
+
+# `update_priority`
+
+Gives every user's next action of type `action` with `:key` the
+`:priority`, so lists order it anew. Returns how many changed.
 
 ---
 

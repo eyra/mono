@@ -19,6 +19,13 @@
 @callback handle_tool_initialized(socket()) :: socket()
 ```
 
+# `build_member_work_items`
+
+The work items of `member`, as the page read them before it creates their tasks lazily.
+None when a task can't be created because the member is no longer active, as for someone
+who isn't a member: a panel import may deactivate them in between
+(`Crew.Public.create_member_task/4`).
+
 # `build_work_items`
 
 Builds work_items list from assignment for the given user.

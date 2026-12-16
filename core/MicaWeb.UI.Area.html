@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -133,21 +133,13 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#content/1" data-no-tooltip="" translate="no">content(assigns)</a>
-
-      </div>
-
-        <div class="summary-synopsis"></div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
         <a href="#dynamic/1" data-no-tooltip="" translate="no">dynamic(assigns)</a>
 
       </div>
 
-        <div class="summary-synopsis"></div>
+        <div class="summary-synopsis"><p>Renders <a href="#page/1"><code class="inline">page/1</code></a>, <a href="#form/1"><code class="inline">form/1</code></a>, <a href="#sheet/1"><code class="inline">sheet/1</code></a> or <a href="#full_page/1"><code class="inline">full_page/1</code></a> for <code class="inline">type :page</code>,
+<code class="inline">:form</code>, <code class="inline">:sheet</code> or <code class="inline">:fullpage</code>. The compiler warns about a literal <code class="inline">type</code>
+outside these values; a runtime value outside them renders nothing.</p></div>
 
     </div>
 
@@ -167,8 +159,8 @@ mica
 
       </div>
 
-        <div class="summary-synopsis"><p>Cancels the horizontal margin of a parent <code class="inline">Area.content</code>. Use inside
-<code class="inline">Area.content</code> for elements that should span edge-to-edge — e.g. a
+        <div class="summary-synopsis"><p>Cancels the horizontal margin of a parent <code class="inline">Area.page</code>. Use inside
+<code class="inline">Area.page</code> for elements that should span edge-to-edge — e.g. a
 full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner.</p></div>
 
     </div>
@@ -180,6 +172,17 @@ full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner
       </div>
 
         <div class="summary-synopsis"></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#page/1" data-no-tooltip="" translate="no">page(assigns)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The page's outer chrome: owns the horizontal page margins (<code class="inline">mx-6 lg:mx-14</code>)
+and wraps everything on the page that is not full-bleed.</p></div>
 
     </div>
 
@@ -207,28 +210,6 @@ full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner
     </h2>
 
     <div class="functions-list">
-<section class="detail" id="content/1">
-
-  <div class="detail-header">
-    <a href="#content/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">content(assigns)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L37" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-<h2 id="content/1-attributes" class="section-heading"><a href="#content/1-attributes" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Attributes</span></h2><ul><li><code class="inline">class</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;&quot;</code>.</li></ul><h2 id="content/1-slots" class="section-heading"><a href="#content/1-slots" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Slots</span></h2><ul><li><code class="inline">inner_block</code> (required)</li></ul>
-  </section>
-</section>
 <section class="detail" id="dynamic/1">
 
   <div class="detail-header">
@@ -239,7 +220,7 @@ full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner
       <h1 class="signature" translate="no">dynamic(assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L14" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -248,7 +229,9 @@ full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner
 
   <section class="docstring">
 
-<h2 id="dynamic/1-attributes" class="section-heading"><a href="#dynamic/1-attributes" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Attributes</span></h2><ul><li><code class="inline">type</code> (<code class="inline">:atom</code>) (required)</li></ul><h2 id="dynamic/1-slots" class="section-heading"><a href="#dynamic/1-slots" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Slots</span></h2><ul><li><code class="inline">inner_block</code> (required)</li></ul>
+<p>Renders <a href="#page/1"><code class="inline">page/1</code></a>, <a href="#form/1"><code class="inline">form/1</code></a>, <a href="#sheet/1"><code class="inline">sheet/1</code></a> or <a href="#full_page/1"><code class="inline">full_page/1</code></a> for <code class="inline">type :page</code>,
+<code class="inline">:form</code>, <code class="inline">:sheet</code> or <code class="inline">:fullpage</code>. The compiler warns about a literal <code class="inline">type</code>
+outside these values; a runtime value outside them renders nothing.</p><h2 id="dynamic/1-attributes" class="section-heading"><a href="#dynamic/1-attributes" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Attributes</span></h2><ul><li><code class="inline">type</code> (<code class="inline">:atom</code>) (required) - Must be one of <code class="inline">:page</code>, <code class="inline">:form</code>, <code class="inline">:sheet</code>, or <code class="inline">:fullpage</code>.</li></ul><h2 id="dynamic/1-slots" class="section-heading"><a href="#dynamic/1-slots" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Slots</span></h2><ul><li><code class="inline">inner_block</code> (required)</li></ul>
   </section>
 </section>
 <section class="detail" id="form/1">
@@ -261,7 +244,7 @@ full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner
       <h1 class="signature" translate="no">form(assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L52" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L61" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -283,7 +266,7 @@ full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner
       <h1 class="signature" translate="no">full_bleed(assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L96" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L105" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -292,8 +275,8 @@ full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner
 
   <section class="docstring">
 
-<p>Cancels the horizontal margin of a parent <code class="inline">Area.content</code>. Use inside
-<code class="inline">Area.content</code> for elements that should span edge-to-edge — e.g. a
+<p>Cancels the horizontal margin of a parent <code class="inline">Area.page</code>. Use inside
+<code class="inline">Area.page</code> for elements that should span edge-to-edge — e.g. a
 full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner.</p><h2 id="full_bleed/1-attributes" class="section-heading"><a href="#full_bleed/1-attributes" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Attributes</span></h2><ul><li><code class="inline">class</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;&quot;</code>.</li></ul><h2 id="full_bleed/1-slots" class="section-heading"><a href="#full_bleed/1-slots" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Slots</span></h2><ul><li><code class="inline">inner_block</code> (required)</li></ul>
   </section>
 </section>
@@ -307,7 +290,7 @@ full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner
       <h1 class="signature" translate="no">full_page(assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L78" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L87" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -317,6 +300,29 @@ full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner
   <section class="docstring">
 
 <h2 id="full_page/1-attributes" class="section-heading"><a href="#full_page/1-attributes" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Attributes</span></h2><ul><li><code class="inline">class</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;&quot;</code>.</li></ul><h2 id="full_page/1-slots" class="section-heading"><a href="#full_page/1-slots" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Slots</span></h2><ul><li><code class="inline">inner_block</code> (required)</li></ul>
+  </section>
+</section>
+<section class="detail" id="page/1">
+
+  <div class="detail-header">
+    <a href="#page/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">page(assigns)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The page's outer chrome: owns the horizontal page margins (<code class="inline">mx-6 lg:mx-14</code>)
+and wraps everything on the page that is not full-bleed.</p><h2 id="page/1-attributes" class="section-heading"><a href="#page/1-attributes" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Attributes</span></h2><ul><li><code class="inline">class</code> (<code class="inline">:string</code>) - Defaults to <code class="inline">&quot;&quot;</code>.</li></ul><h2 id="page/1-slots" class="section-heading"><a href="#page/1-slots" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Slots</span></h2><ul><li><code class="inline">inner_block</code> (required)</li></ul>
   </section>
 </section>
 <section class="detail" id="sheet/1">
@@ -329,7 +335,7 @@ full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner
       <h1 class="signature" translate="no">sheet(assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L65" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/lib/mica_web/ui/area.ex#L74" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -368,7 +374,7 @@ full-bleed <code class="inline">&lt;.line&gt;</code> below a tabbar, or a banner
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

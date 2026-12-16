@@ -22,7 +22,8 @@ email is linked to that user instead, so completing auth from the
 finished-page "Join Panl" CTA doesn't leave a duplicate user behind.
 
 Returns `{:ok, user, first_time?}`; `first_time?` is true for a newly
-registered user, who still has to go through onboarding.
+registered user, who still has to go through onboarding. Either way the code
+proved the address, so the user gets its domain's profile (`Profile.Public`).
 
 # `valid_email?`
 

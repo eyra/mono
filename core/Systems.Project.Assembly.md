@@ -15,6 +15,10 @@
 
 # `create_item`
 
+Creates a project item in `node`, from an assignment template or from a
+prepared changeset. A template the user may not choose
+(`Systems.Project.ItemTemplates.allowed?/2`) gives `{:error, :not_allowed}`.
+
 # `delete`
 
 # `print_auth_roles`

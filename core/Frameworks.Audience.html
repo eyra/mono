@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
-    <title>Systems.Audience — mica v0.1.0</title>
+    <title>Frameworks.Audience — mica v0.1.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -97,19 +97,19 @@ mica
 <div id="top-content">
   <div class="heading-with-actions top-heading">
     <h1>
-      <span translate="no">Systems.<wbr />Audience</span> 
+      <span translate="no">Frameworks.<wbr />Audience</span> 
       <small class="app-vsn" translate="no">(mica v0.1.0)</small>
 
     </h1>
 
-<a href="Systems.Audience.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+<a href="Frameworks.Audience.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
   <i class="ri-markdown-line" aria-hidden="true"></i>
   <span class="sr-only">Copy Markdown</span>
 </a>
 
 
 
-      <a href="https://github.com/eyra/mono/blob/main/mica/systems/audience/audience.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/audience.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -121,11 +121,12 @@ mica
 <p>Who something is for: a list of conditions on the user, which all must hold.</p><p>Templates and project item types hold an Audience, for instance to say who may
 choose them in a project's create dialog. The dialog and the server ask the
 same question, <a href="#allows?/2"><code class="inline">allows?/2</code></a>.</p><p>An Audience is declared in code, as a value returned by its holder, so nothing
-is stored:</p><pre><code class="makeup elixir" translate="no"><span class="nc">Systems.Audience</span><span class="o">.</span><span class="n">everyone</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w">
-</span><span class="nc">Systems.Audience</span><span class="o">.</span><span class="n">pool_member</span><span class="p" data-group-id="group-2">(</span><span class="ss">:citizens</span><span class="p" data-group-id="group-2">)</span></code></pre><p>A condition is data:</p><ul><li><code class="inline">{:pool_member, slug}</code>: the user is on the researcher list of the pool
-whose name gives that slug in the organisation whose identifier is
-<code class="inline">[slug]</code> (<a href="Systems.Pool.Public.html#get_by_org_slug/1"><code class="inline">Systems.Pool.Public.get_by_org_slug/1</code></a>). A pool that isn't
-found lets no one in.</li></ul>
+is stored. A condition is <code class="inline">{selector, arg}</code>: the name of a
+<a href="Frameworks.Audience.Selector.html"><code class="inline">Frameworks.Audience.Selector</code></a> and what it takes:</p><pre><code class="makeup elixir" translate="no"><span class="nc">Frameworks.Audience</span><span class="o">.</span><span class="n">everyone</span><span class="p" data-group-id="group-1">(</span><span class="p" data-group-id="group-1">)</span><span class="w">
+</span><span class="nc">Frameworks.Audience</span><span class="o">.</span><span class="n">new</span><span class="p" data-group-id="group-2">(</span><span class="p" data-group-id="group-3">[</span><span class="p" data-group-id="group-4">{</span><span class="n">selector</span><span class="p">,</span><span class="w"> </span><span class="n">arg</span><span class="p" data-group-id="group-4">}</span><span class="p">,</span><span class="w"> </span><span class="n">...</span><span class="p" data-group-id="group-3">]</span><span class="p" data-group-id="group-2">)</span></code></pre><p>Audience only knows the mechanism. Which selectors exist, and what a condition
+means, belongs to the systems that offer them (<a href="Mica.System.html#c:audience_selectors/0"><code class="inline">Mica.System.audience_selectors/0</code></a>).
+A condition whose selector the SaaS doesn't offer lets no one in and is logged as
+an error.</p>
     </section>
 
 </div>
@@ -187,11 +188,21 @@ account (<code class="inline">nil</code>) is in no Audience, also not in <a href
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#pool_member/1" data-no-tooltip="" translate="no">pool_member(slug)</a>
+        <a href="#new/1" data-no-tooltip="" translate="no">new(conditions)</a>
 
       </div>
 
-        <div class="summary-synopsis"><p>The Audience of the researchers on the list of the pool with <code class="inline">slug</code>.</p></div>
+        <div class="summary-synopsis"><p>The Audience whose <code class="inline">conditions</code> (<code class="inline">{selector, arg}</code>) all must hold.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#unknown_selectors/1" data-no-tooltip="" translate="no">unknown_selectors(audience)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The selectors <code class="inline">audience</code> names that the SaaS doesn't offer.</p></div>
 
     </div>
 
@@ -219,7 +230,7 @@ account (<code class="inline">nil</code>) is in no Audience, also not in <a href
       <h1 class="signature" translate="no">condition()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/audience/audience.ex#L26" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/audience.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -230,7 +241,7 @@ account (<code class="inline">nil</code>) is in no Audience, also not in <a href
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@type</span> condition() :: {:pool_member, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>()}</pre>
+          <pre translate="no"><span class="attribute">@type</span> condition() :: {<a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>(), <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>()}</pre>
 
       </div>
 
@@ -247,7 +258,7 @@ account (<code class="inline">nil</code>) is in no Audience, also not in <a href
       <h1 class="signature" translate="no">t()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/audience/audience.ex#L27" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/audience.ex#L25" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -258,7 +269,7 @@ account (<code class="inline">nil</code>) is in no Audience, also not in <a href
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@type</span> t() :: %Systems.Audience{conditions: [<a href="#t:condition/0">condition</a>()]}</pre>
+          <pre translate="no"><span class="attribute">@type</span> t() :: %Frameworks.Audience{conditions: [<a href="#t:condition/0">condition</a>()]}</pre>
 
       </div>
 
@@ -288,7 +299,7 @@ account (<code class="inline">nil</code>) is in no Audience, also not in <a href
       <h1 class="signature" translate="no">allows?(audience, user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/audience/audience.ex#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/audience.ex#L56" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -299,7 +310,7 @@ account (<code class="inline">nil</code>) is in no Audience, also not in <a href
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> allows?(<a href="#t:t/0">t</a>(), <a href="Systems.Account.User.html#t:t/0">Systems.Account.User.t</a>() | nil) :: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>()</pre>
+          <pre translate="no"><span class="attribute">@spec</span> allows?(<a href="#t:t/0">t</a>(), <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">struct</a>() | nil) :: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>()</pre>
 
       </div>
 
@@ -317,7 +328,7 @@ account (<code class="inline">nil</code>) is in no Audience, also not in <a href
       <h1 class="signature" translate="no">everyone()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/audience/audience.ex#L33" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/audience.ex#L31" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -335,17 +346,17 @@ account (<code class="inline">nil</code>) is in no Audience, also not in <a href
 <p>The Audience without conditions: it lets everyone in.</p>
   </section>
 </section>
-<section class="detail" id="pool_member/1">
+<section class="detail" id="new/1">
 
   <div class="detail-header">
-    <a href="#pool_member/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#new/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">pool_member(slug)</h1>
+      <h1 class="signature" translate="no">new(conditions)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/audience/audience.ex#L37" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/audience.ex#L35" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -356,11 +367,39 @@ account (<code class="inline">nil</code>) is in no Audience, also not in <a href
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> pool_member(<a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>()) :: <a href="#t:t/0">t</a>()</pre>
+          <pre translate="no"><span class="attribute">@spec</span> new([<a href="#t:condition/0">condition</a>()]) :: <a href="#t:t/0">t</a>()</pre>
 
       </div>
 
-<p>The Audience of the researchers on the list of the pool with <code class="inline">slug</code>.</p>
+<p>The Audience whose <code class="inline">conditions</code> (<code class="inline">{selector, arg}</code>) all must hold.</p>
+  </section>
+</section>
+<section class="detail" id="unknown_selectors/1">
+
+  <div class="detail-header">
+    <a href="#unknown_selectors/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">unknown_selectors(audience)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/audience.ex#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> unknown_selectors(<a href="#t:t/0">t</a>()) :: [<a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>()]</pre>
+
+      </div>
+
+<p>The selectors <code class="inline">audience</code> names that the SaaS doesn't offer.</p>
   </section>
 </section>
 
@@ -390,7 +429,7 @@ account (<code class="inline">nil</code>) is in no Audience, also not in <a href
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

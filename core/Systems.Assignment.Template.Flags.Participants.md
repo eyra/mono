@@ -1,5 +1,5 @@
 # `Systems.Assignment.Template.Flags.Participants`
-[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L224)
+[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L231)
 
 Feature flags for controlling participant management functionality.
 
@@ -11,6 +11,8 @@ Available flags:
 - `:recruit_participants` - Enable organic recruitment link (no pre-assigned participant ID)
 - `:affiliate` - Show affiliate/partner participant options
 - `:paid_slots` - Subject count is managed via paid slot purchasing (Payment tab)
+- `:panel_import` - Offer the panel CSV import on the Participants tab
+  (`Systems.Assignment.PanelImport.may_import?/3`)
 
 # `t`
 
@@ -23,6 +25,7 @@ Available flags:
   language: boolean(),
   language_fixed_nl: boolean(),
   paid_slots: boolean(),
+  panel_import: boolean(),
   recruit_participants: boolean()
 }
 ```

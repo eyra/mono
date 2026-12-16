@@ -38,6 +38,16 @@ task without a verified result.
 
 # `count_tasks`
 
+# `create_member_task`
+
+Creates `user`'s task with `identifier` for `member`, but only while the member is still
+active; otherwise returns nil. A participant's page reads the member before it creates
+their tasks lazily, and a panel import may deactivate that member in between
+(`Systems.Assignment.PanelImport`). The import holds the crew row `FOR UPDATE`, so this
+first takes it `FOR KEY SHARE` and then reads the member again: a task is never created
+for a member an import has just deactivated, and a task created first makes the import
+keep the member. Both take the crew lock first, so they can't deadlock.
+
 # `create_task`
 
 # `create_task!`

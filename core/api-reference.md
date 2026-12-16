@@ -20,10 +20,15 @@ end
 - [Fabric.ModalController](Fabric.ModalController.md)
 - [Fabric.ModalPresenter](Fabric.ModalPresenter.md)
 - [Fabric.Model](Fabric.Model.md)
+- [Frameworks.Audience](Frameworks.Audience.md): Who something is for: a list of conditions on the user, which all must hold.
+- [Frameworks.Audience.Selector](Frameworks.Audience.Selector.md): One kind of condition an Audience can hold, `{name, arg}`: the
+system that knows what it means implements it and offers it with
+`c:Mica.System.audience_selectors/0`. `Frameworks.Audience.allows?/2` finds it by
+`name/0`; the SaaS refuses two selectors with the same name.
+
 - [Frameworks.Builder.HTML](Frameworks.Builder.HTML.md)
 - [Frameworks.Builder.LibraryItemModel](Frameworks.Builder.LibraryItemModel.md): An item a builder can add. `required?` is copied onto what is added: only required
 items count when deciding whether a participant finished their tasks.
-
 - [Frameworks.Builder.LibraryModel](Frameworks.Builder.LibraryModel.md)
 - [Frameworks.Concept.Branch](Frameworks.Concept.Branch.md)
 - [Frameworks.Concept.ContentModel](Frameworks.Concept.ContentModel.md)
@@ -136,8 +141,8 @@ distinguish a specific context from surrounding content.
 - [Frameworks.Pixel.Toolbar](Frameworks.Pixel.Toolbar.md): Toolbar LiveComponent that centralizes button event handling and forwards events
 to the parent via LiveNest events.
 
-- [Frameworks.Pixel.UserListItem](Frameworks.Pixel.UserListItem.md):   User list item
-
+- [Frameworks.Pixel.UserListItem](Frameworks.Pixel.UserListItem.md): A person's row in a `<table>`: photo, name, email, an optional `info` text,
+action buttons and an optional confirmation row.
 - [Frameworks.Pixel.ViewModel](Frameworks.Pixel.ViewModel.md)
 - [Frameworks.Pixel.Widget](Frameworks.Pixel.Widget.md)
 - [Frameworks.Pixel.WysiwygAreaHelpers](Frameworks.Pixel.WysiwygAreaHelpers.md)
@@ -544,40 +549,39 @@ A Relevance Annotation states the relevance between a parameter and a resource.
 
 - [Next.Systems.Announcement.AdminPanel](Next.Systems.Announcement.AdminPanel.md): The Announcements tab on the Admin page, for system admins only.
 - [Next.Systems.Announcement.AdminView](Next.Systems.Announcement.AdminView.md): The Announcements tab on the Admin page: the list of announcements. A row
-opens its announcement, and New announcement a new one, on the page to
-compose it (`Next.Systems.Announcement.ComposePage`).
+opens its announcement on its page (`Next.Systems.Announcement.ComposePage`).
+New announcement creates a draft and opens it; Copy on a row creates a
+draft with that announcement's kind, priority and text and opens it.
 - [Next.Systems.Announcement.AdminViewBuilder](Next.Systems.Announcement.AdminViewBuilder.md): View model of the Announcements tab: every announcement, newest first, each
-with the path of the page that opens it, and the link to compose a new one
-(`Next.Systems.Announcement.ComposePage`). Only system admins with the
-`announcements` flag on get announcements (`allowed?`).
+with the path of the page that opens it
+(`Next.Systems.Announcement.ComposePage`) and its Copy button, and the New
+announcement button (`Next.Systems.Announcement.AdminView` handles both).
+Only system admins with the `announcements` flag on get announcements
+(`allowed?`).
 
 - [Next.Systems.Announcement.Cards](Next.Systems.Announcement.Cards.md): Announcement cards shared by the Desktop preview and the full list.
-- [Next.Systems.Announcement.ComposePage](Next.Systems.Announcement.ComposePage.md): The page to compose an announcement: `/admin/announcement/new` for a new one,
-`/admin/announcement/:id` to open one from the list on the Admin page.
-Saving stores the announcement unpublished. Publishing sends it to the
-audience chosen below the form: creators, narrowed by the Admin → Users
-filters and search. The server resolves the audience itself
-(`Next.Systems.Announcement.Public.publish_announcement/4`). Saved,
-published or cancelled, it goes back to the list.
-- [Next.Systems.Announcement.ComposePageBuilder](Next.Systems.Announcement.ComposePageBuilder.md): View model of the page to compose an announcement
-(`Next.Systems.Announcement.ComposePage`): the labels of the form and, for an
-unpublished one, the audience: who it reaches with the chosen filters and
-search, and whether they get an email.
+- [Next.Systems.Announcement.ComposePage](Next.Systems.Announcement.ComposePage.md): The page of an announcement for admins, `/admin/announcement/:id`, opened
+from the list on the Admin page, where New announcement and Copy create the
+draft it opens (`Next.Systems.Announcement.AdminView`).
+- [Next.Systems.Announcement.ComposePageBuilder](Next.Systems.Announcement.ComposePageBuilder.md): View model of the page of an announcement for admins
+(`Next.Systems.Announcement.ComposePage`): the labels of the form, the
+audience (a group of creators or specific people, and who that reaches),
+draft or published, and once published, what changes do and the Send
+email action with when it was last emailed.
 - [Next.Systems.Announcement.DeliverJob](Next.Systems.Announcement.DeliverJob.md): Gives the recipients of a just-published announcement their recipient rows
-and To-dos, and for a high-priority announcement their emails
-(`Next.Systems.Announcement.Public.deliver_announcement/1`). Running it again
-adds and sends nothing, so a retry is safe.
+and To-dos (`Next.Systems.Announcement.Public.deliver_announcement/1`).
+Running it again adds nothing, so a retry is safe.
 
 - [Next.Systems.Announcement.DesktopSection](Next.Systems.Announcement.DesktopSection.md): The Announcements section on Desktop, above Recent items: the newest
 announcements the user received, read and unread, as cards that each open
 the announcement page. Hidden while
 the `:announcements` flag is off and for users without announcements.
-- [Next.Systems.Announcement.EmailTemplate](Next.Systems.Announcement.EmailTemplate.md): The email of a high-priority announcement, readable on its own: the title,
+- [Next.Systems.Announcement.EmailTemplate](Next.Systems.Announcement.EmailTemplate.md): The email of an announcement (Send email), readable on its own: the title,
 the full body and a link to the announcement page, without the summary. The
 HTML part has the cleaned body; the plain-text part has its text.
-- [Next.Systems.Announcement.Model](Next.Systems.Announcement.Model.md): An announcement written by a system admin for a group of creators. The body is
-the HTML of the rich-text editor (Trix), stored cleaned
-(`Frameworks.Pixel.RichText.clean/1`).
+- [Next.Systems.Announcement.Model](Next.Systems.Announcement.Model.md): An announcement written by a system admin for a group of creators or for
+specific people. The body is the HTML of the rich-text editor (Trix), stored
+cleaned (`Frameworks.Pixel.RichText.clean/1`).
 - [Next.Systems.Announcement.NextActions.ReadAnnouncement](Next.Systems.Announcement.NextActions.ReadAnnouncement.md): The To-do of one unread announcement. There is one per recipient, keyed by
 the announcement (`key/1`). Title and summary are read from the announcement
 when the To-do is shown, so edits show at once. Opening the announcement
@@ -678,19 +682,20 @@ fixtures. The controller answers only when the `:e2e` feature is on.
 - [Next.Systems.Liss.HelpdeskBFFPage](Next.Systems.Liss.HelpdeskBFFPage.md): The `helpdesk` page for `panel=liss`: how to reach the LISS helpdesk, by email or
 phone, and when. The app shows it in a sheet. Empty for another panel.
 
-- [Next.Systems.Liss.HomeBFFPage](Next.Systems.Liss.HomeBFFPage.md): The app's Home in Next, built from the user's profiles. It replaces Mica's
-(`Systems.Home.BFFPage`), which mirrors the web Home; the web Home is unchanged.
 - [Next.Systems.Liss.PanelBFFPage](Next.Systems.Liss.PanelBFFPage.md): The `panel` page for `panel=liss`: the LISS panel's title and logo, a link to its
 helpdesk (in a sheet), the questionnaires to start and the finished ones. Empty for
 another panel and for a user without the `liss` profile.
 
+- [Next.Systems.Liss.Profile](Next.Systems.Liss.Profile.md): The `liss` profile, of LISS panel members (`Liss.Switch` gives it at a sign-in through
+Centerdata): on Home, the link to the LISS panel page and the questionnaires to start,
+with the LISS logo.
+
 - [Next.Systems.Liss.Public](Next.Systems.Liss.Public.md): The `liss` profile and the questionnaires of a LISS member.
 - [Next.Systems.Liss.Switch](Next.Systems.Liss.Switch.md): Gives the `liss` profile at every sign-in through Centerdata.
 - [Next.Systems.Liss.System](Next.Systems.Liss.System.md): The LISS panel in the native app. A user who signs in through Centerdata gets the
-`liss` profile and keeps it. The app's Home is built from the user's profiles
-(`Liss.HomeBFFPage`, in place of Mica's Home); the `panel` page lists the LISS
-questionnaires, available and finished, and the `helpdesk` page says how to reach
-the LISS helpdesk.
+`liss` profile (`Liss.Profile`), which puts the LISS panel on the app's Home
+(`Next.Systems.Profile`); the `panel` page lists the LISS questionnaires, available
+and finished, and the `helpdesk` page says how to reach the LISS helpdesk.
 
 - [Next.Systems.Ontology.ConceptModel](Next.Systems.Ontology.ConceptModel.md)
 - [Next.Systems.Ontology.Constants](Next.Systems.Ontology.Constants.md): This module contains the Ontology constants.
@@ -754,6 +759,26 @@ completion are those of the Feldspar tool, as in the Data donation template;
 only the texts differ. Behind the `:probe` feature flag.
 
 - [Next.Systems.Probe.System](Next.Systems.Probe.System.md): The Probe assignment template.
+- [Next.Systems.Profile.EyraProfile](Next.Systems.Profile.EyraProfile.md): The `eyra` profile, of Eyra's own accounts (an @eyra.co address, `Profile.Public`):
+Home shows the studies the user takes part in, as for a LISS member, without a panel
+to link to. So Eyra can test the app's Home without a Centerdata account.
+
+- [Next.Systems.Profile.HomeBFFPage](Next.Systems.Profile.HomeBFFPage.md): The app's Home in Next, built from the user's profiles. It replaces Mica's
+(`Systems.Home.BFFPage`), which mirrors the web Home; the web Home is unchanged.
+- [Next.Systems.Profile.Kind](Next.Systems.Profile.Kind.md): A profile of Next: a `Systems.Account.Profile` (its name and label) that also adds a
+part to the app's Home (`Next.Systems.Profile.HomeBFFPage`). A user with several
+profiles gets the part of each. `Next.Systems.Profile.Public.kinds/0` lists them.
+
+- [Next.Systems.Profile.Public](Next.Systems.Profile.Public.md): The profiles a user can have (`kinds/0`), which build the app's Home, and how a user
+gets one besides a sign-in through Centerdata (`Next.Systems.Liss`): an account whose
+email address is in a domain of `@domains` gets that domain's profile when it is
+created (`Profile.Switch`) or signs up with a code (`Account.OtpSignin`), and the seeds
+give it to the accounts that already exist. A system admin adds and removes profiles
+in a user's dialog on Admin → Users.
+- [Next.Systems.Profile.Switch](Next.Systems.Profile.Switch.md): Gives a new account the profile of its email address's domain (`Profile.Public`).
+- [Next.Systems.Profile.System](Next.Systems.Profile.System.md): Profiles in the native app. A user can have several (`Systems.Account.User`'s
+`profiles`), and they decide the app's Home (`Profile.HomeBFFPage`, in place of
+Mica's Home): each profile, a `Profile.Kind`, adds its part.
 - [Next.Systems.Storybook.System](Next.Systems.Storybook.System.md): The component storybook of Next's own components (`Next.Storybook`), next to Mica's Pixel storybook.
 - [Next.Systems.Student.Class](Next.Systems.Student.Class.md):   Defines study program using organisation nodes.
 
@@ -779,6 +804,23 @@ only the texts differ. Behind the `:probe` feature flag.
 - [Next.Systems.Student.UserForm](Next.Systems.Student.UserForm.md)
 - [Next.Systems.Student.Years](Next.Systems.Student.Years.md):   Defines student years supported by the studentpool app.
 
+- [Next.Systems.Study.CenterdataTemplate](Next.Systems.Study.CenterdataTemplate.md): The Centerdata study (UC-SENSE-11): for every user whose account is linked to
+the Centerdata sign-in (`:centerdata`), whatever their organisation (Melle,
+11 Dec 2026). Settings: `Next.Systems.Study.Template`.
+
+- [Next.Systems.Study.EyraTemplate](Next.Systems.Study.EyraTemplate.md): The Eyra study, for Eyra's own studies and tests: for the members of the Eyra
+organisation, the one whose identifier is `["eyra"]` (Melle, 11 Dec 2026). The
+`eyra` profile plays no part: it never gates access. Settings:
+`Next.Systems.Study.Template`.
+
+- [Next.Systems.Study.System](Next.Systems.Study.System.md): Study templates for questionnaires at a survey host (UC-SENSE-11): one study
+template per audience, all with the same settings (`Next.Systems.Study.Template`).
+
+- [Next.Systems.Study.Template](Next.Systems.Study.Template.md): The settings every study template shares: a questionnaire assignment as in the
+Questionnaire template (`Systems.Assignment.TemplateQuestionnaire`), whose
+participants a panel provisions on the assignment itself (panel CSV import,
+`Systems.Assignment.PanelImport`), so without a pool, recruitment link,
+paid slots or Contributions tab.
 - [Next.Systems.WellKnown.Controller](Next.Systems.WellKnown.Controller.md): Serves the apple-app-site-association file, so the sign-in sheet may hand an
 identity-provider sign-in back to the Next iOS app on this host
 (`webcredentials`, see `Next.Systems.Account.NativeHandoff`).
@@ -898,6 +940,11 @@ Used in both Account.Page (as a tab) and OnboardingPage (as a step).
 
 - [Systems.Account.FeaturesViewBuilder](Systems.Account.FeaturesViewBuilder.md): Builder for FeaturesView that constructs the view model for user features editing.
 
+- [Systems.Account.IdentityProviderSelector](Systems.Account.IdentityProviderSelector.md): The Audience condition `{:identity_provider, method}`: the user's account has the
+satellite of the sign-in method `method` (`Systems.Account.Auth.Methods`): it signed in
+with it, or a panel import enrolled it there. A method that isn't configured with a
+satellite lets no one in.
+
 - [Systems.Account.MerchantOrphanReconciliation](Systems.Account.MerchantOrphanReconciliation.md): Provider→local reconciliation for merchants: lists the merchants the provider
 created inside the window and flags any whose uid no user carries.
 - [Systems.Account.NativeController](Systems.Account.NativeController.md): Authenticated account data and profile actions for native clients sharing the web session.
@@ -925,6 +972,10 @@ verification status and the payout history.
 ("Uitbetalingen") flow.
 - [Systems.Account.Plug](Systems.Account.Plug.md)
 - [Systems.Account.Presenter](Systems.Account.Presenter.md)
+- [Systems.Account.Profile](Systems.Account.Profile.md): A profile the SaaS offers its users, such as a panel's: its name, as `Systems.Account.User`'s
+`profiles` stores it (`Account.Public.add_profile/2`), and how the Admin page names it.
+Systems offer profiles with `c:Mica.System.profiles/0`; what a profile does is the SaaS's.
+
 - [Systems.Account.ProfileTab](Systems.Account.ProfileTab.md): Profile tab implementation.
 This tab is always visible for all users.
 
@@ -979,12 +1030,6 @@ current user reference for use by event handlers.
 - [Systems.Admin.ClientActivityViewBuilder](Systems.Admin.ClientActivityViewBuilder.md): ViewBuilder for the Admin ClientActivityView.
 - [Systems.Admin.ConfigPage](Systems.Admin.ConfigPage.md)
 - [Systems.Admin.ConfigPageBuilder](Systems.Admin.ConfigPageBuilder.md)
-- [Systems.Admin.LicensesModalView](Systems.Admin.LicensesModalView.md): The Licenses dialog of a researcher on Admin → Users: Publish and Pay-in,
-each switched on or off, with an end date picked from a period or a custom
-date. Saving goes through `License.Public.save/4`, which only system admins
-pass.
-
-- [Systems.Admin.LicensesModalViewBuilder](Systems.Admin.LicensesModalViewBuilder.md): ViewBuilder for the Licenses dialog (`Systems.Admin.LicensesModalView`).
 - [Systems.Admin.LoginPage](Systems.Admin.LoginPage.md)
 - [Systems.Admin.OrgPanel](Systems.Admin.OrgPanel.md)
 - [Systems.Admin.OrgView](Systems.Admin.OrgView.md)
@@ -1000,6 +1045,10 @@ pass.
 - [Systems.Admin.SystemView](Systems.Admin.SystemView.md)
 - [Systems.Admin.SystemViewBuilder](Systems.Admin.SystemViewBuilder.md): ViewBuilder for the Admin SystemView.
 - [Systems.Admin.UserFilters](Systems.Admin.UserFilters.md)
+- [Systems.Admin.UserModalView](Systems.Admin.UserModalView.md): The dialog of a user on Admin → Users, opened from the row's menu button. It
+manages, one tab each (Account first)
+- [Systems.Admin.UserModalViewBuilder](Systems.Admin.UserModalViewBuilder.md): ViewBuilder for the user dialog on Admin → Users (`Systems.Admin.UserModalView`):
+a tab per part, and the part of the selected tab (`assigns.tab`, Account at first).
 - [Systems.Advert.Assembly](Systems.Advert.Assembly.md)
 - [Systems.Advert.Builders.Highlight](Systems.Advert.Builders.Highlight.md)
 - [Systems.Advert.CardView](Systems.Advert.CardView.md): A large eye-catcher meant to call a user into taking an action.
@@ -1048,7 +1097,7 @@ pass.
 - [Systems.Alliance.ContentPage](Systems.Alliance.ContentPage.md)
 - [Systems.Alliance.ContentPageBuilder](Systems.Alliance.ContentPageBuilder.md)
 - [Systems.Alliance.Controller](Systems.Alliance.Controller.md)
-- [Systems.Alliance.KeySet](Systems.Alliance.KeySet.md): The public keys that verify an Alliance's result tokens: the JWK Set Eyra stored for it,
+- [Systems.Alliance.KeySet](Systems.Alliance.KeySet.md): The public keys that verify an Alliance's result tokens: the JWK Set stored for it at registration,
 or the one it publishes at `result_jwks_url`.
 - [Systems.Alliance.KeySet.Fetcher](Systems.Alliance.KeySet.Fetcher.md): Runs `KeySet.refresh/2` one at a time per Alliance on this node. A caller asks for a
 refresh and waits for it; one that asks while that Alliance's refresh runs waits for the
@@ -1072,7 +1121,8 @@ with `Alliance.Public.record_result/2`, once per launch and status.
 
 - [Systems.Alliance.ResultModel](Systems.Alliance.ResultModel.md): A result an Alliance reported for a launch: `completed`, `incomplete` or `unavailable`,
 with the platform's own `reason`. One per launch and status, so a result that arrives by
-return and by webhook is kept once; `jti` is the result token's, kept against replay.
+return and by webhook is kept once; `jti` is the result token's, kept against replay and
+unique per Alliance.
 
 - [Systems.Alliance.ResultToken](Systems.Alliance.ResultToken.md): Checks a result token an Alliance sent back (contract §4.1), in the contract's order
 - [Systems.Alliance.Routes](Systems.Alliance.Routes.md)
@@ -1174,6 +1224,25 @@ All state and event handling live in the parent (ParticipantsView).
 
 - [Systems.Assignment.PaidSlotsLogic](Systems.Assignment.PaidSlotsLogic.md): Paid-slots concerns mixed into the parent LiveComponent (typically
 ParticipantsView)
+- [Systems.Assignment.PanelImport](Systems.Assignment.PanelImport.md): Enrolls a panel's members on an assignment by CSV, by the panel contract
+(`core/docs/architecture/panels/contract.md`, §1.1) and
+`core/docs/architecture/panels/csv-import.md`.
+- [Systems.Assignment.PanelImportView](Systems.Assignment.PanelImportView.md): "Import participants" on an assignment whose questionnaire tasks go to a panel's survey
+host (`Systems.Assignment.PanelImport`): the operator picks the panel's CSV, sees what the
+import will do, confirms, and sees what it did.
+- [Systems.Assignment.PanelInfo](Systems.Assignment.PanelInfo.md): What the link a participant entered an assignment through tells about them there: the
+panel (`:affiliate` or `:next`), the end-of-workflow URL (`redirect_url`) and the
+participant id from the link.
+- [Systems.Assignment.PanelParticipantModel](Systems.Assignment.PanelParticipantModel.md): The operator's label for a participant a panel's import enrolled on an assignment
+(`core/docs/architecture/panels/csv-import.md`): a free-form handle, per assignment. The
+participation itself is the participant's crew member. `deactivated_at` is set when an
+import deactivated them, and cleared when they are made active again, by an import or
+another way (joining through the assignment's link, accepting the consent).
+`enrolled_sub` is the `sub` of a participant whose participation an import created, set
+once and never changed: the assignment's data knows them by it
+(`Assignment.PanelImport.member_sub/2`). It stays `nil` for a participant who joined
+another way, also when a later import lists them, so their id never changes midway.
+
 - [Systems.Assignment.ParticipantsView](Systems.Assignment.ParticipantsView.md)
 - [Systems.Assignment.ParticipationModel](Systems.Assignment.ParticipationModel.md)
 - [Systems.Assignment.ParticipationView](Systems.Assignment.ParticipationView.md): Terminal outcome page for a reviewed contribution: :accepted or :rejected.
@@ -1227,7 +1296,6 @@ Currently has no flags defined.
 - [Systems.Assignment.ToolViewFactory](Systems.Assignment.ToolViewFactory.md): Utility for preparing tool live views in Assignment/Crew context.
 - [Systems.Assignment.WorkflowItemSpecials](Systems.Assignment.WorkflowItemSpecials.md):   Defines the types of workflow items supported by.
 
-- [Systems.Audience](Systems.Audience.md): Who something is for: a list of conditions on the user, which all must hold.
 - [Systems.BFF.Blocks](Systems.BFF.Blocks.md): The BFF blocks and pages, generated at compile time from the mica-bff spec.
 - [Systems.BFF.Blocks.Advert](Systems.BFF.Blocks.Advert.md): Block `advert`.
 - [Systems.BFF.Blocks.Background](Systems.BFF.Blocks.Background.md): Region `background`.
@@ -1531,10 +1599,12 @@ unless support switched it off; after that it is off until support gives it
 again. A license until 30 November is on through 30 November 23:59 and off
 from 1 December 00:00, Amsterdam time.
 - [Systems.License.Reason](Systems.License.Reason.md): The reasons `License.Public.check/4` refuses an action with, as the person
-who acts reads them: what is missing and who can help.
+who acts reads them: what is missing (`text/1`) and who can help with what
+(`help/1`): the helpdesk, or for a researcher list the pool's manager.
 
-- [Systems.License.RefusalView](Systems.License.RefusalView.md): The dialog shown when `License.Public.check/4` refuses an action: a title
-per action, every reason it gave, each with who can help, and the way to
+- [Systems.License.RefusalView](Systems.License.RefusalView.md): The dialog shown when `License.Public.check/4` refuses an action: a short
+title per action, the reason as body text with what to ask the helpdesk
+for (several reasons as bullets, with one helpdesk line), and the way to
 the helpdesk.
 
 - [Systems.License.ReminderWorker](Systems.License.ReminderWorker.md): Scheduled Oban worker that reminds users whose license ends within 14 days
@@ -1579,6 +1649,13 @@ nor done for a save that was rolled back. Running it again tells nothing new.
 - [Systems.Monitor.EventModel](Systems.Monitor.EventModel.md)
 - [Systems.Monitor.Public](Systems.Monitor.Public.md)
 - [Systems.Monitor.Queries](Systems.Monitor.Queries.md)
+- [Systems.NextAction.Controller](Systems.NextAction.Controller.md): The button of a next action (`NextAction.Public.open_action/1`) leads here.
+A click POSTs, with the page's CSRF token: the next action is cleared, then
+the user goes where its button leads. A GET (the button opened in a new tab)
+only goes there and clears nothing. Where that is comes from the stored next
+action. Once it is gone, such as on a second click, the button's own path
+(`to`) leads on when it is a path on this site; otherwise the To-do page.
+
 - [Systems.NextAction.Model](Systems.NextAction.Model.md): A next action (To-do) of a user.
 - [Systems.NextAction.OverviewPage](Systems.NextAction.OverviewPage.md):  The todo screen.
 
@@ -1648,6 +1725,11 @@ there.
 - [Systems.Org.ItemView](Systems.Org.ItemView.md)
 - [Systems.Org.LinkModel](Systems.Org.LinkModel.md)
 - [Systems.Org.MemberFilters](Systems.Org.MemberFilters.md)
+- [Systems.Org.MemberSelector](Systems.Org.MemberSelector.md): The Audience condition `{:org_member, slug}`: the user is a member of the organisation
+whose identifier is `[slug]`; being its owner isn't enough. An organisation that isn't
+found, or is archived, lets no one in. The identifier is unique and only system admins
+change it, so no one else can make their organisation match, also not by its name.
+
 - [Systems.Org.MemberView](Systems.Org.MemberView.md): Embedded LiveView for managing organisation members.
 - [Systems.Org.MemberViewBuilder](Systems.Org.MemberViewBuilder.md): ViewBuilder for Org.MemberView (members tab).
 - [Systems.Org.MembershipModel](Systems.Org.MembershipModel.md): Records who added a member to an organisation and when, and once the member is
@@ -1737,6 +1819,11 @@ themselves LiveViews.
 - [Systems.Pool.MarketplacePageBuilder](Systems.Pool.MarketplacePageBuilder.md)
 - [Systems.Pool.MarketplaceView](Systems.Pool.MarketplaceView.md)
 - [Systems.Pool.MarketplaceViewBuilder](Systems.Pool.MarketplaceViewBuilder.md)
+- [Systems.Pool.MemberSelector](Systems.Pool.MemberSelector.md): The Audience condition `{:pool_member, slug}`: the user is on the researcher list of
+the pool whose name gives that slug in the organisation whose identifier is `[slug]`
+(`Systems.Pool.Public.get_by_org_slug/1`). A pool that isn't found lets no one in, and
+neither does an archived pool or a pool in an archived organisation.
+
 - [Systems.Pool.Model](Systems.Pool.Model.md): The pool schema.
 
 - [Systems.Pool.NextActions.CreateStudies](Systems.Pool.NextActions.CreateStudies.md): The To-do that tells a researcher they are on a pool's researcher list and can
@@ -1773,7 +1860,7 @@ page. Feeds `Account.PeopleEditorComponent`:
 - find_user: the exact-email lookup on the server; an account that isn't a
   researcher account comes back as the message that only researcher accounts
   can be invited
-- empty_message: the explanation shown while the list is empty
+- empty_text: the explanation shown while the list is empty
 - [Systems.Pool.ReviewSubmission](Systems.Pool.ReviewSubmission.md)
 - [Systems.Pool.Routes](Systems.Pool.Routes.md)
 - [Systems.Pool.SettingsView](Systems.Pool.SettingsView.md): Embedded LiveView for the Settings tab on the Pool Admin page.
@@ -1856,6 +1943,10 @@ stored hashed.
 - [Systems.Storage.BuiltIn.Special](Systems.Storage.BuiltIn.Special.md)
 - [Systems.Storage.Controller](Systems.Storage.Controller.md)
 - [Systems.Storage.Delivery](Systems.Storage.Delivery.md)
+- [Systems.Storage.Donations](Systems.Storage.Donations.md): Reads the participant, key, session and tool from the name of a stored
+donation (`Storage.Filename.generate/1`, e.g.
+`assignment=5_task=9_participant=p1_source=cogflex_key=run1/summary.json`),
+and groups donations per participant.
 - [Systems.Storage.EmptyConfirmationView](Systems.Storage.EmptyConfirmationView.md)
 - [Systems.Storage.EndpointContentPage](Systems.Storage.EndpointContentPage.md)
 - [Systems.Storage.EndpointContentPageBuilder](Systems.Storage.EndpointContentPageBuilder.md)
@@ -1864,7 +1955,7 @@ stored hashed.
 - [Systems.Storage.EndpointForm](Systems.Storage.EndpointForm.md)
 - [Systems.Storage.EndpointForm.Helper](Systems.Storage.EndpointForm.Helper.md)
 - [Systems.Storage.EndpointModel](Systems.Storage.EndpointModel.md)
-- [Systems.Storage.EndpointMonitorView](Systems.Storage.EndpointMonitorView.md)
+- [Systems.Storage.EndpointParticipantsView](Systems.Storage.EndpointParticipantsView.md)
 - [Systems.Storage.EndpointSettingsView](Systems.Storage.EndpointSettingsView.md)
 - [Systems.Storage.FakeBackend](Systems.Storage.FakeBackend.md)
 - [Systems.Storage.Filename](Systems.Storage.Filename.md): Generates filenames for storage backends.

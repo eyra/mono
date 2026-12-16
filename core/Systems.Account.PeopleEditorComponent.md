@@ -22,6 +22,8 @@ Features:
     />
 
 ## Optional assigns
+- `title` - the heading above the people, with their count; without it
+  there is no heading
 - `info` - a map of user id to a short text shown next to that person
 - `keep_last` - when true (the default), the last person can't be removed
 - `show_match_profile` - when false, a person found by email shows only that
@@ -34,6 +36,9 @@ Features:
   default the address is matched against `users`.
 - `confirm_remove_text` - when given, every removal asks to confirm with
   this text; by default only removing yourself asks
+- `confirm_self_removal` - when false, removing yourself doesn't ask for
+  confirmation either (default true)
+- `empty_text` - a text shown below the title while the list is empty
 
 ## Events sent to parent
 - `{:add_user, %{user: user}}` - when a user is added; the parent saves it

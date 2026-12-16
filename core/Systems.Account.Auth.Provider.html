@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -188,6 +188,18 @@ beyond the satellite row.</p><p>See <a href="Systems.Account.Auth.Surfconext.htm
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#c:panel?/0" data-no-tooltip="" translate="no">panel?()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>True for a panel's sign-in (panel contract §2): it signs members in through
+<a href="Systems.Account.Auth.html#authenticate_member/2"><code class="inline">Systems.Account.Auth.authenticate_member/2</code></a>, so a panel's CSV import may enroll its
+members by <code class="inline">sub</code> before their first sign-in (<a href="Systems.Account.Auth.html#enroll_member/2"><code class="inline">Systems.Account.Auth.enroll_member/2</code></a>).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#c:refresh/2" data-no-tooltip="" translate="no">refresh(user, userinfo)</a>
 
       </div>
@@ -294,7 +306,7 @@ that doesn't carry them.</p>
       <div class="specs">
 
           <pre translate="no"><span class="attribute">@callback</span> attach(user :: <a href="Systems.Account.User.html#t:t/0">Systems.Account.User.t</a>(), userinfo :: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()) ::
-  {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">struct</a>()} | {:error, <a href="https://ecto.hexdocs.pm/3.14.3/Ecto.Changeset.html#t:t/0">Ecto.Changeset.t</a>()}</pre>
+  {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">struct</a>()} | {:error, <a href="https://ecto.hexdocs.pm/3.15.0/Ecto.Changeset.html#t:t/0">Ecto.Changeset.t</a>()}</pre>
 
       </div>
 
@@ -358,6 +370,38 @@ that doesn't carry them.</p>
 
 <p>The user whose satellite row has <code class="inline">sub</code>, or <code class="inline">nil</code>: how a panel's sign-in finds its member
 (<a href="Systems.Account.Auth.html#authenticate_member/2"><code class="inline">Systems.Account.Auth.authenticate_member/2</code></a>).</p>
+  </section>
+</section>
+<section class="detail" id="c:panel?/0">
+
+  <div class="detail-header">
+    <a href="#c:panel?/0" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">panel?()</h1>
+
+        <span class="note">(optional)</span>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/provider.ex#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> panel?() :: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>True for a panel's sign-in (panel contract §2): it signs members in through
+<a href="Systems.Account.Auth.html#authenticate_member/2"><code class="inline">Systems.Account.Auth.authenticate_member/2</code></a>, so a panel's CSV import may enroll its
+members by <code class="inline">sub</code> before their first sign-in (<a href="Systems.Account.Auth.html#enroll_member/2"><code class="inline">Systems.Account.Auth.enroll_member/2</code></a>).</p>
   </section>
 </section>
 <section class="detail" id="c:refresh/2">
@@ -443,7 +487,7 @@ that doesn't carry them.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

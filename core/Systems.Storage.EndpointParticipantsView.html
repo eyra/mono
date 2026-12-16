@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
-    <title>Systems.Admin.LicensesModalView — mica v0.1.0</title>
+    <title>Systems.Storage.EndpointParticipantsView — mica v0.1.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -97,32 +97,25 @@ mica
 <div id="top-content">
   <div class="heading-with-actions top-heading">
     <h1>
-      <span translate="no">Systems.<wbr />Admin.<wbr />LicensesModalView</span> 
+      <span translate="no">Systems.<wbr />Storage.<wbr />EndpointParticipantsView</span> 
       <small class="app-vsn" translate="no">(mica v0.1.0)</small>
 
     </h1>
 
-<a href="Systems.Admin.LicensesModalView.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+<a href="Systems.Storage.EndpointParticipantsView.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
   <i class="ri-markdown-line" aria-hidden="true"></i>
   <span class="sr-only">Copy Markdown</span>
 </a>
 
 
 
-      <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
 
   </div>
 
-
-    <section id="moduledoc">
-<p>The Licenses dialog of a researcher on Admin → Users: Publish and Pay-in,
-each switched on or off, with an end date picked from a period or a custom
-date. Saving goes through <code class="inline">License.Public.save/4</code>, which only system admins
-pass.</p>
-    </section>
 
 </div>
 
@@ -140,17 +133,7 @@ pass.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#consume_event/2" data-no-tooltip="" translate="no">consume_event(event, socket)</a>
-
-      </div>
-
-        <div class="summary-synopsis"><p>Callback implementation for <a href="https://live-nest.hexdocs.pm/0.1.5/LiveNest.Event.Consumer.html#c:consume_event/2"><code class="inline">LiveNest.Event.Consumer.consume_event/2</code></a>.</p></div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#get_model/3" data-no-tooltip="" translate="no">get_model(atom, map, assigns)</a>
+        <a href="#add_child/3" data-no-tooltip="" translate="no">add_child(socket, child_name, child_map)</a>
 
       </div>
 
@@ -158,7 +141,7 @@ pass.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#handle_consumed_event/2" data-no-tooltip="" translate="no">handle_consumed_event(result, event)</a>
+        <a href="#async/3" data-no-tooltip="" translate="no">async(socket, name, closure)</a>
 
       </div>
 
@@ -166,17 +149,7 @@ pass.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#handle_info/2" data-no-tooltip="" translate="no">handle_info(message, socket)</a>
-
-      </div>
-
-        <div class="summary-synopsis"><p>Callback implementation for <a href="https://phoenix-live-view.hexdocs.pm/1.1.33/Phoenix.LiveView.html#c:handle_info/2"><code class="inline">Phoenix.LiveView.handle_info/2</code></a>.</p></div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
-        <a href="#hide_modal/2" data-no-tooltip="" translate="no">hide_modal(socket, modal)</a>
+        <a href="#auth_module/0" data-no-tooltip="" translate="no">auth_module()</a>
 
       </div>
 
@@ -184,7 +157,17 @@ pass.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#modal_id/0" data-no-tooltip="" translate="no">modal_id()</a>
+        <a href="#compose/2" data-no-tooltip="" translate="no">compose(id, assigns)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Callback implementation for <a href="Fabric.html#c:compose/2"><code class="inline">Fabric.compose/2</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#compose_child/2" data-no-tooltip="" translate="no">compose_child(socket, child_name)</a>
 
       </div>
 
@@ -192,7 +175,7 @@ pass.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#observe_view_model/1" data-no-tooltip="" translate="no">observe_view_model(socket)</a>
+        <a href="#compose_element/2" data-no-tooltip="" translate="no">compose_element(socket, element_id)</a>
 
       </div>
 
@@ -200,7 +183,7 @@ pass.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#present_modal/2" data-no-tooltip="" translate="no">present_modal(socket, modal)</a>
+        <a href="#handle_info/2" data-no-tooltip="" translate="no">handle_info(arg1, socket)</a>
 
       </div>
 
@@ -208,7 +191,7 @@ pass.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#put_info_flash/2" data-no-tooltip="" translate="no">put_info_flash(socket, from_pid)</a>
+        <a href="#print_auth_roles/1" data-no-tooltip="" translate="no">print_auth_roles(term)</a>
 
       </div>
 
@@ -216,7 +199,7 @@ pass.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#put_saved_info_flash/1" data-no-tooltip="" translate="no">put_saved_info_flash(socket)</a>
+        <a href="#reset_fabric/1" data-no-tooltip="" translate="no">reset_fabric(socket)</a>
 
       </div>
 
@@ -224,7 +207,7 @@ pass.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#put_updated_info_flash/1" data-no-tooltip="" translate="no">put_updated_info_flash(socket)</a>
+        <a href="#update_child/2" data-no-tooltip="" translate="no">update_child(context, child_name)</a>
 
       </div>
 
@@ -232,7 +215,7 @@ pass.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#update_view_model/1" data-no-tooltip="" translate="no">update_view_model(socket)</a>
+        <a href="#version/0" data-no-tooltip="" translate="no">version()</a>
 
       </div>
 
@@ -252,39 +235,17 @@ pass.</p>
     </h2>
 
     <div class="functions-list">
-<section class="detail" id="consume_event/2">
+<section class="detail" id="add_child/3">
 
   <div class="detail-header">
-    <a href="#consume_event/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#add_child/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">consume_event(event, socket)</h1>
+      <h1 class="signature" translate="no">add_child(socket, child_name, child_map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L1" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-<p>Callback implementation for <a href="https://live-nest.hexdocs.pm/0.1.5/LiveNest.Event.Consumer.html#c:consume_event/2"><code class="inline">LiveNest.Event.Consumer.consume_event/2</code></a>.</p>
-  </section>
-</section>
-<section class="detail" id="get_model/3">
-
-  <div class="detail-header">
-    <a href="#get_model/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">get_model(atom, map, assigns)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L19" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -296,17 +257,105 @@ pass.</p>
 
   </section>
 </section>
-<section class="detail" id="handle_consumed_event/2">
+<section class="detail" id="async/3">
 
   <div class="detail-header">
-    <a href="#handle_consumed_event/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#async/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">handle_consumed_event(result, event)</h1>
+      <h1 class="signature" translate="no">async(socket, name, closure)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+
+  </section>
+</section>
+<section class="detail" id="auth_module/0">
+
+  <div class="detail-header">
+    <a href="#auth_module/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">auth_module()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+
+  </section>
+</section>
+<section class="detail" id="compose/2">
+
+  <div class="detail-header">
+    <a href="#compose/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">compose(id, assigns)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Callback implementation for <a href="Fabric.html#c:compose/2"><code class="inline">Fabric.compose/2</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="compose_child/2">
+
+  <div class="detail-header">
+    <a href="#compose_child/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">compose_child(socket, child_name)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+
+  </section>
+</section>
+<section class="detail" id="compose_element/2">
+
+  <div class="detail-header">
+    <a href="#compose_element/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">compose_element(socket, element_id)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -325,32 +374,10 @@ pass.</p>
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">handle_info(message, socket)</h1>
+      <h1 class="signature" translate="no">handle_info(arg1, socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-<p>Callback implementation for <a href="https://phoenix-live-view.hexdocs.pm/1.1.33/Phoenix.LiveView.html#c:handle_info/2"><code class="inline">Phoenix.LiveView.handle_info/2</code></a>.</p>
-  </section>
-</section>
-<section class="detail" id="hide_modal/2">
-
-  <div class="detail-header">
-    <a href="#hide_modal/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">hide_modal(socket, modal)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -362,17 +389,17 @@ pass.</p>
 
   </section>
 </section>
-<section class="detail" id="modal_id/0">
+<section class="detail" id="print_auth_roles/1">
 
   <div class="detail-header">
-    <a href="#modal_id/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#print_auth_roles/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">modal_id()</h1>
+      <h1 class="signature" translate="no">print_auth_roles(term)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L17" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -384,17 +411,17 @@ pass.</p>
 
   </section>
 </section>
-<section class="detail" id="observe_view_model/1">
+<section class="detail" id="reset_fabric/1">
 
   <div class="detail-header">
-    <a href="#observe_view_model/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#reset_fabric/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">observe_view_model(socket)</h1>
+      <h1 class="signature" translate="no">reset_fabric(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -406,17 +433,17 @@ pass.</p>
 
   </section>
 </section>
-<section class="detail" id="present_modal/2">
+<section class="detail" id="update_child/2">
 
   <div class="detail-header">
-    <a href="#present_modal/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#update_child/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">present_modal(socket, modal)</h1>
+      <h1 class="signature" translate="no">update_child(context, child_name)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -428,83 +455,17 @@ pass.</p>
 
   </section>
 </section>
-<section class="detail" id="put_info_flash/2">
+<section class="detail" id="version/0">
 
   <div class="detail-header">
-    <a href="#put_info_flash/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#version/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">put_info_flash(socket, from_pid)</h1>
+      <h1 class="signature" translate="no">version()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-
-  </section>
-</section>
-<section class="detail" id="put_saved_info_flash/1">
-
-  <div class="detail-header">
-    <a href="#put_saved_info_flash/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">put_saved_info_flash(socket)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-
-  </section>
-</section>
-<section class="detail" id="put_updated_info_flash/1">
-
-  <div class="detail-header">
-    <a href="#put_updated_info_flash/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">put_updated_info_flash(socket)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-
-  </section>
-</section>
-<section class="detail" id="update_view_model/1">
-
-  <div class="detail-header">
-    <a href="#update_view_model/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">update_view_model(socket)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/admin/licenses_modal_view.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/endpoint_participants_view.ex#L2" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -543,7 +504,7 @@ pass.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

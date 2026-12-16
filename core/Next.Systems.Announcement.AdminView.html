@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -119,9 +119,10 @@ mica
 
     <section id="moduledoc">
 <p>The Announcements tab on the Admin page: the list of announcements. A row
-opens its announcement, and New announcement a new one, on the page to
-compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="inline">Next.Systems.Announcement.ComposePage</code></a>).</p><p>Only system admins with the <code class="inline">announcements</code> flag on see the list
-(<code class="inline">@vm.allowed?</code>).</p>
+opens its announcement on its page (<a href="Next.Systems.Announcement.ComposePage.html"><code class="inline">Next.Systems.Announcement.ComposePage</code></a>).
+New announcement creates a draft and opens it; Copy on a row creates a
+draft with that announcement's kind, priority and text and opens it.</p><p>Only system admins with the <code class="inline">announcements</code> flag on see the list
+(<code class="inline">@vm.allowed?</code>); every event checks both again.</p>
     </section>
 
 </div>
@@ -178,7 +179,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
 
       </div>
 
-        <div class="summary-synopsis"><p>Callback implementation for <a href="https://phoenix-live-view.hexdocs.pm/1.1.33/Phoenix.LiveView.html#c:handle_info/2"><code class="inline">Phoenix.LiveView.handle_info/2</code></a>.</p></div>
+        <div class="summary-synopsis"><p>Callback implementation for <a href="https://phoenix-live-view.hexdocs.pm/1.1.35/Phoenix.LiveView.html#c:handle_info/2"><code class="inline">Phoenix.LiveView.handle_info/2</code></a>.</p></div>
 
     </div>
 
@@ -284,7 +285,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
       <h1 class="signature" translate="no">dependencies()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L17" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -306,7 +307,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
       <h1 class="signature" translate="no">get_model(atom, session, assigns)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L19" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L23" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -328,7 +329,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
       <h1 class="signature" translate="no">handle_consumed_event(result, event)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L11" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -350,7 +351,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
       <h1 class="signature" translate="no">handle_info(message, socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L11" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -359,7 +360,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
 
   <section class="docstring">
 
-<p>Callback implementation for <a href="https://phoenix-live-view.hexdocs.pm/1.1.33/Phoenix.LiveView.html#c:handle_info/2"><code class="inline">Phoenix.LiveView.handle_info/2</code></a>.</p>
+<p>Callback implementation for <a href="https://phoenix-live-view.hexdocs.pm/1.1.35/Phoenix.LiveView.html#c:handle_info/2"><code class="inline">Phoenix.LiveView.handle_info/2</code></a>.</p>
   </section>
 </section>
 <section class="detail" id="hide_modal/2">
@@ -372,7 +373,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
       <h1 class="signature" translate="no">hide_modal(socket, modal)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L11" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -394,7 +395,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
       <h1 class="signature" translate="no">observe_view_model(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L11" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -416,7 +417,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
       <h1 class="signature" translate="no">present_modal(socket, modal)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L11" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -438,7 +439,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
       <h1 class="signature" translate="no">put_info_flash(socket, from_pid)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L11" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -460,7 +461,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
       <h1 class="signature" translate="no">put_saved_info_flash(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L11" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -482,7 +483,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
       <h1 class="signature" translate="no">put_updated_info_flash(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L11" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -504,7 +505,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
       <h1 class="signature" translate="no">update_view_model(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/admin_view.ex#L11" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -543,7 +544,7 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

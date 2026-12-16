@@ -1,7 +1,7 @@
 # `Systems.Alliance.KeySet`
 [🔗](https://github.com/eyra/mono/blob/main/mica/systems/alliance/key_set.ex#L1)
 
-The public keys that verify an Alliance's result tokens: the JWK Set Eyra stored for it,
+The public keys that verify an Alliance's result tokens: the JWK Set stored for it at registration,
 or the one it publishes at `result_jwks_url`.
 
 A published set is fetched once and kept for 5 minutes. A key in it is used at once,
@@ -19,8 +19,9 @@ can't reach the set; until a fetch succeeds again, results wait (the Alliance's 
 retries them).
 
 A fetch follows up to 3 redirects, each to a URL an Alliance may have (https outside
-development and tests), and gives up after 10 seconds in all, however slowly a server
-sends.
+development and tests) on the same host as the registered URL (in any letter case), and
+gives up after 10 seconds in all, however slowly a server sends. A redirect to another
+host is logged and not followed.
 
 # `key`
 

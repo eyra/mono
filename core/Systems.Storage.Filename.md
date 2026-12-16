@@ -28,6 +28,9 @@ one, as its names always end in `.json`.
 Returns true when every identifier value is nil, an integer, or a string
 without control characters (such as CR, LF or NUL). Donation keys, tasks and
 sources never need them. Any other value, such as a list or a map, is refused.
+Only the key, which `generate/1` writes last, may contain `=`: that keeps the
+other parts of a name apart (`Storage.Donations`), so a task or source can't
+pose as a participant.
 
 ---
 

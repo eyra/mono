@@ -10,6 +10,8 @@ the Android Digital Asset Links.
 
 # `assignment_templates`
 
+# `audience_selectors`
+
 # `bff_pages`
 
 # `children`
@@ -35,6 +37,8 @@ the Android Digital Asset Links.
 # `override_bff_pages`
 
 # `override_routes`
+
+# `profiles`
 
 # `project_items`
 

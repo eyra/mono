@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -524,13 +524,13 @@ a given locale.</p></div>
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> calendars_for(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> calendars_for(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
   {:ok, [<a href="#t:calendar/0">calendar</a>(), ...]} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
-<p>Returns a list of calendars defined for a given locale.</p><h2 id="calendars_for/1-arguments" class="section-heading"><a href="#calendars_for/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="calendars_for/1-example" class="section-heading"><a href="#calendars_for/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">calendars_for</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
+<p>Returns a list of calendars defined for a given locale.</p><h2 id="calendars_for/1-arguments" class="section-heading"><a href="#calendars_for/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="calendars_for/1-example" class="section-heading"><a href="#calendars_for/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">calendars_for</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-3">[</span><span class="ss">:buddhist</span><span class="p">,</span><span class="w"> </span><span class="ss">:chinese</span><span class="p">,</span><span class="w"> </span><span class="ss">:coptic</span><span class="p">,</span><span class="w"> </span><span class="ss">:dangi</span><span class="p">,</span><span class="w"> </span><span class="ss">:ethiopic</span><span class="p">,</span><span class="w"> </span><span class="ss">:ethiopic_amete_alem</span><span class="p">,</span><span class="w">
  </span><span class="ss">:generic</span><span class="p">,</span><span class="w"> </span><span class="ss">:gregorian</span><span class="p">,</span><span class="w"> </span><span class="ss">:hebrew</span><span class="p">,</span><span class="w"> </span><span class="ss">:indian</span><span class="p">,</span><span class="w"> </span><span class="ss">:islamic</span><span class="p">,</span><span class="w"> </span><span class="ss">:islamic_civil</span><span class="p">,</span><span class="w">
  </span><span class="ss">:islamic_rgsa</span><span class="p">,</span><span class="w"> </span><span class="ss">:islamic_tbla</span><span class="p">,</span><span class="w"> </span><span class="ss">:islamic_umalqura</span><span class="p">,</span><span class="w"> </span><span class="ss">:iso8601</span><span class="p">,</span><span class="w"> </span><span class="ss">:japanese</span><span class="p">,</span><span class="w"> </span><span class="ss">:persian</span><span class="p">,</span><span class="w"> </span><span class="ss">:roc</span><span class="p" data-group-id="group-3">]</span><span class="p" data-group-id="group-2">}</span></code></pre>
@@ -622,14 +622,14 @@ are guaranteed to be available in all known locales,</p><h2 id="common_date_time
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> date_available_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> date_available_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
   {:ok, <a href="#t:formats/0">formats</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns a map of the available date formats for a
-given locale and calendar.</p><h2 id="date_available_formats/2-arguments" class="section-heading"><a href="#date_available_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
+given locale and calendar.</p><h2 id="date_available_formats/2-arguments" class="section-heading"><a href="#date_available_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
 The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date_available_formats/2-examples" class="section-heading"><a href="#date_available_formats/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples:</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">date_available_formats</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span></code></pre>
   </section>
 </section>
@@ -658,15 +658,15 @@ The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> date_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> date_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns a map of the standard date formats for a given locale and calendar.</p><p>The value of each format type is itself a key into the map returned by
 <a href="#date_time_available_formats/2"><code class="inline">MicaWeb.Cldr.DateTime.Format.date_time_available_formats/2</code></a> which returns the
-actual format string.</p><h2 id="date_formats/2-arguments" class="section-heading"><a href="#date_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
+actual format string.</p><h2 id="date_formats/2-arguments" class="section-heading"><a href="#date_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
 The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date_formats/2-examples" class="section-heading"><a href="#date_formats/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples:</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">date_formats</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w">
  </span><span class="p" data-group-id="group-3">%</span><span class="nc" data-group-id="group-3">Cldr.Date.Formats</span><span class="p" data-group-id="group-3">{</span><span class="w">
@@ -711,7 +711,7 @@ The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> date_time_at_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> date_time_at_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
@@ -719,8 +719,8 @@ The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date
 <p>Returns a map of the standard datetime &quot;at&quot; formats for a given
 locale and calendar.</p><p>An &quot;at&quot; format is one where the datetime is formatted with the
 date part separated from the time part by a localized version
-of &quot;at&quot;.</p><h2 id="date_time_at_formats/2-arguments" class="section-heading"><a href="#date_time_at_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
+of &quot;at&quot;.</p><h2 id="date_time_at_formats/2-arguments" class="section-heading"><a href="#date_time_at_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
 The default is <code class="inline">:gregorian</code>,</p></li></ul><h2 id="date_time_at_formats/2-examples" class="section-heading"><a href="#date_time_at_formats/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples:</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">date_time_at_formats</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w">
  </span><span class="p" data-group-id="group-3">%</span><span class="nc" data-group-id="group-3">Cldr.DateTime.Formats</span><span class="p" data-group-id="group-3">{</span><span class="w">
@@ -765,14 +765,14 @@ The default is <code class="inline">:gregorian</code>,</p></li></ul><h2 id="date
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> date_time_available_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> date_time_available_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
   {:ok, <a href="#t:formats/0">formats</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns a map of the available datetime formats for a
-given locale and calendar.</p><h2 id="date_time_available_formats/2-arguments" class="section-heading"><a href="#date_time_available_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
+given locale and calendar.</p><h2 id="date_time_available_formats/2-arguments" class="section-heading"><a href="#date_time_available_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
 The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date_time_available_formats/2-examples" class="section-heading"><a href="#date_time_available_formats/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples:</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">date_time_available_formats</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w">
  </span><span class="p" data-group-id="group-3">%{</span><span class="w">
@@ -872,13 +872,13 @@ The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> date_time_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> date_time_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
-<p>Returns a map of the standard datetime formats for a given locale and calendar.</p><h2 id="date_time_formats/2-arguments" class="section-heading"><a href="#date_time_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
+<p>Returns a map of the standard datetime formats for a given locale and calendar.</p><h2 id="date_time_formats/2-arguments" class="section-heading"><a href="#date_time_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
 The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date_time_formats/2-examples" class="section-heading"><a href="#date_time_formats/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples:</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">date_time_formats</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w">
  </span><span class="p" data-group-id="group-3">%</span><span class="nc" data-group-id="group-3">Cldr.DateTime.Formats</span><span class="p" data-group-id="group-3">{</span><span class="w">
@@ -923,14 +923,14 @@ The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> date_time_interval_fallback(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> date_time_interval_fallback(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
   <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">list</a>() | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns the fallback format for a given
-locale and calendar type</p><h2 id="date_time_interval_fallback/2-arguments" class="section-heading"><a href="#date_time_interval_fallback/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
+locale and calendar type</p><h2 id="date_time_interval_fallback/2-arguments" class="section-heading"><a href="#date_time_interval_fallback/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
 The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date_time_interval_fallback/2-examples" class="section-heading"><a href="#date_time_interval_fallback/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples:</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">date_time_interval_fallback</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p">,</span><span class="w"> </span><span class="ss">:gregorian</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">&quot; – &quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p" data-group-id="group-2">]</span></code></pre>
   </section>
@@ -960,14 +960,14 @@ The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> date_time_interval_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> date_time_interval_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
   {:ok, <a href="#t:formats/0">formats</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns a map of the interval formats for a
-given locale and calendar.</p><h2 id="date_time_interval_formats/2-arguments" class="section-heading"><a href="#date_time_interval_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
+given locale and calendar.</p><h2 id="date_time_interval_formats/2-arguments" class="section-heading"><a href="#date_time_interval_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
 The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date_time_interval_formats/2-examples" class="section-heading"><a href="#date_time_interval_formats/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples:</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">date_time_interval_formats</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p">,</span><span class="w"> </span><span class="ss">:gregorian</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w">
  </span><span class="p" data-group-id="group-3">%{</span><span class="w">
@@ -1090,14 +1090,14 @@ The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="date
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> date_time_relative_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> date_time_relative_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns a map of the standard relative datetime formats for a given
-locale and calendar.</p><h2 id="date_time_relative_formats/2-arguments" class="section-heading"><a href="#date_time_relative_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
+locale and calendar.</p><h2 id="date_time_relative_formats/2-arguments" class="section-heading"><a href="#date_time_relative_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
 The default is <code class="inline">:gregorian</code>,</p></li></ul><h2 id="date_time_relative_formats/2-examples" class="section-heading"><a href="#date_time_relative_formats/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples:</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">date_time_relative_formats</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-3">%</span><span class="nc" data-group-id="group-3">Cldr.DateTime.Formats</span><span class="p" data-group-id="group-3">{</span><span class="w">
   </span><span class="ss">full</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;{1} &#39;at&#39; {0}&quot;</span><span class="p">,</span><span class="w">
@@ -1138,7 +1138,7 @@ The default is <code class="inline">:gregorian</code>,</p></li></ul><h2 id="date
 
           <pre translate="no"><span class="attribute">@spec</span> day_period_for(
   <a href="https://elixir.hexdocs.pm/Calendar.html#t:time/0">Calendar.time</a>(),
-  <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0">Cldr.LanguageTag.t</a>() | <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>() | <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_name/0">Cldr.Locale.locale_name</a>()
+  <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0">Cldr.LanguageTag.t</a>() | <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>() | <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_name/0">Cldr.Locale.locale_name</a>()
 ) ::
   <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>() | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
@@ -1146,7 +1146,7 @@ The default is <code class="inline">:gregorian</code>,</p></li></ul><h2 id="date
 
 <p>Returns the time period for a given time of day.</p><h2 id="day_period_for/2-arguments" class="section-heading"><a href="#day_period_for/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">time</code> is any <code class="inline">Time.t</code> or a map with at least <code class="inline">:hour</code>,
 <code class="inline">:minute</code> and <code class="inline">:second</code> keys</p></li><li><p><code class="inline">language</code> is a binary representation of a valid and
-configured language in <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html"><code class="inline">Cldr</code></a></p></li></ul><p>The time period is a locale-specific key that is used
+configured language in <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html"><code class="inline">Cldr</code></a></p></li></ul><p>The time period is a locale-specific key that is used
 to localise a time into a textual representation of &quot;am&quot;,
 &quot;pm&quot;, &quot;noon&quot;, &quot;midnight&quot;, &quot;evening&quot;, &quot;morning&quot; and so on
 as defined in the CLDR day period rules.</p><h2 id="day_period_for/2-examples" class="section-heading"><a href="#day_period_for/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">day_period_for</span><span class="p" data-group-id="group-1">(</span><span class="ld">~T[06:05:54.515228]</span><span class="p">,</span><span class="w"> </span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
@@ -1185,15 +1185,15 @@ as defined in the CLDR day period rules.</p><h2 id="day_period_for/2-examples" c
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> gmt_format(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> gmt_format(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
   {:ok, [<a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">non_neg_integer</a>() | <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>(), ...]}
   | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns the GMT offset format list for a
-for a timezone offset for a given locale.</p><h2 id="gmt_format/1-arguments" class="section-heading"><a href="#gmt_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="gmt_format/1-example" class="section-heading"><a href="#gmt_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">gmt_format</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
+for a timezone offset for a given locale.</p><h2 id="gmt_format/1-arguments" class="section-heading"><a href="#gmt_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="gmt_format/1-example" class="section-heading"><a href="#gmt_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">gmt_format</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-3">[</span><span class="s">&quot;GMT&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p" data-group-id="group-3">]</span><span class="p" data-group-id="group-2">}</span></code></pre>
   </section>
 </section>
@@ -1220,13 +1220,13 @@ or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><co
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> gmt_unknown_format(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> gmt_unknown_format(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
-<p>Returns the format string for a for an unknown GMT offset.</p><h2 id="gmt_unknown_format/1-arguments" class="section-heading"><a href="#gmt_unknown_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="gmt_unknown_format/1-example" class="section-heading"><a href="#gmt_unknown_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">gmt_unknown_format</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
+<p>Returns the format string for a for an unknown GMT offset.</p><h2 id="gmt_unknown_format/1-arguments" class="section-heading"><a href="#gmt_unknown_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="gmt_unknown_format/1-example" class="section-heading"><a href="#gmt_unknown_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">gmt_unknown_format</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;GMT+?&quot;</span><span class="p" data-group-id="group-2">}</span><span class="w">
 
 </span><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">gmt_unknown_format</span><span class="p" data-group-id="group-3">(</span><span class="ss">:fr</span><span class="p" data-group-id="group-3">)</span><span class="w">
@@ -1256,15 +1256,15 @@ or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><co
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> gmt_zero_format(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> gmt_zero_format(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns the GMT format string for a
 for a timezone with an offset of zero for
-a given locale.</p><h2 id="gmt_zero_format/1-arguments" class="section-heading"><a href="#gmt_zero_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="gmt_zero_format/1-example" class="section-heading"><a href="#gmt_zero_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">gmt_zero_format</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
+a given locale.</p><h2 id="gmt_zero_format/1-arguments" class="section-heading"><a href="#gmt_zero_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="gmt_zero_format/1-example" class="section-heading"><a href="#gmt_zero_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">gmt_zero_format</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;GMT&quot;</span><span class="p" data-group-id="group-2">}</span><span class="w">
 
 </span><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">gmt_zero_format</span><span class="p" data-group-id="group-3">(</span><span class="ss">:fr</span><span class="p" data-group-id="group-3">)</span><span class="w">
@@ -1294,14 +1294,14 @@ or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><co
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> hour_format(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> hour_format(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
   {:ok, {<a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns the positive and negative hour format
-for a timezone offset for a given locale.</p><h2 id="hour_format/1-arguments" class="section-heading"><a href="#hour_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="hour_format/1-example" class="section-heading"><a href="#hour_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">hour_format</span><span class="p" data-group-id="group-1">(</span><span class="s">&quot;en&quot;</span><span class="p" data-group-id="group-1">)</span><span class="w">
+for a timezone offset for a given locale.</p><h2 id="hour_format/1-arguments" class="section-heading"><a href="#hour_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="hour_format/1-example" class="section-heading"><a href="#hour_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">hour_format</span><span class="p" data-group-id="group-1">(</span><span class="s">&quot;en&quot;</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-3">{</span><span class="s">&quot;+HH:mm&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;-HH:mm&quot;</span><span class="p" data-group-id="group-3">}</span><span class="p" data-group-id="group-2">}</span></code></pre>
   </section>
 </section>
@@ -1327,9 +1327,9 @@ or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><co
       <div class="specs">
 
           <pre translate="no"><span class="attribute">@spec</span> language_has_noon_and_midnight?(
-  <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0">Cldr.LanguageTag.t</a>()
+  <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0">Cldr.LanguageTag.t</a>()
   | <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()
-  | <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_name/0">Cldr.Locale.locale_name</a>()
+  | <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_name/0">Cldr.Locale.locale_name</a>()
 ) ::
   <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>() | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
@@ -1337,7 +1337,7 @@ or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><co
 
 <p>Returns a boolean indicating is a given language defines the
 notion of &quot;noon&quot; and &quot;midnight&quot;</p><h2 id="language_has_noon_and_midnight?/1-arguments" class="section-heading"><a href="#language_has_noon_and_midnight?/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">language</code> is a binary representation of a valid and
-configured language in <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html"><code class="inline">Cldr</code></a></li></ul><h2 id="language_has_noon_and_midnight?/1-examples" class="section-heading"><a href="#language_has_noon_and_midnight?/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">language_has_noon_and_midnight?</span><span class="w"> </span><span class="ss">:fr</span><span class="w">
+configured language in <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html"><code class="inline">Cldr</code></a></li></ul><h2 id="language_has_noon_and_midnight?/1-examples" class="section-heading"><a href="#language_has_noon_and_midnight?/1-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">language_has_noon_and_midnight?</span><span class="w"> </span><span class="ss">:fr</span><span class="w">
 </span><span class="no">true</span><span class="w">
 
 </span><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">language_has_noon_and_midnight?</span><span class="w"> </span><span class="ss">:en</span><span class="w">
@@ -1372,13 +1372,13 @@ configured language in <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html"><co
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> meta_zones(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> meta_zones(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
-<p>Returns the metazone data for a locale.</p><h3 id="meta_zones/1-arguments" class="section-heading"><a href="#meta_zones/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h3><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h3 id="meta_zones/1-returns" class="section-heading"><a href="#meta_zones/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h3><ul><li>a map of localized metazone display data.</li></ul>
+<p>Returns the metazone data for a locale.</p><h3 id="meta_zones/1-arguments" class="section-heading"><a href="#meta_zones/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h3><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h3 id="meta_zones/1-returns" class="section-heading"><a href="#meta_zones/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h3><ul><li>a map of localized metazone display data.</li></ul>
   </section>
 </section>
 <section class="detail" id="territories/1">
@@ -1404,13 +1404,13 @@ or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><co
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> territories(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> territories(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
-<p>Returns the localized territory names.</p><h2 id="territories/1-arguments" class="section-heading"><a href="#territories/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="territories/1-example" class="section-heading"><a href="#territories/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="p" data-group-id="group-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">territories</span><span class="p" data-group-id="group-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">territories</span><span class="p" data-group-id="group-2">(</span><span class="ss">:en</span><span class="p" data-group-id="group-2">)</span><span class="w">
+<p>Returns the localized territory names.</p><h2 id="territories/1-arguments" class="section-heading"><a href="#territories/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="territories/1-example" class="section-heading"><a href="#territories/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="p" data-group-id="group-1">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">territories</span><span class="p" data-group-id="group-1">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">territories</span><span class="p" data-group-id="group-2">(</span><span class="ss">:en</span><span class="p" data-group-id="group-2">)</span><span class="w">
 </span><span class="gp unselectable">iex&gt; </span><span class="nc">Map</span><span class="o">.</span><span class="n">get</span><span class="p" data-group-id="group-3">(</span><span class="n">territories</span><span class="p">,</span><span class="w"> </span><span class="ss">:AU</span><span class="p" data-group-id="group-3">)</span><span class="w">
 </span><span class="p" data-group-id="group-4">%{</span><span class="ss">standard</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Australia&quot;</span><span class="p" data-group-id="group-4">}</span><span class="w">
 
@@ -1448,14 +1448,14 @@ or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><co
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> time_available_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> time_available_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
   {:ok, <a href="#t:formats/0">formats</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns a map of the available time formats for a
-given locale and calendar.</p><h2 id="time_available_formats/2-arguments" class="section-heading"><a href="#time_available_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
+given locale and calendar.</p><h2 id="time_available_formats/2-arguments" class="section-heading"><a href="#time_available_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
 The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="time_available_formats/2-examples" class="section-heading"><a href="#time_available_formats/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples:</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">time_available_formats</span><span class="w"> </span><span class="ss">:en</span></code></pre>
   </section>
 </section>
@@ -1484,15 +1484,15 @@ The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="time
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> time_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> time_formats(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>(), <a href="#t:calendar/0">calendar</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns a map of the standard time formats for a given locale and calendar.</p><p>The value of each format type is itself a key into the map returned by
 <a href="#date_time_available_formats/2"><code class="inline">MicaWeb.Cldr.DateTime.Format.date_time_available_formats/2</code></a> which returns the
-actual format string (or map of format strings by variant).</p><h2 id="time_formats/2-arguments" class="section-heading"><a href="#time_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
+actual format string (or map of format strings by variant).</p><h2 id="time_formats/2-arguments" class="section-heading"><a href="#time_formats/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><p><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">calendar</code> is any calendar returned by <a href="https://ex-cldr-dates-times.hexdocs.pm/2.25.8/Cldr.DateTime.Format.html#calendars_for/1"><code class="inline">Cldr.DateTime.Format.calendars_for/1</code></a>
 The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="time_formats/2-examples" class="section-heading"><a href="#time_formats/2-examples" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Examples:</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">time_formats</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w">
  </span><span class="p" data-group-id="group-3">%</span><span class="nc" data-group-id="group-3">Cldr.Time.Formats</span><span class="p" data-group-id="group-3">{</span><span class="w">
@@ -1537,13 +1537,13 @@ The default is <code class="inline">:gregorian</code>.</p></li></ul><h2 id="time
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> time_zones(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> time_zones(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
-<p>Returns the timezone data for a locale.</p><h3 id="time_zones/1-arguments" class="section-heading"><a href="#time_zones/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h3><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h3 id="time_zones/1-returns" class="section-heading"><a href="#time_zones/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h3><ul><li>a map of localized timezone display data.</li></ul>
+<p>Returns the timezone data for a locale.</p><h3 id="time_zones/1-arguments" class="section-heading"><a href="#time_zones/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h3><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h3 id="time_zones/1-returns" class="section-heading"><a href="#time_zones/1-returns" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Returns</span></h3><ul><li>a map of localized timezone display data.</li></ul>
   </section>
 </section>
 <section class="detail" id="zone_fallback_format/1">
@@ -1569,14 +1569,14 @@ or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><co
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> zone_fallback_format(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> zone_fallback_format(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">list</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns the time zone fallback format map for
-a given locale.</p><h2 id="zone_fallback_format/1-arguments" class="section-heading"><a href="#zone_fallback_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="zone_fallback_format/1-example" class="section-heading"><a href="#zone_fallback_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">zone_fallback_format</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
+a given locale.</p><h2 id="zone_fallback_format/1-arguments" class="section-heading"><a href="#zone_fallback_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="zone_fallback_format/1-example" class="section-heading"><a href="#zone_fallback_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">zone_fallback_format</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="p" data-group-id="group-3">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">&quot; (&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;)&quot;</span><span class="p" data-group-id="group-3">]</span><span class="p" data-group-id="group-2">}</span></code></pre>
   </section>
 </section>
@@ -1603,14 +1603,14 @@ or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><co
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@spec</span> zone_region_format(<a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
+          <pre translate="no"><span class="attribute">@spec</span> zone_region_format(<a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.Locale.html#t:locale_reference/0">Cldr.Locale.locale_reference</a>()) ::
   {:ok, <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">map</a>()} | {:error, {<a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">module</a>(), <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>()}}</pre>
 
       </div>
 
 <p>Returns the time zone region format map for
-a given locale.</p><h2 id="zone_region_format/1-arguments" class="section-heading"><a href="#zone_region_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="zone_region_format/1-example" class="section-heading"><a href="#zone_region_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">zone_region_format</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
+a given locale.</p><h2 id="zone_region_format/1-arguments" class="section-heading"><a href="#zone_region_format/1-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h2><ul><li><code class="inline">locale</code> is any locale returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a>. The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</li></ul><h2 id="zone_region_format/1-example" class="section-heading"><a href="#zone_region_format/1-example" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Example</span></h2><pre><code class="makeup elixir" translate="no"><span class="gp unselectable">iex&gt; </span><span class="nc">MicaWeb.Cldr.DateTime.Format</span><span class="o">.</span><span class="n">zone_region_format</span><span class="p" data-group-id="group-1">(</span><span class="ss">:en</span><span class="p" data-group-id="group-1">)</span><span class="w">
 </span><span class="p" data-group-id="group-2">{</span><span class="ss">:ok</span><span class="p">,</span><span class="w">
   </span><span class="p" data-group-id="group-3">%{</span><span class="w">
     </span><span class="ss">standard</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-4">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">&quot; Standard Time&quot;</span><span class="p" data-group-id="group-4">]</span><span class="p">,</span><span class="w">
@@ -1647,7 +1647,7 @@ or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><co
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

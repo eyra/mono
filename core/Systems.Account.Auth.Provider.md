@@ -59,6 +59,17 @@ Return the satellite row for `user`, or `nil` if none exists.
 The user whose satellite row has `sub`, or `nil`: how a panel's sign-in finds its member
 (`Systems.Account.Auth.authenticate_member/2`).
 
+# `panel?`
+*optional* 
+
+```elixir
+@callback panel?() :: boolean()
+```
+
+True for a panel's sign-in (panel contract §2): it signs members in through
+`Systems.Account.Auth.authenticate_member/2`, so a panel's CSV import may enroll its
+members by `sub` before their first sign-in (`Systems.Account.Auth.enroll_member/2`).
+
 # `refresh`
 
 ```elixir

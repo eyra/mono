@@ -9,6 +9,8 @@ Self's sign-in pages, which shadow Mica's sign-in routes.
 
 # `assignment_templates`
 
+# `audience_selectors`
+
 # `bff_pages`
 
 # `children`
@@ -34,6 +36,8 @@ Self's sign-in pages, which shadow Mica's sign-in routes.
 # `override_bff_pages`
 
 # `override_routes`
+
+# `profiles`
 
 # `project_items`
 

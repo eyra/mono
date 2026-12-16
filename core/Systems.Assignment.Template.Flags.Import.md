@@ -1,5 +1,5 @@
 # `Systems.Assignment.Template.Flags.Import`
-[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L249)
+[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L259)
 
 Feature flags for controlling data import functionality.
 Currently has no flags defined.

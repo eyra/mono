@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -113,7 +113,7 @@ mica
 
 
 <h2 id="setup" class="section-heading"><a href="#setup" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Setup</span></h2><p>For Windows; first install <a rel="nofollow" href="https://docs.microsoft.com/en-us/windows/wsl/install-win10">WSL2</a> and the <a rel="nofollow" href="https://docs.microsoft.com/nl-nl/windows/terminal/">Windows Terminal</a>. Run all steps in the WSl2 environment.</p><p>For OS X; install GnuPG, <code class="inline">brew install gnupg</code>.</p><ol><li>Install Visual Studio Code (or another editor)</li><li>Checkout out the code locally</li><li><a rel="nofollow" href="https://asdf-vm.com/#/core-manage-asdf?id=install">Install ASDF</a></li><li>Go to the checkout folder and run: <code class="inline">./setup.sh</code></li></ol><p>This will setup all required dependencies.</p><h2 id="pre-commit" class="section-heading"><a href="#pre-commit" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Pre-commit</span></h2><p>The project has several code quality tools in place. These can be automatically executed on commit &amp; push. Install <a rel="nofollow" href="https://pre-commit.com/#install">pre-commit</a> to enable this. Then run:</p><pre><code class="makeup elixir" translate="no"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span><span class="w"> </span><span class="n">install</span></code></pre><h2 id="database" class="section-heading"><a href="#database" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Database</span></h2><p>Get PostgreSQL:</p><ul><li><a rel="nofollow" href="https://postgresapp.com">OS X</a>)</li><li><a rel="nofollow" href="https://www.postgresql.org/download/windows/">Windows</a></li></ul><p>Now run the migrations with:</p><pre><code class="makeup elixir" translate="no"><span class="n">mix</span><span class="w"> </span><span class="n">ecto</span><span class="o">.</span><span class="n">migrate</span></code></pre><h2 id="minio" class="section-heading"><a href="#minio" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">MinIO</span></h2><p>Run it using Podman:</p><p>./core/scripts/minio</p><p>Open the <a rel="nofollow" href="http://localhost:9001">management interface</a>. Use <code class="inline">my_access_key</code> &amp; <code class="inline">a_super_secret</code> to login. Create the <code class="inline">eylixir</code> bucket.</p><h2 id="phoenix" class="section-heading"><a href="#phoenix" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Phoenix</span></h2><p>The application is written in Elixir with use of the Phoenix web-framework. To
-start your Phoenix server:</p><ul><li>Start Phoenix endpoint with <a href="https://phoenix.hexdocs.pm/1.8.16/Mix.Tasks.Phx.Server.html"><code class="inline">mix phx.server</code></a></li></ul><p>Now you can visit <a rel="nofollow" href="http://localhost:4000"><code class="inline">localhost:4000</code></a> from your browser.</p><p>Emails the app sends are not delivered: they stay in the local mailbox at
+start your Phoenix server:</p><ul><li>Start Phoenix endpoint with <a href="https://phoenix.hexdocs.pm/1.8.18/Mix.Tasks.Phx.Server.html"><code class="inline">mix phx.server</code></a></li></ul><p>Now you can visit <a rel="nofollow" href="http://localhost:4000"><code class="inline">localhost:4000</code></a> from your browser.</p><p>Emails the app sends are not delivered: they stay in the local mailbox at
 <a rel="nofollow" href="http://localhost:4000/sent_emails"><code class="inline">localhost:4000/sent_emails</code></a>, and each one
 opens there in your browser.</p><p>Two environment variables change this:</p><ul><li><p><code class="inline">HTTP_PORT</code> (default <code class="inline">4000</code>): the port the server listens on. Links in
 pages and emails, the sent-email viewer and the Google sign-in callback
@@ -126,7 +126,7 @@ with Google there.</p></li><li><p><code class="inline">OPEN_SENT_EMAILS=false</c
 them at <code class="inline">/sent_emails</code>.</p></li></ul><p>Set <code class="inline">HTTP_PORT</code> and <code class="inline">OPEN_SENT_EMAILS</code> in the shell that starts the server,
 not in <code class="inline">core/.env</code>: that file is only loaded after these settings are read.</p><p>Endpoint settings in your <code class="inline">config/dev.secret.exs</code> go under the endpoint of the
 SaaS you run: <code class="inline">config :mica, NextWeb.Endpoint, …</code>, or <a href="MicaSaasWeb.Endpoint.html"><code class="inline">MicaSaasWeb.Endpoint</code></a>
-for Self. A <code class="inline">config :mica, MicaWeb.Endpoint</code> there is no longer read.</p><p>Learn more about Phoenix by visiting the <a rel="nofollow" href="https://www.phoenixframework.org/">official website</a></p><h2 id="i18n" class="section-heading"><a href="#i18n" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">i18n</span></h2><p>This project makes use of <a href="https://gettext.hexdocs.pm/0.26.2/Gettext.html"><code class="inline">Gettext</code></a> and <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html"><code class="inline">Cldr</code></a> for internationalization. The
+for Self. A <code class="inline">config :mica, MicaWeb.Endpoint</code> there is no longer read.</p><p>Learn more about Phoenix by visiting the <a rel="nofollow" href="https://www.phoenixframework.org/">official website</a></p><h2 id="i18n" class="section-heading"><a href="#i18n" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">i18n</span></h2><p>This project makes use of <a href="https://gettext.hexdocs.pm/0.26.2/Gettext.html"><code class="inline">Gettext</code></a> and <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html"><code class="inline">Cldr</code></a> for internationalization. The
 <code class="inline">PO</code> files can be found at <code class="inline">priv/gettext/*/LC_MESSAGES/*.po</code>. To extract new
 translation strings or to compile the <code class="inline">PO</code> files run:</p><pre><code class="makeup elixir" translate="no"><span class="n">mix</span><span class="w"> </span><span class="n">i18n</span></code></pre><h2 id="linting-style" class="section-heading"><a href="#linting-style" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Linting &amp; Style</span></h2><p>Several linting tools are available to ensure code quality. They are:</p><ul><li><a rel="nofollow" href="https://github.com/rrrene/credo">Credo</a> (<a href="https://credo.hexdocs.pm/1.7.19/Mix.Tasks.Credo.html"><code class="inline">mix credo</code></a>)</li><li><a href="https://hexdocs.pm/mix/master/Mix.Tasks.Format.html">mix format</a> (<a href="https://mix.hexdocs.pm/Mix.Tasks.Format.html"><code class="inline">mix format</code></a>)</li></ul><h1>Deployment</h1><h2 id="gigalixir" class="section-heading"><a href="#gigalixir" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Gigalixir</span></h2><p>Gigalixir is used for deployment. To be able to the run the commands open a
 terminal (within Visual Studio Code). Further explaination on how to login etc.
@@ -193,7 +193,7 @@ Authorization
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

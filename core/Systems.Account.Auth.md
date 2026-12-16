@@ -78,8 +78,16 @@ Authenticates a sign-in through a panel, by the panel contract
 panel's sign-in, never by email, since several members may share one address, such as a
 family.
 
-- A member the panel's `sub` already belongs to signs in to that account. Their email in
-  Next stays as it is.
+- A member the panel's `sub` already belongs to signs in to that account. Their address
+  follows the panel's email: an account whose email is the panel's email or
+  `<name>+<sub>@<domain>` from it keeps it, and any other moves to
+  `<name>+<sub>@<domain>` of the panel's current email. Next gives such an account no
+  other email: before it derived addresses, it took the panel's email as it was. So an
+  account with neither is one whose panel email changed since Next set its address, also
+  when the satellite already holds the new email. A panel's import may have enrolled them
+  before they ever signed in (`enroll_member/2`): their first sign-in replaces the
+  import's placeholder with `<name>+<sub>@<domain>`. Both are refused as below when
+  another account holds that address.
 - A new member gets an account of their own, with the address `<name>+<sub>@<domain>`:
   unique in Next and, at most providers, still delivered to the shared inbox.
 - A `sub` with anything but letters, digits, `.`, `_` and `-`, or a `<name>+<sub>` longer
@@ -92,9 +100,38 @@ The provider implements `get_user_by_sub/1`.
 
 # `authenticate_or_transfer`
 
+# `enroll_member`
+
+```elixir
+@spec enroll_member(method :: atom(), sub :: String.t()) ::
+  {:ok, %{user: Systems.Account.User.t(), created?: boolean()}}
+  | {:error, :invalid_sub | Ecto.Changeset.t()}
+```
+
+Enrolls a panel's member by the `sub` of the panel's sign-in (`method`, such as
+`:centerdata`), before they ever sign in: a panel's CSV import
+(`core/docs/architecture/panels/csv-import.md`).
+
+Returns the user the `sub` belongs to as it is: an import never changes an existing user.
+A `sub` Next hasn't seen gets a user of its own, without a password, with a random
+placeholder address under the reserved `.invalid` domain until their first sign-in through
+the panel (`authenticate_member/2`), which gives it their address and dispatches
+`{:user, :created}`: before, there is no address to welcome them at. A `sub` that sign-in
+would always refuse is refused here too (`{:error, :invalid_sub}`, `valid_member_sub?/1`).
+
+# `enrolled_address?`
+
+Whether `email` is the placeholder an import gave a member who hasn't signed in yet.
+
 # `remove_auth_methods`
 
 # `transfer`
+
+# `valid_member_sub?`
+
+Whether a panel's sign-in can ever accept `sub` (contract §2): only letters, digits, `.`,
+`_` and `-`, and short enough for `<name>+<sub>` to fit in 64 characters with a
+one-character name.
 
 ---
 

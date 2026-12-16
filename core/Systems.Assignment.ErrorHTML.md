@@ -22,6 +22,11 @@ shared `MicaWeb.ErrorHTML.error/1` chrome for the layout.
 
 # `render`
 
+# `task_not_configured`
+
+A task its researcher hasn't finished setting up, such as a questionnaire at a survey host
+without its questionnaire ID: shown to a participant, and to a tester in preview.
+
 # `task_unavailable`
 
 # `unavailable`

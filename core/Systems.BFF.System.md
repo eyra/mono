@@ -14,6 +14,8 @@ the `x-bff-spec` header, which is only recorded for now.
 
 # `assignment_templates`
 
+# `audience_selectors`
+
 # `bff_pages`
 
 # `children`
@@ -39,6 +41,8 @@ the `x-bff-spec` header, which is only recorded for now.
 # `override_bff_pages`
 
 # `override_routes`
+
+# `profiles`
 
 # `project_items`
 

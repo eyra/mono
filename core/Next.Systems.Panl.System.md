@@ -11,6 +11,8 @@ and move with that code in plan step code-instance.
 
 # `assignment_templates`
 
+# `audience_selectors`
+
 # `bff_pages`
 
 # `children`
@@ -36,6 +38,8 @@ and move with that code in plan step code-instance.
 # `override_bff_pages`
 
 # `override_routes`
+
+# `profiles`
 
 # `project_items`
 

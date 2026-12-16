@@ -27,6 +27,18 @@ a second time. The status is clearly shown when the attempt to do so.
 IDEA: A list of alliances can be access by the notification icon which is shown
 on all screens.
 
+# `add_library_items`
+
+`workflow_config` with a questionnaire block for each Alliance of an organisation `user`
+is a member of, right after the template's own questionnaire block (contract, Setup). A
+template without a questionnaire block, or a page without a signed-in user, gets none.
+Members only, as for the panel import (`Systems.Assignment.PanelImport.may_import?/3`):
+an owner who isn't a member couldn't enroll anyone on such a task.
+
+The block sets the task's Alliance, which nothing else can change: the task launches
+only at that Alliance's registered launch URL, and its operator fills in only the
+questionnaire ID.
+
 # `auth_module`
 
 # `change_tool`
@@ -49,8 +61,9 @@ The URL that starts `task` at the tool's Alliance for `user`: the Alliance's lau
 with a launch token Next signed (contract §3.2). `context` carries Next's `issuer` and
 the `return_url` the Alliance sends the participant back to.
 
-Refuses a task that already ended, and a user who didn't sign in with the Alliance's
-own sign-in, since the token's `sub` is the one that sign-in issued.
+Refuses a task whose questionnaire ID the operator hasn't filled in
+(`{:error, :not_configured}`), a task that already ended, and a user who didn't sign in
+with the Alliance's own sign-in, since the token's `sub` is the one that sign-in issued.
 
 # `list_tools`
 
@@ -69,7 +82,7 @@ Creates a alliance_tool.
 Records a result token an Alliance sent, by return or by webhook, and applies it to the
 task (contract §4.5): `completed` and `unavailable` are final and the first one ends the
 task; `incomplete` leaves it open. A result Next already has for that launch and status
-is acknowledged as it is; a reused `jti` is refused.
+is acknowledged as it is; a `jti` the Alliance used before is refused.
 
 # `signed_result_required?`
 

@@ -14,6 +14,8 @@ first. The flag is off by default (`Next.SaaS.feature_flags/0`).
 
 # `assignment_templates`
 
+# `audience_selectors`
+
 # `bff_pages`
 
 # `children`
@@ -39,6 +41,8 @@ first. The flag is off by default (`Next.SaaS.feature_flags/0`).
 # `override_bff_pages`
 
 # `override_routes`
+
+# `profiles`
 
 # `project_items`
 

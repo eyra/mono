@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -198,8 +198,8 @@ number, date, time or datetime.</p></div>
 <p>Returns a string representing a relative time (ago, in) for a given
 number, date, time or datetime.</p><h3 id="to_string/2-arguments" class="section-heading"><a href="#to_string/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h3><ul><li><p><code class="inline">relative</code> is an integer or <a href="https://elixir.hexdocs.pm/Calendar.html#t:datetime/0"><code class="inline">Calendar.datetime/0</code></a>, <a href="https://elixir.hexdocs.pm/Calendar.html#t:date/0"><code class="inline">Calendar.date/0</code></a>, or
 <a href="https://elixir.hexdocs.pm/Calendar.html#t:time/0"><code class="inline">Calendar.time/0</code></a> representing the time distance from <code class="inline">now</code> or from
-<code class="inline">options[:relative_to]</code>.</p></li><li><p><code class="inline">options</code> is a <a href="https://elixir.hexdocs.pm/Keyword.html#t:t/0"><code class="inline">Keyword.t/0</code></a> list of options.</p></li></ul><h3 id="to_string/2-options" class="section-heading"><a href="#to_string/2-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h3><ul><li><p><code class="inline">:locale</code> is any valid locale name returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a> struct.  The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">:format</code> is the type of the formatted string.  Allowable values are <code class="inline">:standard</code>,
+<code class="inline">options[:relative_to]</code>.</p></li><li><p><code class="inline">options</code> is a <a href="https://elixir.hexdocs.pm/Keyword.html#t:t/0"><code class="inline">Keyword.t/0</code></a> list of options.</p></li></ul><h3 id="to_string/2-options" class="section-heading"><a href="#to_string/2-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h3><ul><li><p><code class="inline">:locale</code> is any valid locale name returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a> struct.  The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">:format</code> is the type of the formatted string.  Allowable values are <code class="inline">:standard</code>,
 <code class="inline">:narrow</code> or <code class="inline">:short</code>. The default is <code class="inline">:standard</code>.</p></li><li><p><code class="inline">:style</code> determines whether to return a standard relative string (&quot;tomorrow&quot;) or
 an &quot;at&quot; string (&quot;tomorrow at 3:00 PM&quot;). The supported values are <code class="inline">:standard</code> (the default)
 or <code class="inline">:at</code>.  Note that <code class="inline">style: :at</code> is only applied when:</p><ul><li><code class="inline">:unit</code> is not a time unit (ie not <code class="inline">:hour</code>, <code class="inline">:minute</code> or <code class="inline">:second</code>)</li><li><em>and</em> when <code class="inline">:relative</code> is a <a href="https://elixir.hexdocs.pm/Calendar.html#t:datetime/0"><code class="inline">Calendar.datetime/0</code></a> or</li><li><em>or</em> the <code class="inline">:at</code> option is set to a <a href="https://elixir.hexdocs.pm/Calendar.html#t:time/0"><code class="inline">Calendar.time/0</code></a></li></ul></li><li><p><code class="inline">:unit</code> is the time unit for the formatting.  The allowable units are <code class="inline">:second</code>, <code class="inline">:minute</code>,
@@ -310,8 +310,8 @@ the specified time unit.</li></ul></li><li><p>The function must return a tuple o
 <p>Returns a string representing a relative time (ago, in) for a given
 number, date, time or datetime.</p><h3 id="to_string!/2-arguments" class="section-heading"><a href="#to_string!/2-arguments" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Arguments</span></h3><ul><li><p><code class="inline">relative</code> is an integer or <a href="https://elixir.hexdocs.pm/Calendar.html#t:datetime/0"><code class="inline">Calendar.datetime/0</code></a>, <a href="https://elixir.hexdocs.pm/Calendar.html#t:date/0"><code class="inline">Calendar.date/0</code></a>, or
 <a href="https://elixir.hexdocs.pm/Calendar.html#t:time/0"><code class="inline">Calendar.time/0</code></a> representing the time distance from <code class="inline">now</code> or from
-<code class="inline">options[:relative_to]</code>.</p></li><li><p><code class="inline">options</code> is a <a href="https://elixir.hexdocs.pm/Keyword.html#t:t/0"><code class="inline">Keyword.t/0</code></a> list of options.</p></li></ul><h3 id="to_string!/2-options" class="section-heading"><a href="#to_string!/2-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h3><ul><li><p><code class="inline">:locale</code> is any valid locale name returned by <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
-or a <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a> struct.  The default is <a href="https://ex-cldr.hexdocs.pm/2.47.5/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">:format</code> is the type of the formatted string.  Allowable values are <code class="inline">:standard</code>,
+<code class="inline">options[:relative_to]</code>.</p></li><li><p><code class="inline">options</code> is a <a href="https://elixir.hexdocs.pm/Keyword.html#t:t/0"><code class="inline">Keyword.t/0</code></a> list of options.</p></li></ul><h3 id="to_string!/2-options" class="section-heading"><a href="#to_string!/2-options" class="hover-link"><i class="ri-link-m" aria-hidden="true"></i></a><span class="text">Options</span></h3><ul><li><p><code class="inline">:locale</code> is any valid locale name returned by <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#known_locale_names/0"><code class="inline">Cldr.known_locale_names/0</code></a>
+or a <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.LanguageTag.html#t:t/0"><code class="inline">Cldr.LanguageTag.t/0</code></a> struct.  The default is <a href="https://ex-cldr.hexdocs.pm/2.47.6/Cldr.html#get_locale/0"><code class="inline">Cldr.get_locale/0</code></a>.</p></li><li><p><code class="inline">:format</code> is the type of the formatted string.  Allowable values are <code class="inline">:standard</code>,
 <code class="inline">:narrow</code> or <code class="inline">:short</code>. The default is <code class="inline">:standard</code>.</p></li><li><p><code class="inline">:style</code> determines whether to return a standard relative string (&quot;tomorrow&quot;) or
 an &quot;at&quot; string (&quot;tomorrow at 3:00 PM&quot;). The supported values are <code class="inline">:standard</code> (the default)
 or <code class="inline">:at</code>.  Note that <code class="inline">style: :at</code> is only applied when:</p><ul><li><code class="inline">:unit</code> is not a time unit (ie not <code class="inline">:hour</code>, <code class="inline">:minute</code> or <code class="inline">:second</code>)</li><li><em>and</em> when <code class="inline">:relative</code> is a <a href="https://elixir.hexdocs.pm/Calendar.html#t:datetime/0"><code class="inline">Calendar.datetime/0</code></a> or</li><li><em>or</em> the <code class="inline">:at</code> option is set to a <a href="https://elixir.hexdocs.pm/Calendar.html#t:time/0"><code class="inline">Calendar.time/0</code></a></li></ul></li><li><p><code class="inline">:unit</code> is the time unit for the formatting.  The allowable units are <code class="inline">:second</code>, <code class="inline">:minute</code>,
@@ -366,7 +366,7 @@ the specified time unit.</li></ul></li><li><p>The function must return a tuple o
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

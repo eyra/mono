@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -119,10 +119,9 @@ mica
 
     <section id="moduledoc">
 <p>The LISS panel in the native app. A user who signs in through Centerdata gets the
-<code class="inline">liss</code> profile and keeps it. The app's Home is built from the user's profiles
-(<code class="inline">Liss.HomeBFFPage</code>, in place of Mica's Home); the <code class="inline">panel</code> page lists the LISS
-questionnaires, available and finished, and the <code class="inline">helpdesk</code> page says how to reach
-the LISS helpdesk.</p>
+<code class="inline">liss</code> profile (<code class="inline">Liss.Profile</code>), which puts the LISS panel on the app's Home
+(<code class="inline">Next.Systems.Profile</code>); the <code class="inline">panel</code> page lists the LISS questionnaires, available
+and finished, and the <code class="inline">helpdesk</code> page says how to reach the LISS helpdesk.</p>
     </section>
 
 </div>
@@ -166,6 +165,16 @@ the LISS helpdesk.</p>
       </div>
 
         <div class="summary-synopsis"><p>Callback implementation for <a href="Mica.System.html#c:assignment_templates/0"><code class="inline">Mica.System.assignment_templates/0</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#audience_selectors/0" data-no-tooltip="" translate="no">audience_selectors()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Callback implementation for <a href="Mica.System.html#c:audience_selectors/0"><code class="inline">Mica.System.audience_selectors/0</code></a>.</p></div>
 
     </div>
 
@@ -301,6 +310,16 @@ the LISS helpdesk.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#profiles/0" data-no-tooltip="" translate="no">profiles()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Callback implementation for <a href="Mica.System.html#c:profiles/0"><code class="inline">Mica.System.profiles/0</code></a>.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#project_items/0" data-no-tooltip="" translate="no">project_items()</a>
 
       </div>
@@ -393,7 +412,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">account_tabs()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -415,7 +434,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">admin_panels()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -437,7 +456,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">assignment_templates()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -447,6 +466,28 @@ the LISS helpdesk.</p>
   <section class="docstring">
 
 <p>Callback implementation for <a href="Mica.System.html#c:assignment_templates/0"><code class="inline">Mica.System.assignment_templates/0</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="audience_selectors/0">
+
+  <div class="detail-header">
+    <a href="#audience_selectors/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">audience_selectors()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Callback implementation for <a href="Mica.System.html#c:audience_selectors/0"><code class="inline">Mica.System.audience_selectors/0</code></a>.</p>
   </section>
 </section>
 <section class="detail" id="bff_pages/0">
@@ -459,7 +500,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">bff_pages()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L18" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -481,7 +522,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">children()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -503,7 +544,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">desktop_sections()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -525,7 +566,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">directors()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -547,7 +588,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">feature_flags()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -569,7 +610,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">grants()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -591,7 +632,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">migrations_path()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -613,7 +654,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">notifiers()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -635,7 +676,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">notify_channels()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -657,7 +698,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">oban_crons()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -679,7 +720,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">oban_queues()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -701,7 +742,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">override_bff_pages()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L19" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -723,7 +764,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">override_routes()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -733,6 +774,28 @@ the LISS helpdesk.</p>
   <section class="docstring">
 
 <p>Callback implementation for <a href="Mica.System.html#c:override_routes/0"><code class="inline">Mica.System.override_routes/0</code></a>.</p>
+  </section>
+</section>
+<section class="detail" id="profiles/0">
+
+  <div class="detail-header">
+    <a href="#profiles/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">profiles()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L20" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Callback implementation for <a href="Mica.System.html#c:profiles/0"><code class="inline">Mica.System.profiles/0</code></a>.</p>
   </section>
 </section>
 <section class="detail" id="project_items/0">
@@ -745,7 +808,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">project_items()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -767,7 +830,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">rate_quotas()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -789,7 +852,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">routes()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -811,7 +874,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">seeds(deploy_env)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L23" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -833,7 +896,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">sign_in_handoffs()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -855,7 +918,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">signal_handlers()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L17" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L16" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -877,7 +940,7 @@ the LISS helpdesk.</p>
       <h1 class="signature" translate="no">tools()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/_system.ex#L8" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -916,7 +979,7 @@ the LISS helpdesk.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

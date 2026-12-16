@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -119,7 +119,8 @@ mica
 
     <section id="moduledoc">
 <p>The reasons <code class="inline">License.Public.check/4</code> refuses an action with, as the person
-who acts reads them: what is missing and who can help.</p>
+who acts reads them: what is missing (<a href="#text/1"><code class="inline">text/1</code></a>) and who can help with what
+(<a href="#help/1"><code class="inline">help/1</code></a>): the helpdesk, or for a researcher list the pool's manager.</p>
     </section>
 
 </div>
@@ -152,11 +153,31 @@ who acts reads them: what is missing and who can help.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#help/1" data-no-tooltip="" translate="no">help(arg1)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Who to ask, and for what, when <code class="inline">reason</code> is the only one.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#help_several/0" data-no-tooltip="" translate="no">help_several()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>What to ask the helpdesk for, when there are several reasons.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#text/1" data-no-tooltip="" translate="no">text(arg1)</a>
 
       </div>
 
-        <div class="summary-synopsis"><p>What is missing, and who can help.</p></div>
+        <div class="summary-synopsis"><p>What is missing, in one short sentence.</p></div>
 
     </div>
 
@@ -184,7 +205,7 @@ who acts reads them: what is missing and who can help.</p>
       <h1 class="signature" translate="no">t()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/reason.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/reason.ex#L12" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -198,7 +219,47 @@ who acts reads them: what is missing and who can help.</p>
           <pre translate="no"><span class="attribute">@type</span> t() ::
   :no_research_institute
   | {:no_license, <a href="Systems.License.Model.html#t:license/0">Systems.License.Model.license</a>()}
-  | {:license_ended, <a href="Systems.License.Model.html#t:license/0">Systems.License.Model.license</a>()}</pre>
+  | {:license_ended, <a href="Systems.License.Model.html#t:license/0">Systems.License.Model.license</a>()}
+  | {:not_on_researcher_list,
+     %Systems.Pool.Model{
+       __meta__: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       archived: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       auth_node: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       auth_node_id: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       currency: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       currency_id: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       director: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       icon: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       id: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       inserted_at: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       name: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       org: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       org_id: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       submissions: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       target: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       updated_at: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       virtual_icon: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>()
+     }}
+  | {:no_pool_manager,
+     %Systems.Pool.Model{
+       __meta__: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       archived: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       auth_node: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       auth_node_id: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       currency: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       currency_id: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       director: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       icon: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       id: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       inserted_at: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       name: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       org: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       org_id: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       submissions: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       target: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       updated_at: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
+       virtual_icon: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>()
+     }}</pre>
 
       </div>
 
@@ -218,6 +279,50 @@ who acts reads them: what is missing and who can help.</p>
     </h2>
 
     <div class="functions-list">
+<section class="detail" id="help/1">
+
+  <div class="detail-header">
+    <a href="#help/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">help(arg1)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/reason.ex#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Who to ask, and for what, when <code class="inline">reason</code> is the only one.</p>
+  </section>
+</section>
+<section class="detail" id="help_several/0">
+
+  <div class="detail-header">
+    <a href="#help_several/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">help_several()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/reason.ex#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>What to ask the helpdesk for, when there are several reasons.</p>
+  </section>
+</section>
 <section class="detail" id="text/1">
 
   <div class="detail-header">
@@ -228,7 +333,7 @@ who acts reads them: what is missing and who can help.</p>
       <h1 class="signature" translate="no">text(arg1)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/reason.ex#L16" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/reason.ex#L20" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -237,7 +342,7 @@ who acts reads them: what is missing and who can help.</p>
 
   <section class="docstring">
 
-<p>What is missing, and who can help.</p>
+<p>What is missing, in one short sentence.</p>
   </section>
 </section>
 
@@ -267,7 +372,7 @@ who acts reads them: what is missing and who can help.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

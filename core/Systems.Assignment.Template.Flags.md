@@ -1,5 +1,5 @@
 # `Systems.Assignment.Template.Flags`
-[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L32)
+[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L39)
 
 A macro for creating flag structs that control feature availability.
 

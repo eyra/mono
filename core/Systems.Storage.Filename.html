@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -179,7 +179,10 @@ one, as its names always end in <code class="inline">.json</code>.</p></div>
 
         <div class="summary-synopsis"><p>Returns true when every identifier value is nil, an integer, or a string
 without control characters (such as CR, LF or NUL). Donation keys, tasks and
-sources never need them. Any other value, such as a list or a map, is refused.</p></div>
+sources never need them. Any other value, such as a list or a map, is refused.
+Only the key, which <a href="#generate/1"><code class="inline">generate/1</code></a> writes last, may contain <code class="inline">=</code>: that keeps the
+other parts of a name apart (<code class="inline">Storage.Donations</code>), so a task or source can't
+pose as a participant.</p></div>
 
     </div>
 
@@ -253,7 +256,7 @@ Prompt result donated at once.</p>
       <h1 class="signature" translate="no">url_segment(filename)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/filename.ex#L46" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/filename.ex#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -279,7 +282,7 @@ one, as its names always end in <code class="inline">.json</code>.</p>
       <h1 class="signature" translate="no">valid_identifier?(identifier)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/filename.ex#L35" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/storage/filename.ex#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -290,7 +293,10 @@ one, as its names always end in <code class="inline">.json</code>.</p>
 
 <p>Returns true when every identifier value is nil, an integer, or a string
 without control characters (such as CR, LF or NUL). Donation keys, tasks and
-sources never need them. Any other value, such as a list or a map, is refused.</p>
+sources never need them. Any other value, such as a list or a map, is refused.
+Only the key, which <a href="#generate/1"><code class="inline">generate/1</code></a> writes last, may contain <code class="inline">=</code>: that keeps the
+other parts of a name apart (<code class="inline">Storage.Donations</code>), so a task or source can't
+pose as a participant.</p>
   </section>
 </section>
 
@@ -320,7 +326,7 @@ sources never need them. Any other value, such as a list or a map, is refused.</
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

@@ -3,7 +3,8 @@
 
 A result an Alliance reported for a launch: `completed`, `incomplete` or `unavailable`,
 with the platform's own `reason`. One per launch and status, so a result that arrives by
-return and by webhook is kept once; `jti` is the result token's, kept against replay.
+return and by webhook is kept once; `jti` is the result token's, kept against replay and
+unique per Alliance.
 
 # `changeset`
 

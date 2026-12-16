@@ -12,6 +12,7 @@
 * `label` (`:map`) (required)
 * `tags` (`:list`) - Defaults to `[]`.
 * `image_info` (`:map`) - Defaults to `nil`.
+* `illustration` (`:string`) - Defaults to `nil`.
 * `icon_url` (`:string`) - Defaults to `nil`.
 * `bg_color` (`:string`) - Defaults to `"grey1"`.
 * `text_color` (`:string`) - Defaults to `"text-white"`.
@@ -21,6 +22,12 @@
 * `info2_color` (`:string`) - Defaults to `"text-white"`.
 * `left_actions` (`:list`) - Defaults to `nil`.
 * `right_actions` (`:list`) - Defaults to `nil`.
+
+# `data`
+
+## Attributes
+
+* `card` (`:any`) (required)
 
 # `dynamic`
 

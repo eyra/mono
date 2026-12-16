@@ -166,6 +166,11 @@ The admin panels of all systems, in `systems/0` order.
 
 The assignment templates of all systems, in `systems/0` order.
 
+# `audience_selectors`
+
+The `Frameworks.Audience.Selector` modules all systems offer, as a map from each
+selector's `name/0` to its module.
+
 # `bff_pages`
 
 The BFF pages of all systems.
@@ -228,6 +233,10 @@ The Oban crons of all systems, in `systems/0` order. Read once, at boot.
 # `oban_queues`
 
 The Oban queues of all systems. Read once, at boot.
+
+# `profiles`
+
+The profiles all systems offer (`Systems.Account.Profile`), in `systems/0` order.
 
 # `project_items`
 

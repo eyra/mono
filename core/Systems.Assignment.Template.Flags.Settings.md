@@ -1,5 +1,5 @@
 # `Systems.Assignment.Template.Flags.Settings`
-[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L202)
+[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L209)
 
 Feature flags for controlling template settings functionality.
 

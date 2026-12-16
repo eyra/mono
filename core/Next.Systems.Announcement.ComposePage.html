@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -118,18 +118,19 @@ mica
 
 
     <section id="moduledoc">
-<p>The page to compose an announcement: <code class="inline">/admin/announcement/new</code> for a new one,
-<code class="inline">/admin/announcement/:id</code> to open one from the list on the Admin page.
-Saving stores the announcement unpublished. Publishing sends it to the
-audience chosen below the form: creators, narrowed by the Admin → Users
-filters and search. The server resolves the audience itself
-(<a href="Next.Systems.Announcement.Public.html#publish_announcement/4"><code class="inline">Next.Systems.Announcement.Public.publish_announcement/4</code></a>). Saved,
-published or cancelled, it goes back to the list.</p><p>A published announcement opens with only its title, summary and body:
-saving shows the changes to its recipients without sending it again
-(<a href="Next.Systems.Announcement.Public.html#update_announcement/2"><code class="inline">Next.Systems.Announcement.Public.update_announcement/2</code></a>). Copy as new
-announcement opens <code class="inline">/admin/announcement/new?copy=:id</code>: a new announcement
-with its kind, priority and text, for an audience chosen anew, such as after
-a test publication to the admin alone.</p><p>Only system admins open it, and only while the <code class="inline">announcements</code> flag is on;
+<p>The page of an announcement for admins, <code class="inline">/admin/announcement/:id</code>, opened
+from the list on the Admin page, where New announcement and Copy create the
+draft it opens (<a href="Next.Systems.Announcement.AdminView.html"><code class="inline">Next.Systems.Announcement.AdminView</code></a>).</p><p>Every change is saved at once, as elsewhere in Next, before and after
+publishing: the fields and the audience (a group of creators, optionally
+only those with a license, or specific people added by email). Once
+published, changes show to the recipients right away, and a changed
+audience gives newcomers a To-do and takes the unread one from who leaves
+(<a href="Next.Systems.Announcement.Public.html#update_announcement/2"><code class="inline">Next.Systems.Announcement.Public.update_announcement/2</code></a>).</p><p>A draft has one button, Publish: it publishes to the audience as saved, or
+shows below each field what Publish still needs
+(<a href="Next.Systems.Announcement.Public.html#publish_announcement/1"><code class="inline">Next.Systems.Announcement.Public.publish_announcement/1</code></a>). A published
+announcement has Send email instead, which emails its recipients the
+current text and can be used again
+(<a href="Next.Systems.Announcement.Public.html#send_email/1"><code class="inline">Next.Systems.Announcement.Public.send_email/1</code></a>).</p><p>Only system admins open it, and only while the <code class="inline">announcements</code> flag is on;
 every event checks both again.</p>
     </section>
 
@@ -152,6 +153,16 @@ every event checks both again.</p>
         <a href="#auth_module/0" data-no-tooltip="" translate="no">auth_module()</a>
 
       </div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#consume_event/2" data-no-tooltip="" translate="no">consume_event(event, socket)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Callback implementation for <a href="https://live-nest.hexdocs.pm/0.1.5/LiveNest.Event.Consumer.html#c:consume_event/2"><code class="inline">LiveNest.Event.Consumer.consume_event/2</code></a>.</p></div>
 
     </div>
 
@@ -323,7 +334,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">auth_module()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -333,6 +344,28 @@ every event checks both again.</p>
   <section class="docstring">
 
 
+  </section>
+</section>
+<section class="detail" id="consume_event/2">
+
+  <div class="detail-header">
+    <a href="#consume_event/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">consume_event(event, socket)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>Callback implementation for <a href="https://live-nest.hexdocs.pm/0.1.5/LiveNest.Event.Consumer.html#c:consume_event/2"><code class="inline">LiveNest.Event.Consumer.consume_event/2</code></a>.</p>
   </section>
 </section>
 <section class="detail" id="handle_close_modal/2">
@@ -345,7 +378,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">handle_close_modal(socket, modal_id)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -367,7 +400,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">handle_consumed_event(result, event)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -389,7 +422,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">handle_hide_modal(socket, modal)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -411,7 +444,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">handle_present_modal(socket, modal)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -433,7 +466,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">handle_resize(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -455,7 +488,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">hide_modal(socket, modal)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -477,7 +510,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">observe_view_model(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -499,7 +532,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">present_modal(socket, modal)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -521,7 +554,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">print_auth_roles(term)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -543,7 +576,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">put_info_flash(socket, from_pid)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -565,7 +598,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">put_saved_info_flash(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -587,7 +620,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">put_updated_info_flash(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -609,7 +642,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">update_actions(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -631,7 +664,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">update_menus(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -653,7 +686,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">update_menus(socket, menu_builder, menus, active_menu_item)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -675,7 +708,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">update_view_model(socket)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -697,7 +730,7 @@ every event checks both again.</p>
       <h1 class="signature" translate="no">version()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/announcement/compose_page.ex#L24" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -736,7 +769,7 @@ every event checks both again.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

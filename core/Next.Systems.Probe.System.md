@@ -9,6 +9,8 @@ The Probe assignment template.
 
 # `assignment_templates`
 
+# `audience_selectors`
+
 # `bff_pages`
 
 # `children`
@@ -34,6 +36,8 @@ The Probe assignment template.
 # `override_bff_pages`
 
 # `override_routes`
+
+# `profiles`
 
 # `project_items`
 

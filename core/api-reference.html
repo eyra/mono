@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
@@ -12,9 +12,9 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -193,6 +193,27 @@ defmodule Post do
     <a href="Fabric.Model.html" translate="no">Fabric.<wbr />Model</a>
 
   </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Frameworks.Audience.html" translate="no">Frameworks.<wbr />Audience</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Who something is for: a list of conditions on the user, which all must hold.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Frameworks.Audience.Selector.html" translate="no">Frameworks.<wbr />Audience.<wbr />Selector</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>One kind of condition an Audience can hold, <code class="inline">{name, arg}</code>: the
+system that knows what it means implements it and offers it with
+<a href="Mica.System.html#c:audience_selectors/0"><code class="inline">Mica.System.audience_selectors/0</code></a>. <a href="Frameworks.Audience.html#allows?/2"><code class="inline">Frameworks.Audience.allows?/2</code></a> finds it by
+<code class="inline">name/0</code>; the SaaS refuses two selectors with the same name.</p></div>
 
 </div>
 <div class="summary-row">
@@ -858,7 +879,8 @@ to the parent via LiveNest events.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>  User list item</p></div>
+    <div class="summary-synopsis"><p>A person's row in a <code class="inline">&lt;table&gt;</code>: photo, name, email, an optional <code class="inline">info</code> text,
+action buttons and an optional confirmation row.</p></div>
 
 </div>
 <div class="summary-row">
@@ -1385,7 +1407,7 @@ specific entity.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>The <a href="https://ex-aws.hexdocs.pm/2.7.0/ExAws.Request.HttpClient.html"><code class="inline">ExAws.Request.HttpClient</code></a> for hackney 4.</p></div>
+    <div class="summary-synopsis"><p>The <a href="https://ex-aws.hexdocs.pm/2.8.3/ExAws.Request.HttpClient.html"><code class="inline">ExAws.Request.HttpClient</code></a> for hackney 4.</p></div>
 
 </div>
 <div class="summary-row">
@@ -2139,7 +2161,7 @@ and use that information to produce a localized format.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>Translates controller action results into valid <a href="https://plug.hexdocs.pm/1.20.3/Plug.Conn.html"><code class="inline">Plug.Conn</code></a> responses.</p></div>
+    <div class="summary-synopsis"><p>Translates controller action results into valid <a href="https://plug.hexdocs.pm/1.20.6/Plug.Conn.html"><code class="inline">Plug.Conn</code></a> responses.</p></div>
 
 </div>
 <div class="summary-row">
@@ -3183,8 +3205,9 @@ A Relevance Annotation states the relevance between a parameter and a resource.<
   </div>
 
     <div class="summary-synopsis"><p>The Announcements tab on the Admin page: the list of announcements. A row
-opens its announcement, and New announcement a new one, on the page to
-compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="inline">Next.Systems.Announcement.ComposePage</code></a>).</p></div>
+opens its announcement on its page (<a href="Next.Systems.Announcement.ComposePage.html"><code class="inline">Next.Systems.Announcement.ComposePage</code></a>).
+New announcement creates a draft and opens it; Copy on a row creates a
+draft with that announcement's kind, priority and text and opens it.</p></div>
 
 </div>
 <div class="summary-row">
@@ -3194,9 +3217,11 @@ compose it (<a href="Next.Systems.Announcement.ComposePage.html"><code class="in
   </div>
 
     <div class="summary-synopsis"><p>View model of the Announcements tab: every announcement, newest first, each
-with the path of the page that opens it, and the link to compose a new one
-(<a href="Next.Systems.Announcement.ComposePage.html"><code class="inline">Next.Systems.Announcement.ComposePage</code></a>). Only system admins with the
-<code class="inline">announcements</code> flag on get announcements (<code class="inline">allowed?</code>).</p></div>
+with the path of the page that opens it
+(<a href="Next.Systems.Announcement.ComposePage.html"><code class="inline">Next.Systems.Announcement.ComposePage</code></a>) and its Copy button, and the New
+announcement button (<a href="Next.Systems.Announcement.AdminView.html"><code class="inline">Next.Systems.Announcement.AdminView</code></a> handles both).
+Only system admins with the <code class="inline">announcements</code> flag on get announcements
+(<code class="inline">allowed?</code>).</p></div>
 
 </div>
 <div class="summary-row">
@@ -3214,13 +3239,9 @@ with the path of the page that opens it, and the link to compose a new one
 
   </div>
 
-    <div class="summary-synopsis"><p>The page to compose an announcement: <code class="inline">/admin/announcement/new</code> for a new one,
-<code class="inline">/admin/announcement/:id</code> to open one from the list on the Admin page.
-Saving stores the announcement unpublished. Publishing sends it to the
-audience chosen below the form: creators, narrowed by the Admin → Users
-filters and search. The server resolves the audience itself
-(<a href="Next.Systems.Announcement.Public.html#publish_announcement/4"><code class="inline">Next.Systems.Announcement.Public.publish_announcement/4</code></a>). Saved,
-published or cancelled, it goes back to the list.</p></div>
+    <div class="summary-synopsis"><p>The page of an announcement for admins, <code class="inline">/admin/announcement/:id</code>, opened
+from the list on the Admin page, where New announcement and Copy create the
+draft it opens (<a href="Next.Systems.Announcement.AdminView.html"><code class="inline">Next.Systems.Announcement.AdminView</code></a>).</p></div>
 
 </div>
 <div class="summary-row">
@@ -3229,10 +3250,11 @@ published or cancelled, it goes back to the list.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>View model of the page to compose an announcement
-(<a href="Next.Systems.Announcement.ComposePage.html"><code class="inline">Next.Systems.Announcement.ComposePage</code></a>): the labels of the form and, for an
-unpublished one, the audience: who it reaches with the chosen filters and
-search, and whether they get an email.</p></div>
+    <div class="summary-synopsis"><p>View model of the page of an announcement for admins
+(<a href="Next.Systems.Announcement.ComposePage.html"><code class="inline">Next.Systems.Announcement.ComposePage</code></a>): the labels of the form, the
+audience (a group of creators or specific people, and who that reaches),
+draft or published, and once published, what changes do and the Send
+email action with when it was last emailed.</p></div>
 
 </div>
 <div class="summary-row">
@@ -3242,9 +3264,8 @@ search, and whether they get an email.</p></div>
   </div>
 
     <div class="summary-synopsis"><p>Gives the recipients of a just-published announcement their recipient rows
-and To-dos, and for a high-priority announcement their emails
-(<a href="Next.Systems.Announcement.Public.html#deliver_announcement/1"><code class="inline">Next.Systems.Announcement.Public.deliver_announcement/1</code></a>). Running it again
-adds and sends nothing, so a retry is safe.</p></div>
+and To-dos (<a href="Next.Systems.Announcement.Public.html#deliver_announcement/1"><code class="inline">Next.Systems.Announcement.Public.deliver_announcement/1</code></a>).
+Running it again adds nothing, so a retry is safe.</p></div>
 
 </div>
 <div class="summary-row">
@@ -3265,7 +3286,7 @@ the <code class="inline">:announcements</code> flag is off and for users without
 
   </div>
 
-    <div class="summary-synopsis"><p>The email of a high-priority announcement, readable on its own: the title,
+    <div class="summary-synopsis"><p>The email of an announcement (Send email), readable on its own: the title,
 the full body and a link to the announcement page, without the summary. The
 HTML part has the cleaned body; the plain-text part has its text.</p></div>
 
@@ -3276,9 +3297,9 @@ HTML part has the cleaned body; the plain-text part has its text.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>An announcement written by a system admin for a group of creators. The body is
-the HTML of the rich-text editor (Trix), stored cleaned
-(<a href="Frameworks.Pixel.RichText.html#clean/1"><code class="inline">Frameworks.Pixel.RichText.clean/1</code></a>).</p></div>
+    <div class="summary-synopsis"><p>An announcement written by a system admin for a group of creators or for
+specific people. The body is the HTML of the rich-text editor (Trix), stored
+cleaned (<a href="Frameworks.Pixel.RichText.html#clean/1"><code class="inline">Frameworks.Pixel.RichText.clean/1</code></a>).</p></div>
 
 </div>
 <div class="summary-row">
@@ -3761,16 +3782,6 @@ phone, and when. The app shows it in a sheet. Empty for another panel.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
-    <a href="Next.Systems.Liss.HomeBFFPage.html" translate="no">Next.<wbr />Systems.<wbr />Liss.<wbr />HomeBFFPage</a>
-
-  </div>
-
-    <div class="summary-synopsis"><p>The app's Home in Next, built from the user's profiles. It replaces Mica's
-(<a href="Systems.Home.BFFPage.html"><code class="inline">Systems.Home.BFFPage</code></a>), which mirrors the web Home; the web Home is unchanged.</p></div>
-
-</div>
-<div class="summary-row">
-  <div class="summary-signature">
     <a href="Next.Systems.Liss.PanelBFFPage.html" translate="no">Next.<wbr />Systems.<wbr />Liss.<wbr />PanelBFFPage</a>
 
   </div>
@@ -3778,6 +3789,17 @@ phone, and when. The app shows it in a sheet. Empty for another panel.</p></div>
     <div class="summary-synopsis"><p>The <code class="inline">panel</code> page for <code class="inline">panel=liss</code>: the LISS panel's title and logo, a link to its
 helpdesk (in a sheet), the questionnaires to start and the finished ones. Empty for
 another panel and for a user without the <code class="inline">liss</code> profile.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Liss.Profile.html" translate="no">Next.<wbr />Systems.<wbr />Liss.<wbr />Profile</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The <code class="inline">liss</code> profile, of LISS panel members (<code class="inline">Liss.Switch</code> gives it at a sign-in through
+Centerdata): on Home, the link to the LISS panel page and the questionnaires to start,
+with the LISS logo.</p></div>
 
 </div>
 <div class="summary-row">
@@ -3805,10 +3827,9 @@ another panel and for a user without the <code class="inline">liss</code> profil
   </div>
 
     <div class="summary-synopsis"><p>The LISS panel in the native app. A user who signs in through Centerdata gets the
-<code class="inline">liss</code> profile and keeps it. The app's Home is built from the user's profiles
-(<code class="inline">Liss.HomeBFFPage</code>, in place of Mica's Home); the <code class="inline">panel</code> page lists the LISS
-questionnaires, available and finished, and the <code class="inline">helpdesk</code> page says how to reach
-the LISS helpdesk.</p></div>
+<code class="inline">liss</code> profile (<code class="inline">Liss.Profile</code>), which puts the LISS panel on the app's Home
+(<code class="inline">Next.Systems.Profile</code>); the <code class="inline">panel</code> page lists the LISS questionnaires, available
+and finished, and the <code class="inline">helpdesk</code> page says how to reach the LISS helpdesk.</p></div>
 
 </div>
 <div class="summary-row">
@@ -4153,6 +4174,72 @@ only the texts differ. Behind the <code class="inline">:probe</code> feature fla
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Next.Systems.Profile.EyraProfile.html" translate="no">Next.<wbr />Systems.<wbr />Profile.<wbr />EyraProfile</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The <code class="inline">eyra</code> profile, of Eyra's own accounts (an @eyra.co address, <code class="inline">Profile.Public</code>):
+Home shows the studies the user takes part in, as for a LISS member, without a panel
+to link to. So Eyra can test the app's Home without a Centerdata account.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Profile.HomeBFFPage.html" translate="no">Next.<wbr />Systems.<wbr />Profile.<wbr />HomeBFFPage</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The app's Home in Next, built from the user's profiles. It replaces Mica's
+(<a href="Systems.Home.BFFPage.html"><code class="inline">Systems.Home.BFFPage</code></a>), which mirrors the web Home; the web Home is unchanged.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Profile.Kind.html" translate="no">Next.<wbr />Systems.<wbr />Profile.<wbr />Kind</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>A profile of Next: a <a href="Systems.Account.Profile.html"><code class="inline">Systems.Account.Profile</code></a> (its name and label) that also adds a
+part to the app's Home (<a href="Next.Systems.Profile.HomeBFFPage.html"><code class="inline">Next.Systems.Profile.HomeBFFPage</code></a>). A user with several
+profiles gets the part of each. <a href="Next.Systems.Profile.Public.html#kinds/0"><code class="inline">Next.Systems.Profile.Public.kinds/0</code></a> lists them.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Profile.Public.html" translate="no">Next.<wbr />Systems.<wbr />Profile.<wbr />Public</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The profiles a user can have (<a href="#kinds/0"><code class="inline">kinds/0</code></a>), which build the app's Home, and how a user
+gets one besides a sign-in through Centerdata (<code class="inline">Next.Systems.Liss</code>): an account whose
+email address is in a domain of <code class="inline">@domains</code> gets that domain's profile when it is
+created (<code class="inline">Profile.Switch</code>) or signs up with a code (<code class="inline">Account.OtpSignin</code>), and the seeds
+give it to the accounts that already exist. A system admin adds and removes profiles
+in a user's dialog on Admin → Users.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Profile.Switch.html" translate="no">Next.<wbr />Systems.<wbr />Profile.<wbr />Switch</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Gives a new account the profile of its email address's domain (<code class="inline">Profile.Public</code>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Profile.System.html" translate="no">Next.<wbr />Systems.<wbr />Profile.<wbr />System</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Profiles in the native app. A user can have several (<a href="Systems.Account.User.html"><code class="inline">Systems.Account.User</code></a>'s
+<code class="inline">profiles</code>), and they decide the app's Home (<code class="inline">Profile.HomeBFFPage</code>, in place of
+Mica's Home): each profile, a <code class="inline">Profile.Kind</code>, adds its part.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Next.Systems.Storybook.System.html" translate="no">Next.<wbr />Systems.<wbr />Storybook.<wbr />System</a>
 
   </div>
@@ -4296,6 +4383,52 @@ only the texts differ. Behind the <code class="inline">:probe</code> feature fla
   </div>
 
     <div class="summary-synopsis"><p>  Defines student years supported by the studentpool app.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Study.CenterdataTemplate.html" translate="no">Next.<wbr />Systems.<wbr />Study.<wbr />CenterdataTemplate</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The Centerdata study (UC-SENSE-11): for every user whose account is linked to
+the Centerdata sign-in (<code class="inline">:centerdata</code>), whatever their organisation (Melle,
+11 Dec 2026). Settings: <a href="Next.Systems.Study.Template.html"><code class="inline">Next.Systems.Study.Template</code></a>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Study.EyraTemplate.html" translate="no">Next.<wbr />Systems.<wbr />Study.<wbr />EyraTemplate</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The Eyra study, for Eyra's own studies and tests: for the members of the Eyra
+organisation, the one whose identifier is <code class="inline">[&quot;eyra&quot;]</code> (Melle, 11 Dec 2026). The
+<code class="inline">eyra</code> profile plays no part: it never gates access. Settings:
+<a href="Next.Systems.Study.Template.html"><code class="inline">Next.Systems.Study.Template</code></a>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Study.System.html" translate="no">Next.<wbr />Systems.<wbr />Study.<wbr />System</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Study templates for questionnaires at a survey host (UC-SENSE-11): one study
+template per audience, all with the same settings (<a href="Next.Systems.Study.Template.html"><code class="inline">Next.Systems.Study.Template</code></a>).</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Systems.Study.Template.html" translate="no">Next.<wbr />Systems.<wbr />Study.<wbr />Template</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The settings every study template shares: a questionnaire assignment as in the
+Questionnaire template (<a href="Systems.Assignment.TemplateQuestionnaire.html"><code class="inline">Systems.Assignment.TemplateQuestionnaire</code></a>), whose
+participants a panel provisions on the assignment itself (panel CSV import,
+<a href="Systems.Assignment.PanelImport.html"><code class="inline">Systems.Assignment.PanelImport</code></a>), so without a pool, recruitment link,
+paid slots or Contributions tab.</p></div>
 
 </div>
 <div class="summary-row">
@@ -5021,6 +5154,18 @@ Used in both Account.Page (as a tab) and OnboardingPage (as a step).</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Systems.Account.IdentityProviderSelector.html" translate="no">Systems.<wbr />Account.<wbr />IdentityProviderSelector</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The Audience condition <code class="inline">{:identity_provider, method}</code>: the user's account has the
+satellite of the sign-in method <code class="inline">method</code> (<a href="Systems.Account.Auth.Methods.html"><code class="inline">Systems.Account.Auth.Methods</code></a>): it signed in
+with it, or a panel import enrolled it there. A method that isn't configured with a
+satellite lets no one in.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Systems.Account.MerchantOrphanReconciliation.html" translate="no">Systems.<wbr />Account.<wbr />MerchantOrphanReconciliation</a>
 
   </div>
@@ -5196,6 +5341,17 @@ verification status and the payout history.</p></div>
     <a href="Systems.Account.Presenter.html" translate="no">Systems.<wbr />Account.<wbr />Presenter</a>
 
   </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Account.Profile.html" translate="no">Systems.<wbr />Account.<wbr />Profile</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>A profile the SaaS offers its users, such as a panel's: its name, as <a href="Systems.Account.User.html"><code class="inline">Systems.Account.User</code></a>'s
+<code class="inline">profiles</code> stores it (<code class="inline">Account.Public.add_profile/2</code>), and how the Admin page names it.
+Systems offer profiles with <a href="Mica.System.html#c:profiles/0"><code class="inline">Mica.System.profiles/0</code></a>; what a profile does is the SaaS's.</p></div>
 
 </div>
 <div class="summary-row">
@@ -5505,27 +5661,6 @@ current user reference for use by event handlers.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
-    <a href="Systems.Admin.LicensesModalView.html" translate="no">Systems.<wbr />Admin.<wbr />LicensesModalView</a>
-
-  </div>
-
-    <div class="summary-synopsis"><p>The Licenses dialog of a researcher on Admin → Users: Publish and Pay-in,
-each switched on or off, with an end date picked from a period or a custom
-date. Saving goes through <code class="inline">License.Public.save/4</code>, which only system admins
-pass.</p></div>
-
-</div>
-<div class="summary-row">
-  <div class="summary-signature">
-    <a href="Systems.Admin.LicensesModalViewBuilder.html" translate="no">Systems.<wbr />Admin.<wbr />LicensesModalViewBuilder</a>
-
-  </div>
-
-    <div class="summary-synopsis"><p>ViewBuilder for the Licenses dialog (<a href="Systems.Admin.LicensesModalView.html"><code class="inline">Systems.Admin.LicensesModalView</code></a>).</p></div>
-
-</div>
-<div class="summary-row">
-  <div class="summary-signature">
     <a href="Systems.Admin.LoginPage.html" translate="no">Systems.<wbr />Admin.<wbr />LoginPage</a>
 
   </div>
@@ -5633,6 +5768,26 @@ pass.</p></div>
     <a href="Systems.Admin.UserFilters.html" translate="no">Systems.<wbr />Admin.<wbr />UserFilters</a>
 
   </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Admin.UserModalView.html" translate="no">Systems.<wbr />Admin.<wbr />UserModalView</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The dialog of a user on Admin → Users, opened from the row's menu button. It
+manages, one tab each (Account first)</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Admin.UserModalViewBuilder.html" translate="no">Systems.<wbr />Admin.<wbr />UserModalViewBuilder</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>ViewBuilder for the user dialog on Admin → Users (<a href="Systems.Admin.UserModalView.html"><code class="inline">Systems.Admin.UserModalView</code></a>):
+a tab per part, and the part of the selected tab (<code class="inline">assigns.tab</code>, Account at first).</p></div>
 
 </div>
 <div class="summary-row">
@@ -5946,7 +6101,7 @@ pass.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>The public keys that verify an Alliance's result tokens: the JWK Set Eyra stored for it,
+    <div class="summary-synopsis"><p>The public keys that verify an Alliance's result tokens: the JWK Set stored for it at registration,
 or the one it publishes at <code class="inline">result_jwks_url</code>.</p></div>
 
 </div>
@@ -6036,7 +6191,8 @@ with <code class="inline">Alliance.Public.record_result/2</code>, once per launc
 
     <div class="summary-synopsis"><p>A result an Alliance reported for a launch: <code class="inline">completed</code>, <code class="inline">incomplete</code> or <code class="inline">unavailable</code>,
 with the platform's own <code class="inline">reason</code>. One per launch and status, so a result that arrives by
-return and by webhook is kept once; <code class="inline">jti</code> is the result token's, kept against replay.</p></div>
+return and by webhook is kept once; <code class="inline">jti</code> is the result token's, kept against replay and
+unique per Alliance.</p></div>
 
 </div>
 <div class="summary-row">
@@ -6597,6 +6753,56 @@ ParticipantsView)</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Systems.Assignment.PanelImport.html" translate="no">Systems.<wbr />Assignment.<wbr />PanelImport</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Enrolls a panel's members on an assignment by CSV, by the panel contract
+(<code class="inline">core/docs/architecture/panels/contract.md</code>, §1.1) and
+<code class="inline">core/docs/architecture/panels/csv-import.md</code>.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Assignment.PanelImportView.html" translate="no">Systems.<wbr />Assignment.<wbr />PanelImportView</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>&quot;Import participants&quot; on an assignment whose questionnaire tasks go to a panel's survey
+host (<a href="Systems.Assignment.PanelImport.html"><code class="inline">Systems.Assignment.PanelImport</code></a>): the operator picks the panel's CSV, sees what the
+import will do, confirms, and sees what it did.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Assignment.PanelInfo.html" translate="no">Systems.<wbr />Assignment.<wbr />PanelInfo</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>What the link a participant entered an assignment through tells about them there: the
+panel (<code class="inline">:affiliate</code> or <code class="inline">:next</code>), the end-of-workflow URL (<code class="inline">redirect_url</code>) and the
+participant id from the link.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Assignment.PanelParticipantModel.html" translate="no">Systems.<wbr />Assignment.<wbr />PanelParticipantModel</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The operator's label for a participant a panel's import enrolled on an assignment
+(<code class="inline">core/docs/architecture/panels/csv-import.md</code>): a free-form handle, per assignment. The
+participation itself is the participant's crew member. <code class="inline">deactivated_at</code> is set when an
+import deactivated them, and cleared when they are made active again, by an import or
+another way (joining through the assignment's link, accepting the consent).
+<code class="inline">enrolled_sub</code> is the <code class="inline">sub</code> of a participant whose participation an import created, set
+once and never changed: the assignment's data knows them by it
+(<code class="inline">Assignment.PanelImport.member_sub/2</code>). It stays <code class="inline">nil</code> for a participant who joined
+another way, also when a later import lists them, so their id never changes midway.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Systems.Assignment.ParticipantsView.html" translate="no">Systems.<wbr />Assignment.<wbr />ParticipantsView</a>
 
   </div>
@@ -6892,15 +7098,6 @@ Currently has no flags defined.</p></div>
   </div>
 
     <div class="summary-synopsis"><p>  Defines the types of workflow items supported by.</p></div>
-
-</div>
-<div class="summary-row">
-  <div class="summary-signature">
-    <a href="Systems.Audience.html" translate="no">Systems.<wbr />Audience</a>
-
-  </div>
-
-    <div class="summary-synopsis"><p>Who something is for: a list of conditions on the user, which all must hold.</p></div>
 
 </div>
 <div class="summary-row">
@@ -8658,7 +8855,8 @@ from 1 December 00:00, Amsterdam time.</p></div>
   </div>
 
     <div class="summary-synopsis"><p>The reasons <code class="inline">License.Public.check/4</code> refuses an action with, as the person
-who acts reads them: what is missing and who can help.</p></div>
+who acts reads them: what is missing (<a href="#text/1"><code class="inline">text/1</code></a>) and who can help with what
+(<a href="#help/1"><code class="inline">help/1</code></a>): the helpdesk, or for a researcher list the pool's manager.</p></div>
 
 </div>
 <div class="summary-row">
@@ -8667,8 +8865,9 @@ who acts reads them: what is missing and who can help.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>The dialog shown when <code class="inline">License.Public.check/4</code> refuses an action: a title
-per action, every reason it gave, each with who can help, and the way to
+    <div class="summary-synopsis"><p>The dialog shown when <code class="inline">License.Public.check/4</code> refuses an action: a short
+title per action, the reason as body text with what to ask the helpdesk
+for (several reasons as bullets, with one helpdesk line), and the way to
 the helpdesk.</p></div>
 
 </div>
@@ -8921,6 +9120,20 @@ nor done for a save that was rolled back. Running it again tells nothing new.</p
     <a href="Systems.Monitor.Queries.html" translate="no">Systems.<wbr />Monitor.<wbr />Queries</a>
 
   </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.NextAction.Controller.html" translate="no">Systems.<wbr />NextAction.<wbr />Controller</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The button of a next action (<code class="inline">NextAction.Public.open_action/1</code>) leads here.
+A click POSTs, with the page's CSRF token: the next action is cleared, then
+the user goes where its button leads. A GET (the button opened in a new tab)
+only goes there and clears nothing. Where that is comes from the stored next
+action. Once it is gone, such as on a second click, the button's own path
+(<code class="inline">to</code>) leads on when it is a path on this site; otherwise the To-do page.</p></div>
 
 </div>
 <div class="summary-row">
@@ -9273,6 +9486,18 @@ there.</p></div>
     <a href="Systems.Org.MemberFilters.html" translate="no">Systems.<wbr />Org.<wbr />MemberFilters</a>
 
   </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Org.MemberSelector.html" translate="no">Systems.<wbr />Org.<wbr />MemberSelector</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The Audience condition <code class="inline">{:org_member, slug}</code>: the user is a member of the organisation
+whose identifier is <code class="inline">[slug]</code>; being its owner isn't enough. An organisation that isn't
+found, or is archived, lets no one in. The identifier is unique and only system admins
+change it, so no one else can make their organisation match, also not by its name.</p></div>
 
 </div>
 <div class="summary-row">
@@ -9731,6 +9956,18 @@ themselves LiveViews.</p></div>
     <a href="Systems.Pool.MarketplaceViewBuilder.html" translate="no">Systems.<wbr />Pool.<wbr />MarketplaceViewBuilder</a>
 
   </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Pool.MemberSelector.html" translate="no">Systems.<wbr />Pool.<wbr />MemberSelector</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The Audience condition <code class="inline">{:pool_member, slug}</code>: the user is on the researcher list of
+the pool whose name gives that slug in the organisation whose identifier is <code class="inline">[slug]</code>
+(<a href="Systems.Pool.Public.html#get_by_org_slug/1"><code class="inline">Systems.Pool.Public.get_by_org_slug/1</code></a>). A pool that isn't found lets no one in, and
+neither does an archived pool or a pool in an archived organisation.</p></div>
 
 </div>
 <div class="summary-row">
@@ -10417,6 +10654,18 @@ stored hashed.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Systems.Storage.Donations.html" translate="no">Systems.<wbr />Storage.<wbr />Donations</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Reads the participant, key, session and tool from the name of a stored
+donation (<code class="inline">Storage.Filename.generate/1</code>, e.g.
+<code class="inline">assignment=5_task=9_participant=p1_source=cogflex_key=run1/summary.json</code>),
+and groups donations per participant.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Systems.Storage.EmptyConfirmationView.html" translate="no">Systems.<wbr />Storage.<wbr />EmptyConfirmationView</a>
 
   </div>
@@ -10473,7 +10722,7 @@ stored hashed.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
-    <a href="Systems.Storage.EndpointMonitorView.html" translate="no">Systems.<wbr />Storage.<wbr />EndpointMonitorView</a>
+    <a href="Systems.Storage.EndpointParticipantsView.html" translate="no">Systems.<wbr />Storage.<wbr />EndpointParticipantsView</a>
 
   </div>
 
@@ -11130,7 +11379,7 @@ never touched, so curate a story by editing its generated file.</p></div>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

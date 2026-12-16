@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="generator" content="ExDoc v0.40.4">
+    <meta name="generator" content="ExDoc v0.40.5">
     <meta name="project" content="mica v0.1.0">
 
 
-    <title>Next.Systems.Liss.HomeBFFPage — mica v0.1.0</title>
+    <title>Frameworks.Audience.Selector — mica v0.1.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-D86D3B4D.js"></script>
+    <script defer src="dist/sidebar_items-A67293DA.js"></script>
     <script defer src="docs_config.js"></script>
-    <script defer src="dist/html-MI33G4N7.js"></script>
+    <script defer src="dist/html-LBCGAQQV.js"></script>
 
   </head>
   <body>
@@ -51,7 +51,7 @@ mica
 
 <output role="status" id="toast"></output>
 
-<main class="content page-module" id="main" data-type="modules">
+<main class="content page-behaviour" id="main" data-type="modules">
   <div id="content" class="content-inner">
     <div class="top-search">
       <div class="search-settings">
@@ -97,19 +97,19 @@ mica
 <div id="top-content">
   <div class="heading-with-actions top-heading">
     <h1>
-      <span translate="no">Next.<wbr />Systems.<wbr />Liss.<wbr />HomeBFFPage</span> 
+      <span translate="no">Frameworks.<wbr />Audience.<wbr />Selector</span> <small>behaviour</small>
       <small class="app-vsn" translate="no">(mica v0.1.0)</small>
 
     </h1>
 
-<a href="Next.Systems.Liss.HomeBFFPage.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+<a href="Frameworks.Audience.Selector.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
   <i class="ri-markdown-line" aria-hidden="true"></i>
   <span class="sr-only">Copy Markdown</span>
 </a>
 
 
 
-      <a href="https://github.com/eyra/mono/blob/main/next/systems/liss/home_bff_page.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/audience/selector.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -118,16 +118,121 @@ mica
 
 
     <section id="moduledoc">
-<p>The app's Home in Next, built from the user's profiles. It replaces Mica's
-(<a href="Systems.Home.BFFPage.html"><code class="inline">Systems.Home.BFFPage</code></a>), which mirrors the web Home; the web Home is unchanged.</p><ul><li>With <code class="inline">liss</code>: the hero with a link to the LISS panel page, Welkom, and the
-questionnaires to start, or a line and an illustration when there are none.</li><li>Without a profile: the hero, a notice that the app is only for the LISS panel for
-now, Welkom, and the line and illustration.</li></ul><p>Each profile the user has adds a part: its link under the hero and its
-questionnaires under &quot;Contribute to research&quot;. A second profile is one more entry
-in <code class="inline">parts/1</code>.</p>
+<p>One kind of condition an Audience can hold, <code class="inline">{name, arg}</code>: the
+system that knows what it means implements it and offers it with
+<a href="Mica.System.html#c:audience_selectors/0"><code class="inline">Mica.System.audience_selectors/0</code></a>. <a href="Frameworks.Audience.html#allows?/2"><code class="inline">Frameworks.Audience.allows?/2</code></a> finds it by
+<code class="inline">name/0</code>; the SaaS refuses two selectors with the same name.</p>
     </section>
 
 </div>
 
+  <section id="summary" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#summary">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Summary</span>
+    </h2>
+<div class="summary-callbacks summary">
+  <h3>
+    <a href="#callbacks">Callbacks</a>
+  </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:holds?/2" data-no-tooltip="" translate="no">holds?(arg, user)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Whether <code class="inline">user</code> meets the condition with <code class="inline">arg</code>. An <code class="inline">arg</code> that names nothing, or that
+the selector doesn't take, lets no one in.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#c:name/0" data-no-tooltip="" translate="no">name()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The name a condition gives, the first element of <code class="inline">{name, arg}</code>.</p></div>
+
+    </div>
+
+</div>
+
+  </section>
+
+
+  <section id="callbacks" class="details-list">
+    <h2 class="section-heading">
+      <a class="hover-link" href="#callbacks">
+        <i class="ri-link-m" aria-hidden="true"></i>
+      </a>
+      <span class="text">Callbacks</span>
+    </h2>
+
+    <div class="callbacks-list">
+<section class="detail" id="c:holds?/2">
+
+  <div class="detail-header">
+    <a href="#c:holds?/2" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">holds?(arg, user)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/audience/selector.ex#L16" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> holds?(arg :: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(), user :: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">struct</a>()) :: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>()</pre>
+
+      </div>
+
+<p>Whether <code class="inline">user</code> meets the condition with <code class="inline">arg</code>. An <code class="inline">arg</code> that names nothing, or that
+the selector doesn't take, lets no one in.</p>
+  </section>
+</section>
+<section class="detail" id="c:name/0">
+
+  <div class="detail-header">
+    <a href="#c:name/0" class="detail-link" data-no-tooltip="" aria-label="Link to this callback">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">name()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/frameworks/audience/selector.ex#L10" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@callback</span> name() :: <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">atom</a>()</pre>
+
+      </div>
+
+<p>The name a condition gives, the first element of <code class="inline">{name, arg}</code>.</p>
+  </section>
+</section>
+
+    </div>
+  </section>
 
     <footer class="footer">
 
@@ -152,7 +257,7 @@ in <code class="inline">parts/1</code>.</p>
 
         <p class="built-using">
           Built using
-          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.4) for the
+          <a href="https://github.com/elixir-lang/ex_doc" title="ExDoc" target="_blank" rel="help noopener" translate="no">ExDoc</a> (v0.40.5) for the
 
             <a href="https://elixir-lang.org" title="Elixir" target="_blank" translate="no">Elixir programming language</a>
 

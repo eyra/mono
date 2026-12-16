@@ -50,8 +50,6 @@ to keep the tool's default.
 
 # `default_language`
 
-# `enabled`
-
 # `get`
 
 # `template!`
