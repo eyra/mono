@@ -244,6 +244,58 @@ defmodule Systems.Assignment.PublicTest do
              ] = Assignment.Public.list_participants(assignment)
     end
 
+    test "list_participants?/1 with an affiliate lists the members a panel's import enrolled" do
+      affiliate = Factories.build(:affiliate) |> Repo.insert!()
+
+      affiliate_user =
+        %{identifier: identifier, user: %{id: affiliate_user_id}} =
+        Factories.insert!(:affiliate_user, %{identifier: "test", affiliate: affiliate})
+
+      imported = %{id: imported_id} = Factories.insert!(:member)
+
+      crew_auth_node =
+        Factories.build(:auth_node, %{
+          role_assignments: [
+            Factories.build(:participant, %{user: affiliate_user.user}),
+            Factories.build(:participant, %{user: imported})
+          ]
+        })
+
+      crew = Factories.insert!(:crew, %{auth_node: crew_auth_node})
+
+      assignment =
+        Factories.insert!(:assignment, %{
+          affiliate: affiliate,
+          crew: crew,
+          special: :data_donation,
+          status: :online
+        })
+
+      Repo.insert!(%Assignment.PanelParticipantModel{
+        assignment_id: assignment.id,
+        user_id: imported_id,
+        enrolled_sub: "panel-sub-1"
+      })
+
+      %{id: affiliate_member_id} = Crew.Factories.create_member(crew, affiliate_user.user)
+      %{id: imported_member_id} = Crew.Factories.create_member(crew, imported)
+
+      assert [
+               %{
+                 user_id: ^affiliate_user_id,
+                 member_id: ^affiliate_member_id,
+                 public_id: 1,
+                 external_id: ^identifier
+               },
+               %{
+                 user_id: ^imported_id,
+                 member_id: ^imported_member_id,
+                 public_id: 2,
+                 external_id: "panel-sub-1"
+               }
+             ] = Assignment.Public.list_participants(assignment)
+    end
+
     test "has_open_spots?/1 true, with 1 expired member" do
       %{crew: crew} = assignment = Assignment.Factories.create_assignment(31, 1)
 
