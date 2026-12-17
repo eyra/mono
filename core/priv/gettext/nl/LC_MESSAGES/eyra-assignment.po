@@ -879,10 +879,6 @@ msgid "panel_import.error.row"
 msgstr "Rij %{row}: %{message}"
 
 #, elixir-autogen, elixir-format
-msgid "panel_import.error.unknown_column"
-msgstr "Onbekende kolom \"%{column}\": alleen sub en label zijn toegestaan."
-
-#, elixir-autogen, elixir-format
 msgid "panel_import.error.unreadable"
 msgstr "Deze rij is geen geldige CSV."
 

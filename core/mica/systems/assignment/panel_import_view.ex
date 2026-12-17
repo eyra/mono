@@ -158,9 +158,6 @@ defmodule Systems.Assignment.PanelImportView do
   defp message(:missing_sub_column, _),
     do: dgettext("eyra-assignment", "panel_import.error.missing_sub_column")
 
-  defp message(:unknown_column, column),
-    do: dgettext("eyra-assignment", "panel_import.error.unknown_column", column: column)
-
   defp message(:repeated_column, column),
     do: dgettext("eyra-assignment", "panel_import.error.repeated_column", column: column)
 

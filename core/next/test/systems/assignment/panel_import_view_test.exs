@@ -108,7 +108,7 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
     test "previews, confirms and sees what the import did", %{conn: conn, assignment: assignment} do
       view = open(conn, assignment)
 
-      html = upload(view, "sub,label\n111,batch A\n222,\n")
+      html = upload(view, "sub,label,email\n111,batch A,jan@example.nl\n222,,\n")
       assert html =~ "Importing members.csv will result in"
       assert html =~ "2 new participants"
       assert Centerdata.get_user_by_sub("111") == nil
@@ -121,18 +121,18 @@ defmodule Next.Systems.Assignment.PanelImportViewTest do
       assert %Crew.MemberModel{expired: false} = Crew.Public.get_member(assignment.crew, user)
     end
 
-    test "sees every error of a rejected file, and nothing changes", %{
+    test "sees every error of a rejected file, and can't confirm it", %{
       conn: conn,
       assignment: assignment
     } do
       view = open(conn, assignment)
 
-      html = upload(view, "sub,email\n111,jan@example.nl\n")
+      html = upload(view, "label,label,email\nbatch A,batch B,jan@example.nl\n")
 
       assert html =~ "members.csv was not imported"
-      assert html =~ "Unknown column &quot;email&quot;: only sub and label are allowed."
+      assert html =~ "The header has no sub column."
+      assert html =~ "Column &quot;label&quot; appears more than once."
       refute has_element?(view, "#{@import} [phx-click='confirm']")
-      assert Centerdata.get_user_by_sub("111") == nil
     end
 
     test "sees who was kept for taking part and who had ended, before and after confirming", %{

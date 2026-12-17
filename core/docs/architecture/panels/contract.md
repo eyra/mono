@@ -84,7 +84,7 @@ The operator enrolls the panel's members on an assignment by uploading a CSV in 
 | `sub` | yes | The member ID: the `sub` the panel's sign-in issues for the member. |
 | `label` | no | A free-form handle for operators (a name, a batch tag). Per assignment, not per member. |
 
-RFC 4180 CSV, UTF-8, header row, any column order. The identifier column's name says how members are identified; `sub` is the only one today. Should Next ever enroll members by email, that is a second format, with an `email` column. Validation and the confirmation step are in [`csv-import.md`](csv-import.md).
+RFC 4180 CSV, UTF-8, header row, any column order. Other columns are ignored. The identifier column's name says how members are identified; `sub` is the only one today. Should Next ever enroll members by email, that is a second format, with an `email` column. Validation and the confirmation step are in [`csv-import.md`](csv-import.md).
 
 An import may create a Next user for a member it hasn't seen; it never changes an existing user's fields. Only sign-in (Interface 2) updates them.
 

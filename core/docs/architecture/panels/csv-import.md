@@ -21,11 +21,13 @@ Companion to [`contract.md`](contract.md), Interface 1.1. The contract defines t
 Rejected files (whole import fails):
 
 - Missing required header column (`sub`).
-- Unknown extra columns.
-- Any row with a missing/empty `sub`.
-- Duplicate `sub` within the file.
+- A repeated `sub` or `label` column.
+- A row that can't be read or has a different number of fields than the header.
+- Any row with a missing/empty `sub`, or a `sub` the panel's sign-in would always refuse.
+- Duplicate `sub` within the file, also when it differs only in letter case.
+- A file that isn't UTF-8, has no header, or lists more than 50,000 members.
 
-`label` is optional and free-form; no validation beyond character encoding.
+`label` is optional and free-form; no validation beyond character encoding. Any other column is ignored: a file with extra columns imports exactly as it would without them. Column names match exactly, in lower case and without spaces around them: a header `Label` or `label ` is such an other column, so the import reads every label as empty.
 
 ## User and Participant record semantics
 
