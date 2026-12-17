@@ -224,7 +224,7 @@ defmodule Systems.Alliance.LaunchAndResultTest do
     test "keeps no copy of the sub: it stays in the satellite of the Alliance's sign-in", ctx do
       launch!(ctx)
 
-      assert ["centerdata_user.sub"] == Mica.StoredValues.columns_holding(@sub)
+      assert ["centerdata_user"] == Mica.StoredValues.tables_holding(@sub)
     end
 
     test "gives every launch its own jti", ctx do
@@ -652,7 +652,7 @@ defmodule Systems.Alliance.LaunchAndResultTest do
   end
 
   describe "deleting the participant's satellite" do
-    # Account deletion deletes the satellite (d-0964)
+    # As account deletion (d-0964) or a sign-in transfer to another provider does
     test "keeps their launches and results, and leaves their sub nowhere", ctx do
       {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, launch!(ctx)), @issuer)
 

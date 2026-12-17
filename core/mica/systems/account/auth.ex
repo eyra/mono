@@ -259,28 +259,40 @@ defmodule Systems.Account.Auth do
   @doc """
   The `sub` a panel knows the user by, from the satellite of a panel's sign-in
   (`Methods.panel_methods/0`): the only place Next keeps it. `nil` for a user without one,
-  such as one whose satellite was deleted with their account.
+  such as one whose satellite was removed.
   """
   @spec member_sub(integer()) :: String.t() | nil
   def member_sub(user_id) when is_integer(user_id) do
-    from(s in subquery(member_subs()), where: s.user_id == ^user_id, select: s.sub, limit: 1)
+    from(s in subquery(member_subs()), where: s.user_id == ^user_id, select: s.sub)
     |> Repo.one()
   end
 
   @doc """
-  Every user's panel `sub` (`member_sub/1`), as rows `%{user_id, sub}` to join on. Empty
-  when the SaaS has no panel's sign-in.
+  Every user's panel `sub` (`member_sub/1`), one row `%{user_id, sub}` per user to join on:
+  for a user with satellites of two panels' sign-ins, the one of the first in
+  `Methods.panel_methods/0`. Empty when the SaaS has no panel's sign-in.
   """
   @spec member_subs() :: Ecto.Query.t()
   def member_subs do
     queries =
-      for method <- Methods.panel_methods() do
-        from(s in Methods.satellite(method), select: %{user_id: s.user_id, sub: s.sub})
+      for {method, rank} <- Enum.with_index(Methods.panel_methods()) do
+        from(s in Methods.satellite(method),
+          select: %{user_id: s.user_id, sub: s.sub, rank: type(^rank, :integer)}
+        )
       end
 
     case queries do
-      [] -> from(u in User, where: false, select: %{user_id: u.id, sub: type(^nil, :string)})
-      [first | rest] -> Enum.reduce(rest, first, fn query, union -> union_all(union, ^query) end)
+      [] ->
+        from(u in User, where: false, select: %{user_id: u.id, sub: type(^nil, :string)})
+
+      [first | rest] ->
+        union = Enum.reduce(rest, first, fn query, union -> union_all(union, ^query) end)
+
+        from(s in subquery(union),
+          distinct: s.user_id,
+          order_by: [asc: s.user_id, asc: s.rank],
+          select: %{user_id: s.user_id, sub: s.sub}
+        )
     end
   end
 

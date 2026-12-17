@@ -541,12 +541,15 @@ defmodule Systems.Assignment.PanelImportTest do
          ctx do
       {:ok, %{user: user}} = Account.Auth.enroll_member(:centerdata, "999")
       Assignment.Public.add_participant!(ctx.assignment, user)
-      other = panel_assignment(ctx.org)
+      # An assignment without a panel, where they also have an affiliate identifier
+      other = Assignment.Factories.create_assignment_with_affiliate()
       Assignment.Public.add_participant!(other, user)
+      Assignment.Factories.add_affiliate_user(other, user, "affiliate-1")
 
       assert {:ok, "999"} = Assignment.Public.participant_identifier(ctx.assignment, user)
       assert ["999"] == export_ids(ctx.assignment)
       assert {:ok, "999"} = Assignment.Public.participant_identifier(other, user)
+      assert [%{external_id: "999"}] = Assignment.Public.list_participants(other)
     end
 
     test "stays the sub when a later import lists, deactivates and reactivates them", ctx do
@@ -565,7 +568,8 @@ defmodule Systems.Assignment.PanelImportTest do
       assert {:ok, "999"} = Assignment.Public.participant_identifier(ctx.assignment, user)
     end
 
-    # Account deletion deletes the satellite (d-0964): no copy of the sub may stay behind
+    # Removing the satellite (account deletion, d-0964; a sign-in transfer to another
+    # provider) must leave no copy of the sub behind
     test "falls back to the crew member id once the satellite is deleted, and no sub is left anywhere",
          ctx do
       sub = "gone-#{unique()}"
@@ -573,7 +577,7 @@ defmodule Systems.Assignment.PanelImportTest do
       user = user_by_sub(sub)
       {:ok, public_id} = Assignment.Public.participant_id(ctx.assignment, user)
 
-      assert ["centerdata_user.sub"] == Mica.StoredValues.columns_holding(sub)
+      assert ["centerdata_user"] == Mica.StoredValues.tables_holding(sub)
 
       {:ok, _} = Account.Auth.remove_auth_methods(user)
 

@@ -10,8 +10,10 @@ defmodule Mica.Repo.Migrations.KeepPanelSubOnlyInSatellite do
   #   satellite of the Alliance's sign-in.
   # - A user has at most one satellite of the panel's sign-in, so one sub.
   #
-  # The migration stops, changing nothing, when a copy differs from the satellite: dropping it
-  # would change that participant's id or refuse their result.
+  # The migration stops, changing nothing, when a copy differs from the sub of a satellite the
+  # user still has: that would be a second sub for one member. A copy for a user whose
+  # satellite is gone (removed by a sign-in through another provider) is dropped like the
+  # others: the sub is then nowhere, as after the satellite's removal from now on.
   #
   # Rolling back re-creates both columns from the satellite: `enrolled_sub` for every crew
   # member of an assignment with a satellite, and `alliance_launches.sub` nullable, for
@@ -30,20 +32,14 @@ defmodule Mica.Repo.Migrations.KeepPanelSubOnlyInSatellite do
     BEGIN
       SELECT count(*) INTO participants
       FROM assignment_panel_participants AS p
-      WHERE p.enrolled_sub IS NOT NULL
-        AND NOT EXISTS (
-          SELECT 1 FROM centerdata_user AS s
-          WHERE s.user_id = p.user_id AND s.sub = p.enrolled_sub
-        );
+      JOIN centerdata_user AS s ON s.user_id = p.user_id
+      WHERE p.enrolled_sub IS NOT NULL AND s.sub <> p.enrolled_sub;
 
       SELECT count(*) INTO launches
       FROM alliance_launches AS l
       JOIN alliances AS a ON a.id = l.alliance_id
-      WHERE a.identity_provider = 'centerdata'
-        AND NOT EXISTS (
-          SELECT 1 FROM centerdata_user AS s
-          WHERE s.user_id = l.user_id AND s.sub = l.sub
-        );
+      JOIN centerdata_user AS s ON s.user_id = l.user_id
+      WHERE a.identity_provider = 'centerdata' AND s.sub <> l.sub;
 
       IF participants > 0 OR launches > 0 THEN
         RAISE EXCEPTION
