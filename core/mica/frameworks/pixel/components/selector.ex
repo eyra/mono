@@ -68,8 +68,8 @@ defmodule Frameworks.Pixel.Selector do
   end
 
   @impl true
-  def handle_event("toggle", params, socket) do
-    case find_item_id(socket, params["item"]) do
+  def handle_event("toggle", %{"item" => client_item_id}, socket) do
+    case find_item_id(socket, client_item_id) do
       {:ok, item_id} ->
         socket = update_items(socket, item_id)
         {:noreply, send_to_parent(socket, get_active_item_ids(socket))}
@@ -78,6 +78,8 @@ defmodule Frameworks.Pixel.Selector do
         {:noreply, socket}
     end
   end
+
+  def handle_event("toggle", _params, socket), do: {:noreply, socket}
 
   # The client value is untrusted: match it against the rendered ids
   # (data-selector-item) instead of converting it, and ignore anything unknown.

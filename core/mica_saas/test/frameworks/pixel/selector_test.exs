@@ -314,6 +314,18 @@ defmodule MicaSaas.Frameworks.Pixel.SelectorTest do
       refute active?(view, 2)
       assert has_element?(view, "[data-active-item-id='nil']")
     end
+
+    # LiveViewTest sends only a map or a list (render_hook/3), so a string
+    # payload can't be sent here; the fallback clause matches any payload.
+    test "ignores a toggle whose payload is a list", %{view: view} do
+      view
+      |> with_target("[data-phx-component]:has(> [data-selector-item='2'])")
+      |> render_hook("toggle", ["2"])
+
+      assert active?(view, 1)
+      refute active?(view, 2)
+      assert has_element?(view, "[data-active-item-id='nil']")
+    end
   end
 
   defp active?(view, id) do
