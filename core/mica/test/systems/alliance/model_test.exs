@@ -29,8 +29,8 @@ defmodule Systems.Alliance.ModelTest do
 
     Application.put_env(:mica, :account,
       auth_methods: %{
-        centerdata: %{provider: true, satellite: true},
-        email: %{provider: false, satellite: true}
+        centerdata: %{satellite: true, provider: %{}},
+        email: %{satellite: true}
       }
     )
   end

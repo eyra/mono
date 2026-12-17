@@ -3,7 +3,7 @@ defmodule Next.Frameworks.E2E.PanelFixtures do
   The researcher of the E2E spec for a panel's CSV import (UC-SENSE-12).
 
   The import needs a questionnaire at a panel's survey host (an Alliance with a
-  panel sign-in, `Assignment.PanelImport.panel_methods/0`) of an organisation
+  panel sign-in, `Account.Auth.Methods.expose_sub_methods/0`) of an organisation
   the researcher is a member of, and the Eyra study template needs the Eyra
   organisation (identifier `eyra`). Only the test survey host counts, the one
   named "Test survey host" as on dev, so the spec never imports into a real
@@ -18,8 +18,8 @@ defmodule Next.Frameworks.E2E.PanelFixtures do
 
   alias Mica.Repo
   alias Systems.Account
+  alias Systems.Account.Auth.Methods
   alias Systems.Alliance
-  alias Systems.Assignment
   alias Systems.Org
   alias Systems.Project
 
@@ -58,7 +58,7 @@ defmodule Next.Frameworks.E2E.PanelFixtures do
   end
 
   defp test_survey_host(%Org.NodeModel{id: org_id}) do
-    panel_providers = Enum.map(Assignment.PanelImport.panel_methods(), &Atom.to_string/1)
+    panel_providers = Enum.map(Methods.expose_sub_methods(), &Atom.to_string/1)
 
     from(a in Alliance.Model,
       where:

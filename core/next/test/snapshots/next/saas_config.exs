@@ -11,10 +11,10 @@
   signed_in_page: %{creator: "/project", member: "/"},
   account: [
     auth_methods: %{
-      centerdata: %{provider: true, satellite: true},
-      email: %{provider: false, satellite: true},
-      google: %{mx_provider: "google", provider: true, satellite: true},
-      surfconext: %{provider: true, satellite: true}
+      centerdata: %{provider: %{expose_sub: true}, satellite: true},
+      email: %{satellite: true},
+      google: %{provider: %{mx_provider: "google"}, satellite: true},
+      surfconext: %{provider: %{}, satellite: true}
     }
   ],
   pixel: [pool_assets: [:panl, :panl_wide, :panl_dark, :panl_wide_dark]],
