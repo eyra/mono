@@ -136,14 +136,6 @@ msgid "license.reminder.description"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "license.switched_off.pay_in.description"
-msgstr ""
-
-#, elixir-autogen, elixir-format
-msgid "license.switched_off.publish.description"
-msgstr ""
-
-#, elixir-autogen, elixir-format
 msgid "license.ended.pay_in.description"
 msgstr ""
 
@@ -196,9 +188,9 @@ msgid "license.switched_off.publish.title"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "license.switched_off.pay_in.dated_description"
+msgid "license.ended.pay_in.dated_description"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "license.switched_off.publish.dated_description"
+msgid "license.ended.publish.dated_description"
 msgstr ""

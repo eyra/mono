@@ -1,10 +1,11 @@
 defmodule Systems.License.NextActions.SwitchedOff do
   @moduledoc """
-  The To-do that tells a user support switched off one of their licenses:
-  that support switched it off and on which day (`"switched_off_on"`; a
-  To-do told before it carried the day says so without it), what is refused
-  now, that running studies keep running, and to ask the helpdesk to switch
-  it back on.
+  The To-do that tells a user support switched off one of their licenses.
+  Its text doesn't say why: as the ended To-do, that the license ended on
+  the day support switched it off (`"switched_off_on"`; a To-do told before
+  it carried the day says so without a date), what is refused now, that
+  running studies keep running, and to contact the helpdesk to arrange a new
+  license (`NextActions.ended_description/2`).
   """
   @behaviour Systems.NextAction.ViewModel
   use MicaWeb, :verified_routes
@@ -19,7 +20,7 @@ defmodule Systems.License.NextActions.SwitchedOff do
 
     %{
       title: title(license),
-      description: description(license, params),
+      description: NextActions.ended_description(license, params["switched_off_on"]),
       cta_label: dgettext("eyra-nextaction", "license.helpdesk.cta"),
       cta_action: Notify.Public.open_action(params, ~m"/support/helpdesk")
     }
@@ -27,19 +28,4 @@ defmodule Systems.License.NextActions.SwitchedOff do
 
   defp title(:publish), do: dgettext("eyra-nextaction", "license.switched_off.publish.title")
   defp title(:pay_in), do: dgettext("eyra-nextaction", "license.switched_off.pay_in.title")
-
-  defp description(license, %{"switched_off_on" => switched_off_on}),
-    do: dated_description(license, NextActions.format_date(switched_off_on))
-
-  defp description(:publish, _params),
-    do: dgettext("eyra-nextaction", "license.switched_off.publish.description")
-
-  defp description(:pay_in, _params),
-    do: dgettext("eyra-nextaction", "license.switched_off.pay_in.description")
-
-  defp dated_description(:publish, date),
-    do: dgettext("eyra-nextaction", "license.switched_off.publish.dated_description", date: date)
-
-  defp dated_description(:pay_in, date),
-    do: dgettext("eyra-nextaction", "license.switched_off.pay_in.dated_description", date: date)
 end

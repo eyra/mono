@@ -20,4 +20,28 @@ defmodule Systems.License.NextActions do
 
   @doc "An end date in a To-do's params, written as `License.Public.format_date/1` does."
   def format_date(iso_date), do: iso_date |> Date.from_iso8601!() |> License.Public.format_date()
+
+  @doc """
+  The text of the switched-off and ended To-dos, which don't say why the
+  license is off: that it ended on `iso_date` (`nil`: unknown, so without a
+  date), what is refused now, that running studies keep running, and to
+  contact the helpdesk to arrange a new license.
+  """
+  def ended_description(:publish, nil),
+    do: dgettext("eyra-nextaction", "license.ended.publish.description")
+
+  def ended_description(:pay_in, nil),
+    do: dgettext("eyra-nextaction", "license.ended.pay_in.description")
+
+  def ended_description(:publish, iso_date),
+    do:
+      dgettext("eyra-nextaction", "license.ended.publish.dated_description",
+        date: format_date(iso_date)
+      )
+
+  def ended_description(:pay_in, iso_date),
+    do:
+      dgettext("eyra-nextaction", "license.ended.pay_in.dated_description",
+        date: format_date(iso_date)
+      )
 end

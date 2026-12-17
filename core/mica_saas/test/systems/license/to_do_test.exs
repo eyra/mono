@@ -66,7 +66,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
            )
   end
 
-  test "the To-do page shows the license support switches off, and on which day", %{
+  test "the To-do page shows the license support switches off, ended on that day", %{
     conn: conn,
     user: user,
     admin: admin
@@ -90,7 +90,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
     assert has_element?(
              view,
              to_do(user, SwitchedOff),
-             "Support switched your license off on #{day}."
+             "Your license ended on #{day}."
            )
 
     refute has_element?(view, given)
@@ -218,29 +218,40 @@ defmodule MicaSaas.Systems.License.ToDoTest do
                })
     end
 
-    # Each says why the license is off, what still works, and what to ask the
-    # helpdesk for. A switched-off To-do told before it carried the day support
-    # switched it off says so without the day.
-    test "why the license is off, what still runs, and what to ask the helpdesk, in English and Dutch" do
+    # The switched-off and ended To-dos don't say why the license is off: each
+    # says it ended, on its end date or the day support switched it off, what
+    # still works, and to contact the helpdesk. A switched-off To-do told
+    # before it carried that day says so without a date.
+    test "that the license ended, what still runs, and to contact the helpdesk, in English and Dutch" do
+      publish_en =
+        "You can't publish new studies; studies already running keep running. Contact the helpdesk to arrange a new license."
+
+      pay_in_en =
+        "You can't pay in for studies; studies already running keep running. Contact the helpdesk to arrange a new license."
+
+      publish_nl =
+        "Je kunt geen nieuwe studies publiceren; studies die al lopen, lopen door. Neem contact op met de helpdesk om een nieuwe licentie te regelen."
+
+      pay_in_nl =
+        "Je kunt geen pay-ins doen voor studies; studies die al lopen, lopen door. Neem contact op met de helpdesk om een nieuwe licentie te regelen."
+
       for {to_do, params, en, nl} <- [
             {SwitchedOff, %{"license" => "publish", "switched_off_on" => "2026-12-10"},
-             "Support switched your license off on 10 Dec 2026. You can't publish new studies; studies already running keep running. To publish again, ask the helpdesk to switch your license back on.",
-             "Support heeft je licentie op 10 Dec 2026 uitgezet. Je kunt geen nieuwe studies publiceren; studies die al lopen, lopen door. Wil je weer publiceren? Vraag de helpdesk om je licentie weer aan te zetten."},
+             "Your license ended on 10 Dec 2026. " <> publish_en,
+             "Je licentie is afgelopen op 10 Dec 2026. " <> publish_nl},
             {SwitchedOff, %{"license" => "pay_in", "switched_off_on" => "2026-12-10"},
-             "Support switched your license off on 10 Dec 2026. You can't pay in for studies; studies already running keep running. To pay in again, ask the helpdesk to switch your license back on.",
-             "Support heeft je licentie op 10 Dec 2026 uitgezet. Je kunt geen pay-ins doen voor studies; studies die al lopen, lopen door. Wil je weer pay-ins doen? Vraag de helpdesk om je licentie weer aan te zetten."},
-            {SwitchedOff, %{"license" => "publish"},
-             "Support switched your license off. You can't publish new studies; studies already running keep running. To publish again, ask the helpdesk to switch your license back on.",
-             "Support heeft je licentie uitgezet. Je kunt geen nieuwe studies publiceren; studies die al lopen, lopen door. Wil je weer publiceren? Vraag de helpdesk om je licentie weer aan te zetten."},
-            {SwitchedOff, %{"license" => "pay_in"},
-             "Support switched your license off. You can't pay in for studies; studies already running keep running. To pay in again, ask the helpdesk to switch your license back on.",
-             "Support heeft je licentie uitgezet. Je kunt geen pay-ins doen voor studies; studies die al lopen, lopen door. Wil je weer pay-ins doen? Vraag de helpdesk om je licentie weer aan te zetten."},
+             "Your license ended on 10 Dec 2026. " <> pay_in_en,
+             "Je licentie is afgelopen op 10 Dec 2026. " <> pay_in_nl},
+            {SwitchedOff, %{"license" => "publish"}, "Your license ended. " <> publish_en,
+             "Je licentie is afgelopen. " <> publish_nl},
+            {SwitchedOff, %{"license" => "pay_in"}, "Your license ended. " <> pay_in_en,
+             "Je licentie is afgelopen. " <> pay_in_nl},
             {Ended, %{"license" => "publish", "valid_until" => "2026-11-25"},
-             "Your license ended on 25 Nov 2026. You can't publish new studies; studies already running keep running. To publish again, ask the helpdesk to extend your license.",
-             "Je licentie is afgelopen op 25 Nov 2026. Je kunt geen nieuwe studies publiceren; studies die al lopen, lopen door. Wil je weer publiceren? Vraag de helpdesk om je licentie te verlengen."},
+             "Your license ended on 25 Nov 2026. " <> publish_en,
+             "Je licentie is afgelopen op 25 Nov 2026. " <> publish_nl},
             {Ended, %{"license" => "pay_in", "valid_until" => "2026-11-25"},
-             "Your license ended on 25 Nov 2026. You can't pay in for studies; studies already running keep running. To pay in again, ask the helpdesk to extend your license.",
-             "Je licentie is afgelopen op 25 Nov 2026. Je kunt geen pay-ins doen voor studies; studies die al lopen, lopen door. Wil je weer pay-ins doen? Vraag de helpdesk om je licentie te verlengen."}
+             "Your license ended on 25 Nov 2026. " <> pay_in_en,
+             "Je licentie is afgelopen op 25 Nov 2026. " <> pay_in_nl}
           ],
           {locale, description} <- [{"en", en}, {"nl", nl}] do
         assert %{description: ^description} =

@@ -11,7 +11,7 @@
 
 ## Unreleased
 
-* Changed - Licenses: the To-do of a license support switched off and the To-do of a license that ended say the same: "Your license ended on 25 Nov 2026. You can't publish new studies; studies already running keep running. To publish again, ask the helpdesk to renew your license." (Pay-in: "You can't pay in for studies; … To pay in again, …"). The date is the end date, or the day support switched the license off, now stored with its notification (`"switched_off_on"`); a switched-off To-do told before this change says "Your license ended." Before, both ended with "Ask support through the helpdesk if you need it again." English and Dutch. Upgrading: no action needed.
+* Changed - Licenses: the To-do of a license support switched off and the To-do of a license that ended no longer say why, and say the same: "Your license ended on 25 Nov 2026. You can't publish new studies; studies already running keep running. Contact the helpdesk to arrange a new license." (Pay-in: "You can't pay in for studies; …"). The date is the end date, or the day support switched the license off, now stored with its notification (`"switched_off_on"`); a switched-off To-do told before this change says "Your license ended." without a date. Before, both ended with "Ask support through the helpdesk if you need it again." English and Dutch. Upgrading: no action needed.
 
 ## \#40 2026-12-16
 
