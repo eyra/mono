@@ -4,11 +4,11 @@ defmodule MicaSaasWeb.Features.ApproveParticipationTest do
   shows up in the Pending section; clicking "Confirm all" drains it, and
   declining it with a reason mails the participant.
 
-  Setup runs the real `Assignment.Public.complete_participation/1` (not
-  a Factory-set reward status) so the participation Multi + Switch signal
-  chain that create the Pending row + PendingContributions NA are actually
-  exercised. If either link breaks, the pending row wouldn't appear here
-  and the assertion would fail.
+  The reward is reserved through `Fund.Public` and the participation is
+  completed through the real `Assignment.Public.complete_participation/1`,
+  so the participation Multi + Switch signal chain that create the Pending
+  row + PendingContributions NA are actually exercised. If either link
+  breaks, the pending row wouldn't appear here and the assertion would fail.
   """
 
   use MicaSaasWeb.FeatureCase
@@ -40,6 +40,8 @@ defmodule MicaSaasWeb.Features.ApproveParticipationTest do
   @tag :feature
   feature "researcher declines a pending contribution and the participant gets a mail",
           %{session: session} do
+    # The mail is sent from the LiveView process; send it to the test instead.
+    # Global setting: this module must stay sync (FeatureCase is not async).
     Application.put_env(:bamboo, :shared_test_process, self())
     on_exit(fn -> Application.delete_env(:bamboo, :shared_test_process) end)
 

@@ -62,9 +62,10 @@ defmodule NextWeb.Features.AnnouncementFullListTest do
     assert %DateTime{} = Announcement.Public.get_received(user, oldest.id).read_at
   end
 
-  # Flux 10587023478: on the Desktop, cards in a row with titles of different
-  # lengths had their summary and date on different lines. Only a browser lays
-  # them out, so the markup test in CardsTest can't see it.
+  # Basecamp todo 10587023478 (fixed in mono#2183): on the Desktop, cards in a
+  # row with titles of different lengths had their summary and date on
+  # different lines. Only a browser lays them out, so the markup test in
+  # CardsTest can't see it.
   @tag :feature
   feature "cards in a row keep summary and date on the same lines, whatever the title length",
           %{session: session} do
@@ -94,13 +95,19 @@ defmodule NextWeb.Features.AnnouncementFullListTest do
       const items = Array.from(document.querySelectorAll('#desktop_section_announcements [data-testid=announcement-item]'));
       const top = (el) => Math.round(el.getBoundingClientRect().top);
       return items.map((item) => {
-        const label = item.querySelector('[data-testid=announcement-unread]');
-        return {card: top(item), summary: top(label.nextElementSibling), date: top(label.parentElement.lastElementChild)};
+        const card = item.querySelector('[data-testid=announcement-card]');
+        return {
+          card: top(card),
+          title_height: Math.round(card.firstElementChild.getBoundingClientRect().height),
+          summary: top(card.querySelector('[data-testid=announcement-summary]')),
+          date: top(card.querySelector('[data-testid=announcement-body]').lastElementChild)
+        };
       });
       """,
       fn cards ->
-        # One row of three cards; their titles take one, two and three or more lines.
+        # One row of three cards whose titles take a different number of lines.
         assert [_] = cards |> Enum.map(& &1["card"]) |> Enum.uniq()
+        assert 3 == cards |> Enum.map(& &1["title_height"]) |> Enum.uniq() |> length()
 
         assert [_] = cards |> Enum.map(& &1["summary"]) |> Enum.uniq()
         assert [_] = cards |> Enum.map(& &1["date"]) |> Enum.uniq()

@@ -97,11 +97,7 @@ defmodule MicaSaas.Systems.Assignment.ControllerTest do
       %{items: [item]} = Mica.Repo.preload(workflow, :items)
       Mica.Repo.delete!(item)
 
-      response =
-        conn
-        |> Plug.Conn.put_req_header("accept-language", "nl-NL,nl;q=0.9")
-        |> get("/assignment/callback/#{item.id}")
-        |> html_response(200)
+      response = get_in_dutch(conn, "/assignment/callback/#{item.id}")
 
       assert response =~ "error-task_unavailable"
       assert response =~ "Deze taak is niet meer beschikbaar"
@@ -113,11 +109,7 @@ defmodule MicaSaas.Systems.Assignment.ControllerTest do
       %{workflow: workflow} = Assignment.Factories.create_assignment(31, 1, :online)
       %{items: [item]} = Mica.Repo.preload(workflow, :items)
 
-      response =
-        conn
-        |> Plug.Conn.put_req_header("accept-language", "nl-NL,nl;q=0.9")
-        |> get("/assignment/callback/#{item.id}")
-        |> html_response(200)
+      response = get_in_dutch(conn, "/assignment/callback/#{item.id}")
 
       assert response =~ "error-participant_task_unavailable"
       assert response =~ "Deze taak is niet meer beschikbaar voor jou"
@@ -621,5 +613,12 @@ defmodule MicaSaas.Systems.Assignment.ControllerTest do
     assert response =~ "error-participant_task_unavailable"
     assert response =~ "This task is no longer available to you"
     refute response =~ "removed from the study"
+  end
+
+  defp get_in_dutch(conn, path) do
+    conn
+    |> Plug.Conn.put_req_header("accept-language", "nl-NL,nl;q=0.9")
+    |> get(path)
+    |> html_response(200)
   end
 end

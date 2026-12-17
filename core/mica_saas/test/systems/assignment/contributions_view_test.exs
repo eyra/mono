@@ -236,6 +236,7 @@ defmodule MicaSaas.Systems.Assignment.ContributionsViewTest do
   # the mail. Declining goes through a modal; ApproveParticipationTest clicks it.
   describe "the participant's mail" do
     # The mail is sent from the LiveView process; send it to the test instead.
+    # Global setting: this module must stay `async: false`.
     setup do
       Application.put_env(:bamboo, :shared_test_process, self())
       on_exit(fn -> Application.delete_env(:bamboo, :shared_test_process) end)
