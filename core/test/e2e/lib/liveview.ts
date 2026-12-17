@@ -159,3 +159,17 @@ export async function debugLiveViewState(page: Page): Promise<void> {
   console.log(`  - loading: ${classes?.includes('phx-loading')}`);
   console.log(`  - error: ${classes?.includes('phx-error')}`);
 }
+
+/**
+ * Clicks the tab with `testid`. On a tab bar that doesn't fit (`data-tab-fit`
+ * is `narrow`) the tabs sit in a dropdown (`#tabbar_narrow`), opened first.
+ */
+export async function clickTab(page: Page, testid: string): Promise<void> {
+  const tab = page.locator(`[data-testid='${testid}']`);
+  await expect(tab.first()).toBeAttached({ timeout: 5000 });
+  const narrowBar = page.locator("[data-tab-fit='narrow']");
+  if ((await narrowBar.count()) > 0) {
+    await page.locator('#tabbar_narrow').click();
+  }
+  await page.locator(`[data-testid='${testid}']:visible`).first().click();
+}

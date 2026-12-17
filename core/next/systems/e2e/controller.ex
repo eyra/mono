@@ -15,8 +15,14 @@ defmodule Next.Frameworks.E2E.Controller do
     "participant_email": "e2e-participant@eyra.co",
     "participant_password": "...",
     "donate_assignment_path": "/a/xyz123",
-    "pdf_assignment_path": "/a/pdf123"
+    "pdf_assignment_path": "/a/pdf123",
+    "admin_email": "e2e-admin@eyra.co",
+    ...
   }
+
+  The admin, license, pool and institute keys come from
+  `Next.Frameworks.E2E.AccessFixtures`; those accounts sign in with
+  `researcher_password`.
   """
   use NextWeb, {:controller, [formats: [:json]]}
   use Mica.FeatureFlags
@@ -123,9 +129,10 @@ defmodule Next.Frameworks.E2E.Controller do
       pdf_assignment = get_or_create_pdf_assignment(researcher)
       _panl_advert = get_or_create_panl_advert(researcher)
       test_org = get_or_create_e2e_test_org(researcher)
+      access = Next.Frameworks.E2E.AccessFixtures.setup!(@e2e_password)
 
       {:ok,
-       %{
+       Map.merge(access, %{
          researcher_email: researcher.email,
          researcher_password: @e2e_password,
          researcher_b_email: researcher_b.email,
@@ -135,7 +142,7 @@ defmodule Next.Frameworks.E2E.Controller do
          donate_assignment_path: assignment_path(assignment),
          pdf_assignment_path: assignment_path(pdf_assignment),
          test_org_id: test_org.id
-       }}
+       })}
     rescue
       e -> {:error, Exception.message(e)}
     end
