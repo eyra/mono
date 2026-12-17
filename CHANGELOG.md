@@ -11,6 +11,8 @@
 
 ## Unreleased
 
+* Removed - `Frameworks.Pixel.Form.CheckboxHelpers`, which nothing in the repository used. No change for users. For a SaaS: a module of its own that does `use Frameworks.Pixel.Form.CheckboxHelpers` handles its checkbox events itself, like `Frameworks.Pixel.Selector` does. Upgrading: no action needed.
+
 ## \#40 2026-12-16
 
 * Fixed - Values the browser sends for a user's settings, a choice in a list and a dialog's toolbar buttons are matched against the keys and events the page knows; an unknown value is ignored and leaves the page as it is. Upgrading: no action needed.
