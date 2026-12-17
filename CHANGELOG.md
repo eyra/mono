@@ -11,7 +11,7 @@
 
 ## Unreleased
 
-* Removed - `Frameworks.Pixel.Form.CheckboxHelpers`, which nothing in the repository used. No change for users. For a SaaS: a module of its own that does `use Frameworks.Pixel.Form.CheckboxHelpers` handles its checkbox events itself, like `Frameworks.Pixel.Selector` does. Upgrading: no action needed.
+* Removed - `Frameworks.Pixel.Form.CheckboxHelpers`, which nothing in the repository used. No change for users. For a SaaS: a module of its own that does `use Frameworks.Pixel.Form.CheckboxHelpers` no longer compiles; drop the `use` and give the module its own `handle_event("toggle", …)`, as `Frameworks.Pixel.Selector` does. Upgrading: no action needed unless a SaaS module uses it.
 
 ## \#40 2026-12-16
 
