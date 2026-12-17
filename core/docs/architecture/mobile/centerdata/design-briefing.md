@@ -9,18 +9,18 @@
 
 ## What changed since v0.1
 
-Next integrates partners through one [integration contract for panels and survey hosts](../../panels/contract.md). A **panel** owns a pool of participants; a **survey host** runs the questionnaire software. Centerdata is the contract's first implementer, in both roles: the LISS panel, and its survey software Quest. v0.1 described the same mechanisms for Centerdata alone. They now live in the contract, and this briefing keeps only what is specific to Centerdata and the LISS panel.
+Next integrates partners through one [integration contract for panels and survey hosts](../../panels/contract.md). A **panel** owns a pool of participants; a **survey host** runs the questionnaire software. Centerdata is the contract's first implementer, in both roles: the LISS panel, and its survey software Quest. v0.1 described the same mechanisms for Centerdata alone. They now live in the contract and its specification (eyra/reference `spec/`), and this briefing keeps only what is specific to Centerdata and the LISS panel.
 
 Centerdata's proposal of December 2026 — Next calls Centerdata's API with the member's access token to list and start questionnaires — is not adopted; [ADR 0004](../decisions/0004-integrate-panels-and-survey-hosts-through-one-contract.md) gives the reasons. How Centerdata implements its side of the contract, including whether it uses that API internally, is Centerdata's choice.
 
 ## What Centerdata builds
 
-As the LISS panel, per the [panel checklist](../../panels/contract.md#what-a-panel-implements):
+As the LISS panel, per the [identity provider checklist](https://github.com/eyra/reference/blob/master/spec/1-overview.md#17-what-each-role-implements) and the [CSV export](../../panels/contract.md#11-csv-for-a-panel-with-its-own-sign-in):
 
 1. **A CSV export** of LISS members for an assignment: `sub` (the member's OpenID Connect `sub`), optionally `label`. No email: LISS members sign in through Centerdata, and several may share one email.
 2. **The OpenID Connect provider** — done: Next signs LISS members in through it today (see below).
 
-As a survey host for Quest, per the [survey host checklist](../../panels/contract.md#what-a-survey-host-implements):
+As a survey host for Quest, per the [survey host checklist](https://github.com/eyra/reference/blob/master/spec/1-overview.md#17-what-each-role-implements):
 
 3. **A launch URL** that verifies Next's launch token and opens the Quest questionnaire for the member in `sub`.
 4. **A redirect back** to the token's `return_url` with a result token signed by Centerdata, and the public keys that verify it: a published key set (Centerdata may reuse its OpenID Connect provider's) or keys given to Eyra.
