@@ -20,11 +20,14 @@ const PANL_POOL_ID = fixture('panl_pool_id');
 
 const EDITOR = '#researchers_editor';
 const PANL_STUDY = "[data-testid='selector-item-questionnaire']";
+// Every researcher has Data donation: once it shows, the templates have loaded.
+const DATA_DONATION = "[data-testid='selector-item-data_donation']";
 
 /** The researcher's Add item dialog in a new project; returns with it open. */
 async function addItemDialog(researcher: Page): Promise<void> {
   await createProject(researcher);
   await openAddItem(researcher);
+  await expect(researcher.locator(DATA_DONATION)).toBeVisible();
 }
 
 test.describe('Pool researchers and the Panl study', () => {

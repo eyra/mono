@@ -4,21 +4,17 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
   licenses, research institutes, a pool's researcher list and announcements.
 
   `setup/1` puts each of them back in the state a spec starts from, so a spec
-  that gave a license or added a member on an earlier run starts fresh, and
-  takes away the projects a researcher and the announcements the admin made on
-  earlier runs. Only these E2E
-  accounts and organisations change; the Panl pool only gains or loses these
-  E2E accounts on its researcher list.
+  that gave a license or added a member on an earlier run starts fresh. It
+  also takes away the projects of the researchers and the announcements of the
+  admin from earlier runs. Only these E2E accounts and organisations change;
+  the Panl pool only gains or loses these E2E accounts on its researcher list.
 
   The admin is an admin through the environment's admin list (`APP_ADMINS`,
   `*@eyra.co` on dev); the other accounts are on example.org, so they are not.
   """
 
-  import Ecto.Query, only: [from: 2]
-
   require Logger
 
-  alias Mica.Repo
   alias Next.Systems.Announcement
   alias Systems.Account
   alias Systems.Admin
@@ -59,7 +55,7 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
     panl = Pool.Assembly.get_or_create_panl()
 
     # Announcements: none of earlier runs, so they don't pile up on Admin.
-    delete_announcements(admin)
+    Announcement.Public.delete_authored_by(admin)
 
     # Licenses and pay-in: no license, no institute and no projects, but on
     # the Panl researcher list, so the Panl study and its Add participants are
@@ -97,7 +93,9 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
       pool_researcher_email: pool_researcher.email,
       panl_pool_id: panl.id,
       institute_member_email: institute_member.email,
-      institute_candidate_id: candidate.id
+      institute_candidate_id: candidate.id,
+      # How a member list shows who added someone: "Added by <label>, <date>".
+      admin_label: admin |> Mica.Repo.preload(:profile, force: true) |> Account.User.label()
     }
   end
 
@@ -129,10 +127,5 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
   defp delete_projects(user) do
     for project <- Project.Public.list_owned_projects(user, preload: [:auth_node]),
         do: Project.Assembly.delete(project)
-  end
-
-  # Announcements have no delete; their recipients go with them (on_delete).
-  defp delete_announcements(%{id: author_id}) do
-    Repo.delete_all(from(a in Announcement.Model, where: a.author_id == ^author_id))
   end
 end

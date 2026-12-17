@@ -249,6 +249,23 @@ defmodule Next.Systems.Announcement.Public do
   end
 
   @doc """
+  Deletes the announcements `author` wrote, with their recipients and the
+  To-dos of the unread ones. Writers can't delete announcements; the E2E
+  fixtures use it to remove what the E2E admin wrote on earlier runs.
+  """
+  def delete_authored_by(%User{id: author_id}) do
+    ids =
+      from(a in Announcement.Model, where: a.author_id == ^author_id, select: a.id)
+      |> Repo.all()
+
+    for id <- ids do
+      NextAction.Public.clear_next_action_for_all(ReadAnnouncement, key: ReadAnnouncement.key(id))
+    end
+
+    Repo.delete_all(from(a in Announcement.Model, where: a.id in ^ids))
+  end
+
+  @doc """
   The filters that narrow the group audience of an announcement: one per
   license (`Systems.License.Public.licenses/0`, so Pay-in only behind its
   flag). The group is always creators; these come on top, combined with AND.

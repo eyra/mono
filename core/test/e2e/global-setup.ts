@@ -27,6 +27,7 @@ interface E2EFixtures {
   panl_pool_id: number;
   research_institute_id: number;
   institute_candidate_id: number;
+  admin_label: string;
 }
 
 declare global {
