@@ -66,7 +66,7 @@ defmodule MicaSaas.Systems.License.ToDoTest do
            )
   end
 
-  test "the To-do page shows the license support switches off", %{
+  test "the To-do page shows the license support switches off, ended on that day", %{
     conn: conn,
     user: user,
     admin: admin
@@ -82,6 +82,15 @@ defmodule MicaSaas.Systems.License.ToDoTest do
              view,
              to_do(user, SwitchedOff),
              "Your license to publish is switched off"
+           )
+
+    %{revoked_at: revoked_at} = License.Public.get_current(user, :publish)
+    day = revoked_at |> License.Public.today() |> License.Public.format_date()
+
+    assert has_element?(
+             view,
+             to_do(user, SwitchedOff),
+             "Your license ended on #{day}."
            )
 
     refute has_element?(view, given)
@@ -209,19 +218,48 @@ defmodule MicaSaas.Systems.License.ToDoTest do
                })
     end
 
-    test "which license support switched off, that running studies keep running, and how to ask support" do
-      assert %{
-               title: "Your license to pay in is switched off",
-               description:
-                 "New pay-ins are refused. Running studies keep running. Ask support through the helpdesk if you need it again.",
-               cta_label: "Go to helpdesk",
-               cta_action: %{type: :redirect, to: "/support/helpdesk"}
-             } = SwitchedOff.to_view_model(1, %{"license" => "pay_in"})
+    # The switched-off and ended To-dos don't say why the license is off: each
+    # says it ended, on its end date or the day support switched it off, what
+    # still works, and to contact the helpdesk. A switched-off To-do told
+    # before it carried that day says so without a date.
+    test "that the license ended, what still runs, and to contact the helpdesk, in English and Dutch" do
+      publish_en =
+        "You can't publish new studies; studies already running keep running. Contact the helpdesk to arrange a new license."
 
-      assert %{
-               description:
-                 "You can't publish new studies. Running studies keep running. Ask support through the helpdesk if you need it again."
-             } = SwitchedOff.to_view_model(1, %{"license" => "publish"})
+      pay_in_en =
+        "You can't pay in for studies; studies already running keep running. Contact the helpdesk to arrange a new license."
+
+      publish_nl =
+        "Je kunt geen nieuwe studies publiceren; studies die al lopen, lopen door. Neem contact op met de helpdesk om een nieuwe licentie te regelen."
+
+      pay_in_nl =
+        "Je kunt geen pay-ins doen voor studies; studies die al lopen, lopen door. Neem contact op met de helpdesk om een nieuwe licentie te regelen."
+
+      for {to_do, params, en, nl} <- [
+            {SwitchedOff, %{"license" => "publish", "switched_off_on" => "2026-12-10"},
+             "Your license ended on 10 Dec 2026. " <> publish_en,
+             "Je licentie is afgelopen op 10 Dec 2026. " <> publish_nl},
+            {SwitchedOff, %{"license" => "pay_in", "switched_off_on" => "2026-12-10"},
+             "Your license ended on 10 Dec 2026. " <> pay_in_en,
+             "Je licentie is afgelopen op 10 Dec 2026. " <> pay_in_nl},
+            {SwitchedOff, %{"license" => "publish"}, "Your license ended. " <> publish_en,
+             "Je licentie is afgelopen. " <> publish_nl},
+            {SwitchedOff, %{"license" => "pay_in"}, "Your license ended. " <> pay_in_en,
+             "Je licentie is afgelopen. " <> pay_in_nl},
+            {Ended, %{"license" => "publish", "valid_until" => "2026-11-25"},
+             "Your license ended on 25 Nov 2026. " <> publish_en,
+             "Je licentie is afgelopen op 25 Nov 2026. " <> publish_nl},
+            {Ended, %{"license" => "pay_in", "valid_until" => "2026-11-25"},
+             "Your license ended on 25 Nov 2026. " <> pay_in_en,
+             "Je licentie is afgelopen op 25 Nov 2026. " <> pay_in_nl}
+          ],
+          {locale, description} <- [{"en", en}, {"nl", nl}] do
+        assert %{description: ^description} =
+                 Gettext.with_locale(MicaWeb.Gettext, locale, fn ->
+                   to_do.to_view_model(1, params)
+                 end),
+               "#{inspect(to_do)} #{inspect(params)} #{locale}"
+      end
     end
 
     test "which license ends and when, opening the helpdesk page" do
@@ -234,29 +272,6 @@ defmodule MicaSaas.Systems.License.ToDoTest do
                Reminder.to_view_model(1, %{
                  "license" => "pay_in",
                  "valid_until" => "2026-12-10"
-               })
-    end
-
-    test "which license ended and when, what is refused, and how to ask support" do
-      assert %{
-               title: "Your license to publish has ended",
-               description:
-                 "It ended on 25 Nov 2026. You can't publish new studies. Running studies keep running. Ask support through the helpdesk if you need it again.",
-               cta_label: "Go to helpdesk",
-               cta_action: %{type: :redirect, to: "/support/helpdesk"}
-             } =
-               Ended.to_view_model(1, %{
-                 "license" => "publish",
-                 "valid_until" => "2026-11-25"
-               })
-
-      assert %{
-               description:
-                 "It ended on 25 Nov 2026. New pay-ins are refused. Running studies keep running. Ask support through the helpdesk if you need it again."
-             } =
-               Ended.to_view_model(1, %{
-                 "license" => "pay_in",
-                 "valid_until" => "2026-11-25"
                })
     end
 

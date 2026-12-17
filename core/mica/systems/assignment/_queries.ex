@@ -91,33 +91,40 @@ defmodule Systems.Assignment.Queries do
     })
   end
 
-  def participant_query(%Assignment.Model{
-        affiliate: %{id: affiliate_id},
-        crew: %{id: id, auth_node_id: auth_node_id}
-      }) do
-    build(participant_query(), :member, [crew_id == ^id, user: [id != nil]])
-    |> join(:left, [user: u], au in Affiliate.User, on: u.id == au.user_id, as: :affiliate_user)
-    |> join(:inner, [user: u], ra in Mica.Authorization.RoleAssignment,
-      on: ra.principal_id == u.id,
-      as: :role_assignment
+  # A participant who came through the affiliate's link is known by their identifier there;
+  # a member a panel's import enrolled by their sub, also on an assignment with an affiliate
+  def participant_query(%Assignment.Model{affiliate: %{id: affiliate_id}} = assignment) do
+    assignment
+    |> participants_with_panel_sub()
+    |> join(:left, [user: u], au in Affiliate.User,
+      on: au.user_id == u.id and au.affiliate_id == ^affiliate_id,
+      as: :affiliate_user
     )
-    |> where([role_assignment: ra], ra.role == :participant)
-    |> where([role_assignment: ra], ra.node_id == ^auth_node_id)
-    |> where([affiliate_user: au], au.affiliate_id == ^affiliate_id)
-    |> select([member: m, user: u, affiliate_user: au], %{
+    |> select([member: m, user: u, panel_participant: pp, affiliate_user: au], %{
       user_id: u.id,
       member_id: m.id,
       public_id: m.public_id,
-      external_id: au.identifier
+      external_id: coalesce(pp.enrolled_sub, au.identifier)
+    })
+  end
+
+  def participant_query(%Assignment.Model{} = assignment) do
+    assignment
+    |> participants_with_panel_sub()
+    |> select([member: m, user: u, panel_participant: pp], %{
+      user_id: u.id,
+      member_id: m.id,
+      public_id: m.public_id,
+      external_id: pp.enrolled_sub
     })
   end
 
   # A member a panel's import enrolled is known by their sub at the panel
   # (`Assignment.PanelImport.member_sub/2`)
-  def participant_query(%Assignment.Model{
-        id: assignment_id,
-        crew: %{id: id, auth_node_id: auth_node_id}
-      }) do
+  defp participants_with_panel_sub(%Assignment.Model{
+         id: assignment_id,
+         crew: %{id: id, auth_node_id: auth_node_id}
+       }) do
     build(participant_query(), :member, [crew_id == ^id, user: [id != nil]])
     |> join(:inner, [user: u], ra in Mica.Authorization.RoleAssignment,
       on: ra.principal_id == u.id,
@@ -129,12 +136,6 @@ defmodule Systems.Assignment.Queries do
       on: pp.user_id == u.id and pp.assignment_id == ^assignment_id,
       as: :panel_participant
     )
-    |> select([member: m, user: u, panel_participant: pp], %{
-      user_id: u.id,
-      member_id: m.id,
-      public_id: m.public_id,
-      external_id: pp.enrolled_sub
-    })
   end
 
   def signature_query() do

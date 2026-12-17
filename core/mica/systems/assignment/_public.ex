@@ -632,9 +632,10 @@ defmodule Systems.Assignment.Public do
 
   @doc """
   The id a crew member is known by in the assignment's data, as in the participant
-  export: their identifier at the assignment's affiliate; without an affiliate, their
-  `sub` at the panel when its import enrolled them (`Assignment.PanelImport.member_sub/2`);
-  else their crew member id. Returns `:error` when the user is not a member of the crew.
+  export (`Assignment.Queries.participant_query/1`): their `sub` at the panel when its
+  import enrolled them (`Assignment.PanelImport.member_sub/2`); else their identifier at
+  the assignment's affiliate; else their crew member id. Returns `:error` when the user is
+  not a member of the crew.
   """
   def participant_identifier(%Assignment.Model{} = assignment, user) do
     with {:ok, public_id} <- participant_id(assignment, user) do
@@ -642,8 +643,12 @@ defmodule Systems.Assignment.Public do
     end
   end
 
-  defp data_identifier(%Assignment.Model{affiliate: %Affiliate.Model{} = affiliate}, user) do
-    Affiliate.Public.get_identifier(affiliate, user)
+  defp data_identifier(
+         %Assignment.Model{affiliate: %Affiliate.Model{} = affiliate} = assignment,
+         %User{id: user_id} = user
+       ) do
+    Assignment.PanelImport.member_sub(assignment, user_id) ||
+      Affiliate.Public.get_identifier(affiliate, user)
   end
 
   # The deprecated external panel keeps the crew member id, as before

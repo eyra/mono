@@ -244,6 +244,42 @@ defmodule Systems.Assignment.PublicTest do
              ] = Assignment.Public.list_participants(assignment)
     end
 
+    test "list_participants?/1 with an affiliate lists every participant, by the id their data has" do
+      assignment = Assignment.Factories.create_assignment_with_affiliate()
+      [via_affiliate, imported, other] = for _ <- 1..3, do: Factories.insert!(:member)
+
+      Enum.each(
+        [via_affiliate, imported, other],
+        &Assignment.Public.add_participant!(assignment, &1)
+      )
+
+      Assignment.Factories.add_affiliate_user(assignment, via_affiliate, "affiliate-1")
+
+      Repo.insert!(%Assignment.PanelParticipantModel{
+        assignment_id: assignment.id,
+        user_id: imported.id,
+        enrolled_sub: "panel-sub-1"
+      })
+
+      {:ok, other_public_id} = Assignment.Public.participant_id(assignment, other)
+
+      assert [
+               {via_affiliate.id, "affiliate-1"},
+               {imported.id, "panel-sub-1"},
+               {other.id, nil}
+             ] ==
+               assignment
+               |> Assignment.Public.list_participants()
+               |> Enum.map(&{&1.user_id, &1.external_id})
+
+      # The upload files a participant's data under the id the export shows
+      assert {:ok, "affiliate-1"} =
+               Assignment.Public.participant_identifier(assignment, via_affiliate)
+
+      assert {:ok, "panel-sub-1"} = Assignment.Public.participant_identifier(assignment, imported)
+      assert {:ok, ^other_public_id} = Assignment.Public.participant_identifier(assignment, other)
+    end
+
     test "has_open_spots?/1 true, with 1 expired member" do
       %{crew: crew} = assignment = Assignment.Factories.create_assignment(31, 1)
 

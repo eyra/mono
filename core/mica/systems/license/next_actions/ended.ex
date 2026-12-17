@@ -1,8 +1,9 @@
 defmodule Systems.License.NextActions.Ended do
   @moduledoc """
   The To-do once a license's end date has passed: which license ended and
-  when, what is refused now, that running studies keep running, and that
-  they can ask support through the helpdesk page. It replaces the reminder.
+  when, what is refused now, that running studies keep running, and to
+  contact the helpdesk to arrange a new license
+  (`NextActions.ended_description/2`). It replaces the reminder.
   """
   @behaviour Systems.NextAction.ViewModel
   use MicaWeb, :verified_routes
@@ -17,7 +18,7 @@ defmodule Systems.License.NextActions.Ended do
 
     %{
       title: title(license),
-      description: description(license, NextActions.format_date(valid_until)),
+      description: NextActions.ended_description(license, valid_until),
       cta_label: dgettext("eyra-nextaction", "license.helpdesk.cta"),
       cta_action: Notify.Public.open_action(params, ~m"/support/helpdesk")
     }
@@ -25,10 +26,4 @@ defmodule Systems.License.NextActions.Ended do
 
   defp title(:publish), do: dgettext("eyra-nextaction", "license.ended.publish.title")
   defp title(:pay_in), do: dgettext("eyra-nextaction", "license.ended.pay_in.title")
-
-  defp description(:publish, date),
-    do: dgettext("eyra-nextaction", "license.ended.publish.description", date: date)
-
-  defp description(:pay_in, date),
-    do: dgettext("eyra-nextaction", "license.ended.pay_in.description", date: date)
 end
