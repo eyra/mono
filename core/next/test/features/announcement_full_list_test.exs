@@ -20,26 +20,8 @@ defmodule NextWeb.Features.AnnouncementFullListTest do
 
     announcements =
       for day <- 1..8 do
-        {:ok, announcement} =
-          Announcement.Public.create_announcement(author, %{
-            kind: :release_notes,
-            title: "Full list announcement #{day}",
-            summary: "Announcement summary",
-            body: "<div>Read this announcement.</div>"
-          })
-
-        announcement =
-          announcement
-          |> Ecto.Changeset.change(
-            published_at: DateTime.new!(Date.new!(2026, 10, day), ~T[09:00:00])
-          )
-          |> Repo.update!()
-
-        %Announcement.RecipientModel{announcement_id: announcement.id, user_id: user.id}
-        |> Announcement.RecipientModel.changeset(%{})
-        |> Repo.insert!()
-
-        announcement
+        published_at = DateTime.new!(Date.new!(2026, 10, day), ~T[09:00:00])
+        receive_announcement(author, user, "Full list announcement #{day}", published_at)
       end
 
     oldest = hd(announcements)
@@ -78,5 +60,72 @@ defmodule NextWeb.Features.AnnouncementFullListTest do
     |> assert_has(css("[data-testid=announcement-title]", text: oldest.title))
 
     assert %DateTime{} = Announcement.Public.get_received(user, oldest.id).read_at
+  end
+
+  # Flux 10587023478: on the Desktop, cards in a row with titles of different
+  # lengths had their summary and date on different lines. Only a browser lays
+  # them out, so the markup test in CardsTest can't see it.
+  @tag :feature
+  feature "cards in a row keep summary and date on the same lines, whatever the title length",
+          %{session: session} do
+    password = "AnnouncementFeature123!"
+    user = Factories.insert!(:creator, %{hashed_password: Bcrypt.hash_pwd_salt(password)})
+    author = Factories.insert!(:admin)
+
+    titles = [
+      "Short",
+      "A title that is long enough to take two lines on a card",
+      "A much longer title that keeps going for a while, so that on a card of this width it takes three or four lines"
+    ]
+
+    for {title, day} <- Enum.with_index(titles, 1) do
+      published_at = DateTime.new!(Date.new!(2026, 10, day), ~T[09:00:00])
+      receive_announcement(author, user, title, published_at)
+    end
+
+    session
+    |> resize_window(1440, 900)
+    |> sign_in(user, password)
+    |> visit("/desktop")
+    |> assert_connected("#desktop_section_announcements")
+    |> assert_has(css("#desktop_section_announcements [data-testid=announcement-item]", count: 3))
+    |> execute_script(
+      """
+      const items = Array.from(document.querySelectorAll('#desktop_section_announcements [data-testid=announcement-item]'));
+      const top = (el) => Math.round(el.getBoundingClientRect().top);
+      return items.map((item) => {
+        const label = item.querySelector('[data-testid=announcement-unread]');
+        return {card: top(item), summary: top(label.nextElementSibling), date: top(label.parentElement.lastElementChild)};
+      });
+      """,
+      fn cards ->
+        # One row of three cards; their titles take one, two and three or more lines.
+        assert [_] = cards |> Enum.map(& &1["card"]) |> Enum.uniq()
+
+        assert [_] = cards |> Enum.map(& &1["summary"]) |> Enum.uniq()
+        assert [_] = cards |> Enum.map(& &1["date"]) |> Enum.uniq()
+      end
+    )
+  end
+
+  defp receive_announcement(author, user, title, published_at) do
+    {:ok, announcement} =
+      Announcement.Public.create_announcement(author, %{
+        kind: :release_notes,
+        title: title,
+        summary: "Announcement summary",
+        body: "<div>Read this announcement.</div>"
+      })
+
+    announcement =
+      announcement
+      |> Ecto.Changeset.change(published_at: published_at)
+      |> Repo.update!()
+
+    %Announcement.RecipientModel{announcement_id: announcement.id, user_id: user.id}
+    |> Announcement.RecipientModel.changeset(%{})
+    |> Repo.insert!()
+
+    announcement
   end
 end
