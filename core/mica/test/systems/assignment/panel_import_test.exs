@@ -111,14 +111,7 @@ defmodule Systems.Assignment.PanelImportTest do
     Crew.Public.get_member_including_expired(assignment.crew, user_by_sub(sub))
   end
 
-  defp label(assignment, sub) do
-    user_id = user_by_sub(sub).id
-
-    Repo.get_by!(Assignment.PanelParticipantModel,
-      assignment_id: assignment.id,
-      user_id: user_id
-    ).label
-  end
+  defp label(assignment, sub), do: member(assignment, sub).label
 
   # The participant opens their work: a task of theirs, started or not
   defp open!(assignment, sub, opts \\ []) do
@@ -543,42 +536,75 @@ defmodule Systems.Assignment.PanelImportTest do
       assert "111" in export_ids(ctx.assignment)
     end
 
-    test "is the crew member id for a panel member who joined another way", ctx do
+    # The sub lives in the satellite only: how the member joined doesn't matter
+    test "is the sub at the panel for a member who joined another way, on any assignment",
+         ctx do
       {:ok, %{user: user}} = Account.Auth.enroll_member(:centerdata, "999")
       Assignment.Public.add_participant!(ctx.assignment, user)
-      {:ok, public_id} = Assignment.Public.participant_id(ctx.assignment, user)
+      other = panel_assignment(ctx.org)
+      Assignment.Public.add_participant!(other, user)
 
-      assert {:ok, ^public_id} = Assignment.Public.participant_identifier(ctx.assignment, user)
-      assert [to_string(public_id)] == export_ids(ctx.assignment)
+      assert {:ok, "999"} = Assignment.Public.participant_identifier(ctx.assignment, user)
+      assert ["999"] == export_ids(ctx.assignment)
+      assert {:ok, "999"} = Assignment.Public.participant_identifier(other, user)
     end
 
-    # Their data already holds the crew member id: it must not change midway
-    test "stays the crew member id when a later import lists or deactivates them", ctx do
+    test "stays the sub when a later import lists, deactivates and reactivates them", ctx do
       {:ok, %{user: user}} = Account.Auth.enroll_member(:centerdata, "999")
       Assignment.Public.add_participant!(ctx.assignment, user)
-      {:ok, public_id} = Assignment.Public.participant_id(ctx.assignment, user)
 
       import!(ctx.assignment, ctx.panel, "sub,label\n999,batch A\n")
 
       assert label(ctx.assignment, "999") == "batch A"
-      assert {:ok, ^public_id} = Assignment.Public.participant_identifier(ctx.assignment, user)
-      assert [to_string(public_id)] == export_ids(ctx.assignment)
+      assert {:ok, "999"} = Assignment.Public.participant_identifier(ctx.assignment, user)
 
       import!(ctx.assignment, ctx.panel, "sub\n111\n")
       import!(ctx.assignment, ctx.panel, "sub\n999\n")
 
       assert %Crew.MemberModel{expired: false} = member(ctx.assignment, "999")
-      assert {:ok, ^public_id} = Assignment.Public.participant_identifier(ctx.assignment, user)
+      assert {:ok, "999"} = Assignment.Public.participant_identifier(ctx.assignment, user)
     end
 
-    test "is the sub only on the assignment whose import enrolled the member", ctx do
-      import!(ctx.assignment, ctx.panel, "sub\n111\n")
-      user = user_by_sub("111")
-      other = panel_assignment(ctx.org)
-      Assignment.Public.add_participant!(other, user)
-      {:ok, public_id} = Assignment.Public.participant_id(other, user)
+    # Account deletion deletes the satellite (d-0964): no copy of the sub may stay behind
+    test "falls back to the crew member id once the satellite is deleted, and no sub is left anywhere",
+         ctx do
+      sub = "gone-#{unique()}"
+      import!(ctx.assignment, ctx.panel, "sub,label\n#{sub},batch A\n")
+      user = user_by_sub(sub)
+      {:ok, public_id} = Assignment.Public.participant_id(ctx.assignment, user)
 
-      assert {:ok, ^public_id} = Assignment.Public.participant_identifier(other, user)
+      assert ["centerdata_user.sub"] == Mica.StoredValues.columns_holding(sub)
+
+      {:ok, _} = Account.Auth.remove_auth_methods(user)
+
+      assert [] == Mica.StoredValues.columns_holding(sub)
+      assert {:ok, ^public_id} = Assignment.Public.participant_identifier(ctx.assignment, user)
+      assert [to_string(public_id)] == export_ids(ctx.assignment)
+    end
+  end
+
+  describe "a participant's label and deactivation" do
+    test "are kept on their crew member, without a table of their own", ctx do
+      import!(ctx.assignment, ctx.panel, "sub,label\n111,batch A\n")
+      import!(ctx.assignment, ctx.panel, "sub\n")
+
+      assert %Crew.MemberModel{expired: true, label: "batch A", deactivated_at: %DateTime{}} =
+               member(ctx.assignment, "111")
+
+      import!(ctx.assignment, ctx.panel, "sub,label\n111,back\n")
+
+      assert %Crew.MemberModel{expired: false, label: "back", deactivated_at: nil} =
+               member(ctx.assignment, "111")
+    end
+
+    test "an import deactivated is cleared when they join again another way", ctx do
+      import!(ctx.assignment, ctx.panel, "sub\n111\n")
+      import!(ctx.assignment, ctx.panel, "sub\n")
+
+      {:ok, _} = Assignment.Public.add_participant!(ctx.assignment, user_by_sub("111"))
+
+      assert %Crew.MemberModel{expired: false, deactivated_at: nil} =
+               member(ctx.assignment, "111")
     end
   end
 end

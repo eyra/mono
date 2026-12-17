@@ -256,6 +256,34 @@ defmodule Systems.Account.Auth do
   def valid_member_sub?(sub) when is_binary(sub),
     do: Regex.match?(@member_sub, sub) and String.length(sub) <= @max_local_part - 2
 
+  @doc """
+  The `sub` a panel knows the user by, from the satellite of a panel's sign-in
+  (`Methods.panel_methods/0`): the only place Next keeps it. `nil` for a user without one,
+  such as one whose satellite was deleted with their account.
+  """
+  @spec member_sub(integer()) :: String.t() | nil
+  def member_sub(user_id) when is_integer(user_id) do
+    from(s in subquery(member_subs()), where: s.user_id == ^user_id, select: s.sub, limit: 1)
+    |> Repo.one()
+  end
+
+  @doc """
+  Every user's panel `sub` (`member_sub/1`), as rows `%{user_id, sub}` to join on. Empty
+  when the SaaS has no panel's sign-in.
+  """
+  @spec member_subs() :: Ecto.Query.t()
+  def member_subs do
+    queries =
+      for method <- Methods.panel_methods() do
+        from(s in Methods.satellite(method), select: %{user_id: s.user_id, sub: s.sub})
+      end
+
+    case queries do
+      [] -> from(u in User, where: false, select: %{user_id: u.id, sub: type(^nil, :string)})
+      [first | rest] -> Enum.reduce(rest, first, fn query, union -> union_all(union, ^query) end)
+    end
+  end
+
   @doc false
   # `<name>+<sub>@<domain>` for a member whose panel gave `email`
   def member_address(email, sub) do

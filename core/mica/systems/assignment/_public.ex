@@ -570,7 +570,6 @@ defmodule Systems.Assignment.Public do
       )
 
     reserve_reward!(assignment, user)
-    clear_panel_deactivation(assignment, user)
 
     {:ok, %{member: member}}
   end
@@ -632,10 +631,10 @@ defmodule Systems.Assignment.Public do
 
   @doc """
   The id a crew member is known by in the assignment's data, as in the participant
-  export (`Assignment.Queries.participant_query/1`): their `sub` at the panel when its
-  import enrolled them (`Assignment.PanelImport.member_sub/2`); else their identifier at
-  the assignment's affiliate; else their crew member id. Returns `:error` when the user is
-  not a member of the crew.
+  export (`Assignment.Queries.participant_query/1`): their `sub` at a panel
+  (`Account.Auth.member_sub/1`, kept only in the satellite of the panel's sign-in); else
+  their identifier at the assignment's affiliate; else their crew member id. Returns
+  `:error` when the user is not a member of the crew.
   """
   def participant_identifier(%Assignment.Model{} = assignment, user) do
     with {:ok, public_id} <- participant_id(assignment, user) do
@@ -644,19 +643,15 @@ defmodule Systems.Assignment.Public do
   end
 
   defp data_identifier(
-         %Assignment.Model{affiliate: %Affiliate.Model{} = affiliate} = assignment,
+         %Assignment.Model{affiliate: %Affiliate.Model{} = affiliate},
          %User{id: user_id} = user
        ) do
-    Assignment.PanelImport.member_sub(assignment, user_id) ||
-      Affiliate.Public.get_identifier(affiliate, user)
+    Account.Auth.member_sub(user_id) || Affiliate.Public.get_identifier(affiliate, user)
   end
 
   # The deprecated external panel keeps the crew member id, as before
-  defp data_identifier(%Assignment.Model{affiliate: nil, external_panel: nil} = assignment, %User{
-         id: user_id
-       }) do
-    Assignment.PanelImport.member_sub(assignment, user_id)
-  end
+  defp data_identifier(%Assignment.Model{affiliate: nil, external_panel: nil}, %User{id: user_id}),
+       do: Account.Auth.member_sub(user_id)
 
   defp data_identifier(_assignment, _user), do: nil
 
@@ -812,9 +807,6 @@ defmodule Systems.Assignment.Public do
       |> Multi.run(:member, fn _, _ ->
         run_apply_member(crew, user, identifier, expire_at, reset_opts(assignment))
       end)
-      |> Multi.run(:panel_participant, fn _, _ ->
-        {:ok, clear_panel_deactivation(assignment, user)}
-      end)
       |> Repo.commit()
     end
   end
@@ -862,28 +854,10 @@ defmodule Systems.Assignment.Public do
     if member = Crew.Public.get_member_including_expired(crew, user, [:crew]) do
       expire_at = expiration_timestamp(assignment)
 
-      member =
-        Crew.Public.reset_member!(member, expire_at, Keyword.merge(opts, reset_opts(assignment)))
-
-      clear_panel_deactivation(assignment, user)
-      member
+      Crew.Public.reset_member!(member, expire_at, Keyword.merge(opts, reset_opts(assignment)))
     else
       Logger.warning("Can not reset member for unknown user=#{user.id} in crew=#{crew.id}")
     end
-  end
-
-  # A participant made active again another way is no longer one a panel import
-  # deactivated: a later import must not reactivate them (`Systems.Assignment.PanelImport`)
-  defp clear_panel_deactivation(%Assignment.Model{id: assignment_id}, %{id: user_id}) do
-    {count, _} =
-      from(p in Assignment.PanelParticipantModel,
-        where:
-          p.assignment_id == ^assignment_id and p.user_id == ^user_id and
-            not is_nil(p.deactivated_at)
-      )
-      |> Repo.update_all(set: [deactivated_at: nil, updated_at: NaiveDateTime.utc_now(:second)])
-
-    count
   end
 
   @doc """

@@ -29,6 +29,24 @@ defmodule Systems.Account.Auth.Methods do
   def satellite(method), do: satellites() |> Map.fetch!(method)
 
   @doc """
+  The sign-in methods of panels: a provider with a satellite whose `panel?/0` is true, such
+  as `:centerdata`. Their satellite is the one place a member's `sub` lives. None for a
+  SaaS that configures no sign-in methods.
+  """
+  def panel_methods do
+    if Mica.Env.get(:account),
+      do: Enum.filter(satellite_providers(), &panel?/1),
+      else: []
+  end
+
+  defp panel?(method) do
+    provider = provider_module(method)
+
+    Code.ensure_loaded?(provider) and function_exported?(provider, :panel?, 0) and
+      provider.panel?()
+  end
+
+  @doc """
   The provider module of a sign-in method: `Systems.Account.Auth.Centerdata` for
   `:centerdata`, or the SaaS's own, found the same way as its satellite.
   """

@@ -79,22 +79,11 @@ defmodule Systems.Assignment.PanelImport do
   defp panels([]), do: []
 
   defp panels(alliances) do
-    methods =
-      for method <- Methods.satellite_providers(),
-          member_sign_in?(method),
-          into: %{},
-          do: {Atom.to_string(method), method}
+    methods = Map.new(Methods.panel_methods(), &{Atom.to_string(&1), &1})
 
     for {identity_provider, org_id} <- alliances,
         {:ok, method} <- [Map.fetch(methods, identity_provider)],
         do: %{method: method, org_id: org_id}
-  end
-
-  defp member_sign_in?(method) do
-    provider = Methods.provider_module(method)
-
-    Code.ensure_loaded?(provider) and function_exported?(provider, :panel?, 0) and
-      provider.panel?()
   end
 
   @doc """
@@ -116,21 +105,6 @@ defmodule Systems.Assignment.PanelImport do
       {_title, %Assignment.Template.Flags.Participants{panel_import: true}} -> true
       _ -> false
     end
-  end
-
-  @doc """
-  The `sub` the assignment's data knows `user_id` by: the one an import enrolled them with,
-  the id the panel's own sign-in gives them (`PanelParticipantModel`, `enrolled_sub`).
-  `nil` for a participant who joined another way. The participant export reads the same
-  column (`Assignment.Queries.participant_query/1`).
-  """
-  @spec member_sub(Ecto.Schema.t(), integer()) :: String.t() | nil
-  def member_sub(%Assignment.Model{id: assignment_id}, user_id) do
-    from(p in Assignment.PanelParticipantModel,
-      where: p.assignment_id == ^assignment_id and p.user_id == ^user_id,
-      select: p.enrolled_sub
-    )
-    |> Repo.one()
   end
 
   # Parsing
@@ -356,8 +330,8 @@ defmodule Systems.Assignment.PanelImport do
   }
 
   # A listed member whose participation is expired is made active again only when an import
-  # deactivated them (`deactivated_at`); a participation that ended another way (declined
-  # consent, contribution rejected, screened out) stays ended (`:ended`).
+  # deactivated them (the crew member's `deactivated_at`); a participation that ended another
+  # way (declined consent, contribution rejected, screened out) stays ended (`:ended`).
   defp plan(%Assignment.Model{crew: crew} = assignment, %{method: method}, rows) do
     satellite = Methods.satellite(method)
     subs = Enum.map(rows, & &1.sub)
@@ -374,14 +348,12 @@ defmodule Systems.Assignment.PanelImport do
       |> Repo.all()
       |> Map.new(&{&1.user_id, &1})
 
-    participants = panel_participant_rows(assignment)
-
     listed =
       Enum.map(rows, fn %{sub: sub, label: label} = row ->
         user_id = Map.get(users, sub)
         member = Map.get(members, user_id)
         entry = Map.merge(row, %{user_id: user_id, member: member})
-        {action(member, Map.get(participants, user_id), label), entry}
+        {action(member, label), entry}
       end)
 
     listed_users = MapSet.new(users, fn {_sub, user_id} -> user_id end)
@@ -407,25 +379,14 @@ defmodule Systems.Assignment.PanelImport do
     Map.merge(@empty_plan, grouped)
   end
 
-  defp action(nil, _participant, _label), do: :added
+  defp action(nil, _label), do: :added
 
-  defp action(%Crew.MemberModel{expired: true}, %{deactivated_at: %DateTime{}}, _label),
+  defp action(%Crew.MemberModel{expired: true, deactivated_at: %DateTime{}}, _label),
     do: :reactivated
 
-  defp action(%Crew.MemberModel{expired: true}, _participant, _label), do: :ended
-
-  defp action(_member, %{label: label}, label), do: :unchanged
-  defp action(_member, nil, nil), do: :unchanged
-  defp action(_member, _participant, _label), do: :relabeled
-
-  defp panel_participant_rows(%Assignment.Model{id: assignment_id}) do
-    from(p in Assignment.PanelParticipantModel,
-      where: p.assignment_id == ^assignment_id,
-      select: {p.user_id, %{label: p.label, deactivated_at: p.deactivated_at}}
-    )
-    |> Repo.all()
-    |> Map.new()
-  end
+  defp action(%Crew.MemberModel{expired: true}, _label), do: :ended
+  defp action(%Crew.MemberModel{label: label}, label), do: :unchanged
+  defp action(_member, _label), do: :relabeled
 
   # The crew's active participants who are members of the panel
   defp panel_participants(%Crew.Model{id: crew_id, auth_node_id: auth_node_id}, satellite) do
@@ -477,8 +438,8 @@ defmodule Systems.Assignment.PanelImport do
   # Deactivations first, each checking again under a lock that the participant hasn't engaged
   defp apply_plan(assignment, method, plan) do
     with {:ok, deactivated, engaged} <- deactivate_all(assignment, plan.deactivated),
-         :ok <- each(plan.added, &add(assignment, method, &1, &1.sub)),
-         :ok <- each(plan.reactivated, &add(assignment, method, &1, nil)),
+         :ok <- each(plan.added, &add(assignment, method, &1)),
+         :ok <- each(plan.reactivated, &add(assignment, method, &1)),
          :ok <- each(plan.relabeled, &put_label(assignment, &1.user_id, &1.label)) do
       {:ok, %{plan | deactivated: deactivated, kept_started: engaged ++ plan.kept_started}}
     end
@@ -503,41 +464,31 @@ defmodule Systems.Assignment.PanelImport do
     end)
   end
 
-  # `enrolled_sub` for a participant whose participation this import creates (`:added`)
-  defp add(assignment, method, %{sub: sub, label: label}, enrolled_sub) do
+  # The member's `sub` stays in the satellite of the panel's sign-in only
+  # (`Account.Auth.member_sub/1`): the import keeps no copy of it
+  defp add(assignment, method, %{sub: sub, label: label}) do
     with {:ok, %{user: user}} <- Account.Auth.enroll_member(method, sub),
          {:ok, _} <- Assignment.Public.add_participant!(assignment, user) do
-      put_label(assignment, user.id, label, enrolled_sub)
+      put_label(assignment, user.id, label)
     end
   end
 
-  # Also clears `deactivated_at`: the participant is active. Never clears `enrolled_sub`.
-  defp put_label(%Assignment.Model{id: assignment_id}, user_id, label, enrolled_sub \\ nil) do
-    now = NaiveDateTime.utc_now(:second)
-    set = [label: label, deactivated_at: nil, updated_at: now]
-    set = if enrolled_sub, do: [{:enrolled_sub, enrolled_sub} | set], else: set
-
-    %Assignment.PanelParticipantModel{
-      assignment_id: assignment_id,
-      user_id: user_id,
-      enrolled_sub: enrolled_sub
-    }
-    |> Assignment.PanelParticipantModel.changeset(%{label: label})
-    |> Repo.insert(on_conflict: [set: set], conflict_target: [:assignment_id, :user_id])
+  # Also clears `deactivated_at`: the participant is active
+  defp put_label(assignment, user_id, label) do
+    update_member(assignment, user_id, label: label, deactivated_at: nil)
   end
 
-  defp mark_deactivated(%Assignment.Model{id: assignment_id}, user_id) do
-    now = DateTime.utc_now(:second)
+  defp mark_deactivated(assignment, user_id) do
+    update_member(assignment, user_id, deactivated_at: DateTime.utc_now(:second))
+  end
 
-    %Assignment.PanelParticipantModel{
-      assignment_id: assignment_id,
-      user_id: user_id,
-      deactivated_at: now
-    }
-    |> Repo.insert(
-      on_conflict: [set: [deactivated_at: now, updated_at: NaiveDateTime.utc_now(:second)]],
-      conflict_target: [:assignment_id, :user_id]
-    )
+  defp update_member(%Assignment.Model{crew: %Crew.Model{id: crew_id}}, user_id, set) do
+    from(m in Crew.MemberModel, where: m.crew_id == ^crew_id and m.user_id == ^user_id)
+    |> Repo.update_all(set: [{:updated_at, NaiveDateTime.utc_now(:second)} | set])
+    |> case do
+      {1, _} -> {:ok, :updated}
+      {0, _} -> {:error, :no_member}
+    end
   end
 
   # Locks the participant's live tasks, so none starts between this check and the expiry

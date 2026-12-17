@@ -217,8 +217,14 @@ defmodule Systems.Alliance.LaunchAndResultTest do
       task_id = ctx.task.id
       alliance_id = ctx.alliance.id
 
-      assert %Alliance.LaunchModel{sub: @sub, task_id: ^task_id, alliance_id: ^alliance_id} =
+      assert %Alliance.LaunchModel{task_id: ^task_id, alliance_id: ^alliance_id} =
                Repo.get_by(Alliance.LaunchModel, jti: jti)
+    end
+
+    test "keeps no copy of the sub: it stays in the satellite of the Alliance's sign-in", ctx do
+      launch!(ctx)
+
+      assert ["centerdata_user.sub"] == Mica.StoredValues.columns_holding(@sub)
     end
 
     test "gives every launch its own jti", ctx do
@@ -561,7 +567,6 @@ defmodule Systems.Alliance.LaunchAndResultTest do
           alliance: other,
           task: ctx.task,
           user: ctx.user,
-          sub: @sub,
           questionnaire_id: @questionnaire_id,
           expires_at: DateTime.add(DateTime.utc_now(:second), 60)
         })
@@ -626,6 +631,15 @@ defmodule Systems.Alliance.LaunchAndResultTest do
       assert {:error, :unknown_launch} = Alliance.Public.record_result(token, @issuer)
     end
 
+    test "refuses a result once the member's satellite is gone: Next no longer knows their sub",
+         ctx do
+      token = result_token(ctx.host_key, launch!(ctx))
+      {:ok, _} = Account.Auth.remove_auth_methods(ctx.user)
+
+      assert {:error, :unknown_launch} = Alliance.Public.record_result(token, @issuer)
+      assert task_status(ctx.task) == :pending
+    end
+
     test "refuses a status the contract doesn't know", ctx do
       token = result_token(ctx.host_key, launch!(ctx), %{"status" => "screenout"})
 
@@ -637,8 +651,21 @@ defmodule Systems.Alliance.LaunchAndResultTest do
     end
   end
 
+  describe "deleting the participant's satellite" do
+    # Account deletion deletes the satellite (d-0964)
+    test "keeps their launches and results, and leaves their sub nowhere", ctx do
+      {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, launch!(ctx)), @issuer)
+
+      {:ok, _} = Account.Auth.remove_auth_methods(ctx.user)
+
+      assert [] == Mica.StoredValues.columns_holding(@sub)
+      assert Repo.aggregate(Alliance.LaunchModel, :count) == 1
+      assert Repo.aggregate(Alliance.ResultModel, :count) == 1
+    end
+  end
+
   describe "deleting the participant's account" do
-    test "deletes their launches and results, with the Alliance's sub", ctx do
+    test "deletes their launches and results", ctx do
       {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, launch!(ctx)), @issuer)
 
       # An opt-out deletes the user's row by hand (mono#2158); the features row, which has
