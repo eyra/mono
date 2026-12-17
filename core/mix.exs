@@ -107,7 +107,10 @@ defmodule Mica.MixProject do
       {:csv, "3.2.2"},
       {:ecto_sql, "== 3.15.0"},
       {:esbuild, "== 0.10.1", runtime: Mix.env() == :dev},
+      # ex_aws_s3 parses list, multipart-upload and other S3 XML responses only
+      # when sweet_xml is loaded; it is optional there, so keep it a direct dep.
       {:ex_aws_s3, "== 2.6.1"},
+      {:sweet_xml, "== 0.7.5"},
       # Unreleased commit fixes build warnings in the original repo
       {:faker, "== 0.19.0"},
       {:floki, "== 0.38.5"},

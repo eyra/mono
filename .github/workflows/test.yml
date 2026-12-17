@@ -62,15 +62,17 @@ jobs:
 
       # Cache Mix deps + build artifacts. Key is scoped to OTP/Elixir + mix.lock;
       # restore-keys let us reuse a stale-lock build as a warm start.
+      # v2 (40.1): older caches hold an ex_aws_s3 compiled without sweet_xml next
+      # to a compiled sweet_xml, so Mix never recompiles ex_aws_s3 from them.
       - name: Cache mix deps + build
         uses: actions/cache@v6.1.0
         with:
           path: |
             core/deps
             core/_build
-          key: mix-${{ runner.os }}-otp-${{ steps.setup-elixir.outputs.otp-version }}-elixir-${{ steps.setup-elixir.outputs.elixir-version }}-${{ hashFiles('core/mix.lock') }}
+          key: mix-v2-${{ runner.os }}-otp-${{ steps.setup-elixir.outputs.otp-version }}-elixir-${{ steps.setup-elixir.outputs.elixir-version }}-${{ hashFiles('core/mix.lock') }}
           restore-keys: |
-            mix-${{ runner.os }}-otp-${{ steps.setup-elixir.outputs.otp-version }}-elixir-${{ steps.setup-elixir.outputs.elixir-version }}-
+            mix-v2-${{ runner.os }}-otp-${{ steps.setup-elixir.outputs.otp-version }}-elixir-${{ steps.setup-elixir.outputs.elixir-version }}-
 
       - name: Cache Dialyzer PLTs
         uses: actions/cache@v6.1.0
@@ -215,9 +217,9 @@ jobs:
           path: |
             core/deps
             core/_build
-          key: mix-self-${{ runner.os }}-otp-${{ steps.setup-elixir.outputs.otp-version }}-elixir-${{ steps.setup-elixir.outputs.elixir-version }}-${{ hashFiles('core/mix.lock') }}
+          key: mix-self-v2-${{ runner.os }}-otp-${{ steps.setup-elixir.outputs.otp-version }}-elixir-${{ steps.setup-elixir.outputs.elixir-version }}-${{ hashFiles('core/mix.lock') }}
           restore-keys: |
-            mix-self-${{ runner.os }}-otp-${{ steps.setup-elixir.outputs.otp-version }}-elixir-${{ steps.setup-elixir.outputs.elixir-version }}-
+            mix-self-v2-${{ runner.os }}-otp-${{ steps.setup-elixir.outputs.otp-version }}-elixir-${{ steps.setup-elixir.outputs.elixir-version }}-
 
       - name: Setup the Elixir project
         run: make deps
