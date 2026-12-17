@@ -2,11 +2,13 @@ defmodule Next.Frameworks.E2E.PanelFixtures do
   @moduledoc """
   The researcher of the E2E spec for a panel's CSV import (UC-SENSE-12).
 
-  The import needs a questionnaire at a survey host (an Alliance) of an
-  organisation the researcher is a member of, and the Eyra study template
-  needs the Eyra organisation (identifier `eyra`). Where the Eyra
-  organisation has a survey host, as on dev, the researcher becomes its member
-  and starts without projects. Elsewhere `setup/1` returns no fixtures and the
+  The import needs a questionnaire at a panel's survey host (an Alliance with a
+  panel sign-in, `Assignment.PanelImport.panel_methods/0`) of an organisation
+  the researcher is a member of, and the Eyra study template needs the Eyra
+  organisation (identifier `eyra`). Only the test survey host counts, the one
+  named "Test survey host" as on dev, so the spec never imports into a real
+  panel. Where the Eyra organisation has it, the researcher becomes its member
+  and starts without projects; elsewhere `setup/1` returns no fixtures and the
   spec skips.
   """
 
@@ -17,36 +19,54 @@ defmodule Next.Frameworks.E2E.PanelFixtures do
   alias Mica.Repo
   alias Systems.Account
   alias Systems.Alliance
+  alias Systems.Assignment
   alias Systems.Org
   alias Systems.Project
 
   @researcher_email "e2e-panel-researcher@example.org"
   @eyra ["eyra"]
+  @survey_host_name "Test survey host"
 
-  @doc "Resets the researcher and returns what the spec needs, or nothing (see the moduledoc)."
+  @doc """
+  Resets the researcher and returns what the spec needs, or nothing (see the
+  moduledoc). A reset that fails returns `panel_fixture_error`, so the spec
+  fails instead of skipping, while the other E2E specs keep their fixtures.
+  """
   def setup(password) do
     with %Org.NodeModel{} = eyra <- Org.Public.get_node(@eyra),
-         %Alliance.Model{} = host <- survey_host(eyra) do
-      researcher = get_or_create_researcher!(password)
-      :ok = Org.Public.add_member(eyra, researcher)
-
-      for project <- Project.Public.list_owned_projects(researcher, preload: [:auth_node]),
-          do: Project.Assembly.delete(project)
-
-      %{panel_researcher_email: researcher.email, survey_host_id: host.id}
+         %Alliance.Model{} = host <- test_survey_host(eyra) do
+      reset!(eyra, host, password)
     else
       nil ->
-        Logger.info("[E2E] No survey host in the Eyra organisation: no panel fixtures")
+        Logger.info("[E2E] No #{@survey_host_name} in the Eyra organisation: no panel fixtures")
         %{}
     end
   rescue
     error ->
       Logger.error("[E2E] Panel fixtures failed: #{Exception.message(error)}")
-      %{}
+      %{panel_fixture_error: Exception.message(error)}
   end
 
-  defp survey_host(%Org.NodeModel{id: org_id}) do
-    from(a in Alliance.Model, where: a.org_id == ^org_id, order_by: a.id, limit: 1)
+  defp reset!(eyra, host, password) do
+    researcher = get_or_create_researcher!(password)
+    :ok = Org.Public.add_member(eyra, researcher)
+
+    for project <- Project.Public.list_owned_projects(researcher, preload: [:auth_node]),
+        do: Project.Assembly.delete(project)
+
+    %{panel_researcher_email: researcher.email, survey_host_id: host.id}
+  end
+
+  defp test_survey_host(%Org.NodeModel{id: org_id}) do
+    panel_providers = Enum.map(Assignment.PanelImport.panel_methods(), &Atom.to_string/1)
+
+    from(a in Alliance.Model,
+      where:
+        a.org_id == ^org_id and a.name == @survey_host_name and
+          a.identity_provider in ^panel_providers,
+      order_by: a.id,
+      limit: 1
+    )
     |> Repo.one()
   end
 

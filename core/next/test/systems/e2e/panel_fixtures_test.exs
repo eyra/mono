@@ -16,21 +16,22 @@ defmodule Next.Systems.E2E.PanelFixturesTest do
     Org.Public.get_node(["eyra"]) || Mica.Factories.insert!(:org_node, %{identifier: ["eyra"]})
   end
 
-  defp add_survey_host(org) do
+  defp add_survey_host(org, name \\ "Test survey host", identity_provider \\ "centerdata") do
     %Alliance.Model{org: org}
     |> Alliance.Model.changeset(%{
-      name: "Quest",
-      identity_provider: "centerdata",
+      name: name,
+      identity_provider: identity_provider,
       launch_url: "https://quest.example.org/launch",
-      audience: "https://quest-e2e.example.org",
-      issuer: "https://quest-e2e.example.org",
+      audience: "https://#{name |> String.downcase() |> String.replace(" ", "-")}.example.org",
+      issuer: "https://#{name |> String.downcase() |> String.replace(" ", "-")}.example.org",
       result_jwks_url: "https://quest.example.org/.well-known/jwks.json"
     })
     |> Repo.insert!()
   end
 
-  test "with a survey host in the Eyra organisation, the researcher is its member without projects" do
-    eyra = eyra()
+  test "with the test survey host in the Eyra organisation, the researcher is its member without projects" do
+    %{id: eyra_id} = eyra = eyra()
+    Repo.delete_all(from(a in Alliance.Model, where: a.org_id == ^eyra_id))
     add_survey_host(eyra)
 
     first = PanelFixtures.setup(@password)
@@ -42,9 +43,11 @@ defmodule Next.Systems.E2E.PanelFixturesTest do
     assert [] = Project.Public.list_owned_projects(researcher)
   end
 
-  test "without a survey host in the Eyra organisation, provides nothing and makes no account" do
-    %{id: eyra_id} = eyra()
+  # A real panel's survey host never gets the E2E import.
+  test "without the test survey host in the Eyra organisation, provides nothing and makes no account" do
+    %{id: eyra_id} = eyra = eyra()
     Repo.delete_all(from(a in Alliance.Model, where: a.org_id == ^eyra_id))
+    add_survey_host(eyra, "Quest")
 
     assert PanelFixtures.setup(@password) == %{}
     refute Account.Public.get_user_by_email("e2e-panel-researcher@example.org")

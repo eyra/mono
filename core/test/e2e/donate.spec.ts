@@ -210,7 +210,8 @@ test('data_donation', async ({ page, browser }, testInfo) => {
     await gotoLiveView(researcher, PROJECT_PATH, { requireConnection: true });
     await researcher.locator("[data-testid^='card_']:has(img[src*='data_card_'])").click();
     const row = researcher.locator("[data-testid='participants-view'] tr", { hasText: participantId });
-    await expect(row).toBeVisible({ timeout: 10000 });
+    // The page lists the files of every earlier run too: give it time.
+    await expect(row).toBeVisible({ timeout: 30000 });
   });
 
   console.log(`[TEST] Done!`);

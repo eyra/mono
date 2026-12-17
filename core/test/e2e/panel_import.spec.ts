@@ -9,24 +9,31 @@ import { createProject, addStudy } from './lib/projects';
  * questionnaire at the organisation's survey host, imports panel members
  * from a CSV with `sub,label`, and finds the subs in the progress export.
  *
- * Needs a survey host (an Alliance) in the Eyra organisation, as on dev;
- * /api/e2e/setup then makes the researcher its member (PanelFixtures).
+ * Needs the test survey host ("Test survey host", an Alliance with a panel
+ * sign-in) in the Eyra organisation, as on dev; /api/e2e/setup then makes the
+ * researcher its member (PanelFixtures). Elsewhere it skips.
  * The subs are the same every run, so no new panel accounts pile up.
  */
 
 const RESEARCHER = fixture('panel_researcher_email');
 const SURVEY_HOST_ID = fixture('survey_host_id');
+const FIXTURE_ERROR = fixture('panel_fixture_error');
 
 const IMPORT = "[data-testid='panel-import']";
 const SUBS = ['e2e-panel-member-1', 'e2e-panel-member-2'];
 
 test.describe('Panel members by CSV', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', ONCE_PER_RUN);
-  test.skip(!RESEARCHER || !SURVEY_HOST_ID, 'no survey host (Alliance) in the Eyra organisation on this environment');
+  test.skip(
+    !FIXTURE_ERROR && (!RESEARCHER || !SURVEY_HOST_ID),
+    'no "Test survey host" (Alliance with a panel sign-in) in the Eyra organisation on this environment'
+  );
   test.setTimeout(60000);
   test.use({ actionTimeout: 10000 });
 
   test('imports sub,label and the progress export lists the subs', async ({ browser }) => {
+    expect(FIXTURE_ERROR, 'the panel fixtures of /api/e2e/setup failed').toBe('');
+
     await asCreators(browser, [RESEARCHER], async ([researcher]) => {
       await createProject(researcher);
       const study = await addStudy(researcher, 'eyra_study');

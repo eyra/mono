@@ -16,6 +16,7 @@ interface E2EFixtures {
   participant_email: string;
   participant_password: string;
   donate_assignment_path: string;
+  donate_project_path: string;
   pdf_assignment_path: string;
   test_org_id?: number;
   // Licenses, research institutes and pool researchers (AccessFixtures);
@@ -31,7 +32,7 @@ interface E2EFixtures {
   // Panel import (PanelFixtures), only where the Eyra organisation has a survey host.
   panel_researcher_email?: string;
   survey_host_id?: number;
-  donate_project_path: string;
+  panel_fixture_error?: string;
 }
 
 declare global {

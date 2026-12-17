@@ -79,15 +79,19 @@ defmodule Systems.Assignment.PanelImport do
   defp panels([]), do: []
 
   defp panels(alliances) do
-    methods =
-      for method <- Methods.satellite_providers(),
-          member_sign_in?(method),
-          into: %{},
-          do: {Atom.to_string(method), method}
+    methods = Map.new(panel_methods(), &{Atom.to_string(&1), &1})
 
     for {identity_provider, org_id} <- alliances,
         {:ok, method} <- [Map.fetch(methods, identity_provider)],
         do: %{method: method, org_id: org_id}
+  end
+
+  @doc """
+  The sign-in methods whose members form a panel, such as `:centerdata`: an Alliance with
+  one of these as its `identity_provider` is a panel's survey host.
+  """
+  def panel_methods do
+    for method <- Methods.satellite_providers(), member_sign_in?(method), do: method
   end
 
   defp member_sign_in?(method) do
