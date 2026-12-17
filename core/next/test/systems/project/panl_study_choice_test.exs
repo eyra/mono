@@ -79,7 +79,7 @@ defmodule Next.Systems.Project.PanlStudyChoiceTest do
       assert has_element?(view, @data_donation)
     end
 
-    test "a crafted select of Panl study selects nothing and creates nothing", ctx do
+    test "a crafted select of Panl study is ignored and creates no Panl study", ctx do
       view = open_dialog(ctx)
 
       view |> element(@data_donation) |> render_click()
@@ -92,8 +92,9 @@ defmodule Next.Systems.Project.PanlStudyChoiceTest do
 
       view |> element(@create_button) |> render_click()
 
+      # The selector ignores an id it didn't render, so Data donation stays chosen
       assert Process.alive?(view.pid)
-      assert items(ctx) == []
+      assert [%{assignment: %{special: :data_donation}}] = items(ctx)
     end
 
     test "Create with nothing chosen creates nothing and keeps the dialog open", ctx do
