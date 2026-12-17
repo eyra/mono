@@ -8,28 +8,28 @@ The June 2026 [Centerdata design briefing](../centerdata/design-briefing.md) pro
 
 ## Decision
 
-Next defines one provider-neutral [integration contract for panels and survey hosts](../../panels/contract.md), and every partner implements its role in it:
+Next defines one provider-neutral [integration contract for panels and survey hosts](../../panels/contract.md), and every partner implements its role in it. Since 11 December 2026 its external rules (sign-in, launch, result, keys) are the [specification in eyra/reference `spec/`](https://github.com/eyra/reference/blob/master/spec/README.md), with conformance tests and reference backends; `contract.md` keeps Next's side, including enrollment:
 
 - a **panel** with its own OpenID Connect sign-in exports a CSV enrollment keyed on the `sub` it issues (panels without their own sign-in are outside this contract);
 - a **survey host** verifies a launch token signed by Next against Next's published keys, and returns a result token signed with its own asymmetric key, by redirect and recommended by webhook.
 
 How a partner implements its side is its own business. Next calls no partner-specific API and keeps no partner credentials beyond its OpenID Connect client.
 
-Next provides a reference survey host that implements the survey host's side of the contract.
+Next provides a reference survey host that implements the survey host's side of the contract: in its own tests, and, with an identity provider, in [eyra/reference](https://github.com/eyra/reference).
 
 Centerdata is the contract's first implementer, in both roles.
 
 ## Consequences
 
 - **One implementation in Next, for every partner.** Adding a panel or a survey host is registration, not code. The questionnaire task, launch and result handling are generic and belong in Mica; no partner name appears in them.
-- **Next controls its own interface.** Changes to the contract are Next's to version. A partner can change its internals — its survey software, its own APIs — without breaking Next or coordinating with Eyra.
+- **Next controls its own interface.** Changes to the contract are Eyra's to version: since December 2026 they land in eyra/reference `spec/` first, with their conformance tests, and Next follows. A partner can change its internals — its survey software, its own APIs — without breaking Next or coordinating with Eyra.
 - **Next holds no member credentials of a partner.** A breach of Next cannot be used against a partner's APIs. Each side keeps only its own private key and publishes the public one; revoking trust is a key rotation.
 - **Starting a questionnaire doesn't depend on when the member signed in.** It works weeks after sign-in.
 - **A survey host is also its members' identity provider.** It gets back only the `sub` its own sign-in issued, so it never learns anyone else's identifiers. In Next's code it is an Alliance (`Systems.Alliance.Model`, introduced by issue 5, mono#2151) of the panel's organisation, holding launch URL, audience, issuer and result keys; survey tools that aren't a panel, such as Qualtrics, stay plain Alliances with an unsigned link.
 - **A member is their `sub`, not their email.** Members are found by the panel's `sub` and enrolled by member ID; an email may be shared (a family), so Next stores `<name>+<sub>@<domain>`. When that address is already used by another account, Next refuses the sign-in with a support reference instead of linking the accounts.
 - **Who may act for a panel follows from the audience of its study template**: only the panel's organisation creates its assignments and imports its members.
 - **Completion is part of the contract.** Next learns the result on return and, through the webhook, also when the participant never returns; the task's state, reporting and any reward follow from it.
-- **One conformance test.** Next's tests run against the reference survey host; a new survey host is tested against the same cases.
+- **One conformance test.** The conformance tests in eyra/reference check every survey host and identity provider against the specification, and Next's own tests run against its reference survey host.
 - **Each survey host builds a little once.** Verifying a JWT, redirecting, and signing a result are a few lines with a standard library in any language, plus a key pair whose public half Next gets as a published key set or at registration. Partners familiar with LTI launches or with entry and exit redirects in market research will recognise the shape.
 - Next must run a signing key with rotation, publish its key set at `/.well-known/jwks.json`, and maintain the reference survey host.
 - Survey tools that can't implement the contract can still be linked through Next's unsigned questionnaire task, without the contract's guarantees.
@@ -49,11 +49,11 @@ Centerdata's December 2026 proposal. Rejected:
 
 ### Next calls each survey host server to server
 
-Next would ask the host, with client credentials, for a personal start link and later for the participant's status. Rejected: it still needs an adapter and credentials per host in Next, and asks every host to build an API in Next's shape, which few have. Its one benefit, an authenticated way to learn the result, the webhook already provides. A status query stays possible as a later [extension](../../panels/contract.md#51-status-query) of the contract.
+Next would ask the host, with client credentials, for a personal start link and later for the participant's status. Rejected: it still needs an adapter and credentials per host in Next, and asks every host to build an API in Next's shape, which few have. Its one benefit, an authenticated way to learn the result, the webhook already provides. A status query stays possible as a later [extension](https://github.com/eyra/reference/blob/master/spec/5-extensions.md#51-status-query) of the contract.
 
 ### Launch by form `POST`
 
-Deferred. Posting the launch token from an auto-submitting form keeps it out of logs, history and `Referer` headers. But the token is single-use and expires in 60 seconds, so a logged token can't be replayed, and the contract has the host remove it from the URL and send no referrer, which keeps the `sub` it shows from spreading. `GET` is simplest for a host to build. Form `POST` stays a possible per-host [extension](../../panels/contract.md#52-launch-by-form-post).
+Deferred. Posting the launch token from an auto-submitting form keeps it out of logs, history and `Referer` headers. But the token is single-use and expires in 60 seconds, so a logged token can't be replayed, and the contract has the host remove it from the URL and send no referrer, which keeps the `sub` it shows from spreading. `GET` is simplest for a host to build. Form `POST` stays a possible per-host [extension](https://github.com/eyra/reference/blob/master/spec/5-extensions.md#52-launch-by-form-post).
 
 ### Shared-secret signing of results (`HS256`)
 

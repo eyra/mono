@@ -14,7 +14,7 @@ defmodule NextWeb.Features.Auth.IdentityProviderTransferTest do
       Keyword.put(
         account,
         :auth_methods,
-        Map.put(original, :mock, %{provider: true, satellite: false})
+        Map.put(original, :mock, %{provider: %{}})
       )
     )
 
