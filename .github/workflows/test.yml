@@ -131,7 +131,7 @@ jobs:
       - id: setup-chrome
         uses: browser-actions/setup-chrome@v2.2.0
         with:
-          chrome-version: "155"
+          chrome-version: "159.0.8154.107"
           install-chromedriver: true
           install-dependencies: true
 
