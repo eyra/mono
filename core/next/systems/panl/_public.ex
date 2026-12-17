@@ -21,9 +21,10 @@ defmodule Next.Systems.Panl.Public do
       bin/core rpc "IO.inspect(Next.Systems.Panl.Public.take_pool_adverts_offline())"
 
   Adverts in other pools and adverts that aren't online stay as they are, so
-  a second run changes nothing. Each advert goes offline together with its
-  owners' To-dos or not at all. Returns how many adverts went offline and how
-  many owners got a To-do.
+  running it again right after changes nothing. Run it only at go-live: once
+  owners have published their adverts again, a run takes those offline again.
+  Each advert goes offline together with its owners' To-dos or not at all.
+  Returns how many adverts went offline and how many owners got a To-do.
   """
   def take_pool_adverts_offline do
     owner_ids =
