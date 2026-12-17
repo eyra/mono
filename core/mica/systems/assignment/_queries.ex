@@ -91,8 +91,8 @@ defmodule Systems.Assignment.Queries do
     })
   end
 
-  # A participant who came through the affiliate's link is known by their identifier there;
-  # a member a panel's import enrolled by their sub, also on an assignment with an affiliate
+  # A participant is known by their sub at a panel, else by their identifier at the
+  # affiliate (`Assignment.Public.participant_identifier/2`)
   def participant_query(%Assignment.Model{affiliate: %{id: affiliate_id}} = assignment) do
     assignment
     |> participants_with_panel_sub()
@@ -100,29 +100,27 @@ defmodule Systems.Assignment.Queries do
       on: au.user_id == u.id and au.affiliate_id == ^affiliate_id,
       as: :affiliate_user
     )
-    |> select([member: m, user: u, panel_participant: pp, affiliate_user: au], %{
+    |> select([member: m, user: u, panel_sub: ps, affiliate_user: au], %{
       user_id: u.id,
       member_id: m.id,
       public_id: m.public_id,
-      external_id: coalesce(pp.enrolled_sub, au.identifier)
+      external_id: coalesce(ps.sub, au.identifier)
     })
   end
 
   def participant_query(%Assignment.Model{} = assignment) do
     assignment
     |> participants_with_panel_sub()
-    |> select([member: m, user: u, panel_participant: pp], %{
+    |> select([member: m, user: u, panel_sub: ps], %{
       user_id: u.id,
       member_id: m.id,
       public_id: m.public_id,
-      external_id: pp.enrolled_sub
+      external_id: ps.sub
     })
   end
 
-  # A member a panel's import enrolled is known by their sub at the panel
-  # (`Assignment.PanelImport.member_sub/2`)
+  # A member of a panel is known by their sub there (`Account.Auth.member_sub/1`)
   defp participants_with_panel_sub(%Assignment.Model{
-         id: assignment_id,
          crew: %{id: id, auth_node_id: auth_node_id}
        }) do
     build(participant_query(), :member, [crew_id == ^id, user: [id != nil]])
@@ -132,9 +130,9 @@ defmodule Systems.Assignment.Queries do
     )
     |> where([role_assignment: ra], ra.role == :participant)
     |> where([role_assignment: ra], ra.node_id == ^auth_node_id)
-    |> join(:left, [user: u], pp in Assignment.PanelParticipantModel,
-      on: pp.user_id == u.id and pp.assignment_id == ^assignment_id,
-      as: :panel_participant
+    |> join(:left, [user: u], ps in subquery(Account.Auth.member_subs()),
+      on: ps.user_id == u.id,
+      as: :panel_sub
     )
   end
 

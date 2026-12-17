@@ -22,9 +22,9 @@ defmodule Next.Systems.Account.AuthProviderPageTest do
   defp set_providers(providers) do
     satellites =
       Map.new(providers, fn
-        :surfconext -> {:surfconext, %{provider: true, satellite: true}}
-        :google -> {:google, %{provider: true, satellite: true}}
-        :mock -> {:mock, %{provider: true, satellite: false}}
+        :surfconext -> {:surfconext, %{satellite: true, provider: %{}}}
+        :google -> {:google, %{satellite: true, provider: %{}}}
+        :mock -> {:mock, %{provider: %{}}}
       end)
 
     account = Application.get_env(:mica, :account, [])
@@ -52,7 +52,7 @@ defmodule Next.Systems.Account.AuthProviderPageTest do
     end
 
     test "every sign-in provider of the SaaS has the logo the page shows" do
-      for {provider, %{provider: true}} <- Application.get_env(:mica, :account)[:auth_methods] do
+      for {provider, %{provider: %{}}} <- Application.get_env(:mica, :account)[:auth_methods] do
         path = Application.app_dir(:mica, "priv/static/images/logos/platforms/#{provider}.svg")
         assert File.exists?(path), "no logo for #{provider}"
       end

@@ -194,7 +194,7 @@ defmodule Systems.Alliance.Public do
          %Account.User{} = user,
          %{issuer: issuer, return_url: return_url}
        ) do
-    with {:ok, sub} <- sub(user, alliance),
+    with {:ok, sub} <- sub(user.id, alliance),
          {:ok, token} <-
            record_and_sign(alliance, task, user, sub, questionnaire_id, issuer, return_url) do
       {:ok, launch_url(alliance, token)}
@@ -203,7 +203,14 @@ defmodule Systems.Alliance.Public do
 
   defp launch_configured(_tool, %Crew.TaskModel{}, _user, _context), do: {:error, :task_ended}
 
-  defp sub(%Account.User{id: user_id}, %Alliance.Model{identity_provider: identity_provider}) do
+  @doc """
+  The `sub` the Alliance's own sign-in gives the user, from its satellite: the only place
+  Next keeps it. A launch token names it, and a result must name it again
+  (`Alliance.ResultToken`). `{:error, :not_signed_in_with_identity_provider}` for a user
+  without one, such as one whose satellite was deleted with their account.
+  """
+  def sub(user_id, %Alliance.Model{identity_provider: identity_provider})
+      when is_integer(user_id) do
     with {:ok, satellite} <- satellite(identity_provider),
          %{sub: sub} when is_binary(sub) <- Repo.get_by(satellite, user_id: user_id) do
       {:ok, sub}
@@ -228,10 +235,10 @@ defmodule Systems.Alliance.Public do
     Multi.new()
     |> Multi.run(:task, fn _repo, _changes -> pending_task(task) end)
     |> Multi.run(:launch, fn _repo, %{task: task} ->
-      insert_launch(alliance, task, user, sub, questionnaire_id)
+      insert_launch(alliance, task, user, questionnaire_id)
     end)
     |> Multi.run(:token, fn _repo, %{launch: launch} ->
-      sign_launch(launch, alliance, issuer, return_url)
+      sign_launch(launch, sub, alliance, issuer, return_url)
     end)
     |> Multi.run(:started, fn _repo, %{task: task} -> Crew.Public.start_task(task) end)
     |> Repo.commit()
@@ -252,13 +259,11 @@ defmodule Systems.Alliance.Public do
          %Alliance.Model{} = alliance,
          %Crew.TaskModel{} = task,
          %Account.User{} = user,
-         sub,
          questionnaire_id
        ) do
     %Alliance.LaunchModel{}
     |> Alliance.LaunchModel.changeset(%{
       jti: Base.url_encode64(:crypto.strong_rand_bytes(16), padding: false),
-      sub: sub,
       questionnaire_id: questionnaire_id,
       expires_at: DateTime.add(DateTime.utc_now(:second), @launch_seconds)
     })
@@ -271,10 +276,10 @@ defmodule Systems.Alliance.Public do
   defp sign_launch(
          %Alliance.LaunchModel{
            jti: jti,
-           sub: sub,
            questionnaire_id: questionnaire_id,
            expires_at: expires_at
          },
+         sub,
          %Alliance.Model{audience: audience},
          issuer,
          return_url

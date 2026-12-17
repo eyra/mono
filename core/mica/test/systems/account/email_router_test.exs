@@ -12,9 +12,9 @@ defmodule Systems.Account.EmailRouterTest do
       :mica,
       :account,
       Keyword.put(account || [], :auth_methods, %{
-        surfconext: %{provider: true, satellite: true},
-        google: %{provider: true, satellite: true, mx_provider: "google"},
-        email: %{provider: false, satellite: true}
+        surfconext: %{satellite: true, provider: %{}},
+        google: %{satellite: true, provider: %{mx_provider: "google"}},
+        email: %{satellite: true}
       })
     )
 

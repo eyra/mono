@@ -73,6 +73,7 @@ Not part of this contract. Next's existing invite links (`Systems.Affiliate`) se
 The protocol, the ID token and the rules for `sub` are spec §2. Next's side:
 
 - Next finds the member by `sub`, never by email: several members may share one email, such as a family. Next stores it as `<name>+<sub>@<domain>` (`jan@example.nl` becomes `jan+12345@example.nl`): unique in Next, and at most providers still delivered to the shared inbox. When the panel's email for a member changes, their next sign-in moves the stored address along (`piet@other.nl` makes it `piet+12345@other.nl`). This includes an account from before Next derived addresses, whose email is the panel's email as it was then (`jan@example.nl`). It keeps that email until the panel's email changes, and then moves to `<name>+<sub>@<domain>` too.
+- Next keeps the `sub` in one place, with the member's account, whether the CSV or a sign-in brought it; the participant's id in an assignment's data, the launch token and the result check all read it from there. Deleting the member's account, or moving it to another sign-in provider, removes it from Next.
 - A user who signs in through a provider (a panel's sign-in, and likewise Google, SURFconext or Apple) has no password: password reset and email-code sign-in refuse them. That is Next's rule for every provider, not only for panels.
 - If the `<name>+<sub>@<domain>` address is already held by an account other than the one Next found by this `sub`, Next refuses the sign-in and never links the two accounts: anyone can sign up with that address, since its confirmation lands in the shared inbox. The member sees a page, without being signed in, with a short reference code and how to reach support. Next reports an error to its monitoring (AppSignal) carrying that code, the provider, the `sub` and the id of the account that holds the address, but no email address.
 - Next runs the sign-in server-side, for web and the mobile app alike (spec §2.1), and doesn't keep the panel's access token (spec §2.3).
@@ -90,6 +91,7 @@ The result token, what Next checks of it (§4.1), the statuses (§4.2), return (
 
 - Whether a study rewards, say, screen-outs is a study setting that may read `reason` (spec §4.2); it doesn't change the contract.
 - Next keeps every result it accepts, for reporting.
+- Next checks the result's `sub` against the member's `sub` as it knows it now (§2): once Next no longer has it, it refuses every result for that member, also a retry of one it already recorded (spec §4.1).
 
 ## 5. Later extensions
 

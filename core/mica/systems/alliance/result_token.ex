@@ -6,7 +6,9 @@ defmodule Systems.Alliance.ResultToken do
      never taken from the token (`jku`, `x5u`, `jwk` and `x5c` are ignored);
   2. the signature, against the result keys of the Alliance whose issuer is `iss`;
   3. `aud` is Next's issuer and `exp` hasn't passed (30 seconds of clock skew);
-  4. `launch` is a launch Next issued to this Alliance, for this `sub` and questionnaire;
+  4. `launch` is a launch Next issued to this Alliance for this questionnaire, and `sub` is
+     the one the Alliance's sign-in gives the launch's user (`Alliance.Public.sub/2`): Next
+     doesn't keep it with the launch;
   5. `status` is one the contract knows.
 
   Whether the result is new (`jti`, launch and status) is up to `Alliance.Public`.
@@ -131,20 +133,18 @@ defmodule Systems.Alliance.ResultToken do
 
   defp launch(
          %{"launch" => jti, "sub" => sub, "questionnaire_id" => questionnaire_id},
-         %Alliance.Model{id: alliance_id}
+         %Alliance.Model{id: alliance_id} = alliance
        )
        when is_binary(jti) do
-    case Repo.get_by(Alliance.LaunchModel, jti: jti) do
-      %Alliance.LaunchModel{
-        alliance_id: ^alliance_id,
-        sub: ^sub,
-        questionnaire_id: ^questionnaire_id
-      } =
-          launch ->
-        {:ok, launch}
-
-      _ ->
-        {:error, :unknown_launch}
+    with %Alliance.LaunchModel{
+           alliance_id: ^alliance_id,
+           user_id: user_id,
+           questionnaire_id: ^questionnaire_id
+         } = launch <- Repo.get_by(Alliance.LaunchModel, jti: jti),
+         {:ok, ^sub} <- Alliance.Public.sub(user_id, alliance) do
+      {:ok, launch}
+    else
+      _ -> {:error, :unknown_launch}
     end
   end
 
