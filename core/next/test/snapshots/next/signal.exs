@@ -14,6 +14,7 @@
     "Next.Systems.Graphite.Switch",
     "Systems.Home.Switch",
     "Systems.Instruction.Switch",
+    "Systems.License.Switch",
     "Next.Systems.Liss.Switch",
     "Systems.Manual.Switch",
     "Systems.NextAction.Switch",

@@ -47,27 +47,33 @@ defmodule Systems.License.RefusalView do
             fabric_modal:
               %{
                 live_component:
-                  %{ref: %{module: __MODULE__}, params: %{action: action, target: target}} =
-                    child
+                  %{
+                    ref: %{module: __MODULE__},
+                    params: %{action: action, target: target, reasons: shown}
+                  } = child
               } = modal
           },
           view: page
         } = socket
       ) do
-    {:noreply, socket} =
-      case License.Public.check(user, action, target) do
-        {:ok, _grounds} ->
-          page.handle_event("hide_modal", %{live_component: child}, socket)
+    case License.Public.check(user, action, target) do
+      {:ok, _grounds} ->
+        {:noreply, socket} = page.handle_event("hide_modal", %{live_component: child}, socket)
+        socket
 
-        {:error, reasons} ->
+      {:error, ^shown} ->
+        socket
+
+      {:error, reasons} ->
+        {:noreply, socket} =
           page.handle_event(
             "show_modal",
             put_in(modal.live_component.params.reasons, reasons),
             socket
           )
-      end
 
-    socket
+        socket
+    end
   end
 
   def recheck(socket), do: socket

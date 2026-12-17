@@ -13,6 +13,7 @@
     "Next.Systems.Graphite.Switch",
     "Systems.Home.Switch",
     "Systems.Instruction.Switch",
+    "Systems.License.Switch",
     "Systems.Manual.Switch",
     "Systems.NextAction.Switch",
     "Systems.Observatory.Switch",

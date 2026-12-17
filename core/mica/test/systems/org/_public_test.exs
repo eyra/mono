@@ -1,6 +1,8 @@
 defmodule Systems.Org.PublicTest do
   use Mica.DataCase
 
+  import Frameworks.Signal.TestHelper
+
   alias Mica.Factories
   alias Systems.Org
   alias Systems.Org.Public
@@ -568,6 +570,50 @@ defmodule Systems.Org.PublicTest do
       assert [%{added_by: %{id: added_by_id}}] = Public.list_memberships(org)
       assert added_by_id == owner.id
       assert 2 == Repo.aggregate(Org.MembershipModel, :count)
+    end
+
+    test "add_member/3 dispatches {:org_member, :added} with the organisation and the user",
+         %{org: %{id: org_id} = org, support: support, user: %{id: user_id} = user} do
+      isolate_signals()
+
+      :ok = Public.add_member(org, user, support)
+
+      assert %{org_node: %{id: ^org_id}, user: %{id: ^user_id}} =
+               assert_signal_dispatched({:org_member, :added})
+    end
+
+    test "adding a member twice dispatches nothing the second time",
+         %{org: org, support: support, user: user} do
+      :ok = Public.add_member(org, user, support)
+      isolate_signals()
+
+      :ok = Public.add_member(org, user, support)
+
+      refute_signal_dispatched({:org_member, :added})
+    end
+
+    test "remove_member/3 dispatches {:org_member, :removed} with the organisation and the user",
+         %{org: %{id: org_id} = org, support: support, user: %{id: user_id} = user} do
+      :ok = Public.add_member(org, user, support)
+      isolate_signals()
+
+      Public.remove_member(org, user, support)
+
+      assert %{org_node: %{id: ^org_id}, user: %{id: ^user_id}} =
+               assert_signal_dispatched({:org_member, :removed})
+    end
+
+    test "dispatches only once the change commits", %{org: org, support: support, user: user} do
+      isolate_signals()
+
+      {:error, :rolled_back, _, _} =
+        Ecto.Multi.new()
+        |> Ecto.Multi.run(:add, fn _, _ -> {:ok, Public.add_member(org, user, support)} end)
+        |> Ecto.Multi.run(:rolled_back, fn _, _ -> {:error, :rolled_back} end)
+        |> Repo.commit()
+
+      refute Public.member?(org, user)
+      refute_signal_dispatched({:org_member, :added})
     end
   end
 
