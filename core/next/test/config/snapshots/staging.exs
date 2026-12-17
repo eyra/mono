@@ -81,11 +81,11 @@
     {:account,
      [
        auth_methods: %{
-         centerdata: %{provider: true, satellite: true},
-         email: %{provider: false, satellite: true},
-         google: %{mx_provider: "google", provider: true, satellite: true},
-         mock: %{provider: true, satellite: false},
-         surfconext: %{provider: true, satellite: true}
+         centerdata: %{provider: %{expose_sub: true}, satellite: true},
+         email: %{satellite: true},
+         google: %{provider: %{mx_provider: "google"}, satellite: true},
+         mock: %{provider: %{}},
+         surfconext: %{provider: %{}, satellite: true}
        }
      ]},
     {:admins, ~r/^(?:[\w_.-]+@eyra\.co)$/},

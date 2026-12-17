@@ -16,8 +16,8 @@ defmodule Systems.Account.IdentityProviderSelectorTest do
 
     Application.put_env(:mica, :account,
       auth_methods: %{
-        centerdata: %{provider: true, satellite: true},
-        mock: %{provider: true, satellite: false}
+        centerdata: %{satellite: true, provider: %{}},
+        mock: %{provider: %{}}
       }
     )
 

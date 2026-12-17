@@ -256,6 +256,46 @@ defmodule Systems.Account.Auth do
   def valid_member_sub?(sub) when is_binary(sub),
     do: Regex.match?(@member_sub, sub) and String.length(sub) <= @max_local_part - 2
 
+  @doc """
+  The `sub` exposed to researchers as the user's participant id, from the satellite of a
+  sign-in method that exposes its `sub` (`Methods.expose_sub_methods/0`): the only place
+  Next keeps it. `nil` for a user without one, such as one whose satellite was removed.
+  """
+  @spec member_sub(integer()) :: String.t() | nil
+  def member_sub(user_id) when is_integer(user_id) do
+    from(s in subquery(member_subs()), where: s.user_id == ^user_id, select: s.sub)
+    |> Repo.one()
+  end
+
+  @doc """
+  Every user's exposed `sub` (`member_sub/1`), one row `%{user_id, sub}` per user to join on:
+  for a user with satellites of two such sign-ins, the one of the first in
+  `Methods.expose_sub_methods/0`. Empty when the SaaS has no such sign-in.
+  """
+  @spec member_subs() :: Ecto.Query.t()
+  def member_subs do
+    queries =
+      for {method, rank} <- Enum.with_index(Methods.expose_sub_methods()) do
+        from(s in Methods.satellite(method),
+          select: %{user_id: s.user_id, sub: s.sub, rank: type(^rank, :integer)}
+        )
+      end
+
+    case queries do
+      [] ->
+        from(u in User, where: false, select: %{user_id: u.id, sub: type(^nil, :string)})
+
+      [first | rest] ->
+        union = Enum.reduce(rest, first, fn query, union -> union_all(union, ^query) end)
+
+        from(s in subquery(union),
+          distinct: s.user_id,
+          order_by: [asc: s.user_id, asc: s.rank],
+          select: %{user_id: s.user_id, sub: s.sub}
+        )
+    end
+  end
+
   @doc false
   # `<name>+<sub>@<domain>` for a member whose panel gave `email`
   def member_address(email, sub) do

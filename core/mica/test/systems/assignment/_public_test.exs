@@ -245,6 +245,7 @@ defmodule Systems.Assignment.PublicTest do
     end
 
     test "list_participants?/1 with an affiliate lists every participant, by the id their data has" do
+      with_panel_sign_in()
       assignment = Assignment.Factories.create_assignment_with_affiliate()
       [via_affiliate, imported, other] = for _ <- 1..3, do: Factories.insert!(:member)
 
@@ -255,11 +256,9 @@ defmodule Systems.Assignment.PublicTest do
 
       Assignment.Factories.add_affiliate_user(assignment, via_affiliate, "affiliate-1")
 
-      Repo.insert!(%Assignment.PanelParticipantModel{
-        assignment_id: assignment.id,
-        user_id: imported.id,
-        enrolled_sub: "panel-sub-1"
-      })
+      # The panel's sub, kept only in the satellite, goes before the affiliate's identifier
+      Assignment.Factories.add_affiliate_user(assignment, imported, "affiliate-2")
+      Repo.insert!(%Systems.Account.Auth.Centerdata.UserModel{user: imported, sub: "panel-sub-1"})
 
       {:ok, other_public_id} = Assignment.Public.participant_id(assignment, other)
 
@@ -1370,5 +1369,20 @@ defmodule Systems.Assignment.PublicTest do
 
       assert :error = Assignment.Public.participant_identifier(assignment, user)
     end
+  end
+
+  # Centerdata as the panel's sign-in, whose satellite keeps a member's sub
+  defp with_panel_sign_in do
+    account = Application.get_env(:mica, :account)
+
+    on_exit(fn ->
+      if account,
+        do: Application.put_env(:mica, :account, account),
+        else: Application.delete_env(:mica, :account)
+    end)
+
+    Application.put_env(:mica, :account,
+      auth_methods: %{centerdata: %{satellite: true, provider: %{expose_sub: true}}}
+    )
   end
 end

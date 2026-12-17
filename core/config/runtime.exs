@@ -405,7 +405,7 @@ if config_env() == :prod do
     auth_methods =
       Application.get_env(:mica, :account, [])
       |> Keyword.get(:auth_methods, %{})
-      |> Map.put(:mock, %{provider: true, satellite: false})
+      |> Map.put(:mock, %{provider: %{}})
 
     config :mica, :account, auth_methods: auth_methods
   end

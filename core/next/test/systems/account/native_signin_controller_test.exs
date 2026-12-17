@@ -76,7 +76,7 @@ defmodule Next.Systems.Account.NativeSigninControllerTest do
     end
 
     test "sends an identity provider user to the provider's web sign-in", %{conn: conn} do
-      with_auth_methods(%{google: %{provider: true, satellite: true, mx_provider: "google"}})
+      with_auth_methods(%{google: %{satellite: true, provider: %{mx_provider: "google"}}})
       user = Factories.insert!(:member, %{email: unique_email("google")})
 
       %Account.Auth.Google.UserModel{}
@@ -101,7 +101,7 @@ defmodule Next.Systems.Account.NativeSigninControllerTest do
     end
 
     test "sends a Centerdata account to the Centerdata sign-in", %{conn: conn} do
-      with_auth_methods(%{centerdata: %{provider: true, satellite: true}})
+      with_auth_methods(%{centerdata: %{satellite: true, provider: %{}}})
       user = Factories.insert!(:member, %{email: unique_email("centerdata")})
 
       %Account.Auth.Centerdata.UserModel{}
