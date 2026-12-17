@@ -25,6 +25,10 @@ defmodule Frameworks.UserState do
   alias Frameworks.Concept.LiveContext
   alias Frameworks.UserState.Storage
 
+  # The browser sends at most 20 entries (assets/js/user_state.js); anything far
+  # beyond that is not legitimate state.
+  @max_entries 100
+
   @doc """
   Saves a key/value pair to storage using the configured backend.
 
@@ -129,10 +133,13 @@ defmodule Frameworks.UserState do
     prefix = "next://user-#{user_id}@#{domain()}/"
 
     flat_state
-    |> Enum.filter(fn {key, _value} -> String.starts_with?(key, prefix) end)
+    |> Stream.filter(fn {key, _value} -> is_binary(key) and String.starts_with?(key, prefix) end)
+    |> Enum.take(@max_entries)
     |> Enum.reduce(%{}, fn {key, value}, acc ->
-      path = parse_storage_key(key)
-      put_in_path(acc, path, parse_value(value))
+      case parse_storage_key(key) do
+        {:ok, path} -> put_in_path(acc, path, parse_value(value))
+        :error -> acc
+      end
     end)
   end
 
@@ -144,17 +151,35 @@ defmodule Frameworks.UserState do
       [_protocol, _empty, _user_host, path] ->
         path
         |> String.split("/")
-        |> Enum.map(&parse_path_segment/1)
+        |> parse_path_segments([])
 
       _ ->
-        []
+        :error
     end
   end
 
+  defp parse_path_segments([], acc), do: {:ok, Enum.reverse(acc)}
+
+  defp parse_path_segments([segment | rest], acc) do
+    case parse_path_segment(segment) do
+      {:ok, parsed} -> parse_path_segments(rest, [parsed | acc])
+      :error -> :error
+    end
+  end
+
+  # The keys come from the client, so a name segment must already be an atom:
+  # the server only stores keys it built from its own atoms (see save/5).
   defp parse_path_segment(segment) do
     case Integer.parse(segment) do
-      {int, ""} -> int
-      _ -> String.to_atom(segment)
+      {int, ""} ->
+        {:ok, int}
+
+      _ ->
+        try do
+          {:ok, String.to_existing_atom(segment)}
+        rescue
+          ArgumentError -> :error
+        end
     end
   end
 
