@@ -79,6 +79,8 @@ defmodule Frameworks.Pixel.Selector do
     end
   end
 
+  def handle_event("toggle", _params, socket), do: {:noreply, socket}
+
   # The client value is untrusted: match it against the rendered ids
   # (data-selector-item) instead of converting it, and ignore anything unknown.
   defp find_item_id(%{assigns: %{current_items: items}}, client_item_id)
