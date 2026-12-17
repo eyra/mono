@@ -37,6 +37,12 @@ defmodule Systems.Assignment.ContentPage do
     update_view_model(socket)
   end
 
+  # A condition of the license check may have changed (UC-LINK-03 A2).
+  @impl true
+  def handle_view_model_updated(socket) do
+    Systems.License.RefusalView.recheck(socket)
+  end
+
   # TEMP: bridge Fabric ↔ LiveNest modal closes.
   #
   # This page is still Fabric-composed (`:management_page`), but one tab —

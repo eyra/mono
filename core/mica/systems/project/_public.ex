@@ -144,6 +144,31 @@ defmodule Systems.Project.Public do
     |> Repo.all()
   end
 
+  @owned_item_fields %{
+    assignment: :assignment_id,
+    advert: :advert_id,
+    leaderboard: :leaderboard_id
+  }
+
+  @doc """
+  The assignments, adverts or leaderboards (`kind`) in the projects `user`
+  owns, with `preload`.
+  """
+  def list_owned_items(user, kind, preload \\ []) do
+    item_field = Map.fetch!(@owned_item_fields, kind)
+    node_ids = auth_module().query_node_ids(role: :owner, principal: user)
+
+    from(item in Project.ItemModel,
+      join: project in Project.Model,
+      on: project.root_id == item.node_id,
+      where: project.auth_node_id in subquery(node_ids),
+      where: not is_nil(field(item, ^item_field)),
+      preload: ^[{kind, preload}]
+    )
+    |> Repo.all()
+    |> Enum.map(&Map.fetch!(&1, kind))
+  end
+
   def list_items(_, selector \\ nil, preload \\ [])
 
   def list_items(%Project.Model{root: node}, selector, preload) do

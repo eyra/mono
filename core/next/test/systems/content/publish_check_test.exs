@@ -21,6 +21,7 @@ defmodule Next.Systems.Content.PublishCheckTest do
   alias Systems.Pool
   alias Systems.Project
 
+  @dialog "[data-testid='publish-blocked']"
   @reason "[data-testid='publish-blocked-reason']"
   @helpdesk_button "[data-testid='publish-helpdesk-button']"
 
@@ -161,6 +162,109 @@ defmodule Next.Systems.Content.PublishCheckTest do
       assert reasons(view) == [License.Reason.text({:no_license, :publish})]
     end
   end
+
+  # UC-LINK-03 A2: support or the pool manager changes a condition while the
+  # dialog is open; the page runs the check again without a reload.
+  describe "a condition that changes while the dialog is open" do
+    setup :create_study
+
+    test "the study's dialog closes once support gives the Publish license",
+         %{conn: conn, researcher: researcher, admin: admin, study: study} do
+      view = open(conn, ~m"/assignment/#{study.id}/content")
+      publish(view)
+      assert has_element?(view, @dialog)
+
+      :ok = License.Public.save(admin, researcher, %{publish: {:on, in_30_days()}})
+
+      refute has_element?(view, @dialog)
+      publish(view)
+      assert %{status: :online} = Repo.reload!(study)
+    end
+
+    test "the leaderboard's dialog closes once support gives the Publish license",
+         %{conn: conn, researcher: researcher, admin: admin, project: project} = context do
+      auth_node = Factories.insert!(:auth_node)
+
+      Factories.insert!(:role_assignment, %{
+        node: auth_node,
+        role: :owner,
+        principal_id: researcher.id
+      })
+
+      leaderboard =
+        Graphite.Factories.create_leaderboard(%{auth_node: auth_node})
+        |> Ecto.Changeset.change(status: :concept)
+        |> Repo.update!()
+
+      put_in_project(project, leaderboard_id: leaderboard.id)
+      view = open(conn, ~m"/graphite/leaderboard/#{leaderboard.id}/content", context.branch)
+      publish(view)
+      assert has_element?(view, @dialog)
+
+      :ok = License.Public.save(admin, researcher, %{publish: {:on, in_30_days()}})
+
+      refute has_element?(view, @dialog)
+    end
+
+    test "the advert's dialog adds the license once support switches it off",
+         %{conn: conn, researcher: researcher, admin: admin, project: project} = context do
+      %{advert: advert, pool: pool} = create_advert(researcher, project)
+      give_publish(researcher, admin)
+      view = open(conn, ~m"/advert/#{advert.id}/content", context.branch)
+      publish(view)
+      assert reasons(view) == [License.Reason.text({:not_on_researcher_list, pool})]
+
+      :ok = License.Public.save(admin, researcher, %{publish: :off})
+
+      assert reasons(view) == [
+               License.Reason.text({:no_license, :publish}),
+               License.Reason.text({:not_on_researcher_list, pool})
+             ]
+    end
+
+    test "the advert's dialog closes once the pool manager puts the researcher on the list",
+         %{conn: conn, researcher: researcher, admin: admin, project: project} = context do
+      %{advert: advert, pool: pool} = create_advert(researcher, project)
+      give_publish(researcher, admin)
+      view = open(conn, ~m"/advert/#{advert.id}/content", context.branch)
+      publish(view)
+      assert has_element?(view, @dialog)
+
+      :ok = Pool.Public.add_researcher(pool, researcher, admin)
+
+      refute has_element?(view, @dialog)
+    end
+
+    test "the advert's dialog adds the list once the pool manager takes the researcher off it",
+         %{conn: conn, researcher: researcher, admin: admin, project: project} = context do
+      %{advert: advert, pool: pool} = create_advert(researcher, project)
+      :ok = Pool.Public.add_researcher(pool, researcher, admin)
+      view = open(conn, ~m"/advert/#{advert.id}/content", context.branch)
+      publish(view)
+      assert reasons(view) == [License.Reason.text({:no_license, :publish})]
+
+      :ok = Pool.Public.remove_researcher(pool, researcher, admin)
+
+      assert reasons(view) == [
+               License.Reason.text({:no_license, :publish}),
+               License.Reason.text({:not_on_researcher_list, pool})
+             ]
+    end
+  end
+
+  defp create_advert(researcher, project) do
+    advert = Advert.Factories.create_advert(researcher, :accepted, 1)
+    put_in_project(project, advert_id: advert.id)
+    %{advert: advert, pool: Pool.Public.get_by_submission!(advert.submission, [:org])}
+  end
+
+  defp put_in_project(%{root_id: root_id}, item) do
+    Repo.insert!(
+      struct!(Project.ItemModel, [name: "Item", project_path: [], node_id: root_id] ++ item)
+    )
+  end
+
+  defp in_30_days, do: Date.add(Date.utc_today(), 30)
 
   defp create_study(%{researcher: researcher, admin: admin}) do
     :ok = Pool.Public.add_researcher(Pool.Assembly.get_or_create_panl(), researcher, admin)

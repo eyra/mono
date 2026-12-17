@@ -415,6 +415,7 @@ defmodule Systems.Org.Public do
   Auth roles are the source of truth for membership (Option C pattern): a
   membership record left open after the role was removed some other way (older
   code during a rolling deploy, a rollback) is closed before the new one starts.
+  Dispatches `{:org_member, :added}` once committed.
   """
   def add_member(%Node{} = org, %User{} = user, added_by \\ nil) do
     if member?(org, user) do
@@ -428,6 +429,7 @@ defmodule Systems.Org.Public do
         set: [removed_at: DateTime.utc_now() |> DateTime.truncate(:second)]
       )
       |> Multi.insert(:membership, Org.MembershipModel.add_changeset(org, user, added_by))
+      |> dispatch_after_commit({:org_member, :added}, org, user)
       |> Repo.commit()
       |> case do
         {:ok, _} -> :ok
@@ -440,6 +442,7 @@ defmodule Systems.Org.Public do
   Revokes the :member role from a user for the given organisation and records
   who removed them and when on the current `Org.MembershipModel`.
   Auth roles are the source of truth for membership (Option C pattern).
+  Dispatches `{:org_member, :removed}` once committed.
   """
   def remove_member(%Node{} = org, %User{} = user, removed_by \\ nil) do
     Multi.new()
@@ -457,11 +460,24 @@ defmodule Systems.Org.Public do
           membership |> Org.MembershipModel.remove_changeset(removed_by) |> Repo.update()
       end
     end)
+    |> dispatch_after_commit({:org_member, :removed}, org, user)
     |> Repo.commit()
     |> case do
       {:ok, %{role: role}} -> role
       {:error, _, _, _} -> :error
     end
+  end
+
+  # Pages that read the membership again on this signal must see the change,
+  # so it goes only once the change has committed.
+  defp dispatch_after_commit(multi, signal, org, user) do
+    Multi.run(multi, :dispatch_after_commit, fn _, _ ->
+      Repo.after_commit(fn ->
+        Frameworks.Signal.Public.dispatch!(signal, %{org_node: org, user: user})
+      end)
+
+      {:ok, nil}
+    end)
   end
 
   defp current_membership_query(%Node{id: org_id}, %User{id: user_id}) do

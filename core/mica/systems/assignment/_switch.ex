@@ -21,6 +21,17 @@ defmodule Systems.Assignment.Switch do
   @task_started_event :task_started
   @task_finished_event :task_finished
 
+  # A condition of the license check changed for `user`: their open study
+  # pages run it again (UC-LINK-03 A2).
+  @impl true
+  def intercept({:license, :check_changed}, %{user: user, from_pid: from_pid}) do
+    user
+    |> Project.Public.list_owned_items(:assignment, Assignment.Model.preload_graph(:down))
+    |> Enum.each(&update_content_page(&1, from_pid, user))
+
+    :ok
+  end
+
   @impl true
   def intercept({:affiliate, _} = signal, %{affiliate: affiliate} = message) do
     if assignment = Assignment.Public.get_by(affiliate, Assignment.Model.preload_graph(:down)) do
@@ -418,6 +429,16 @@ defmodule Systems.Assignment.Switch do
 
   defp update_content_page(model, from_pid) do
     dispatch!({:page, Assignment.ContentPage}, %{id: model.id, model: model, from_pid: from_pid})
+  end
+
+  # Only `user`'s page: the change is theirs alone.
+  defp update_content_page(model, from_pid, %Account.User{id: user_id}) do
+    dispatch!({:page, Assignment.ContentPage}, %{
+      id: model.id,
+      user_id: user_id,
+      model: model,
+      from_pid: from_pid
+    })
   end
 
   defp update_crew_page(model, from_pid, %Crew.TaskModel{} = crew_task) do

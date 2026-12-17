@@ -110,6 +110,27 @@ defmodule Next.Systems.Graphite.Switch do
     :ok
   end
 
+  # A condition of the license check changed for `user`: their open
+  # leaderboard pages run it again (UC-LINK-03 A2).
+  @impl true
+  def intercept({:license, :check_changed}, %{user: %{id: user_id} = user, from_pid: from_pid}) do
+    user
+    |> Systems.Project.Public.list_owned_items(
+      :leaderboard,
+      Graphite.LeaderboardModel.preload_graph(:down)
+    )
+    |> Enum.each(fn %{id: id} = leaderboard ->
+      dispatch!({:page, Graphite.LeaderboardContentPage}, %{
+        id: id,
+        user_id: user_id,
+        model: leaderboard,
+        from_pid: from_pid
+      })
+    end)
+
+    :ok
+  end
+
   defp update_pages(%Graphite.LeaderboardModel{} = leaderboard, from_pid) do
     [
       Graphite.LeaderboardPage,

@@ -14,7 +14,7 @@ defmodule Systems.Content.PageBuilder do
       def handle_publish(%{assigns: %{current_user: user}} = socket, action, target \\ %{}) do
         case Systems.License.Public.check(user, action, target) do
           {:ok, _grounds} -> set_status(socket, :online)
-          {:error, reasons} -> Systems.License.RefusalView.show(socket, action, reasons)
+          {:error, reasons} -> Systems.License.RefusalView.show(socket, action, target, reasons)
         end
       end
 

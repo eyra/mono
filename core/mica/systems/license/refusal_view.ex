@@ -4,6 +4,11 @@ defmodule Systems.License.RefusalView do
   title per action, the reason as body text with what to ask the helpdesk
   for (several reasons as bullets, with one helpdesk line), and the way to
   the helpdesk.
+
+  While it is open, the page runs the check again when it is updated
+  (`recheck/1`): when support or a pool manager changes a condition, the
+  dialog shows the reasons that are left, or closes when none are
+  (UC-LINK-03 A2).
   """
   use MicaWeb, :live_component_fabric
 
@@ -11,11 +16,12 @@ defmodule Systems.License.RefusalView do
   alias Frameworks.Pixel.Text
   alias Systems.License
 
-  @doc "Shows the dialog for `action`, refused with `reasons`."
-  def show(%{assigns: %{fabric: fabric}} = socket, action, reasons) do
+  @doc "Shows the dialog for `action` on `target`, refused with `reasons`."
+  def show(%{assigns: %{fabric: fabric}} = socket, action, target, reasons) do
     child =
       Fabric.prepare_child(fabric, :license_refusal, __MODULE__, %{
         action: action,
+        target: target,
         reasons: reasons
       })
 
@@ -23,6 +29,48 @@ defmodule Systems.License.RefusalView do
     |> Fabric.add_child(child)
     |> Fabric.ModalController.show_modal(:license_refusal, :compact)
   end
+
+  @doc """
+  Runs the check of the dialog open on the page again, for the signed-in
+  user: shows the reasons that are left, or closes the dialog when the action
+  may go ahead now. The researcher then does the action again; nothing goes
+  ahead by itself. Without this dialog open it changes nothing.
+
+  The page handles the change as it handles the `show_modal` and
+  `hide_modal` events of its children (`Fabric.ModalPresenter`), within this
+  update, so it renders the new state at once.
+  """
+  def recheck(
+        %{
+          assigns: %{
+            current_user: user,
+            fabric_modal:
+              %{
+                live_component:
+                  %{ref: %{module: __MODULE__}, params: %{action: action, target: target}} =
+                    child
+              } = modal
+          },
+          view: page
+        } = socket
+      ) do
+    {:noreply, socket} =
+      case License.Public.check(user, action, target) do
+        {:ok, _grounds} ->
+          page.handle_event("hide_modal", %{live_component: child}, socket)
+
+        {:error, reasons} ->
+          page.handle_event(
+            "show_modal",
+            put_in(modal.live_component.params.reasons, reasons),
+            socket
+          )
+      end
+
+    socket
+  end
+
+  def recheck(socket), do: socket
 
   @impl true
   def update(%{action: action, reasons: reasons}, socket) do

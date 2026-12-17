@@ -1,6 +1,8 @@
 defmodule Systems.License.System do
   use Mica.System
 
+  def signal_handlers, do: [Systems.License.Switch]
+
   def notifiers, do: [Systems.License.Notify]
 
   # Daily at 23:05 UTC: just after midnight in Amsterdam, where end dates are

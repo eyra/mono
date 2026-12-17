@@ -283,6 +283,41 @@ defmodule MicaSaas.Systems.Assignment.PayInCheckTest do
     end
   end
 
+  # UC-LINK-03 A2: support changes the membership while the dialog is open; the
+  # page runs the check again without a reload.
+  describe "a membership that changes while the dialog is open" do
+    test "the dialog closes once support adds the researcher to a research institute",
+         %{conn: conn, admin: admin, institute: institute, researcher: researcher} = context do
+      {:ok, _} = License.Public.grant(researcher, :pay_in, Date.add(Date.utc_today(), 30), admin)
+      view = open_participants(conn, researcher, context.assignment_id)
+      view |> element(@add_button) |> render_click()
+      assert reasons(view) == [License.Reason.text(:no_research_institute)]
+
+      :ok = Org.Public.add_member(institute, researcher, admin)
+
+      refute has_element?(view, @dialog)
+      view |> element(@add_button) |> render_click()
+      assert has_element?(view, @confirm_form)
+    end
+
+    test "the dialog adds the membership once support removes the researcher from the institute",
+         %{conn: conn, admin: admin, institute: institute, researcher: researcher} = context do
+      give_grounds(context)
+      pool = Pool.Assembly.get_or_create_panl()
+      :ok = Pool.Public.remove_researcher(pool, researcher, admin)
+      view = open_participants(conn, researcher, context.assignment_id)
+      view |> element(@add_button) |> render_click()
+      assert reasons(view) == [License.Reason.text({:not_on_researcher_list, pool})]
+
+      Org.Public.remove_member(institute, researcher, admin)
+
+      assert reasons(view) == [
+               License.Reason.text(:no_research_institute),
+               License.Reason.text({:not_on_researcher_list, pool})
+             ]
+    end
+  end
+
   defp give_grounds(%{admin: admin, institute: institute, researcher: researcher}) do
     :ok = Org.Public.add_member(institute, researcher, admin)
 

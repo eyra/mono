@@ -48,6 +48,24 @@ defmodule Systems.Advert.Switch do
     :ok
   end
 
+  # A condition of the license check changed for `user`: their open advert
+  # pages run it again (UC-LINK-03 A2).
+  @impl true
+  def intercept({:license, :check_changed}, %{user: %{id: user_id} = user, from_pid: from_pid}) do
+    user
+    |> Systems.Project.Public.list_owned_items(:advert, Advert.Model.preload_graph(:down))
+    |> Enum.each(fn %{id: id} = advert ->
+      Signal.Public.dispatch!({:page, Advert.ContentPage}, %{
+        id: id,
+        user_id: user_id,
+        model: advert,
+        from_pid: from_pid
+      })
+    end)
+
+    :ok
+  end
+
   # HANDLE
 
   defp handle(

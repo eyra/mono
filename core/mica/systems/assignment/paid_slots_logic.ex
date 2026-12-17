@@ -62,7 +62,7 @@ defmodule Systems.Assignment.PaidSlotsLogic do
              |> show_modal(:pay_in_request_form, :compact)}
 
           {:error, reasons} ->
-            {:noreply, Systems.License.RefusalView.show(socket, :pay_in, reasons)}
+            {:noreply, Systems.Assignment.PaidSlotsLogic.refuse_pay_in(socket, reasons)}
         end
       end
 
@@ -71,7 +71,7 @@ defmodule Systems.Assignment.PaidSlotsLogic do
         {:noreply,
          socket
          |> hide_modal(:pay_in_request_form)
-         |> Systems.License.RefusalView.show(:pay_in, reasons)}
+         |> Systems.Assignment.PaidSlotsLogic.refuse_pay_in(reasons)}
       end
 
       @impl true
@@ -109,7 +109,7 @@ defmodule Systems.Assignment.PaidSlotsLogic do
             resume_payment(socket, provider_uid)
 
           {:error, reasons} ->
-            {:noreply, Systems.License.RefusalView.show(socket, :pay_in, reasons)}
+            {:noreply, Systems.Assignment.PaidSlotsLogic.refuse_pay_in(socket, reasons)}
         end
       end
 
@@ -170,6 +170,11 @@ defmodule Systems.Assignment.PaidSlotsLogic do
   @doc "Whether the signed-in user, who acts, may pay in for this study now."
   def check_pay_in(%{assigns: %{user: user, pool: pool}}) do
     License.Public.check(user, :pay_in, %{pool: pool})
+  end
+
+  @doc "Shows why the pay-in is refused, in the dialog the page checks again on updates."
+  def refuse_pay_in(%{assigns: %{pool: pool}} = socket, reasons) do
+    License.RefusalView.show(socket, :pay_in, %{pool: pool}, reasons)
   end
 
   def assign_transactions(%{assigns: %{assignment: assignment}} = socket) do
