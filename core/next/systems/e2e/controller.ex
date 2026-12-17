@@ -20,7 +20,7 @@ defmodule Next.Frameworks.E2E.Controller do
     ...
   }
 
-  The admin, license, pool and institute keys come from
+  The admin, license and institute keys come from
   `Next.Frameworks.E2E.AccessFixtures`; those accounts sign in with
   `researcher_password`.
   """
@@ -129,7 +129,7 @@ defmodule Next.Frameworks.E2E.Controller do
       pdf_assignment = get_or_create_pdf_assignment(researcher)
       _panl_advert = get_or_create_panl_advert(researcher)
       test_org = get_or_create_e2e_test_org(researcher)
-      access = Next.Frameworks.E2E.AccessFixtures.setup!(@e2e_password)
+      access = Next.Frameworks.E2E.AccessFixtures.setup(@e2e_password)
 
       {:ok,
        Map.merge(access, %{

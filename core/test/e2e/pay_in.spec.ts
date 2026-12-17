@@ -1,7 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
-import { fixture, signedInPage, gotoLiveView, clickTab, missingFeaturesReason } from './lib';
-import { createProject, addStudy } from './lib/projects';
+import { fixture, asCreators, gotoLiveView, clickTab, missingFeaturesReason, ONCE_PER_RUN } from './lib';
 import { openLicenses, saveLicenses } from './lib/admin';
+import { createProject, addStudy } from './lib/projects';
 
 /**
  * Pay-in check (UC-LINK-03), happy path on a deployed Next.
@@ -20,6 +20,7 @@ const RESEARCHER = fixture('license_researcher_email');
 const INSTITUTE_ID = fixture('research_institute_id');
 
 const ADD_PARTICIPANTS = "[data-testid='pay-add-participants-button']";
+const MEMBERS = '#members_editor';
 
 async function openParticipants(researcher: Page, study: string): Promise<void> {
   await gotoLiveView(researcher, `${study}?tab=participants`, { requireConnection: true });
@@ -27,48 +28,44 @@ async function openParticipants(researcher: Page, study: string): Promise<void> 
 }
 
 test.describe('Pay-in check', () => {
-  test.skip(!!missingFeaturesReason('panl_post_launch'), missingFeaturesReason('panl_post_launch'));
+  test.skip(({ browserName }) => browserName !== 'chromium', ONCE_PER_RUN);
+  test.skip(!!missingFeaturesReason('panl', 'panl_post_launch'), missingFeaturesReason('panl', 'panl_post_launch'));
   test.skip(!ADMIN || !RESEARCHER || !INSTITUTE_ID, 'pay-in fixtures not provided by /api/e2e/setup');
   // Two users and several pages: longer than the 30s default.
   test.setTimeout(90000);
   test.use({ actionTimeout: 10000 });
 
   test('without institute and license both reasons show; with them Add participants opens the pay-in form', async ({ browser }) => {
-    const admin = await signedInPage(browser, ADMIN);
-    const researcher = await signedInPage(browser, RESEARCHER);
+    await asCreators(browser, [ADMIN, RESEARCHER], async ([admin, researcher]) => {
+      await createProject(researcher);
+      const study = await addStudy(researcher, 'questionnaire');
 
-    await createProject(researcher);
-    const study = await addStudy(researcher, 'questionnaire');
+      // Neither an institute nor the license: two reasons.
+      await openParticipants(researcher, study);
+      await researcher.locator(ADD_PARTICIPANTS).click();
+      const refusal = researcher.locator("[data-testid='pay-in-blocked']");
+      await expect(refusal).toBeVisible({ timeout: 5000 });
+      await expect(refusal.locator("[data-testid='pay-in-blocked-reason']")).toHaveCount(2);
 
-    // Neither an institute nor the license: two reasons.
-    await openParticipants(researcher, study);
-    await researcher.locator(ADD_PARTICIPANTS).click();
-    const refusal = researcher.locator("[data-testid='pay-in-blocked']");
-    await expect(refusal).toBeVisible({ timeout: 5000 });
-    await expect(refusal.locator("[data-testid='pay-in-blocked-reason']")).toHaveCount(2);
+      // Support adds the researcher to a research institute; the setup left
+      // it without members, so the one Remove is theirs once it's saved.
+      await gotoLiveView(admin, `/org/node/${INSTITUTE_ID}`, { requireConnection: true });
+      await clickTab(admin, 'org-tab-users');
+      await admin.locator(`${MEMBERS}_search_bar_form input[name='query']`).fill(RESEARCHER);
+      await admin.locator(`${MEMBERS} [phx-click='add']`).click();
+      await expect(admin.locator(`${MEMBERS} [phx-click='remove']`)).toHaveCount(1, { timeout: 5000 });
 
-    // Support adds the researcher to a research institute ...
-    await gotoLiveView(admin, `/org/node/${INSTITUTE_ID}`, { requireConnection: true });
-    await clickTab(admin, 'org-tab-users');
-    const search = admin.locator("#members_editor_search_bar_form input[name='query']");
-    await expect(search).toBeVisible({ timeout: 5000 });
-    await search.fill(RESEARCHER);
-    await admin.locator("#members_editor [phx-click='add']").click();
-    await expect(admin.locator('#members_editor table', { hasText: RESEARCHER })).toBeVisible({ timeout: 5000 });
+      // ... and gives Pay-in for a year.
+      await openLicenses(admin, RESEARCHER);
+      await admin.locator("[data-testid='license-pay_in-checkbox']").click();
+      await admin.locator("[data-testid='license-pay_in-period-year_1']").click();
+      await saveLicenses(admin);
 
-    // ... and gives Pay-in for a year.
-    await openLicenses(admin, RESEARCHER);
-    await admin.locator("[data-testid='license-pay_in-checkbox']").click();
-    await admin.locator("[data-testid='license-pay_in-period-year_1']").click();
-    await saveLicenses(admin);
-
-    // Now Add participants opens the pay-in form.
-    await openParticipants(researcher, study);
-    await researcher.locator(ADD_PARTICIPANTS).click();
-    await expect(researcher.locator("[data-testid='pay-in-request-form-aim-input']")).toBeVisible({ timeout: 5000 });
-    await expect(researcher.locator("[data-testid='pay-in-blocked']")).toHaveCount(0);
-
-    await admin.context().close();
-    await researcher.context().close();
+      // Now Add participants opens the pay-in form.
+      await openParticipants(researcher, study);
+      await researcher.locator(ADD_PARTICIPANTS).click();
+      await expect(researcher.locator("[data-testid='pay-in-request-form-aim-input']")).toBeVisible({ timeout: 5000 });
+      await expect(researcher.locator("[data-testid='pay-in-blocked']")).toHaveCount(0);
+    });
   });
 });

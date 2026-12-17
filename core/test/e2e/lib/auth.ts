@@ -35,6 +35,30 @@ export async function signedInPage(browser: Browser, email: string, role: Role =
 }
 
 /**
+ * Runs `body` with a page per creator account in `emails`, each in a browser
+ * context of its own, and closes the contexts afterwards, also when it fails.
+ */
+export async function asCreators(
+  browser: Browser,
+  emails: string[],
+  body: (pages: Page[]) => Promise<void>
+): Promise<void> {
+  const pages: Page[] = [];
+  try {
+    for (const email of emails) pages.push(await signedInPage(browser, email));
+    await body(pages);
+  } finally {
+    await Promise.all(pages.map((page) => page.context().close()));
+  }
+}
+
+/**
+ * /api/e2e/setup resets the fixtures once per run, in global-setup. A spec
+ * that changes them can only run once per run: in one browser, without retries.
+ */
+export const ONCE_PER_RUN = 'changes the E2E fixtures, which are reset once per run: Chromium only';
+
+/**
  * The value /api/e2e/setup returned for `key`, which global-setup exposes as
  * `E2E_<KEY>`; an empty string when setup didn't return it.
  */
