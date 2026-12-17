@@ -68,8 +68,8 @@ defmodule Frameworks.Pixel.Selector do
   end
 
   @impl true
-  def handle_event("toggle", %{"item" => client_item_id}, socket) do
-    case find_item_id(socket, client_item_id) do
+  def handle_event("toggle", params, socket) do
+    case find_item_id(socket, params["item"]) do
       {:ok, item_id} ->
         socket = update_items(socket, item_id)
         {:noreply, send_to_parent(socket, get_active_item_ids(socket))}

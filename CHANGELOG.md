@@ -11,6 +11,8 @@
 
 ## Unreleased
 
+* Fixed - A choice in a list (`Frameworks.Pixel.Selector`) that the browser sends without an item is ignored and leaves the current choice as it is, as a dialog's toolbar already does for a button click without an item. Before, the page reloaded. Upgrading: no action needed.
+
 ## \#40 2026-12-16
 
 * Fixed - Values the browser sends for a user's settings, a choice in a list and a dialog's toolbar buttons are matched against the keys and events the page knows; an unknown value is ignored and leaves the page as it is. Upgrading: no action needed.

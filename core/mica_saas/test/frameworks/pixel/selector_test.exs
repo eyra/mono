@@ -304,6 +304,16 @@ defmodule MicaSaas.Frameworks.Pixel.SelectorTest do
 
       assert_raise ArgumentError, fn -> String.to_existing_atom(unknown) end
     end
+
+    test "ignores a toggle without an item", %{view: view} do
+      view
+      |> with_target("[data-phx-component]:has(> [data-selector-item='2'])")
+      |> render_hook("toggle", %{})
+
+      assert active?(view, 1)
+      refute active?(view, 2)
+      assert has_element?(view, "[data-active-item-id='nil']")
+    end
   end
 
   defp active?(view, id) do
