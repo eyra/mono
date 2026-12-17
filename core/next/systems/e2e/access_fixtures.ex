@@ -12,6 +12,8 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
   `*@eyra.co` on dev); the other accounts are on example.org, so they are not.
   """
 
+  require Logger
+
   alias Systems.Account
   alias Systems.Admin
   alias Systems.License
@@ -26,14 +28,23 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
   @research_institute ["e2e_research_institute"]
   @institute_candidate ["e2e_institute_candidate"]
 
-  @doc "Resets the fixtures and returns what the specs need of them."
+  @doc """
+  Resets the fixtures and returns what the specs need of them. Without the
+  admin on the admin list it changes nothing and returns no fixtures: the
+  specs that need them skip, and the other E2E specs still run.
+  """
   def setup!(password) do
     admin = get_or_create_creator!(@admin_email, password)
 
-    unless Admin.Public.admin?(admin) do
-      raise "#{@admin_email} is no admin here: add it to the admin list (APP_ADMINS)"
+    if Admin.Public.admin?(admin) do
+      reset!(admin, password)
+    else
+      Logger.warning("[E2E] #{@admin_email} is no admin here (APP_ADMINS): no access fixtures")
+      %{}
     end
+  end
 
+  defp reset!(admin, password) do
     license_researcher = get_or_create_creator!(@license_researcher_email, password)
     pool_researcher = get_or_create_creator!(@pool_researcher_email, password)
     institute_member = get_or_create_creator!(@institute_member_email, password)

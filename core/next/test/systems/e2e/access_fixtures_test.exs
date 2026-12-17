@@ -63,11 +63,11 @@ defmodule Next.Systems.E2E.AccessFixturesTest do
     assert Org.NodeModel.research_institute?(Org.Public.get_node!(institute.id))
   end
 
-  test "refuses to run without the admin on the admin list" do
+  # The other E2E specs, such as donate, still get their fixtures.
+  test "without the admin on the admin list, provides nothing and changes nothing" do
     Application.put_env(:mica, :admins, Systems.Admin.Public.compile(["admin1@example.org"]))
 
-    assert_raise RuntimeError, ~r/e2e-admin@eyra.co is no admin here/, fn ->
-      AccessFixtures.setup!(@password)
-    end
+    assert AccessFixtures.setup!(@password) == %{}
+    refute Account.Public.get_user_by_email("e2e-license-researcher@example.org")
   end
 end
