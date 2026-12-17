@@ -28,6 +28,10 @@ interface E2EFixtures {
   research_institute_id: number;
   institute_candidate_id: number;
   admin_label: string;
+  // Panel import (PanelFixtures), only where the Eyra organisation has a survey host.
+  panel_researcher_email?: string;
+  survey_host_id?: number;
+  donate_project_path: string;
 }
 
 declare global {

@@ -39,7 +39,7 @@ defmodule Next.Frameworks.E2E.Controller do
   alias Systems.License
   alias Systems.Org
   alias Systems.Pool
-  alias Systems.Storage
+  alias Systems.Project
 
   @service_email "e2e@eyra.service"
   @service_password "E2EServicePassword123!"
@@ -130,9 +130,12 @@ defmodule Next.Frameworks.E2E.Controller do
       _panl_advert = get_or_create_panl_advert(researcher)
       test_org = get_or_create_e2e_test_org(researcher)
       access = Next.Frameworks.E2E.AccessFixtures.setup(@e2e_password)
+      panel = Next.Frameworks.E2E.PanelFixtures.setup(@e2e_password)
 
       {:ok,
-       Map.merge(access, %{
+       access
+       |> Map.merge(panel)
+       |> Map.merge(%{
          researcher_email: researcher.email,
          researcher_password: @e2e_password,
          researcher_b_email: researcher_b.email,
@@ -140,6 +143,7 @@ defmodule Next.Frameworks.E2E.Controller do
          participant_email: participant.email,
          participant_password: @e2e_password,
          donate_assignment_path: assignment_path(assignment),
+         donate_project_path: project_path(assignment),
          pdf_assignment_path: assignment_path(pdf_assignment),
          test_org_id: test_org.id
        })}
@@ -405,7 +409,9 @@ defmodule Next.Frameworks.E2E.Controller do
 
       assignment ->
         # Ensure assignment has affiliate (may be missing from older fixtures)
-        ensure_affiliate(assignment)
+        assignment
+        |> ensure_affiliate()
+        |> ensure_storage(researcher)
     end
   end
 
@@ -440,9 +446,6 @@ defmodule Next.Frameworks.E2E.Controller do
     # Ensure Feldspar tool has valid archive_ref
     assignment = ensure_feldspar_app(assignment)
 
-    # Ensure storage endpoint is configured
-    assignment = ensure_storage(assignment)
-
     assignment |> Repo.preload(Assignment.Model.preload_graph(:down))
   end
 
@@ -468,21 +471,24 @@ defmodule Next.Frameworks.E2E.Controller do
     end
   end
 
-  defp ensure_storage(assignment) do
-    # Check if assignment already has a project item (which means storage is configured)
-    import Ecto.Query
-
-    has_project_item =
-      from(pi in Systems.Project.ItemModel,
-        where: pi.assignment_id == ^assignment.id
-      )
-      |> Repo.exists?()
-
-    unless has_project_item do
-      setup_storage_for_assignment(assignment)
+  # The researcher's project holds the assignment next to its Data card, so a
+  # spec can open the donations per participant from the project. An older
+  # fixture sat in a loose project node: it moves into a new project; that
+  # node's own storage item stays behind unused.
+  defp ensure_storage(assignment, researcher) do
+    case Repo.get_by(Project.ItemModel, assignment_id: assignment.id) do
+      nil -> put_in_project(assignment, researcher)
+      item -> ensure_project(item, researcher)
     end
 
     assignment
+  end
+
+  defp ensure_project(%Project.ItemModel{node_id: node_id} = item, researcher) do
+    case Project.Public.get_by_root(%Project.NodeModel{id: node_id}) do
+      nil -> move_to_project(item, researcher)
+      _project -> :ok
+    end
   end
 
   @donate_assignment_title "E2E Auto Donate"
@@ -555,44 +561,40 @@ defmodule Next.Frameworks.E2E.Controller do
     # Grant researcher owner role
     Mica.Authorization.assign_role(researcher, assignment, :owner)
 
-    # Create project structure with storage endpoint for data donation
-    setup_storage_for_assignment(assignment)
+    put_in_project(assignment, researcher)
 
     assignment |> Repo.preload(Assignment.Model.preload_graph(:down))
   end
 
-  defp setup_storage_for_assignment(assignment) do
-    # Create project node
-    project_node =
-      Mica.Factories.insert!(:project_node, %{
-        name: "e2e_test_node",
-        project_path: []
-      })
+  @donate_project_name "E2E Donate"
 
-    # Create storage endpoint (builtin for local dev) — unique per assignment
-    # so re-running setup against an env with leftover endpoints from prior
-    # runs doesn't collide on the unique builtin-key index.
-    storage_endpoint =
-      Storage.Public.prepare_endpoint(:builtin, %{key: "e2e_test_storage_#{assignment.id}"})
-      |> Repo.insert!()
+  # A project as the researcher makes it, with its storage endpoint (the Data
+  # card), and the assignment in its root node.
+  defp put_in_project(assignment, researcher) do
+    %{root_id: root_id} = create_donate_project(researcher)
 
-    # Link assignment to project node
     Mica.Factories.insert!(:project_item, %{
       name: "e2e_assignment_item",
       project_path: [],
-      node_id: project_node.id,
+      node_id: root_id,
       assignment_id: assignment.id
     })
+  end
 
-    # Link storage endpoint to same project node
-    Mica.Factories.insert!(:project_item, %{
-      name: "e2e_storage_item",
-      project_path: [],
-      node_id: project_node.id,
-      storage_endpoint_id: storage_endpoint.id
-    })
+  defp move_to_project(item, researcher) do
+    %{root_id: root_id} = create_donate_project(researcher)
+    item |> Ecto.Changeset.change(node_id: root_id) |> Repo.update!()
+  end
 
-    Logger.info("[E2E] Created storage endpoint for assignment #{assignment.id}")
+  defp create_donate_project(researcher) do
+    {:ok, %{project: project}} = Project.Assembly.create(@donate_project_name, researcher, :empty)
+    Logger.info("[E2E] Created project #{project.id} for the donate assignment")
+    project
+  end
+
+  defp project_path(%Assignment.Model{} = assignment) do
+    %{node_id: node_id} = Repo.get_by!(Project.ItemModel, assignment_id: assignment.id)
+    "/project/node/#{node_id}"
   end
 
   defp assignment_path(%Assignment.Model{} = assignment) do
