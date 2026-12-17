@@ -243,6 +243,11 @@ defmodule MicaSaas.SaaSValidateTest.Systems do
     def retired_tools, do: [:none]
   end
 
+  defmodule RetiredStrings do
+    use Mica.System
+    def retired_tools, do: ["feldspar"]
+  end
+
   defmodule WrongKeyTools do
     use Mica.System
     def tools, do: [WrongKeyTool]
@@ -578,6 +583,12 @@ defmodule MicaSaas.SaaSValidateTest do
     test "the reserved none is not retired" do
       assert_raise ArgumentError, "retired tool type [:none] is reserved", fn ->
         validate!([Systems.RetiredNone])
+      end
+    end
+
+    test "a retired type that is no atom" do
+      assert_raise ArgumentError, ~s(retired tool type ["feldspar"] is no atom), fn ->
+        validate!([Systems.Tools, Systems.RetiredStrings])
       end
     end
 

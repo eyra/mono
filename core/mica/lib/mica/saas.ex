@@ -198,7 +198,7 @@ defmodule Mica.SaaS do
       of them share; a tool whose `Frameworks.Concept.ToolModel.key/1` is not its
       type
     * a type that is reserved (`:none`) or retired anywhere in the composition,
-      since a type is never reused; a retired `:none`
+      since a type is never reused; a retired type that is no atom, or `:none`
     * a director name that two systems declare
   """
   def validate!(saas), do: check!(saas, build(saas))
@@ -405,6 +405,11 @@ defmodule Mica.SaaS do
     case Enum.filter(types, &(&1 in reserved)) do
       [] -> :ok
       names -> raise ArgumentError, "#{what} #{inspect(names)} is reserved"
+    end
+
+    case Enum.reject(retired, &(is_atom(&1) and not is_nil(&1))) do
+      [] -> :ok
+      names -> raise ArgumentError, "retired #{what} #{inspect(names)} is no atom"
     end
 
     case Enum.filter(retired, &(&1 in reserved)) do
