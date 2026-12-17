@@ -193,3 +193,19 @@ msgstr "Je licentie is afgelopen op %{date}. Je kunt geen pay-ins doen voor stud
 #, elixir-autogen, elixir-format
 msgid "license.ended.publish.dated_description"
 msgstr "Je licentie is afgelopen op %{date}. Je kunt geen nieuwe studies publiceren; studies die al lopen, lopen door. Neem contact op met de helpdesk om een nieuwe licentie te regelen."
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.cta"
+msgstr "Open advertentie"
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.description"
+msgstr "Publiceer hem opnieuw om verder te gaan."
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.title"
+msgstr "Je advertentie in Panl staat offline"
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.titled_description"
+msgstr "Publiceer \"%{title}\" opnieuw om verder te gaan."

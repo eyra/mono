@@ -193,3 +193,19 @@ msgstr "Your license ended on %{date}. You can't pay in for studies; studies alr
 #, elixir-autogen, elixir-format
 msgid "license.ended.publish.dated_description"
 msgstr "Your license ended on %{date}. You can't publish new studies; studies already running keep running. Contact the helpdesk to arrange a new license."
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.cta"
+msgstr "Open advert"
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.description"
+msgstr "Publish it again to continue."
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.title"
+msgstr "Your advert in Panl is offline"
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.titled_description"
+msgstr "Publish \"%{title}\" again to continue."

@@ -194,3 +194,19 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "license.ended.publish.dated_description"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.cta"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.description"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "panl.advert_offline.titled_description"
+msgstr ""
