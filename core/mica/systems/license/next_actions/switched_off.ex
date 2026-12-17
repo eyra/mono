@@ -1,8 +1,11 @@
 defmodule Systems.License.NextActions.SwitchedOff do
   @moduledoc """
-  The To-do that tells a user support switched off one of their licenses:
-  what is refused now, that running studies keep running, and that they can
-  ask support through the helpdesk page.
+  The To-do that tells a user support switched off one of their licenses.
+  Its text doesn't say why: as the ended To-do, that the license ended on
+  the day support switched it off (`"switched_off_on"`; a To-do told before
+  it carried the day says so without a date), what is refused now, that
+  running studies keep running, and to contact the helpdesk to arrange a new
+  license (`NextActions.ended_description/2`).
   """
   @behaviour Systems.NextAction.ViewModel
   use MicaWeb, :verified_routes
@@ -17,7 +20,7 @@ defmodule Systems.License.NextActions.SwitchedOff do
 
     %{
       title: title(license),
-      description: description(license),
+      description: NextActions.ended_description(license, params["switched_off_on"]),
       cta_label: dgettext("eyra-nextaction", "license.helpdesk.cta"),
       cta_action: Notify.Public.open_action(params, ~m"/support/helpdesk")
     }
@@ -25,10 +28,4 @@ defmodule Systems.License.NextActions.SwitchedOff do
 
   defp title(:publish), do: dgettext("eyra-nextaction", "license.switched_off.publish.title")
   defp title(:pay_in), do: dgettext("eyra-nextaction", "license.switched_off.pay_in.title")
-
-  defp description(:publish),
-    do: dgettext("eyra-nextaction", "license.switched_off.publish.description")
-
-  defp description(:pay_in),
-    do: dgettext("eyra-nextaction", "license.switched_off.pay_in.description")
 end
