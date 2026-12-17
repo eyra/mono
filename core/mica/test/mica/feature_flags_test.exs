@@ -5,8 +5,6 @@ defmodule Mica.FeatureFlagsTest do
 
   import ExUnit.CaptureLog
 
-  require Logger
-
   describe "feature_enabled?/1" do
     test "return false for a flag that is neither declared nor configured" do
       refute feature_enabled?(:some_unconfigured_flag)

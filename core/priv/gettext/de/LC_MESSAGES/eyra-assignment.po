@@ -880,10 +880,6 @@ msgid "panel_import.error.row"
 msgstr "Zeile %{row}: %{message}"
 
 #, elixir-autogen, elixir-format
-msgid "panel_import.error.unknown_column"
-msgstr "Unbekannte Spalte „%{column}“: Nur sub und label sind erlaubt."
-
-#, elixir-autogen, elixir-format
 msgid "panel_import.error.unreadable"
 msgstr "Diese Zeile ist kein gültiges CSV."
 

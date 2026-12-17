@@ -3,8 +3,6 @@ defmodule Systems.Assignment.Private do
 
   use Gettext, backend: MicaWeb.Gettext
 
-  require Logger
-
   import Ecto.Query, only: [where: 3, select: 3]
 
   alias Mica.Repo

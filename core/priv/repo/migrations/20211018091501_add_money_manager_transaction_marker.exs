@@ -3,7 +3,7 @@ defmodule Mica.Repo.Migrations.AddMoneyManagerTransactionMarker do
 
   def change do
     create table(:money_manager_transaction_marker) do
-      add(:marker, :string, null: false, index: true)
+      add(:marker, :string, null: false)
       add(:payment_count, :integer, null: false)
       timestamps()
     end

@@ -68,17 +68,32 @@ defmodule Frameworks.Pixel.Selector do
   end
 
   @impl true
-  def handle_event("toggle", %{"item" => item_id}, socket) do
-    socket =
-      socket
-      |> update_items(item_id)
+  def handle_event("toggle", %{"item" => client_item_id}, socket) do
+    case find_item_id(socket, client_item_id) do
+      {:ok, item_id} ->
+        socket = update_items(socket, item_id)
+        {:noreply, send_to_parent(socket, get_active_item_ids(socket))}
 
-    active_item_ids =
-      socket
-      |> get_active_item_ids()
-
-    {:noreply, socket |> send_to_parent(active_item_ids)}
+      :error ->
+        {:noreply, socket}
+    end
   end
+
+  def handle_event("toggle", _params, socket), do: {:noreply, socket}
+
+  # The client value is untrusted: match it against the rendered ids
+  # (data-selector-item) instead of converting it, and ignore anything unknown.
+  defp find_item_id(%{assigns: %{current_items: items}}, client_item_id)
+       when is_binary(client_item_id) or is_integer(client_item_id) do
+    client_item_id = to_string(client_item_id)
+
+    case Enum.find(items, &("#{&1.id}" == client_item_id)) do
+      nil -> :error
+      item -> {:ok, item.id}
+    end
+  end
+
+  defp find_item_id(_socket, _client_item_id), do: :error
 
   defp send_to_parent(
          %{assigns: %{type: type, current_items: current_items}} = socket,
@@ -126,12 +141,11 @@ defmodule Frameworks.Pixel.Selector do
     socket |> assign(current_items: items)
   end
 
-  defp toggle(%{assigns: %{items: items, type: type, optional?: optional?}}, item, item_id)
-       when is_atom(item_id) do
+  defp toggle(%{assigns: %{items: items, type: type, optional?: optional?}}, item, item_id) do
     multiselect? = multiselect?(type)
     active_count = active_count(items)
 
-    if same_id?(item.id, item_id) do
+    if item.id == item_id do
       if not item.active or optional? or (multiselect? and active_count > 1) do
         %{item | active: !item.active}
       else
@@ -145,20 +159,6 @@ defmodule Frameworks.Pixel.Selector do
         %{item | active: false}
       end
     end
-  end
-
-  defp toggle(socket, item, item_id), do: toggle(socket, item, String.to_atom(item_id))
-
-  defp same_id?(left, right) when is_number(left) and is_atom(right) do
-    "#{left}" == Atom.to_string(right)
-  end
-
-  defp same_id?(left, right) when is_binary(left) and is_atom(right) do
-    left == Atom.to_string(right)
-  end
-
-  defp same_id?(left, right) do
-    left == right
   end
 
   defp item_component(:radio), do: &Frameworks.Pixel.Selector.Item.radio/1

@@ -68,13 +68,13 @@ defmodule Systems.Payment.ReconciliationSummaryTest do
 
     test "crashes on an unknown outcome rather than growing the summary a key" do
       assert_raise FunctionClauseError, fn ->
-        Summary.tally(Summary.new(), :bogus)
+        Summary.tally(Summary.new(), Process.get(:unused, :bogus))
       end
     end
 
     test "crashes on :scanned: it is a derived total, not something to tally directly" do
       assert_raise FunctionClauseError, fn ->
-        Summary.tally(Summary.new(), :scanned)
+        Summary.tally(Summary.new(), Process.get(:unused, :scanned))
       end
     end
   end

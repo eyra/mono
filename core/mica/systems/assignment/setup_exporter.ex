@@ -406,6 +406,15 @@ defmodule Systems.Assignment.SetupExporter do
     {Map.merge(%{title: title, description: description}, fields), assets}
   end
 
+  # A questionnaire at an Alliance has no link of its own: its launch URL is the Alliance's
+  defp tool_fields(%Alliance.ToolModel{alliance_id: alliance_id} = tool, _index)
+       when not is_nil(alliance_id) do
+    %Alliance.ToolModel{alliance: %Alliance.Model{name: name}, questionnaire_id: questionnaire_id} =
+      Mica.Repo.preload(tool, :alliance)
+
+    {%{type: "questionnaire", alliance: name, questionnaire_id: questionnaire_id}, []}
+  end
+
   defp tool_fields(%Alliance.ToolModel{url: url}, _index),
     do: {%{type: "questionnaire", link: url}, []}
 

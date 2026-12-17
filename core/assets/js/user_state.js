@@ -1,6 +1,7 @@
 // User state management
 // Limits items sent to server to prevent WebSocket URL overflow in Safari
 
+// The server accepts at most 100 entries (Frameworks.UserState); keep this below that.
 const MAX_USER_STATE_ITEMS = 20;
 const USER_STATE_PREFIX = "next://";
 

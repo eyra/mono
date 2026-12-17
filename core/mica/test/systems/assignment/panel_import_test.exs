@@ -153,9 +153,14 @@ defmodule Systems.Assignment.PanelImportTest do
                PanelImport.parse("label\nbatch A\n")
     end
 
-    test "rejects an unknown column, such as email" do
-      assert {:error, [%{row: nil, reason: :unknown_column, value: "email"}]} =
-               PanelImport.parse("sub,email\n111,jan@example.nl\n")
+    test "ignores extra columns, such as email: reads the file as if they weren't there" do
+      without = "sub,label\n111,batch A\n222,\n"
+      with_extra = "email,sub,label,note\njan@example.nl,111,batch A,x\n,222,,\n"
+
+      assert {:ok, [%{sub: "111", label: "batch A"}, %{sub: "222", label: nil}]} =
+               PanelImport.parse(with_extra)
+
+      assert PanelImport.parse(with_extra) == PanelImport.parse(without)
     end
 
     test "rejects a repeated column" do

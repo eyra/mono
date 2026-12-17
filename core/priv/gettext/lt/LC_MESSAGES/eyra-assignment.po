@@ -891,10 +891,6 @@ msgid "panel_import.error.row"
 msgstr "Eilutė %{row}: %{message}"
 
 #, elixir-autogen, elixir-format
-msgid "panel_import.error.unknown_column"
-msgstr "Nežinomas stulpelis „%{column}“: leidžiami tik sub ir label."
-
-#, elixir-autogen, elixir-format
 msgid "panel_import.error.unreadable"
 msgstr "Šios eilutės nepavyksta perskaityti kaip CSV."
 

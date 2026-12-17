@@ -891,10 +891,6 @@ msgid "panel_import.error.row"
 msgstr "Rândul %{row}: %{message}"
 
 #, elixir-autogen, elixir-format
-msgid "panel_import.error.unknown_column"
-msgstr "Coloană necunoscută „%{column}”: sunt permise doar sub și label."
-
-#, elixir-autogen, elixir-format
 msgid "panel_import.error.unreadable"
 msgstr "Acest rând nu poate fi citit ca CSV."
 

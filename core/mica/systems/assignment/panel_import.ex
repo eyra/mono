@@ -137,10 +137,11 @@ defmodule Systems.Assignment.PanelImport do
 
   @doc """
   Parses and validates a whole CSV file (RFC 4180, UTF-8 with an optional BOM, a header row,
-  columns in any order, LF or CRLF). Rejected, with every error found: a missing `sub`
-  column, an unknown or repeated column, a row that can't be read, an empty `sub`, a `sub`
-  the panel's sign-in would always refuse (`Account.Auth.valid_member_sub?/1`), and a `sub`
-  listed twice, also in other letter case: their addresses would be the same at sign-in.
+  columns in any order, LF or CRLF). Columns other than `sub` and `label` are ignored.
+  Rejected, with every error found: a missing `sub` column, a repeated `sub` or `label`
+  column, a row that can't be read, an empty `sub`, a `sub` the panel's sign-in would always
+  refuse (`Account.Auth.valid_member_sub?/1`), and a `sub` listed twice, also in other letter
+  case: their addresses would be the same at sign-in.
   Blank lines are skipped. A file of more than 50,000 members is rejected: an import applies
   in a single transaction.
   """
@@ -174,9 +175,6 @@ defmodule Systems.Assignment.PanelImport do
   defp parse_rows([{{:error, _message}, row} | _rows]), do: {:error, [error(row, :unreadable)]}
 
   defp header_errors(header) do
-    unknown =
-      for column <- header, column not in @columns, do: error(nil, :unknown_column, column)
-
     repeated =
       for {column, count} <- Enum.frequencies(header),
           count > 1,
@@ -185,7 +183,7 @@ defmodule Systems.Assignment.PanelImport do
 
     missing = if "sub" in header, do: [], else: [error(nil, :missing_sub_column)]
 
-    missing ++ unknown ++ repeated
+    missing ++ repeated
   end
 
   @max_rows 50_000

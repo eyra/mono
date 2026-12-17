@@ -8,7 +8,6 @@ defmodule Systems.Payment.Reconciliation do
   rows and reach the provider only via `get_withdrawal/2` and `get_transaction/2`
   here, so rate-limit and outage handling lives in one place.
   """
-  require Logger
 
   alias Mica.Repo
   alias Systems.Payment

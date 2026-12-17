@@ -185,6 +185,21 @@ defmodule Systems.License.NextActionsTest do
                {SwitchedOff, :pay_in, nil}
              ]
     end
+
+    test "the To-do has the day support switched it off, in Amsterdam",
+         %{admin: admin, researcher: researcher} do
+      # 23:30 UTC on 9 December is 00:30 on 10 December in Amsterdam.
+      Factories.insert!(:license, %{
+        user: researcher,
+        valid_until: ~D[2027-11-26],
+        revoked_at: ~U[2026-12-09 23:30:00Z]
+      })
+
+      :ok = License.Public.tell_current(researcher, :publish, admin)
+
+      assert [%{params: %{"switched_off_on" => "2026-12-10"}}] =
+               Repo.all(from(na in NextAction.Model, where: na.user_id == ^researcher.id))
+    end
   end
 
   describe "remind/1" do

@@ -12,7 +12,7 @@ defmodule Systems.Alliance.Model do
   - `audience`: the `aud` of a launch token, chosen by the platform.
   - `issuer`: the `iss` of the platform's result tokens.
   - `result_jwks_url` or `result_jwks`: the public keys that verify its results, published by
-    the platform or given to Eyra.
+    the platform or given at its registration.
 
   A plain Alliance tool (a questionnaire link, such as Qualtrics) has no Alliance.
   """

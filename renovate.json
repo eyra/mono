@@ -18,7 +18,7 @@
   "timezone": "Europe/Amsterdam",
   "constraints": {
     "erlang": "28.1.0.0",
-    "elixir": "1.19.6"
+    "elixir": "1.20.5"
   },
   "ignoreDeps": [
     "bamboo_phoenix",
@@ -44,6 +44,15 @@
       "groupSlug": "html-sanitize-ex-mochiweb",
       "prBodyNotes": [
         "Frameworks.Pixel.RichText relies on internals of html_sanitize_ex and mochiweb. Before merging, re-check what the comment by their pins in `core/mix.exs` lists, and run `core/mica/test/frameworks/pixel/rich_text_test.exs` and `rich_text_timing_test.exs`."
+      ]
+    },
+    {
+      "description": "prism_design gets its own PR, outside the weekly group: each release changes visible UI, so check its pages visually before merging",
+      "matchDepNames": ["prism_design"],
+      "groupName": "prism_design",
+      "groupSlug": "prism-design",
+      "prBodyNotes": [
+        "prism_design changes visible UI with each release. Before merging, check the affected pages visually against the release notes of novasoftwarefoundation/prism."
       ]
     },
     {

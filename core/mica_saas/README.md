@@ -359,6 +359,8 @@ Optional:
 |---|---|---|---|
 | `APP_ADMINS` | env or secret | Space-separated e-mail addresses of system admins; wildcards like `*@example.org` work | unset |
 | `MAILGUN_API_KEY` | secret | Sends mail through Mailgun (EU). Without it no mail leaves the app, so sign-up confirmation and sign-in code mails do not arrive | Next dev's Mailgun key, for now |
+| `SIGNING_KEY` | secret | Base64-encoded PEM of an EC P-256 private key, with which the app signs tokens it hands to other parties, such as the launch token of a questionnaire at an Alliance. Its public key is at `/.well-known/jwks.json`. Without it the key set is empty, and Start on a task at an Alliance fails with a 503 | `openssl ecparam -name prime256v1 -genkey -noout \| base64` |
+| `SIGNING_KEY_PREVIOUS` | secret | The previous `SIGNING_KEY` while you rotate it: tokens it signed still verify | unset |
 | `STORAGE_SERVICES` | env | Comma-separated storage services | `builtin` |
 | `STORAGE_PATH` | env | Donation folder when `STORAGE_S3_PREFIX` is unset; must not be inside `UPLOAD_PATH` | next to `UPLOAD_PATH` (`/app/data/storage`) |
 | `STORAGE_S3_PREFIX`, `CONTENT_S3_PREFIX`, `FELDSPAR_S3_PREFIX` | env | Object prefixes; without them the app stores files on the local filesystem | `storage`, `content`, `feldspar` |
