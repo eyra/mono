@@ -11,6 +11,8 @@
 
 ## Unreleased
 
+* Fixed - Dialogs with a Close bar at the bottom in the full style, such as the image picker ("Search and select an image") and a participant's task, such as a questionnaire, no longer leave extra space below the Close bar (Flux 10612142800). The bar is 56 px high with Close in its middle; the dialog's white box also padded below it, which left about 35 px below Close against 16 px at the other edges (51 px against 32 px on screens of 1536 px and wider). That padding is gone, and on wide screens it is 16 px, so Close sits about as far from the bottom edge as the content from the other edges. For a SaaS: `Frameworks.Pixel.ModalView.full/1` pads its white box `px-4 pt-4 2xl:px-8 2xl:pt-8 2xl:pb-4` instead of `p-4 2xl:p-8`. Upgrading: no action needed.
+
 ## \#40 2026-12-16
 
 * Fixed - Values the browser sends for a user's settings, a choice in a list and a dialog's toolbar buttons are matched against the keys and events the page knows; an unknown value is ignored and leaves the page as it is. Upgrading: no action needed.
