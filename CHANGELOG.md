@@ -9,6 +9,10 @@
 * Removed - This notes any features that have been deleted and removed from the software
 * Security - This acts as an invitation to users who want to upgrade and avoid any software vulnerabilities
 
+## \#40.1 2026-12-17
+
+* Fixed - Storage: listing a storage's files, its participants, the builtin storage export, emptying a storage, removing a Feldspar app and delivering to an AWS storage endpoint work again. Since #40 they raised `(ExAws.Error) Missing XML parser`: `sweet_xml`, which ex_aws_s3 needs to read S3's XML replies, came in only through `image` 0.73 and left the release with `image` 0.75. It is now a direct dependency. Upgrading: in a checkout that built #40, run `mix deps.compile ex_aws_s3 --force` once in `core/` (Mix does not recompile ex_aws_s3 when an earlier-built `sweet_xml` is still in `_build`); CI's Mix cache key is bumped for the same reason.
+
 ## \#40 2026-12-16
 
 * Fixed - Values the browser sends for a user's settings, a choice in a list and a dialog's toolbar buttons are matched against the keys and events the page knows; an unknown value is ignored and leaves the page as it is. Upgrading: no action needed.
