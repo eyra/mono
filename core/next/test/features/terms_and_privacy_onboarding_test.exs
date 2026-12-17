@@ -18,7 +18,7 @@ defmodule NextWeb.Features.TermsAndPrivacyOnboardingTest do
       Keyword.put(
         account,
         :auth_methods,
-        Map.put(auth_methods, :mock, %{provider: true, satellite: false})
+        Map.put(auth_methods, :mock, %{provider: %{}})
       )
     )
 

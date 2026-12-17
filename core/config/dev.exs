@@ -99,12 +99,12 @@ config :mica,
 
 config :mica, :account,
   auth_methods: %{
-    surfconext: %{provider: true, satellite: true},
-    centerdata: %{provider: true, satellite: true},
-    google: %{provider: true, satellite: true, mx_provider: "google"},
-    apple: %{provider: true, satellite: true},
-    email: %{provider: false, satellite: true},
-    mock: %{provider: true, satellite: false}
+    surfconext: %{satellite: true, provider: %{}},
+    centerdata: %{satellite: true, provider: %{expose_sub: true}},
+    google: %{satellite: true, provider: %{mx_provider: "google"}},
+    apple: %{satellite: true, provider: %{}},
+    email: %{satellite: true},
+    mock: %{provider: %{}}
   }
 
 config :mica, :rate,

@@ -25,7 +25,7 @@ defmodule MicaSaas.Systems.Account.Auth.MockTest do
     Application.put_env(:mica, :account, Keyword.put(account, :auth_methods, satellites))
   end
 
-  defp enable_mock(), do: put_auth_methods(%{mock: %{provider: true, satellite: false}})
+  defp enable_mock(), do: put_auth_methods(%{mock: %{provider: %{}}})
   defp disable_mock(), do: put_auth_methods(%{})
 
   defp insert_mock_user() do

@@ -37,11 +37,11 @@ defmodule Next.Systems.Account.NativeHandoffTest do
 
   setup do
     with_auth_methods(%{
-      google: %{provider: true, satellite: true, mx_provider: "google"},
-      surfconext: %{provider: true, satellite: true},
-      centerdata: %{provider: true, satellite: true},
-      email: %{provider: false, satellite: true},
-      mock: %{provider: true, satellite: false}
+      google: %{satellite: true, provider: %{mx_provider: "google"}},
+      surfconext: %{satellite: true, provider: %{}},
+      centerdata: %{satellite: true, provider: %{}},
+      email: %{satellite: true},
+      mock: %{provider: %{}}
     })
 
     set_feature_flag(:member_google_sign_in, true)

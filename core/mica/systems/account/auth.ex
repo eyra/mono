@@ -257,9 +257,9 @@ defmodule Systems.Account.Auth do
     do: Regex.match?(@member_sub, sub) and String.length(sub) <= @max_local_part - 2
 
   @doc """
-  The `sub` a panel knows the user by, from the satellite of a panel's sign-in
-  (`Methods.panel_methods/0`): the only place Next keeps it. `nil` for a user without one,
-  such as one whose satellite was removed.
+  The `sub` exposed to researchers as the user's participant id, from the satellite of a
+  sign-in method that exposes its `sub` (`Methods.expose_sub_methods/0`): the only place
+  Next keeps it. `nil` for a user without one, such as one whose satellite was removed.
   """
   @spec member_sub(integer()) :: String.t() | nil
   def member_sub(user_id) when is_integer(user_id) do
@@ -268,14 +268,14 @@ defmodule Systems.Account.Auth do
   end
 
   @doc """
-  Every user's panel `sub` (`member_sub/1`), one row `%{user_id, sub}` per user to join on:
-  for a user with satellites of two panels' sign-ins, the one of the first in
-  `Methods.panel_methods/0`. Empty when the SaaS has no panel's sign-in.
+  Every user's exposed `sub` (`member_sub/1`), one row `%{user_id, sub}` per user to join on:
+  for a user with satellites of two such sign-ins, the one of the first in
+  `Methods.expose_sub_methods/0`. Empty when the SaaS has no such sign-in.
   """
   @spec member_subs() :: Ecto.Query.t()
   def member_subs do
     queries =
-      for {method, rank} <- Enum.with_index(Methods.panel_methods()) do
+      for {method, rank} <- Enum.with_index(Methods.expose_sub_methods()) do
         from(s in Methods.satellite(method),
           select: %{user_id: s.user_id, sub: s.sub, rank: type(^rank, :integer)}
         )

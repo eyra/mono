@@ -48,8 +48,8 @@ defmodule Systems.Assignment.PanelImport do
 
   @doc """
   The panel whose members the assignment enrolls: the sign-in of the Alliance its
-  questionnaire tasks go to, when that sign-in finds members by `sub` (a provider with
-  `get_user_by_sub/1`). `{:error, :no_panel}` when no task goes to such an Alliance,
+  questionnaire tasks go to, when that sign-in's `sub` is a participant's external id
+  (`Account.Auth.Methods.expose_sub_methods/0`). `{:error, :no_panel}` when no task goes to such an Alliance,
   `{:error, :several_panels}` when tasks go to more than one panel.
   """
   @spec panel(Ecto.Schema.t()) :: {:ok, panel()} | {:error, :no_panel | :several_panels}
@@ -74,12 +74,8 @@ defmodule Systems.Assignment.PanelImport do
     end
   end
 
-  # Sign-in methods are only looked up for an assignment with an Alliance: a SaaS without
-  # Alliances may configure none.
-  defp panels([]), do: []
-
   defp panels(alliances) do
-    methods = Map.new(Methods.panel_methods(), &{Atom.to_string(&1), &1})
+    methods = Map.new(Methods.expose_sub_methods(), &{Atom.to_string(&1), &1})
 
     for {identity_provider, org_id} <- alliances,
         {:ok, method} <- [Map.fetch(methods, identity_provider)],

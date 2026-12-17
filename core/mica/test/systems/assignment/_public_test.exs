@@ -1382,7 +1382,7 @@ defmodule Systems.Assignment.PublicTest do
     end)
 
     Application.put_env(:mica, :account,
-      auth_methods: %{centerdata: %{provider: true, satellite: true}}
+      auth_methods: %{centerdata: %{satellite: true, provider: %{expose_sub: true}}}
     )
   end
 end

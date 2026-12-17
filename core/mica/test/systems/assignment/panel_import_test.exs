@@ -59,7 +59,7 @@ defmodule Systems.Assignment.PanelImportTest do
     end)
 
     Application.put_env(:mica, :account,
-      auth_methods: %{centerdata: %{provider: true, satellite: true}}
+      auth_methods: %{centerdata: %{satellite: true, provider: %{expose_sub: true}}}
     )
 
     org = Factories.insert!(:org_node, %{identifier: ["panel", "#{unique()}"]})
@@ -214,8 +214,8 @@ defmodule Systems.Assignment.PanelImportTest do
     test "is none when the Alliance's sign-in isn't a panel's" do
       Application.put_env(:mica, :account,
         auth_methods: %{
-          centerdata: %{provider: true, satellite: true},
-          google: %{provider: true, satellite: true}
+          centerdata: %{satellite: true, provider: %{expose_sub: true}},
+          google: %{satellite: true, provider: %{}}
         }
       )
 
