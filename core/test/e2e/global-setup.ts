@@ -23,11 +23,8 @@ interface E2EFixtures {
   admin_email: string;
   license_researcher_email: string;
   pool_researcher_email: string;
-  institute_member_email: string;
   panl_pool_id: number;
   research_institute_id: number;
-  institute_candidate_id: number;
-  admin_label: string;
 }
 
 declare global {

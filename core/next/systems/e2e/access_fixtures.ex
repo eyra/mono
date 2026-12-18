@@ -1,13 +1,13 @@
 defmodule Next.Frameworks.E2E.AccessFixtures do
   @moduledoc """
   The accounts and organisations of the E2E specs about who may do what:
-  licenses, research institutes, a pool's researcher list and announcements.
+  licenses, research institutes and a pool's researcher list.
 
   `setup/1` puts each of them back in the state a spec starts from, so a spec
   that gave a license or added a member on an earlier run starts fresh. It
-  also takes away the projects of the researchers and the announcements of the
-  admin from earlier runs. Only these E2E accounts and organisations change;
-  the Panl pool only gains or loses these E2E accounts on its researcher list.
+  also takes away the projects the researchers made on earlier runs. Only
+  these E2E accounts and organisations change; the Panl pool only gains or
+  loses these E2E accounts on its researcher list.
 
   The admin is an admin through the environment's admin list (`APP_ADMINS`,
   `*@eyra.co` on dev); the other accounts are on example.org, so they are not.
@@ -15,7 +15,6 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
 
   require Logger
 
-  alias Next.Systems.Announcement
   alias Systems.Account
   alias Systems.Admin
   alias Systems.License
@@ -26,10 +25,8 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
   @admin_email "e2e-admin@eyra.co"
   @license_researcher_email "e2e-license-researcher@example.org"
   @pool_researcher_email "e2e-pool-researcher@example.org"
-  @institute_member_email "e2e-institute-member@example.org"
 
   @research_institute ["e2e_research_institute"]
-  @institute_candidate ["e2e_institute_candidate"]
 
   @doc """
   Resets the fixtures and returns what the specs need of them. Where the admin
@@ -54,9 +51,6 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
     license_researcher = get_or_create_creator!(@license_researcher_email, password)
     panl = Pool.Assembly.get_or_create_panl()
 
-    # Announcements: none of earlier runs, so they don't pile up on Admin.
-    Announcement.Public.delete_authored_by(admin)
-
     # Licenses and pay-in: no license, no institute and no projects, but on
     # the Panl researcher list, so the Panl study and its Add participants are
     # there.
@@ -77,25 +71,12 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
     :ok = Pool.Public.remove_researcher(panl, pool_researcher, admin)
     delete_projects(pool_researcher)
 
-    # Institute and members: an organisation that isn't a research institute
-    # and has no members.
-    institute_member = get_or_create_creator!(@institute_member_email, password)
-    candidate = get_or_create_org!(@institute_candidate, "E2E Institute Candidate")
-    {:ok, candidate} = Org.Public.mark_research_institute(candidate, false, admin)
-
-    for %{user: member} <- Org.Public.list_memberships(candidate),
-        do: Org.Public.remove_member(candidate, member, admin)
-
     %{
       admin_email: admin.email,
       license_researcher_email: license_researcher.email,
       research_institute_id: research_institute.id,
       pool_researcher_email: pool_researcher.email,
-      panl_pool_id: panl.id,
-      institute_member_email: institute_member.email,
-      institute_candidate_id: candidate.id,
-      # How a member list shows who added someone: "Added by <label>, <date>".
-      admin_label: admin |> Mica.Repo.preload(:profile, force: true) |> Account.User.label()
+      panl_pool_id: panl.id
     }
   end
 
