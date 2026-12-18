@@ -8,3 +8,4 @@ export * from './liveview';
 export * from './feldspar';
 export * from './features';
 export * from './cards';
+export * from './auth';
