@@ -49,6 +49,7 @@
          onyx: false,
          opp_phase_3: false,
          otp: true,
+         participant_report: false,
          password_sign_in: true,
          storybook: false
        ]
@@ -104,6 +105,7 @@
          onyx: false,
          opp_phase_3: false,
          otp: true,
+         participant_report: false,
          password_sign_in: true,
          storybook: false
        ]
@@ -142,6 +144,7 @@
          onyx: false,
          opp_phase_3: false,
          otp: true,
+         participant_report: false,
          password_sign_in: true,
          storybook: false
        ]
@@ -191,6 +194,7 @@
          opp_phase_3: false,
          otp: true,
          panl: true,
+         participant_report: false,
          password_sign_in: true,
          storybook: false
        ]
@@ -246,6 +250,7 @@
          opp_phase_3: false,
          otp: true,
          panl: true,
+         participant_report: false,
          password_sign_in: true,
          storybook: false
        ]
@@ -301,6 +306,7 @@
          otp: true,
          panl: true,
          panl_post_launch: true,
+         participant_report: true,
          password_sign_in: true,
          probe: true,
          storybook: true,
