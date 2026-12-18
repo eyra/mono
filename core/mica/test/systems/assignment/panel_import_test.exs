@@ -391,7 +391,7 @@ defmodule Systems.Assignment.PanelImportTest do
       assert %Crew.MemberModel{expired: false} = member(assignment, "222")
     end
 
-    test "leaves a listed participation that ended another way as it is: declined, rejected after finishing, screened out",
+    test "leaves a listed participation that ended another way as it is: declined, rejected after finishing, expired with an unavailable task",
          ctx do
       import!(ctx.assignment, ctx.panel, "sub\n111\n222\n333\n")
 

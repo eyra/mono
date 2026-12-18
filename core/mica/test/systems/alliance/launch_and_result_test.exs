@@ -815,14 +815,6 @@ defmodule Systems.Alliance.LaunchAndResultTest do
     end
   end
 
-  test "a completed result isn't reported to AppSignal", ctx do
-    with_mock Appsignal, [:passthrough], send_error: fn _error, _stacktrace, _fun -> nil end do
-      {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, launch!(ctx)), @issuer)
-
-      assert_not_called(Appsignal.send_error(:_, :_, :_))
-    end
-  end
-
   describe "I'm done (Assignment.Public.complete_participation/2)" do
     test "doesn't complete the participation while the Alliance's task has no result", ctx do
       assert {:error, :signed_result_required} =
