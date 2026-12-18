@@ -180,10 +180,8 @@ msgid "account.submit.button"
 msgstr ""
 
 #, elixir-autogen, elixir-format
-msgid "1 file"
-msgid_plural "* files"
-msgstr[0] ""
-msgstr[1] ""
+msgid "Updated at:"
+msgstr ""
 
 #, elixir-autogen, elixir-format
 msgid "azure.account_name.invalid"

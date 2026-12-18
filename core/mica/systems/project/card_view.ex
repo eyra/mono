@@ -143,7 +143,7 @@ defmodule Systems.Project.CardView do
 
             <%= if Enum.count(@info) > 0 do %>
               <Text.sub_head color={@info1_color}>
-                <span class="whitespace-pre-wrap"><%= @info |> List.first() %></span>
+                <span><%= @info |> List.first() %></span>
               </Text.sub_head>
             <% end %>
 

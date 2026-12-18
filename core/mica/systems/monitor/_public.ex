@@ -113,6 +113,9 @@ defmodule Systems.Monitor.Public do
 
   defdelegate count(event_template), to: Queries
   defdelegate sum(event_template), to: Queries
+
+  @doc "When the newest event matching the template was logged (UTC), or nil."
+  defdelegate latest_inserted_at(event_template), to: Queries
   defdelegate unique(event_template), to: Queries
 
   @doc "The number of distinct events matching the template logged since `since` (UTC)."

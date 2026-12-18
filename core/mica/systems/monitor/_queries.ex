@@ -60,6 +60,12 @@ defmodule Systems.Monitor.Queries do
     |> Repo.one()
   end
 
+  def latest_inserted_at([_ | _] = event_template) do
+    event_query(event_template)
+    |> select([event: event], max(event.inserted_at))
+    |> Repo.one()
+  end
+
   def sum([_ | _] = event_template) do
     result =
       event_query(event_template)

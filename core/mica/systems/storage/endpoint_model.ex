@@ -55,6 +55,12 @@ defmodule Systems.Storage.EndpointModel do
     |> Monitor.Public.sum()
   end
 
+  # Last donation or Empty, from the same Monitor events as `file_count/1`.
+  def updated_at(%Storage.EndpointModel{} = endpoint) do
+    Monitor.Public.event({endpoint, :files})
+    |> Monitor.Public.latest_inserted_at()
+  end
+
   def ready?(endpoint) do
     if special = special(endpoint) do
       Concept.ContentModel.ready?(special)
@@ -88,9 +94,19 @@ defmodule Systems.Storage.EndpointModel do
     def resource_id(%{id: id}), do: "storage/endpoint/#{id}"
     def tag(_), do: dgettext("eyra-storage", "leaf.tag")
 
-    def info(storage_endpoint, _timezone) do
-      file_count = Storage.EndpointModel.file_count(storage_endpoint)
-      [dngettext("eyra-storage", "1 file", "* files", file_count)]
+    def info(storage_endpoint, timezone) do
+      case Storage.EndpointModel.updated_at(storage_endpoint) do
+        nil ->
+          []
+
+        updated_at ->
+          date =
+            updated_at
+            |> MicaWeb.UI.Timestamp.apply_timezone(timezone)
+            |> MicaWeb.UI.Timestamp.humanize(always_include_time: true, short_names: true)
+
+          [dgettext("eyra-storage", "Updated at:") <> " " <> date]
+      end
     end
 
     def status(%Storage.EndpointModel{} = endpoint) do

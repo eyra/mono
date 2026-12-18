@@ -64,7 +64,7 @@ defmodule Systems.Project.ItemModelTest do
            } = item_card(item)
   end
 
-  test "Data item card with donations shows the illustration with data and the file count" do
+  test "Data item card with donations shows the illustration with data and when it was updated" do
     creator = Factories.insert!(:creator)
 
     {:ok, %{storage_setup: %{item: item, endpoint: endpoint}}} =
@@ -76,7 +76,7 @@ defmodule Systems.Project.ItemModelTest do
              type: :data,
              label: nil,
              illustration: "data_card_has_data.svg",
-             info: ["1 file"]
+             info: ["Updated at: " <> _]
            } = item_card(item)
   end
 
