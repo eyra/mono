@@ -381,6 +381,15 @@ defmodule MicaSaas.Systems.Feldspar.ToolViewTest do
              )
 
       refute has_element?(view, "[data-testid='feldspar-recovery-report']")
+      # Green with a check, no longer the warning
+      assert has_element?(view, "[data-testid='feldspar-recovery-reported'] svg.text-success")
+
+      refute has_element?(
+               view,
+               "[data-testid='feldspar-recovery-reported'] img[src*='warning.svg']"
+             )
+
+      refute has_element?(view, "[data-testid='feldspar-recovery-warning']")
 
       render_click(view, "report")
       refute_received {:report, _}

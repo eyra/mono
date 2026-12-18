@@ -79,6 +79,49 @@ defmodule Systems.Feldspar.ToolViewBuilderTest do
     end
   end
 
+  describe "recovery after an unfinished attempt" do
+    setup do
+      tool = Factories.insert!(:feldspar_tool, %{archive_ref: "https://example.com/app"})
+      %{tool: tool, report: %{assignment_id: 1, workflow_item_id: 2, crew_task_id: 3, user_id: 4}}
+    end
+
+    test "with a report, the warning box with both texts and Report", %{
+      tool: tool,
+      report: report
+    } do
+      vm = Feldspar.ToolViewBuilder.view_model(tool, unfinished(report, false))
+
+      assert %{
+               report?: true,
+               reported?: false,
+               title: "Something went wrong",
+               narrow_description: "Your device may have run out of memory." <> _,
+               wide_description: "If this keeps happening, report it" <> _,
+               cta_label: "Report"
+             } = vm.recovery
+    end
+
+    test "after Report, the confirmation without Report", %{tool: tool, report: report} do
+      vm = Feldspar.ToolViewBuilder.view_model(tool, unfinished(report, true))
+
+      assert %{report?: true, reported?: true, title: "Thank you for your report"} = vm.recovery
+      refute Map.has_key?(vm.recovery, :cta_label)
+    end
+
+    test "without a report (flag off), the box with Support", %{tool: tool} do
+      vm = Feldspar.ToolViewBuilder.view_model(tool, unfinished(nil, false))
+
+      refute Map.has_key?(vm.recovery, :report?)
+      assert %{cta_action: %{type: :http_get, to: "mailto:support@example.org"}} = vm.recovery
+    end
+
+    defp unfinished(report, reported?) do
+      build_assigns("Title", nil)
+      |> put_in([:recovery, :report], report)
+      |> Map.merge(%{unfinished_attempt?: true, reported?: reported?})
+    end
+  end
+
   describe "upload_context participant" do
     setup do
       tool = Factories.insert!(:feldspar_tool, %{archive_ref: "https://example.com/app"})
