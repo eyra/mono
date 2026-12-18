@@ -94,3 +94,15 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "recovery.reported.title"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.narrow"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.wide"
+msgstr ""

@@ -345,6 +345,28 @@ defmodule MicaSaas.Systems.Feldspar.ToolViewTest do
       render_hook(view, "feldspar_recovery_checked", %{unfinished: true})
       refute has_element?(view, "[data-testid='feldspar-recovery-support']")
 
+      # One box for every width: the narrow text hides from 1024px, the wide one below it
+      warning = "[data-testid='feldspar-recovery-warning']"
+      assert has_element?(view, warning, "Something went wrong")
+
+      assert has_element?(
+               view,
+               "#{warning} .lg\\:hidden",
+               "Your device may have run out of memory."
+             )
+
+      assert has_element?(
+               view,
+               "#{warning} .hidden.lg\\:inline",
+               "report it so we can look into it."
+             )
+
+      assert has_element?(
+               view,
+               "#{warning} button.prism-button--primary.prism-button--warning[data-testid='feldspar-recovery-report']",
+               "Report"
+             )
+
       view |> element("[data-testid='feldspar-recovery-report']") |> render_click()
 
       assert_received {:report, tags}
@@ -359,6 +381,15 @@ defmodule MicaSaas.Systems.Feldspar.ToolViewTest do
              )
 
       refute has_element?(view, "[data-testid='feldspar-recovery-report']")
+      # Green with a check, no longer the warning
+      assert has_element?(view, "[data-testid='feldspar-recovery-reported'] svg.text-success")
+
+      refute has_element?(
+               view,
+               "[data-testid='feldspar-recovery-reported'] img[src*='warning.svg']"
+             )
+
+      refute has_element?(view, "[data-testid='feldspar-recovery-warning']")
 
       render_click(view, "report")
       refute_received {:report, _}

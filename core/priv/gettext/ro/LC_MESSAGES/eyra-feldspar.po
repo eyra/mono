@@ -103,3 +103,15 @@ msgstr "L-am primit și vom analiza problema. Puteți încerca din nou cu Contin
 #, elixir-autogen, elixir-format
 msgid "recovery.reported.title"
 msgstr "Vă mulțumim pentru raport"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.narrow"
+msgstr "Este posibil ca dispozitivul să fi rămas fără memorie. Încercați pe un calculator sau raportați problema dacă se repetă."
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.title"
+msgstr "Ceva nu a funcționat"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.wide"
+msgstr "Dacă problema se repetă, raportați-o ca să o putem analiza."
