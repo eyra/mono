@@ -91,6 +91,7 @@ The result token, what Next checks of it (§4.1), the statuses (§4.2), return (
 
 - Whether a study rewards, say, screen-outs is a study setting that may read `reason` (spec §4.2); it doesn't change the contract.
 - Next keeps every result it accepts, for reporting.
+- An `unavailable` result counts the task as finished: the member carries on with the assignment's other tasks and finishes it as usual. Next reports each task an `unavailable` result ends to its monitoring (AppSignal) as an error, "Survey host reported unavailable", with the Alliance's, the assignment's and the crew task's ids, never the member's `sub`.
 - Next checks the result's `sub` against the member's `sub` as it knows it now (§2): once Next no longer has it, it refuses every result for that member, also a retry of one it already recorded (spec §4.1).
 
 ## 5. Later extensions

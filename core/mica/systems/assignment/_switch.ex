@@ -318,14 +318,13 @@ defmodule Systems.Assignment.Switch do
           Assignment.Private.log_performance_event(assignment, crew_task, :started)
           Assignment.Private.queue_progress_event(assignment, crew_task, @task_started_event)
 
-        :completed ->
+        # The survey host ended the task without completion (`unavailable`): it counts as
+        # finished
+        finished when finished in [:completed, :unavailable] ->
           Assignment.Private.log_performance_event(assignment, crew_task, :finished)
           Assignment.Private.queue_progress_event(assignment, crew_task, @task_finished_event)
 
           finish_member_if_required_tasks_finished(assignment, crew_task, message)
-
-        :unavailable ->
-          {:ok, _} = Assignment.Public.release_member_after_unavailable(assignment, crew_task)
 
         _ ->
           :ok
