@@ -94,3 +94,15 @@ msgstr "We received it and will look into the problem. You can try again with Co
 #, elixir-autogen, elixir-format
 msgid "recovery.reported.title"
 msgstr "Thank you for your report"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.narrow"
+msgstr "Your device may have run out of memory. Try a computer, or report it if this keeps happening."
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.title"
+msgstr "Something went wrong"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.wide"
+msgstr "If this keeps happening, report it so we can look into it."

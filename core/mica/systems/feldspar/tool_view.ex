@@ -4,6 +4,7 @@ defmodule Systems.Feldspar.ToolView do
 
   require Logger
 
+  alias Frameworks.Pixel
   alias Frameworks.Pixel.Logo
   alias Frameworks.Pixel.Spinner
   alias Systems.Assignment
@@ -233,6 +234,70 @@ defmodule Systems.Feldspar.ToolView do
   defp modal_id(%{live_nest: %{modal: %{element: %{id: id}}}}), do: id
   defp modal_id(_), do: nil
 
+  attr(:reported?, :boolean, required: true)
+  attr(:title, :string, required: true)
+  attr(:description, :string, default: nil)
+  attr(:narrow_description, :string, default: nil)
+  attr(:wide_description, :string, default: nil)
+  attr(:cta_label, :string, default: nil)
+
+  # The warning box with Report (Flux 10590780839), in Prism's warning tone; after Report
+  # the confirmation in its success tone. On a phone the box takes the modal's full width,
+  # without an icon and with a full-width Report; from 1024px it is as wide as the start
+  # screen's text (the sheet less its padding).
+  defp report_notice(assigns) do
+    ~H"""
+    <div class="w-full sm:px-6 lg:px-14">
+      <div class="mx-auto max-w-4xl lg:max-w-[696px]">
+        <div
+          class={[
+            "p-4 md:p-6 lg:px-5 lg:py-4 flex flex-wrap items-center gap-4 rounded-md",
+            if(@reported?, do: "bg-success/[.15]", else: "bg-warning/[.15]")
+          ]}
+          data-testid={if @reported?, do: "feldspar-recovery-reported", else: "feldspar-recovery-warning"}
+        >
+          <%!-- Always rendered, so a screen reader announces the change to the confirmation --%>
+          <div class="flex-1 min-w-[16rem]" role="status">
+            <div class="flex flex-row items-center gap-3 mb-2 lg:mb-1">
+              <div class="hidden sm:block flex-shrink-0">
+                <img :if={not @reported?} src={~m"/images/icons/warning.svg"} alt="" class="w-6 h-6" />
+                <svg :if={@reported?} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="text-success">
+                  <circle cx="12" cy="12" r="12" fill="currentColor" />
+                  <path d="M7 12.5l3.5 3.5 6.5-7" stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class={[
+                "font-title6 text-title6 md:font-title5 md:text-title5 lg:font-title6 lg:text-title6 break-words",
+                if(@reported?, do: "text-success", else: "text-warning")
+              ]}>
+                <%= @title %>
+              </div>
+            </div>
+            <div class="text-bodysmall md:text-bodymedium font-body text-grey1 break-words">
+              <%= if @reported? do %>
+                <%= @description %>
+              <% else %>
+                <span class="lg:hidden"><%= @narrow_description %></span>
+                <span class="hidden lg:inline"><%= @wide_description %></span>
+              <% end %>
+            </div>
+          </div>
+          <Pixel.button
+            :if={not @reported?}
+            variant={:primary}
+            tone={:warning}
+            phx-click="report"
+            class="w-full sm:w-auto justify-center"
+            data-testid="feldspar-recovery-report"
+          >
+            <%= @cta_label %>
+          </Pixel.button>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -263,22 +328,10 @@ defmodule Systems.Feldspar.ToolView do
           class={"w-full h-full flex-col items-center gap-8 py-8 #{if @started and @initialized, do: "hidden", else: "flex"}"}
         >
           <div :if={@vm.recovery} class="w-full" data-testid="feldspar-recovery">
-            <Area.page>
+            <.report_notice :if={@vm.recovery[:report?]} {Map.delete(@vm.recovery, :report?)} />
+            <Area.page :if={!@vm.recovery[:report?]}>
               <div class="mx-auto max-w-4xl">
-                <NextAction.View.highlight :if={@vm.recovery[:cta_action]} {@vm.recovery} />
-                <div
-                  :if={is_nil(@vm.recovery[:cta_action])}
-                  class="p-4 md:p-6 rounded-md bg-successlight"
-                  role="status"
-                  data-testid="feldspar-recovery-reported"
-                >
-                  <div class="font-title6 text-title6 md:font-title5 md:text-title5 text-grey1 mb-2 break-words">
-                    <%= @vm.recovery.title %>
-                  </div>
-                  <div class="text-bodysmall md:text-bodymedium font-body text-grey1 break-words">
-                    <%= @vm.recovery.description %>
-                  </div>
-                </div>
+                <NextAction.View.highlight {@vm.recovery} />
               </div>
             </Area.page>
           </div>

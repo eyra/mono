@@ -94,3 +94,15 @@ msgstr "We hebben je melding ontvangen en zoeken het probleem uit. Je kunt het o
 #, elixir-autogen, elixir-format
 msgid "recovery.reported.title"
 msgstr "Bedankt voor je melding"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.narrow"
+msgstr "Je apparaat had mogelijk niet genoeg geheugen. Probeer een computer, of meld het als dit blijft gebeuren."
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.title"
+msgstr "Er ging iets mis"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.wide"
+msgstr "Blijft dit gebeuren? Meld het, dan zoeken we het uit."

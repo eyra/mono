@@ -94,3 +94,15 @@ msgstr "L'abbiamo ricevuta ed esamineremo il problema. Puoi riprovare con Contin
 #, elixir-autogen, elixir-format
 msgid "recovery.reported.title"
 msgstr "Grazie per la segnalazione"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.narrow"
+msgstr "Il tuo dispositivo potrebbe aver esaurito la memoria. Prova con un computer, o segnalalo se continua a succedere."
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.title"
+msgstr "Qualcosa è andato storto"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.wide"
+msgstr "Se continua a succedere, segnalalo così possiamo verificare."

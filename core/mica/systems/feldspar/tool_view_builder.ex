@@ -12,8 +12,9 @@ defmodule Systems.Feldspar.ToolViewBuilder do
     start screen description from the host. With `autostart: true` in the live context
     the host has shown its own start screen, and the app starts without this one,
     unless a previous attempt didn't finish: then this start screen shows its notice.
-    The notice offers Report when the recovery context has a `report`, and the support
-    email otherwise; after Report (`reported?: true`) it confirms the report.
+    The notice is the warning box with Report when the recovery context has a `report`,
+    and the box with the support email otherwise; after Report (`reported?: true`) the
+    warning box confirms the report.
   """
   def view_model(
         tool,
@@ -79,20 +80,25 @@ defmodule Systems.Feldspar.ToolViewBuilder do
 
   defp build_recovery(false, _recovery, _reported?), do: nil
 
-  defp build_recovery(true, %{report: report}, true) when is_map(report) do
+  # The warning box (Flux 10590780839): below 1024px it names the likely cause, from
+  # 1024px only asks to report; the view switches by width, not by device
+  defp build_recovery(true, %{report: report}, false) when is_map(report) do
     %{
-      title: dgettext("eyra-feldspar", "recovery.reported.title"),
-      description: dgettext("eyra-feldspar", "recovery.reported.description")
+      report?: true,
+      reported?: false,
+      title: dgettext("eyra-feldspar", "recovery.report.title"),
+      narrow_description: dgettext("eyra-feldspar", "recovery.report.narrow"),
+      wide_description: dgettext("eyra-feldspar", "recovery.report.wide"),
+      cta_label: dgettext("eyra-feldspar", "recovery.report")
     }
   end
 
-  defp build_recovery(true, %{report: report}, false) when is_map(report) do
+  defp build_recovery(true, %{report: report}, true) when is_map(report) do
     %{
-      title: dgettext("eyra-feldspar", "recovery.title"),
-      description: dgettext("eyra-feldspar", "recovery.description"),
-      cta_label: dgettext("eyra-feldspar", "recovery.report"),
-      # The tool view's own event, so no phx-target
-      cta_action: %{type: :send, event: "report", target: nil, testid: "feldspar-recovery-report"}
+      report?: true,
+      reported?: true,
+      title: dgettext("eyra-feldspar", "recovery.reported.title"),
+      description: dgettext("eyra-feldspar", "recovery.reported.description")
     }
   end
 

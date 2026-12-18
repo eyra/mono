@@ -94,3 +94,15 @@ msgstr "Wir haben sie erhalten und sehen uns das Problem an. Sie können es unte
 #, elixir-autogen, elixir-format
 msgid "recovery.reported.title"
 msgstr "Vielen Dank für Ihre Meldung"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.narrow"
+msgstr "Ihr Gerät hatte möglicherweise nicht genug Speicher. Versuchen Sie es mit einem Computer oder melden Sie es, wenn das weiterhin passiert."
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.title"
+msgstr "Etwas ist schiefgelaufen"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.wide"
+msgstr "Wenn das weiterhin passiert, melden Sie es bitte, damit wir uns darum kümmern können."

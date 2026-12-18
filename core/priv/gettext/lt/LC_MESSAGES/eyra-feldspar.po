@@ -103,3 +103,15 @@ msgstr "Pranešimą gavome ir problemą išnagrinėsime. Galima bandyti dar kart
 #, elixir-autogen, elixir-format
 msgid "recovery.reported.title"
 msgstr "Ačiū už pranešimą"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.narrow"
+msgstr "Įrenginyje galėjo pritrūkti atminties. Galima pabandyti kompiuteriu arba pranešti, jei tai kartojasi."
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.title"
+msgstr "Kažkas nepavyko"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report.wide"
+msgstr "Jei tai kartojasi, galima pranešti, kad galėtume tai išnagrinėti."
