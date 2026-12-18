@@ -75,8 +75,13 @@ fly ssh console -a <app> -C '/opt/app/bin/core rpc "
 
 ## Tests
 
+`/api/e2e/setup` (called by `global-setup.ts`) provides the accounts and studies; on dev it needs `e2e-admin@eyra.co` to match `APP_ADMINS`.
+
 | Test | Description |
 |------|-------------|
-| `donate.spec.ts` | Data donation flow via Feldspar |
+| `donate.spec.ts` | Data donation flow via Feldspar; the project's Data card then lists the participant |
 | `panl_onboarding.spec.ts` | PaNL participant signup and onboarding |
-| `panl_study_advert.spec.ts` | Researcher creates study, advert, and publishes |
+| `licenses.spec.ts` | Support gives Publish, the researcher publishes; switched off, publishing is refused |
+| `pay_in.spec.ts` | Without institute and Pay-in, Add participants shows both reasons; with them the pay-in form opens |
+| `pool_researchers.spec.ts` | The Panl pool's manager invites a researcher, who then gets the Panl study; removed, it's gone |
+| `panel_import.spec.ts` | An Eyra study imports panel members from a `sub,label` CSV; the progress export lists the subs (needs the "Test survey host" in the Eyra organisation, else skips) |

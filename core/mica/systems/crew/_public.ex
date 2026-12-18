@@ -236,8 +236,9 @@ defmodule Systems.Crew.Public do
   end
 
   @doc """
-  Ends a pending task without completing it: the participant can't start it again, and it
-  doesn't count as finished. A task that isn't pending stays as it is.
+  Ends a pending task without completing it (the survey host couldn't let the participant
+  take it): the participant can't start it again, and it counts as finished. A task that
+  isn't pending stays as it is.
   """
   def make_task_unavailable(%Crew.TaskModel{status: :pending} = task),
     do: update_task(task, %{status: :unavailable}, :unavailable)

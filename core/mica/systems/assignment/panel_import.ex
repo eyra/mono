@@ -327,7 +327,7 @@ defmodule Systems.Assignment.PanelImport do
 
   # A listed member whose participation is expired is made active again only when an import
   # deactivated them (the crew member's `deactivated_at`); a participation that ended another
-  # way (declined consent, contribution rejected, screened out) stays ended (`:ended`).
+  # way (declined consent, contribution rejected) stays ended (`:ended`).
   defp plan(%Assignment.Model{crew: crew} = assignment, %{method: method}, rows) do
     satellite = Methods.satellite(method)
     subs = Enum.map(rows, & &1.sub)
