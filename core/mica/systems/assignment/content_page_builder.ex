@@ -319,7 +319,9 @@ defmodule Systems.Assignment.ContentPageBuilder do
          :import,
          %{
            workflow: %{
-             items: [%{tool_ref: %{zircon_screening_tool: %{} = zircon_screening_tool}}]
+             items: [
+               %{tool_ref: %{tool_type: :zircon_screening, tool: %{} = zircon_screening_tool}}
+             ]
            }
          },
          {title, _content_flags},
@@ -352,7 +354,9 @@ defmodule Systems.Assignment.ContentPageBuilder do
          :criteria,
          %{
            workflow: %{
-             items: [%{tool_ref: %{zircon_screening_tool: %{} = zircon_screening_tool}}]
+             items: [
+               %{tool_ref: %{tool_type: :zircon_screening, tool: %{} = zircon_screening_tool}}
+             ]
            }
          },
          {title, _content_flags},

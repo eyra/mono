@@ -34,6 +34,10 @@ config :mica, Systems.Payment.Provider.OPP,
 # Compile in E2E support facilities (e.g. local payment simulator).
 config :mica, :enable_e2e_support, true
 
+# A tool ref whose tool was never loaded through the registry fails the test
+# (`Systems.Workflow.ToolRefModel.tool/1`) instead of reading as nil.
+config :mica, :raise_on_unloaded_tool, true
+
 # Print only errors during test
 config :logger, level: :error
 

@@ -8,6 +8,7 @@ defmodule Next.Systems.Graphite.Queries do
   alias Systems.Account.User
   alias Next.Systems.Graphite
   alias Systems.Assignment
+  alias Systems.Workflow
 
   # Leaderboards
 
@@ -121,17 +122,17 @@ defmodule Next.Systems.Graphite.Queries do
     from(Graphite.ToolModel, as: :tool)
   end
 
+  # The tool ref names its tool by registry type and id (code-registry), not by
+  # a column per tool type.
   def tool_query(%Assignment.Model{id: id}) do
-    build(tool_query(), :tool,
-      tool_ref: [
-        workflow_item: [
-          workflow: [
-            assignment: [
-              id == ^id
-            ]
-          ]
-        ]
-      ]
+    from([tool: tool] in tool_query(),
+      join: tool_ref in Workflow.ToolRefModel,
+      on: tool_ref.tool_type == ^:graphite and tool_ref.tool_id == tool.id,
+      join: item in Workflow.ItemModel,
+      on: item.tool_ref_id == tool_ref.id,
+      join: assignment in Assignment.Model,
+      on: assignment.workflow_id == item.workflow_id,
+      where: assignment.id == ^id
     )
   end
 

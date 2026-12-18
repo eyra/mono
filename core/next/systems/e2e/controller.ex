@@ -440,10 +440,17 @@ defmodule Next.Frameworks.E2E.Controller do
   end
 
   defp ensure_feldspar_app(assignment) do
-    assignment = Repo.preload(assignment, workflow: [items: [tool_ref: :feldspar_tool]])
+    assignment =
+      Repo.preload(assignment,
+        workflow: [items: [tool_ref: Systems.Workflow.ToolRefModel.preload_graph(:tool)]]
+      )
 
     case assignment do
-      %{workflow: %{items: [%{tool_ref: %{feldspar_tool: %{archive_ref: ref} = tool}} | _]}}
+      %{
+        workflow: %{
+          items: [%{tool_ref: %{tool: %Feldspar.ToolModel{archive_ref: ref} = tool}} | _]
+        }
+      }
       when is_nil(ref) or ref == "" or ref == "e2e-test-app" ->
         # Feldspar tool needs a real archive_ref
         archive_ref = get_or_download_feldspar_app()

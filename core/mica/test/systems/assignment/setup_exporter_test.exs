@@ -276,8 +276,8 @@ defmodule Systems.Assignment.SetupExporterTest do
 
     test "a tool type without an explicit clause still produces a task" do
       auth_node = Factories.insert!(:auth_node)
-      tool = Factories.insert!(:graphite_tool, %{auth_node: auth_node})
-      tool_ref = Factories.insert!(:tool_ref, %{graphite_tool: tool})
+      tool = Factories.insert!(:lab_tool, %{auth_node: auth_node})
+      tool_ref = Factories.insert!(:tool_ref, %{lab_tool: tool})
       workflow = Factories.insert!(:workflow, %{})
 
       Factories.insert!(:workflow_item, %{
@@ -291,7 +291,7 @@ defmodule Systems.Assignment.SetupExporterTest do
 
       {%{workflow: %{tasks: [task]}}, _assets} = metadata(assignment)
 
-      assert %{type: "graphite", title: "Benchmark"} = task
+      assert %{type: "lab", title: "Benchmark"} = task
     end
 
     test "bundles an uploaded manual page image stored as encoded image info" do

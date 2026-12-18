@@ -19,23 +19,19 @@ defmodule Systems.Workflow.ToolRefModel do
   alias Systems.Instruction
   alias Next.Systems.Zircon
 
-  @tools [
-    :alliance_tool,
-    :manual_tool,
-    :document_tool,
-    :feldspar_tool,
-    :graphite_tool,
-    :instruction_tool,
-    :lab_tool,
-    :zircon_screening_tool
-  ]
-
   schema "tool_refs" do
     field(:special, Ecto.Atom)
     # code-registry: the registered `Mica.Tool` type and the tool's id, kept equal to
-    # the per-type column below by the `registry_sync` trigger. Read from release 2 on.
-    field(:tool_type, Mica.Tool.Type)
-    field(:tool_id, :id)
+    # the per-type column below by the `registry_sync` trigger. Read back after every
+    # write, because the trigger, not the changeset, sets them while the per-type
+    # columns are still written.
+    field(:tool_type, Mica.Tool.Type, read_after_writes: true)
+    field(:tool_id, :id, read_after_writes: true)
+    # The tool itself, loaded per type through the registry (`Mica.Tools.preload/3`,
+    # which `Mica.Repo.preload/3` runs for a `tool:` entry in a preload graph).
+    # `:not_loaded` until then; `nil` for `none`, a retired or unknown type, or a
+    # missing tool row.
+    field(:tool, :any, virtual: true, default: :not_loaded)
 
     belongs_to(:alliance_tool, Alliance.ToolModel)
     belongs_to(:manual_tool, Manual.ToolModel)
@@ -61,35 +57,14 @@ defmodule Systems.Workflow.ToolRefModel do
     |> validate_required(@required_fields)
   end
 
-  def preload_graph(:down), do: preload_graph(@tools)
+  # The tool and its own graph (`Mica.Tools.preload/3`). Only `Mica.Repo.preload/3`
+  # understands the `tool:` entry: a query `preload:` with it raises.
+  def preload_graph(:down), do: [tool: :down]
 
   # Task lists only need the tool record to choose and launch its view.
   # Loading each tool's full graph makes that context part of the LiveView session.
   # A tool view that shows the tool's nested data loads it itself.
-  def preload_graph(:tool), do: @tools
-
-  def preload_graph(tool_id_field) when is_atom(tool_id_field) do
-    if Enum.member?(@tools, tool_id_field) do
-      [
-        {
-          tool_id_field,
-          tool_id_field
-          |> tool_model()
-          |> preload_graph()
-        }
-      ]
-    else
-      raise ArgumentError, "Unsupported tool_id_field: #{inspect(tool_id_field)}"
-    end
-  end
-
-  def preload_graph(%Ecto.Association.BelongsTo{related: tool_model}) do
-    tool_model.preload_graph(:down)
-  end
-
-  defp tool_model(tool_id_field) do
-    __MODULE__.__schema__(:association, tool_id_field)
-  end
+  def preload_graph(:tool), do: [tool: :record]
 
   def auth_tree(%Workflow.ToolRefModel{} = tool_ref) do
     Concept.ToolModel.auth_tree(tool(tool_ref))
@@ -99,25 +74,26 @@ defmodule Systems.Workflow.ToolRefModel do
 
   def form(%{special: special} = tool_ref), do: Concept.ToolModel.form(tool(tool_ref), special)
 
-  def external_path(%{alliance_tool: alliance_tool}, next_id) do
-    Alliance.ToolModel.external_path(alliance_tool, next_id)
-  end
-
-  def external_path(_, _), do: nil
-
   def tool_field(tool), do: String.to_existing_atom("#{Concept.ToolModel.key(tool)}_tool")
-  def tool_id_field(tool), do: String.to_existing_atom("#{Concept.ToolModel.key(tool)}_tool_id")
 
-  def tool(tool_ref) do
-    @tools
-    |> Enum.reduce(nil, fn tool, acc ->
-      tool = Map.get(tool_ref, tool)
+  @doc """
+  The ref's tool, as `Mica.Tools.preload/3` loaded it: `nil` for `none`, a retired
+  or unknown type, or a missing tool row. A tool that was never loaded is a missed
+  preload: tests raise on it (`config :mica, raise_on_unloaded_tool: true`), and
+  elsewhere it is logged and read as `nil`.
+  """
+  def tool(%{tool: :not_loaded} = tool_ref), do: not_loaded(tool_ref)
+  def tool(%{tool: tool}), do: tool
 
-      case tool do
-        %{id: _id} -> tool
-        _ -> acc
-      end
-    end)
+  defp not_loaded(tool_ref) do
+    message =
+      "the tool of tool ref #{inspect(tool_ref.id)} (#{inspect(tool_ref.tool_type)}) was not " <>
+        "loaded: preload it with ToolRefModel.preload_graph/1 through Mica.Repo.preload/3"
+
+    if Mica.Env.get(:raise_on_unloaded_tool, false), do: raise(ArgumentError, message)
+
+    Logger.error(message)
+    nil
   end
 
   def tag(%Workflow.ToolRefModel{special: :questionnaire}),

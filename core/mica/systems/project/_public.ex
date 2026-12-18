@@ -20,18 +20,18 @@ defmodule Systems.Project.Public do
 
   def get!(id, preload \\ []) do
     from(project in Project.Model,
-      where: project.id == ^id,
-      preload: ^preload
+      where: project.id == ^id
     )
     |> Repo.one!()
+    |> Repo.preload(preload)
   end
 
   def get_by_root(%Project.NodeModel{id: id}, preload \\ []) do
     from(project in Project.Model,
-      where: project.root_id == ^id,
-      preload: ^preload
+      where: project.root_id == ^id
     )
     |> Repo.one()
+    |> Repo.preload(preload)
   end
 
   def get_by_item_special(special) do
@@ -43,10 +43,10 @@ defmodule Systems.Project.Public do
 
   def get_node!(id, preload \\ []) do
     from(node in Project.NodeModel,
-      where: node.id == ^id,
-      preload: ^preload
+      where: node.id == ^id
     )
     |> Repo.one!()
+    |> Repo.preload(preload)
   end
 
   def get_node_by_item!(%Project.ItemModel{node_id: node_id}, preload \\ []) do
@@ -55,10 +55,10 @@ defmodule Systems.Project.Public do
 
   def get_item!(id, preload \\ []) do
     from(item in Project.ItemModel,
-      where: item.id == ^id,
-      preload: ^preload
+      where: item.id == ^id
     )
     |> Repo.one!()
+    |> Repo.preload(preload)
   end
 
   def get_storage_endpoint_by(%Assignment.Model{} = assignment) do
@@ -138,10 +138,10 @@ defmodule Systems.Project.Public do
 
     from(s in Project.Model,
       where: s.auth_node_id in subquery(node_ids),
-      order_by: [desc: s.updated_at],
-      preload: ^preload
+      order_by: [desc: s.updated_at]
     )
     |> Repo.all()
+    |> Repo.preload(preload)
   end
 
   def list_items(_, selector \\ nil, preload \\ [])

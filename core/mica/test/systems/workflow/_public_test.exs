@@ -6,6 +6,37 @@ defmodule Systems.Workflow.PublicTest do
   alias Systems.Workflow
   alias Systems.Workflow.Factories
 
+  describe "get_item_by_tool!/3" do
+    # The Alliance callback page finds its workflow item this way.
+    test "finds the item that holds a tool by its registry type and id" do
+      workflow = Mica.Factories.insert!(:workflow, %{})
+      tool = Mica.Factories.insert!(:alliance_tool)
+      other = Mica.Factories.insert!(:alliance_tool)
+
+      for {tool, title, position} <- [{tool, "Survey", 0}, {other, "Other", 1}] do
+        Mica.Factories.insert!(:workflow_item, %{
+          workflow: workflow,
+          tool_ref: Mica.Factories.insert!(:tool_ref, %{alliance_tool: tool}),
+          title: title,
+          position: position
+        })
+      end
+
+      assert %Workflow.ItemModel{title: "Survey"} =
+               Workflow.Public.get_item_by_tool!(:alliance, tool.id)
+
+      assert %Workflow.ItemModel{title: "Survey"} = Workflow.Public.get_item_by_tool(tool)
+    end
+
+    test "raises when no item holds a tool of that type and id" do
+      tool = Mica.Factories.insert!(:alliance_tool)
+
+      assert_raise Ecto.NoResultsError, fn ->
+        Workflow.Public.get_item_by_tool!(:document, tool.id)
+      end
+    end
+  end
+
   describe "list_tools/2 " do
     test "no matching tool" do
       workflow = Factories.create_workflow()
