@@ -1,13 +1,13 @@
 defmodule Next.Frameworks.E2E.AccessFixtures do
   @moduledoc """
   The accounts and organisations of the E2E specs about who may do what:
-  licenses and research institutes.
+  licenses, research institutes and a pool's researcher list.
 
   `setup/1` puts each of them back in the state a spec starts from, so a spec
-  that gave a license or added a member on an earlier run starts fresh, and
-  takes away the projects a researcher made on earlier runs. Only these E2E
-  accounts and organisations change; the Panl pool only gains these E2E
-  accounts on its researcher list.
+  that gave a license or added a member on an earlier run starts fresh. It
+  also takes away the projects the researchers made on earlier runs. Only
+  these E2E accounts and organisations change; the Panl pool only gains or
+  loses these E2E accounts on its researcher list.
 
   The admin is an admin through the environment's admin list (`APP_ADMINS`,
   `*@eyra.co` on dev); the other accounts are on example.org, so they are not.
@@ -24,6 +24,7 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
 
   @admin_email "e2e-admin@eyra.co"
   @license_researcher_email "e2e-license-researcher@example.org"
+  @pool_researcher_email "e2e-pool-researcher@example.org"
 
   @research_institute ["e2e_research_institute"]
 
@@ -65,10 +66,17 @@ defmodule Next.Frameworks.E2E.AccessFixtures do
 
     remove_member(research_institute, license_researcher, admin)
 
+    # Pool researchers: off the Panl researcher list, without projects.
+    pool_researcher = get_or_create_creator!(@pool_researcher_email, password)
+    :ok = Pool.Public.remove_researcher(panl, pool_researcher, admin)
+    delete_projects(pool_researcher)
+
     %{
       admin_email: admin.email,
       license_researcher_email: license_researcher.email,
-      research_institute_id: research_institute.id
+      research_institute_id: research_institute.id,
+      pool_researcher_email: pool_researcher.email,
+      panl_pool_id: panl.id
     }
   end
 

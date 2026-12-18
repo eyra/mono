@@ -51,6 +51,22 @@ defmodule Next.Systems.E2E.AccessFixturesTest do
     assert Org.NodeModel.research_institute?(Org.Public.get_node!(institute.id))
   end
 
+  test "a second setup takes the pool researcher off the Panl list, without projects" do
+    first = AccessFixtures.setup(@password)
+    admin = user(first.admin_email)
+    pool_researcher = user(first.pool_researcher_email)
+    panl = Pool.Public.get!(first.panl_pool_id)
+
+    # What the pool researchers spec does.
+    :ok = Pool.Public.add_researcher(panl, pool_researcher, admin)
+    {:ok, _} = Project.Assembly.create("A study of an earlier run", pool_researcher, :empty)
+
+    assert AccessFixtures.setup(@password) == first
+
+    refute Pool.Public.researcher?(panl, pool_researcher)
+    assert [] = Project.Public.list_owned_projects(pool_researcher)
+  end
+
   # The other E2E specs, such as donate, still get their fixtures.
   test "without the admin on the admin list, provides nothing and makes no accounts" do
     Application.put_env(:mica, :admins, Systems.Admin.Public.compile(["admin1@example.org"]))
