@@ -6,6 +6,7 @@ defmodule Systems.Feldspar.ToolView do
 
   alias Frameworks.Pixel.Logo
   alias Frameworks.Pixel.Spinner
+  alias Systems.Assignment
   alias Systems.Feldspar
   alias Systems.NextAction
   alias Systems.Workflow
@@ -39,7 +40,8 @@ defmodule Systems.Feldspar.ToolView do
        preparing: false,
        exited: false,
        attempt_id: nil,
-       platform: platform(socket)
+       platform: platform(socket),
+       reported?: false
      )}
   end
 
@@ -75,6 +77,25 @@ defmodule Systems.Feldspar.ToolView do
 
     {:noreply, socket}
   end
+
+  # Once per page: a reload shows Report again, and the rate limit counts the next one
+  def handle_event(
+        "report",
+        _,
+        %{assigns: %{recovery: %{report: report}, reported?: false}} = socket
+      )
+      when is_map(report) do
+    %{vm: %{tool: tool}, platform: platform} = socket.assigns
+
+    Assignment.Public.send_participant_report(report, %{
+      tool_id: tool.id,
+      platform: to_string(platform)
+    })
+
+    {:noreply, socket |> assign(reported?: true) |> update_view_model()}
+  end
+
+  def handle_event("report", _, socket), do: {:noreply, socket}
 
   def handle_event("prepare_start", _, socket) do
     {:noreply, prepare_start(socket)}
@@ -244,7 +265,20 @@ defmodule Systems.Feldspar.ToolView do
           <div :if={@vm.recovery} class="w-full" data-testid="feldspar-recovery">
             <Area.page>
               <div class="mx-auto max-w-4xl">
-                <NextAction.View.highlight {@vm.recovery} />
+                <NextAction.View.highlight :if={@vm.recovery[:cta_action]} {@vm.recovery} />
+                <div
+                  :if={is_nil(@vm.recovery[:cta_action])}
+                  class="p-4 md:p-6 rounded-md bg-successlight"
+                  role="status"
+                  data-testid="feldspar-recovery-reported"
+                >
+                  <div class="font-title6 text-title6 md:font-title5 md:text-title5 text-grey1 mb-2 break-words">
+                    <%= @vm.recovery.title %>
+                  </div>
+                  <div class="text-bodysmall md:text-bodymedium font-body text-grey1 break-words">
+                    <%= @vm.recovery.description %>
+                  </div>
+                </div>
               </div>
             </Area.page>
           </div>

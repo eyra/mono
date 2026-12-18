@@ -1,5 +1,6 @@
 defmodule Systems.Assignment.CrewTaskHelpersTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
+  use Mica.FeatureFlags.Test
 
   alias Systems.Account.User
   alias Systems.Assignment
@@ -66,5 +67,27 @@ defmodule Systems.Assignment.CrewTaskHelpersTest do
     assert body =~ "Task & follow-up"
     assert body =~ "assignment_id: 20"
     assert body =~ "task_id: 40"
+  end
+
+  test "with participant_report on, the recovery context has the report's ids",
+       %{assignment: assignment, user: user, workflow_item: workflow_item, task: task} do
+    set_feature_flag(:participant_report, true)
+    context = Assignment.CrewTaskHelpers.recovery_context(assignment, user, {workflow_item, task})
+
+    assert context.report == %{
+             assignment_id: 20,
+             workflow_item_id: 30,
+             crew_task_id: 40,
+             user_id: 10
+           }
+  end
+
+  test "with participant_report off, the recovery context has no report, so Support stays",
+       %{assignment: assignment, user: user, workflow_item: workflow_item, task: task} do
+    set_feature_flag(:participant_report, false)
+    context = Assignment.CrewTaskHelpers.recovery_context(assignment, user, {workflow_item, task})
+
+    assert context.report == nil
+    assert context.support_url =~ "mailto:"
   end
 end

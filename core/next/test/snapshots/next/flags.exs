@@ -11,6 +11,7 @@
   otp: false,
   panl: true,
   panl_post_launch: false,
+  participant_report: false,
   password_sign_in: true,
   probe: false,
   storybook: false,

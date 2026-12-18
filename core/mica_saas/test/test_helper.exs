@@ -35,6 +35,10 @@ Mox.defmock(Systems.Storage.BuiltIn.MockSpecial, for: Systems.Storage.BuiltIn.Sp
 Mox.defmock(Systems.Storage.MockTempFileStore, for: Systems.Storage.TempFileStore)
 Mox.defmock(Systems.Storage.MockJobScheduler, for: Systems.Storage.JobScheduler)
 
+Mox.defmock(Systems.Assignment.MockParticipantReportSink,
+  for: Systems.Assignment.ParticipantReport
+)
+
 :logger.add_primary_filter(
   :silence_sandbox_teardown,
   {&Mica.Test.SandboxLogFilter.filter/2, []}
