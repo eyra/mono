@@ -9,8 +9,8 @@ defmodule Systems.Assignment.ParticipantReport do
   affiliate identifier, panel sub, email address, name, request parameters or session.
   AppSignal adds the app's revision and the time.
 
-  A participant sends at most 3 reports per crew task per hour; above that, `report/2`
-  sends nothing.
+  A participant sends at most 3 reports per crew task per clock hour; above that,
+  `report/2` sends nothing.
   """
 
   alias Systems.Assignment
@@ -23,6 +23,7 @@ defmodule Systems.Assignment.ParticipantReport do
 
   @limit 3
   @window_seconds 60 * 60
+  @host_tags [:tool_id, :platform]
 
   @type context :: %{
           assignment_id: integer(),
@@ -50,12 +51,14 @@ defmodule Systems.Assignment.ParticipantReport do
   end
 
   @doc """
-  Sends the report, with `host_tags` from the view that shows Report, such as `tool_id`
-  and `platform`. Returns `:rate_limited` without sending when the participant already
-  sent #{@limit} reports about this crew task this hour.
+  Sends the report, with `host_tags` from the view that shows Report: only `tool_id` and
+  `platform` are kept, so a host can't replace an id or add another value. Returns
+  `:rate_limited` without sending when the participant already sent #{@limit} reports
+  about this crew task in this clock hour (a fixed window, so up to #{2 * @limit} can
+  arrive around the turn of an hour).
   """
   @spec report(context(), map()) :: :sent | :rate_limited
-  def report(%{user_id: user_id, crew_task_id: crew_task_id} = context, host_tags \\ %{}) do
+  def report(%{user_id: user_id, crew_task_id: crew_task_id} = context, host_tags) do
     count =
       Rate.Public.increment_counter(
         "participant_report:#{user_id}:#{crew_task_id}",
@@ -70,22 +73,33 @@ defmodule Systems.Assignment.ParticipantReport do
     end
   end
 
-  defp tags(%{assignment_id: assignment_id, user_id: user_id} = context, host_tags) do
-    %{crew: crew} = assignment = Assignment.Public.get!(assignment_id, [:crew])
-
-    crew_member_id =
-      case Crew.Public.member(crew, user_id) do
-        %{public_id: public_id} -> public_id
-        nil -> nil
-      end
-
-    context
-    |> Map.merge(host_tags)
-    |> Map.merge(%{
-      crew_member_id: crew_member_id,
-      tester: Assignment.Public.tester?(assignment, user_id)
-    })
+  defp tags(context, host_tags) do
+    host_tags
+    |> Map.take(@host_tags)
+    |> Map.merge(context)
+    |> Map.merge(member_tags(context))
     |> Map.reject(fn {_key, value} -> is_nil(value) end)
+  end
+
+  # An assignment deleted while its page was open still gets its report, without these
+  defp member_tags(%{assignment_id: assignment_id, user_id: user_id}) do
+    case Assignment.Public.get(assignment_id, [:crew]) do
+      %{crew: crew} = assignment ->
+        %{
+          crew_member_id: crew_member_public_id(crew, user_id),
+          tester: Assignment.Public.tester?(assignment, user_id)
+        }
+
+      nil ->
+        %{}
+    end
+  end
+
+  defp crew_member_public_id(crew, user_id) do
+    case Crew.Public.member(crew, user_id) do
+      %{public_id: public_id} -> public_id
+      nil -> nil
+    end
   end
 
   defp sink, do: Mica.Env.get(:participant_report_sink, Assignment.ParticipantReport.AppSignal)

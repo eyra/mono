@@ -63,6 +63,39 @@ defmodule Systems.Assignment.ParticipantReportTest do
            }
   end
 
+  test "keeps only tool_id and platform from the host, so it can't replace an id or add one",
+       %{user: user, task: task, report: report} do
+    test_pid = self()
+
+    expect(MockParticipantReportSink, :send_report, fn tags -> send(test_pid, {:report, tags}) end)
+
+    Assignment.Public.send_participant_report(report, %{
+      user_id: -1,
+      crew_task_id: -1,
+      email: "someone@example.org",
+      tool_id: 7
+    })
+
+    assert_received {:report, tags}
+    assert %{user_id: user_id, crew_task_id: crew_task_id, tool_id: 7} = tags
+    assert {user_id, crew_task_id} == {user.id, task.id}
+    refute Map.has_key?(tags, :email)
+  end
+
+  test "sends the report when the assignment was deleted while its page was open",
+       %{assignment: assignment, user: user, report: report} do
+    test_pid = self()
+
+    expect(MockParticipantReportSink, :send_report, fn tags -> send(test_pid, {:report, tags}) end)
+
+    Mica.Repo.delete!(assignment)
+
+    assert :sent = Assignment.Public.send_participant_report(report, %{})
+    assert_received {:report, %{user_id: user_id} = tags}
+    assert user_id == user.id
+    refute Map.has_key?(tags, :crew_member_id)
+  end
+
   test "marks a tester's report as a test", %{assignment: assignment, user: user, report: report} do
     Assignment.Factories.add_tester(assignment, user)
     test_pid = self()
