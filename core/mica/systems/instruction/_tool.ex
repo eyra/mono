@@ -3,7 +3,7 @@ defmodule Systems.Instruction.Tool do
   use Mica.Tool
 
   @impl true
-  def type, do: "instruction"
+  def type, do: :instruction
 
   @impl true
   def schema, do: Systems.Instruction.ToolModel

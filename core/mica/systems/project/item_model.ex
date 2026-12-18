@@ -24,7 +24,7 @@ defmodule Systems.Project.ItemModel do
     field(:project_path, {:array, :integer})
     # code-registry: the registered `Mica.ProjectItem` type and the target's id, kept
     # equal to the per-type column below by the `registry_sync` trigger. Read from release 2 on.
-    field(:item_type, :string)
+    field(:item_type, Mica.ProjectItem.Type)
     field(:item_id, :id)
     belongs_to(:node, Project.NodeModel)
     belongs_to(:storage_endpoint, Storage.EndpointModel)

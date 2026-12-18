@@ -3,7 +3,7 @@ defmodule Systems.Storage.ProjectItem do
   use Mica.ProjectItem
 
   @impl true
-  def type, do: "storage_endpoint"
+  def type, do: :storage_endpoint
 
   @impl true
   def schema, do: Systems.Storage.EndpointModel

@@ -242,6 +242,8 @@ defmodule Mix.Tasks.Nova.Snapshot do
         assignment_templates: Systems.Assignment.TemplateExtension.all(),
         tools: Map.new(Mica.SaaS.tools(), &{&1.type(), &1}),
         project_items: Map.new(Mica.SaaS.project_items(), &{&1.type(), &1}),
+        retired_tools: Mica.SaaS.retired_tools(),
+        retired_project_items: Mica.SaaS.retired_project_items(),
         directors: Map.new(Mica.SaaS.directors())
       ]
   end
