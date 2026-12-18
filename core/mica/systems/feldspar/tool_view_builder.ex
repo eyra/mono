@@ -12,13 +12,15 @@ defmodule Systems.Feldspar.ToolViewBuilder do
     start screen description from the host. With `autostart: true` in the live context
     the host has shown its own start screen, and the app starts without this one,
     unless a previous attempt didn't finish: then this start screen shows its notice.
+    The notice offers Report when the recovery context has a `report`, and the support
+    email otherwise; after Report (`reported?: true`) it confirms the report.
   """
   def view_model(
         tool,
         %{
           title: title,
           icon: icon,
-          recovery: %{scope: scope, on_entry: on_entry, support_url: support_url}
+          recovery: %{scope: scope, on_entry: on_entry} = recovery
         } = assigns
       ) do
     fill? = in_modal?(assigns)
@@ -33,7 +35,8 @@ defmodule Systems.Feldspar.ToolViewBuilder do
       icon: normalize_icon(icon),
       description:
         Map.get(assigns, :description) || dgettext("eyra-feldspar", "tool.description"),
-      recovery: build_recovery(unfinished_attempt?, support_url),
+      recovery:
+        build_recovery(unfinished_attempt?, recovery, Map.get(assigns, :reported?, false)),
       recovery_id: "feldspar-recovery-#{Base.url_encode64(scope, padding: false)}",
       recovery_scope: scope,
       recovery_on_entry: on_entry,
@@ -74,7 +77,26 @@ defmodule Systems.Feldspar.ToolViewBuilder do
 
   defp secret_key_base, do: Mica.SaaS.endpoint().config(:secret_key_base)
 
-  defp build_recovery(true, support_url) do
+  defp build_recovery(false, _recovery, _reported?), do: nil
+
+  defp build_recovery(true, %{report: report}, true) when is_map(report) do
+    %{
+      title: dgettext("eyra-feldspar", "recovery.reported.title"),
+      description: dgettext("eyra-feldspar", "recovery.reported.description")
+    }
+  end
+
+  defp build_recovery(true, %{report: report}, false) when is_map(report) do
+    %{
+      title: dgettext("eyra-feldspar", "recovery.title"),
+      description: dgettext("eyra-feldspar", "recovery.description"),
+      cta_label: dgettext("eyra-feldspar", "recovery.report"),
+      # The tool view's own event, so no phx-target
+      cta_action: %{type: :send, event: "report", target: nil, testid: "feldspar-recovery-report"}
+    }
+  end
+
+  defp build_recovery(true, %{support_url: support_url}, _reported?) do
     %{
       title: dgettext("eyra-feldspar", "recovery.title"),
       description: dgettext("eyra-feldspar", "recovery.description"),
@@ -82,8 +104,6 @@ defmodule Systems.Feldspar.ToolViewBuilder do
       cta_action: %{type: :http_get, to: support_url, testid: "feldspar-recovery-support"}
     }
   end
-
-  defp build_recovery(false, _support_url), do: nil
 
   defp build_button(loading, assigns) do
     %{

@@ -91,3 +91,15 @@ msgstr "Pasirinkta byla nėra tinkamas programėlės ZIP failas"
 #, elixir-autogen, elixir-format
 msgid "zip-no-index-html"
 msgstr "Pasirinkta byla nėra Feldspar programėlė: aukščiausiame lygyje nėra index.html failo"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report"
+msgstr "Pranešti"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.reported.description"
+msgstr "Pranešimą gavome ir problemą išnagrinėsime. Galima bandyti dar kartą paspaudus „Tęsti“ žemiau."
+
+#, elixir-autogen, elixir-format
+msgid "recovery.reported.title"
+msgstr "Ačiū už pranešimą"

@@ -23,4 +23,6 @@ defmodule Systems.Assignment.System do
   def signal_handlers, do: [Systems.Assignment.Switch]
 
   def notifiers, do: [Systems.Assignment.Notify]
+
+  def feature_flags, do: [:participant_report]
 end

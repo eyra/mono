@@ -764,6 +764,14 @@ defmodule Systems.Assignment.Public do
   def tester?(_, _), do: false
 
   @doc """
+  Sends a participant's report of a technical problem with their crew task to support
+  (`Assignment.ParticipantReport`). `report` is the context in the task's recovery context.
+  """
+  defdelegate send_participant_report(report, host_tags),
+    to: Assignment.ParticipantReport,
+    as: :report
+
+  @doc """
   Makes the user a tester of the assignment: a crew member with the tester role,
   so that previewing the study shows its tasks. Safe to call repeatedly and
   concurrently.

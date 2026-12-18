@@ -91,3 +91,15 @@ msgstr "Fișierul selectat nu este o arhivă ZIP de aplicație validă"
 #, elixir-autogen, elixir-format
 msgid "zip-no-index-html"
 msgstr "Fișierul selectat nu este o aplicație Feldspar: nu conține index.html la nivelul principal"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report"
+msgstr "Raportați"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.reported.description"
+msgstr "L-am primit și vom analiza problema. Puteți încerca din nou cu Continuă de mai jos."
+
+#, elixir-autogen, elixir-format
+msgid "recovery.reported.title"
+msgstr "Vă mulțumim pentru raport"

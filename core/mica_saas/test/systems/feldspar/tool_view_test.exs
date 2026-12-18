@@ -3,11 +3,13 @@ defmodule MicaSaas.Systems.Feldspar.ToolViewTest do
   import Phoenix.LiveViewTest
   import ExUnit.CaptureLog
   import Frameworks.Signal.TestHelper
+  import Mox
 
   alias Frameworks.Concept.LiveContext
   alias Mica.Repo
   alias Systems.{Assignment, Crew, Feldspar, Monitor, Workflow}
   alias Systems.Assignment.CrewPageToolViewHelper
+  alias Systems.Assignment.MockParticipantReportSink
 
   setup %{conn: conn} = test_context do
     isolate_signals()
@@ -36,7 +38,7 @@ defmodule MicaSaas.Systems.Feldspar.ToolViewTest do
       |> Map.merge(Map.take(test_context, [:participant_task]))
       |> LiveContext.new()
 
-    %{view: mount_tool_view(conn, context), conn: conn, context: context}
+    %{view: mount_tool_view(conn, context), conn: conn, context: context, tool: tool}
   end
 
   test "does not mount an iframe until checking recovery and explicitly starting", %{view: view} do
@@ -295,6 +297,98 @@ defmodule MicaSaas.Systems.Feldspar.ToolViewTest do
 
   defp exit_app(view, code) do
     render_hook(view, "feldspar_event", %{__type__: "CommandSystemExit", code: code, info: ""})
+  end
+
+  describe "with a participant report in the recovery context" do
+    setup :set_mox_global
+    setup :verify_on_exit!
+
+    setup %{conn: conn, context: %LiveContext{data: data}} do
+      sink = Mica.Env.get(:participant_report_sink)
+      Mica.Env.put(:participant_report_sink, MockParticipantReportSink)
+
+      on_exit(fn ->
+        if sink,
+          do: Mica.Env.put(:participant_report_sink, sink),
+          else: Application.delete_env(:mica, :participant_report_sink)
+      end)
+
+      Systems.Rate.TestHelper.wait_out_window_end(60 * 60)
+
+      assignment = Assignment.Factories.create_assignment_with_feldspar_tool()
+      assignment = Assignment.Factories.add_participant(assignment, data.current_user)
+
+      [{workflow_item, task}] =
+        Assignment.CrewTaskHelpers.build_work_items(assignment, data.current_user)
+
+      report =
+        Assignment.ParticipantReport.context(assignment, data.current_user, workflow_item, task)
+
+      # The crew page passes the platform of the user agent (`MicaWeb.Live.Hook.Platform`)
+      data = data |> put_in([:recovery, :report], report) |> Map.put(:platform, :ios)
+      context = LiveContext.new(data)
+
+      %{view: mount_tool_view(conn, context), report: report}
+    end
+
+    test "Report replaces Support and sends one report with the tool's tags", %{
+      view: view,
+      tool: tool,
+      report: report
+    } do
+      test_pid = self()
+
+      expect(MockParticipantReportSink, :send_report, fn tags ->
+        send(test_pid, {:report, tags})
+      end)
+
+      render_hook(view, "feldspar_recovery_checked", %{unfinished: true})
+      refute has_element?(view, "[data-testid='feldspar-recovery-support']")
+
+      view |> element("[data-testid='feldspar-recovery-report']") |> render_click()
+
+      assert_received {:report, tags}
+
+      assert Map.take(tags, [:crew_task_id, :tool_id, :platform]) ==
+               %{crew_task_id: report.crew_task_id, tool_id: tool.id, platform: "ios"}
+
+      assert has_element?(
+               view,
+               "[data-testid='feldspar-recovery-reported']",
+               "Thank you for your report"
+             )
+
+      refute has_element?(view, "[data-testid='feldspar-recovery-report']")
+
+      render_click(view, "report")
+      refute_received {:report, _}
+
+      render_click(view, "prepare_start")
+      assert_push_event(view, "feldspar:prepare", %{id: _})
+    end
+
+    test "above the rate limit, Report sends nothing and still confirms", %{
+      view: view,
+      report: report
+    } do
+      test_pid = self()
+
+      stub(MockParticipantReportSink, :send_report, fn tags -> send(test_pid, {:report, tags}) end)
+
+      for _ <- 1..3, do: Assignment.Public.send_participant_report(report, %{})
+      for _ <- 1..3, do: assert_received({:report, _})
+
+      render_hook(view, "feldspar_recovery_checked", %{unfinished: true})
+      view |> element("[data-testid='feldspar-recovery-report']") |> render_click()
+
+      refute_received {:report, _}
+
+      assert has_element?(
+               view,
+               "[data-testid='feldspar-recovery-reported']",
+               "Thank you for your report"
+             )
+    end
   end
 
   defp mount_tool_view(conn, context) do

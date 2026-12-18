@@ -44,6 +44,7 @@ defmodule Next.SaaS do
       opp_phase_3: false,
       onyx: false,
       otp: false,
+      participant_report: false,
       probe: false,
       e2e: false,
       storybook: false

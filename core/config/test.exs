@@ -118,7 +118,8 @@ config :mica, :features,
   panl_post_launch: true,
   opp_phase_3: true,
   e2e: true,
-  otp: true
+  otp: true,
+  participant_report: true
 
 config :mica, Frameworks.UserCheck, client: Frameworks.UserCheck.MockClient
 

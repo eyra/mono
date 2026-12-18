@@ -82,3 +82,15 @@ msgstr "Il file selezionato non è uno ZIP di app valido"
 #, elixir-autogen, elixir-format
 msgid "zip-no-index-html"
 msgstr "Il file selezionato non è un'app Feldspar: manca index.html al livello principale"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report"
+msgstr "Segnala"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.reported.description"
+msgstr "L'abbiamo ricevuta ed esamineremo il problema. Puoi riprovare con Continua qui sotto."
+
+#, elixir-autogen, elixir-format
+msgid "recovery.reported.title"
+msgstr "Grazie per la segnalazione"

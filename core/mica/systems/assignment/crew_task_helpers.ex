@@ -1,5 +1,6 @@
 defmodule Systems.Assignment.CrewTaskHelpers do
   use Gettext, backend: MicaWeb.Gettext
+  use Mica.FeatureFlags
 
   alias Systems.Assignment
   alias Systems.Crew
@@ -18,12 +19,23 @@ defmodule Systems.Assignment.CrewTaskHelpers do
   def task_status(%{status: status}), do: status
   def task_status(_), do: :pending
 
+  @doc """
+  The recovery context of the participant's task: the scope of its attempts, and how its
+  start page reaches support after an unfinished attempt. With the `participant_report`
+  flag on, `report` is the context of a participant report (`Assignment.ParticipantReport`)
+  and the start page offers Report; otherwise it's nil and the start page offers the
+  support email.
+  """
   def recovery_context(assignment, user, {workflow_item, task}) do
     %{
       scope: "#{user.id}:#{assignment.id}:#{task.id}",
       on_entry:
         if(task.status in Crew.TaskStatus.finished_states(), do: :clear_previous, else: :check),
-      support_url: support_url(assignment, workflow_item, task)
+      support_url: support_url(assignment, workflow_item, task),
+      report:
+        if(feature_enabled?(:participant_report),
+          do: Assignment.ParticipantReport.context(assignment, user, workflow_item, task)
+        )
     }
   end
 

@@ -82,3 +82,15 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "zip-no-index-html"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "recovery.reported.description"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "recovery.reported.title"
+msgstr ""

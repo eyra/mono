@@ -82,3 +82,15 @@ msgstr "Die ausgewählte Datei ist kein gültiges App-ZIP"
 #, elixir-autogen, elixir-format
 msgid "zip-no-index-html"
 msgstr "Die ausgewählte Datei ist keine Feldspar-App: Auf der obersten Ebene fehlt eine index.html"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.report"
+msgstr "Melden"
+
+#, elixir-autogen, elixir-format
+msgid "recovery.reported.description"
+msgstr "Wir haben sie erhalten und sehen uns das Problem an. Sie können es unten mit Weiter erneut versuchen."
+
+#, elixir-autogen, elixir-format
+msgid "recovery.reported.title"
+msgstr "Vielen Dank für Ihre Meldung"
