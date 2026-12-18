@@ -102,7 +102,8 @@ defmodule Systems.Storage.EndpointModel do
         updated_at ->
           date =
             updated_at
-            |> MicaWeb.UI.Timestamp.apply_timezone(timezone)
+            |> DateTime.from_naive!("Etc/UTC")
+            |> MicaWeb.UI.Timestamp.convert(timezone)
             |> MicaWeb.UI.Timestamp.humanize(always_include_time: true, short_names: true)
 
           [dgettext("eyra-storage", "Updated at:") <> " " <> date]

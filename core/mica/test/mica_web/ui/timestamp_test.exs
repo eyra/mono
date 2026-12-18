@@ -56,6 +56,13 @@ defmodule MicaWeb.Ui.TimestampTest do
     end
   end
 
+  describe "humanize/3" do
+    test "the day of a single digit has no padding space" do
+      assert Timestamp.humanize(~D[2020-01-05], "10:00", always_include_time: true) =~
+               ~r/Jan(uary)? 5 /
+    end
+  end
+
   describe "convert/2" do
     test "from Europe/Amsterdam to Etc/UTC" do
       now =

@@ -1,4 +1,4 @@
-defmodule Systems.Storage.EndpointFileCountTest do
+defmodule Systems.Storage.EndpointUpdatedAtTest do
   use Mica.DataCase, async: false
   use Oban.Testing, repo: Mica.Repo
 
@@ -92,5 +92,41 @@ defmodule Systems.Storage.EndpointFileCountTest do
     assert {:ok, _} = Storage.Public.delete_files(endpoint)
 
     assert NaiveDateTime.compare(Storage.EndpointModel.updated_at(endpoint), first) == :gt
+  end
+
+  describe "time zone" do
+    defp set_event_time(endpoint, naive) do
+      import Ecto.Query
+      event = Systems.Monitor.Public.event({endpoint, :files})
+
+      from(e in Systems.Monitor.EventModel, where: e.identifier == ^event)
+      |> Mica.Repo.update_all(set: [inserted_at: naive])
+    end
+
+    test "an event just after the spring clock change shows Amsterdam time", %{
+      endpoint: endpoint
+    } do
+      donate(endpoint, [[:participant, 1]])
+      set_event_time(endpoint, ~N[2026-03-29 02:30:00])
+
+      assert [info] = Leaf.info(endpoint, "Europe/Amsterdam")
+      assert info =~ ~r/^Updated at: Sun, Mar +29 at 04:30$/
+    end
+
+    test "an event on the autumn clock change day shows Amsterdam time", %{endpoint: endpoint} do
+      donate(endpoint, [[:participant, 1]])
+      set_event_time(endpoint, ~N[2026-10-25 01:30:00])
+
+      assert [info] = Leaf.info(endpoint, "Europe/Amsterdam")
+      assert info =~ ~r/^Updated at: Sun, Oct +25 at 02:30$/
+    end
+
+    test "an unknown time zone falls back to UTC", %{endpoint: endpoint} do
+      donate(endpoint, [[:participant, 1]])
+      set_event_time(endpoint, ~N[2026-06-01 10:00:00])
+
+      assert [info] = Leaf.info(endpoint, "Etc/Unknown")
+      assert info =~ ~r/^Updated at: Mon, Jun +1 at 10:00$/
+    end
   end
 end
