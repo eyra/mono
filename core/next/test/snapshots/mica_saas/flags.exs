@@ -7,6 +7,7 @@
   onyx: false,
   opp_phase_3: false,
   otp: true,
+  participant_report: false,
   password_sign_in: true,
   storybook: false
 ]
