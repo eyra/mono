@@ -24,11 +24,8 @@ interface E2EFixtures {
   admin_email: string;
   license_researcher_email: string;
   pool_researcher_email: string;
-  institute_member_email: string;
   panl_pool_id: number;
   research_institute_id: number;
-  institute_candidate_id: number;
-  admin_label: string;
   // Panel import (PanelFixtures), only where the Eyra organisation has a survey host.
   panel_researcher_email?: string;
   survey_host_id?: number;
