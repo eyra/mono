@@ -107,6 +107,7 @@ defmodule NextWeb.Features.ReferenceSurveyHostTest do
     |> start_task(assignment)
     |> answer("host-screenout")
     |> assert_back_at(assignment)
+    |> assert_has(Query.css("[data-testid='finished-title']"))
 
     assert %{status: :unavailable} = task(assignment)
 
@@ -130,6 +131,7 @@ defmodule NextWeb.Features.ReferenceSurveyHostTest do
     |> sign_in_at_host()
     |> start_task(assignment)
     |> assert_back_at(assignment)
+    |> assert_has(Query.css("[data-testid='finished-title']"))
 
     assert %{status: :unavailable} = task(assignment)
 

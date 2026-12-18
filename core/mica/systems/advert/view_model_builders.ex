@@ -293,12 +293,6 @@ defimpl Frameworks.Utility.ViewModelBuilder, for: Systems.Advert.Model do
 
       :rejected ->
         %{text: dgettext("eyra-marketplace", "assignment.status.rejected.label"), type: :delete}
-
-      :unavailable ->
-        %{
-          text: dgettext("eyra-marketplace", "assignment.status.unavailable.label"),
-          type: :tertiary
-        }
     end
   end
 
@@ -326,9 +320,6 @@ defimpl Frameworks.Utility.ViewModelBuilder, for: Systems.Advert.Model do
 
       :rejected ->
         dgettext("eyra-marketplace", "assignment.status.rejected.subtitle")
-
-      :unavailable ->
-        dgettext("eyra-marketplace", "assignment.status.unavailable.subtitle")
     end
   end
 

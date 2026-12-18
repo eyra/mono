@@ -401,7 +401,7 @@ defmodule Systems.Assignment.PanelImportTest do
       Assignment.Public.expire_member(ctx.assignment, user_by_sub("222"))
 
       unavailable = open!(ctx.assignment, "333", status: :unavailable)
-      {:ok, _} = Assignment.Public.release_member_after_unavailable(ctx.assignment, unavailable)
+      Assignment.Public.expire_member(ctx.assignment, user_by_sub("333"))
 
       again = import!(ctx.assignment, ctx.panel, "sub\n111\n222\n333\n")
 

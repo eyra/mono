@@ -1,6 +1,8 @@
 defmodule Systems.Alliance.LaunchAndResultTest do
   use Mica.DataCase, async: false
 
+  import Mock
+
   alias Assent.JWTAdapter.AssentJWT
   alias Mica.Factories
   alias Mica.Repo
@@ -331,11 +333,11 @@ defmodule Systems.Alliance.LaunchAndResultTest do
       assert task_status(ctx.task) == :unavailable
     end
 
-    test "a participant whose task ended unavailable has the status unavailable", ctx do
+    test "a participant whose task ended unavailable has the status completed", ctx do
       token = result_token(ctx.host_key, launch!(ctx), %{"status" => "unavailable"})
       {:ok, _} = Alliance.Public.record_result(token, @issuer)
 
-      assert Assignment.Public.status(ctx.assignment, ctx.user) == :unavailable
+      assert Assignment.Public.status(ctx.assignment, ctx.user) == :completed
     end
 
     test "incomplete leaves the task open", ctx do
@@ -699,12 +701,15 @@ defmodule Systems.Alliance.LaunchAndResultTest do
     end
   end
 
-  # The Alliance's task becomes optional, next to a required task of another tool
-  defp make_alliance_task_optional(%{assignment: %{workflow: %{items: [item]} = workflow}}) do
-    item |> Ecto.Changeset.change(required: false) |> Repo.update!()
+  # A second required task, of a tool that isn't at an Alliance, with the member's task
+  defp add_required_task(%{assignment: %{workflow: workflow} = assignment, user: user}) do
     tool = Assignment.Factories.create_tool(Factories.insert!(:auth_node))
     tool_ref = Assignment.Factories.create_tool_ref(tool)
-    Assignment.Factories.create_workflow_item(workflow, tool_ref, "Other task", 1)
+    item = Assignment.Factories.create_workflow_item(workflow, tool_ref, "Other task", 1)
+    assignment = Repo.preload(assignment, [workflow: :items], force: true)
+    member = assignment.crew |> Crew.Public.get_member(user) |> Repo.preload(:user)
+    identifier = Assignment.Private.task_identifier(assignment, item, member)
+    Crew.Factories.create_task(assignment.crew, member, identifier)
   end
 
   defp record_unavailable(ctx) do
@@ -712,18 +717,40 @@ defmodule Systems.Alliance.LaunchAndResultTest do
     {:ok, _} = Alliance.Public.record_result(token, @issuer)
   end
 
+  defp participation_completed?(%{assignment: assignment, user: user}) do
+    match?(
+      %{completed_at: %NaiveDateTime{}},
+      Assignment.Public.get_participation(assignment, user)
+    )
+  end
+
   defp participants(%{assignment: %{crew: crew}}), do: Crew.Public.count_participants(crew)
 
   describe "an unavailable result for a required task" do
-    test "opens the participant's spot for someone else", ctx do
-      assert participants(ctx) == 1
+    test "finishes the task, so the participant finishes the assignment", ctx do
+      record_unavailable(ctx)
+
+      assert Assignment.Public.required_tasks_finished?(
+               ctx.assignment,
+               Crew.Public.get_member(ctx.assignment.crew, ctx.user)
+             )
+
+      assert participation_completed?(ctx)
+    end
+
+    test "lets the participant carry on with the other tasks and finish the assignment", ctx do
+      other_task = add_required_task(ctx)
 
       record_unavailable(ctx)
 
-      assert participants(ctx) == 0
+      refute participation_completed?(ctx)
+
+      {:ok, _} = Crew.Public.complete_task(other_task)
+
+      assert participation_completed?(ctx)
     end
 
-    test "returns the reward reserved for the participant to the fund", ctx do
+    test "keeps the participant's spot and the reward reserved for them", ctx do
       %{assignment: %{info: info, fund_id: fund_id}, user: user} = ctx
       info |> Ecto.Changeset.change(subject_reward: 100) |> Repo.update!()
 
@@ -736,14 +763,14 @@ defmodule Systems.Alliance.LaunchAndResultTest do
 
       record_unavailable(ctx)
 
-      refute Fund.Public.reward_has_outstanding_deposit?(reward_key)
-      assert Fund.Model.amount_available(Fund.Public.get!(fund_id)) == available + 100
+      assert participants(ctx) == 1
+      assert %Crew.MemberModel{expired: false} = Crew.Public.get_member(ctx.assignment.crew, user)
+      assert Fund.Public.reward_has_outstanding_deposit?(reward_key)
+      assert Fund.Model.amount_available(Fund.Public.get!(fund_id)) == available
     end
 
-    test "leaves the task ended, also after the participant joins again", ctx do
+    test "leaves the task ended", ctx do
       record_unavailable(ctx)
-
-      Assignment.Public.reset_member(ctx.assignment, ctx.user)
 
       assert task_status(ctx.task) == :unavailable
 
@@ -751,29 +778,48 @@ defmodule Systems.Alliance.LaunchAndResultTest do
                Alliance.Public.launch(ctx.tool, Repo.reload!(ctx.task), ctx.user, @context)
     end
 
-    test "gives the participant the status unavailable", ctx do
-      record_unavailable(ctx)
+    test "is reported to AppSignal once, as an error with Next's own ids", ctx do
+      with_mocks([
+        {Appsignal, [:passthrough], [send_error: fn _error, _stacktrace, fun -> fun.(nil) end]},
+        {Appsignal.Span, [:passthrough], [set_sample_data: fn span, _key, _value -> span end]}
+      ]) do
+        claims = launch!(ctx)
+        unavailable = %{"status" => "unavailable"}
 
-      assert Assignment.Public.status(ctx.assignment, ctx.user) == :unavailable
+        {:ok, _} =
+          Alliance.Public.record_result(result_token(ctx.host_key, claims, unavailable), @issuer)
+
+        {:ok, _} =
+          Alliance.Public.record_result(result_token(ctx.host_key, claims, unavailable), @issuer)
+
+        {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, claims), @issuer)
+
+        assert_called_exactly(Appsignal.send_error(:_, :_, :_), 1)
+
+        assert_called(
+          Appsignal.send_error(
+            %Alliance.UnavailableResultError{message: "Survey host reported unavailable"},
+            [],
+            :_
+          )
+        )
+
+        tags = %{
+          alliance_id: ctx.alliance.id,
+          assignment_id: ctx.assignment.id,
+          crew_task_id: ctx.task.id
+        }
+
+        assert_called_exactly(Appsignal.Span.set_sample_data(:_, "tags", tags), 1)
+      end
     end
   end
 
-  describe "an unavailable result for an optional task" do
-    setup ctx do
-      make_alliance_task_optional(ctx)
-      :ok
-    end
+  test "a completed result isn't reported to AppSignal", ctx do
+    with_mock Appsignal, [:passthrough], send_error: fn _error, _stacktrace, _fun -> nil end do
+      {:ok, _} = Alliance.Public.record_result(result_token(ctx.host_key, launch!(ctx)), @issuer)
 
-    test "keeps the participant's spot", ctx do
-      record_unavailable(ctx)
-
-      assert participants(ctx) == 1
-    end
-
-    test "doesn't decide the participant's status", ctx do
-      record_unavailable(ctx)
-
-      assert Assignment.Public.status(ctx.assignment, ctx.user) != :unavailable
+      assert_not_called(Appsignal.send_error(:_, :_, :_))
     end
   end
 
@@ -782,16 +828,14 @@ defmodule Systems.Alliance.LaunchAndResultTest do
       assert {:error, :signed_result_required} =
                Assignment.Public.complete_participation(ctx.assignment, ctx.user)
 
-      refute match?(
-               %{completed_at: %NaiveDateTime{}},
-               Assignment.Public.get_participation(ctx.assignment, ctx.user)
-             )
+      refute participation_completed?(ctx)
     end
 
-    test "doesn't complete the participation after an unavailable result", ctx do
+    test "completes the participation after an unavailable result", ctx do
+      add_required_task(ctx)
       record_unavailable(ctx)
 
-      assert {:error, :signed_result_required} =
+      assert {:ok, %{completed_at: %NaiveDateTime{}}} =
                Assignment.Public.complete_participation(ctx.assignment, ctx.user)
     end
 
@@ -803,7 +847,12 @@ defmodule Systems.Alliance.LaunchAndResultTest do
     end
 
     test "completes the participation with an optional Alliance task left open", ctx do
-      make_alliance_task_optional(ctx)
+      ctx.assignment.workflow.items
+      |> hd()
+      |> Ecto.Changeset.change(required: false)
+      |> Repo.update!()
+
+      add_required_task(ctx)
 
       assert {:ok, %{completed_at: %NaiveDateTime{}}} =
                Assignment.Public.complete_participation(ctx.assignment, ctx.user)
