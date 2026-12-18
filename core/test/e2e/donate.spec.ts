@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
+import { fixture, asCreators, gotoLiveView } from './lib';
 
 // Configure via Infisical per environment
 const ASSIGNMENT_PATH = process.env.E2E_DONATE_ASSIGNMENT_PATH;
@@ -30,7 +31,11 @@ function getTestFile(dataSource: string): string {
   return filePath;
 }
 
-test('data_donation', async ({ page }, testInfo) => {
+// The project that holds the assignment, next to its Data card.
+const PROJECT_PATH = fixture('donate_project_path');
+const RESEARCHER = fixture('researcher_email');
+
+test('data_donation', async ({ page, browser }, testInfo) => {
   const participantId = `PW_${Date.now()}_${testInfo.workerIndex}_${testInfo.repeatEachIndex}`;
   const dataSource = DATA_SOURCE.toLowerCase();
 
@@ -191,6 +196,22 @@ test('data_donation', async ({ page }, testInfo) => {
     const bodyText = await page.locator('body').innerText();
     console.log(`[TEST] Page content when completion not found:\n${bodyText.substring(0, 500)}`);
     throw new Error('Completion indicator not found: expected finished-view or "Continue, I\'m done"');
+  });
+
+  console.log(`[TEST] Donated`);
+
+  // The researcher finds the donation per participant: the project's Data
+  // card opens on Participants, with a row for this participant.
+  if (!PROJECT_PATH) {
+    console.log('[TEST] No donate_project_path from /api/e2e/setup: skipping the Data card check');
+    return;
+  }
+  await asCreators(browser, [RESEARCHER], async ([researcher]) => {
+    await gotoLiveView(researcher, PROJECT_PATH, { requireConnection: true });
+    await researcher.locator("[data-testid^='card_']:has(img[src*='data_card_'])").click();
+    const row = researcher.locator("[data-testid='participants-view'] tr", { hasText: participantId });
+    // The page lists the files of every earlier run too: give it time.
+    await expect(row).toBeVisible({ timeout: 30000 });
   });
 
   console.log(`[TEST] Done!`);
