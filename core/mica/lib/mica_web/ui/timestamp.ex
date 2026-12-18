@@ -248,9 +248,10 @@ defmodule MicaWeb.UI.Timestamp do
   end
 
   def humanize(%Date{} = date, time, opts) when is_binary(time) do
-    weekday = Timex.format!(date, "%A", :strftime)
-    month = Timex.format!(date, "%B", :strftime)
-    day_of_month = Timex.format!(date, "%e", :strftime)
+    short = Keyword.get(opts, :short_names, false)
+    weekday = Timex.format!(date, if(short, do: "%a", else: "%A"), :strftime)
+    month = Timex.format!(date, if(short, do: "%b", else: "%B"), :strftime)
+    day_of_month = date |> Timex.format!("%e", :strftime) |> String.trim()
     always_include_time = Keyword.get(opts, :always_include_time, false)
 
     days = days_until(date)
