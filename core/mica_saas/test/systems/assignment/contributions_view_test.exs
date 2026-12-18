@@ -230,4 +230,37 @@ defmodule MicaSaas.Systems.Assignment.ContributionsViewTest do
                Fund.Public.get_reward(idempotence_key, [])
     end
   end
+
+  # From the researcher's click to the participant's mail: the Switch notifies
+  # the participant of the accepted participation and the email channel sends
+  # the mail. Declining goes through a modal; ApproveParticipationTest clicks it.
+  describe "the participant's mail" do
+    # The mail is sent from the LiveView process; send it to the test instead.
+    # Global setting: this module must stay `async: false`.
+    setup do
+      Application.put_env(:bamboo, :shared_test_process, self())
+      on_exit(fn -> Application.delete_env(:bamboo, :shared_test_process) end)
+    end
+
+    test "Confirm all mails the participant that their contribution was accepted",
+         %{
+           conn: conn,
+           context: context,
+           assignment: assignment,
+           participant: participant,
+           crew: crew,
+           member: member
+         } do
+      create_pending_contribution(assignment, participant, crew, member)
+      {:ok, view, _html} = mount_view(conn, context)
+
+      view |> element("[data-testid='confirm-all-button']") |> render_click()
+      _ = render(view)
+
+      email = participant.email
+
+      assert_receive {:delivered_email,
+                      %Bamboo.Email{to: [{_, ^email}], subject: "Your contribution was accepted"}}
+    end
+  end
 end

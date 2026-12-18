@@ -341,6 +341,10 @@ defmodule Systems.Alliance.Public do
   task (contract §4.5): `completed` and `unavailable` are final and the first one ends the
   task; `incomplete` leaves it open. A result Next already has for that launch and status
   is acknowledged as it is; a `jti` the Alliance used before is refused.
+
+  An `unavailable` result that ends the task is reported to AppSignal as an error
+  (`Alliance.UnavailableResultError`), with Next's own ids only: the Alliance's, the
+  assignment's and the crew task's.
   """
   def record_result(token, issuer) when is_binary(token) and is_binary(issuer) do
     with {:ok, result} <- Alliance.ResultToken.verify(token, issuer) do
@@ -361,8 +365,42 @@ defmodule Systems.Alliance.Public do
     |> Multi.run(:applied, fn _repo, %{task: task} -> apply_status(task, status) end)
     |> Repo.commit()
     |> case do
-      {:ok, %{applied: task}} -> {:ok, %{launch: launch, status: status, task: task}}
-      {:error, _step, reason, _changes} -> {:error, reason}
+      {:ok, %{task: task_before, applied: task}} ->
+        report_unavailable(task_before, task, launch)
+        {:ok, %{launch: launch, status: status, task: task}}
+
+      {:error, _step, reason, _changes} ->
+        {:error, reason}
+    end
+  end
+
+  # Once per task: only the result that ends a pending task
+  defp report_unavailable(
+         %Crew.TaskModel{status: :pending},
+         %Crew.TaskModel{status: :unavailable, id: task_id, crew_id: crew_id},
+         %Alliance.LaunchModel{alliance_id: alliance_id}
+       ) do
+    tags = %{
+      alliance_id: alliance_id,
+      assignment_id: assignment_id(crew_id),
+      crew_task_id: task_id
+    }
+
+    Appsignal.send_error(
+      %Alliance.UnavailableResultError{},
+      [],
+      &Appsignal.Span.set_sample_data(&1, "tags", tags)
+    )
+
+    :ok
+  end
+
+  defp report_unavailable(_task_before, _task, _launch), do: :ok
+
+  defp assignment_id(crew_id) do
+    case Assignment.Public.get_by(:crew_id, crew_id, []) do
+      %Assignment.Model{id: id} -> id
+      nil -> nil
     end
   end
 

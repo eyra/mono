@@ -91,6 +91,31 @@ defmodule MicaSaas.Systems.Assignment.ControllerTest do
       assert redirected_to(conn) == "/assignment/#{id}"
       assert %{status: :completed} = Crew.Public.get_task!(task.id)
     end
+
+    test "a Dutch participant whose task was removed reads the page in Dutch", %{conn: conn} do
+      %{workflow: workflow} = Assignment.Factories.create_assignment(31, 1, :online)
+      %{items: [item]} = Mica.Repo.preload(workflow, :items)
+      Mica.Repo.delete!(item)
+
+      response = get_in_dutch(conn, "/assignment/callback/#{item.id}")
+
+      assert response =~ "error-task_unavailable"
+      assert response =~ "Deze taak is niet meer beschikbaar"
+      assert response =~ "Deze taak is uit de studie verwijderd."
+      refute response =~ "This task was removed from the study"
+    end
+
+    test "a Dutch participant who no longer has the task reads the page in Dutch", %{conn: conn} do
+      %{workflow: workflow} = Assignment.Factories.create_assignment(31, 1, :online)
+      %{items: [item]} = Mica.Repo.preload(workflow, :items)
+
+      response = get_in_dutch(conn, "/assignment/callback/#{item.id}")
+
+      assert response =~ "error-participant_task_unavailable"
+      assert response =~ "Deze taak is niet meer beschikbaar voor jou"
+      assert response =~ "Neem dan contact op met de onderzoeker die je heeft uitgenodigd."
+      refute response =~ "This task is no longer available to you"
+    end
   end
 
   describe "invite visitor" do
@@ -588,5 +613,12 @@ defmodule MicaSaas.Systems.Assignment.ControllerTest do
     assert response =~ "error-participant_task_unavailable"
     assert response =~ "This task is no longer available to you"
     refute response =~ "removed from the study"
+  end
+
+  defp get_in_dutch(conn, path) do
+    conn
+    |> Plug.Conn.put_req_header("accept-language", "nl-NL,nl;q=0.9")
+    |> get(path)
+    |> html_response(200)
   end
 end

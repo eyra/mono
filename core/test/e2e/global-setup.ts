@@ -16,8 +16,20 @@ interface E2EFixtures {
   participant_email: string;
   participant_password: string;
   donate_assignment_path: string;
+  donate_project_path: string;
   pdf_assignment_path: string;
   test_org_id?: number;
+  // Licenses, research institutes and pool researchers (AccessFixtures);
+  // these accounts sign in with researcher_password.
+  admin_email: string;
+  license_researcher_email: string;
+  pool_researcher_email: string;
+  panl_pool_id: number;
+  research_institute_id: number;
+  // Panel import (PanelFixtures), only where the Eyra organisation has a survey host.
+  panel_researcher_email?: string;
+  survey_host_id?: number;
+  panel_fixture_error?: string;
 }
 
 declare global {
@@ -104,17 +116,10 @@ export default async function globalSetup() {
       const fixtures = await setupE2EFixtures(BASE_URL);
       globalThis.e2eFixtures = fixtures;
 
-      // Also set as env vars for tests that read them
-      process.env.E2E_RESEARCHER_EMAIL = fixtures.researcher_email;
-      process.env.E2E_RESEARCHER_PASSWORD = fixtures.researcher_password;
-      process.env.E2E_RESEARCHER_B_EMAIL = fixtures.researcher_b_email;
-      process.env.E2E_RESEARCHER_B_PASSWORD = fixtures.researcher_b_password;
-      process.env.E2E_PARTICIPANT_EMAIL = fixtures.participant_email;
-      process.env.E2E_PARTICIPANT_PASSWORD = fixtures.participant_password;
-      process.env.E2E_DONATE_ASSIGNMENT_PATH = fixtures.donate_assignment_path;
-      process.env.E2E_PDF_ASSIGNMENT_PATH = fixtures.pdf_assignment_path || '';
-      if (fixtures.test_org_id != null) {
-        process.env.E2E_TEST_ORG_ID = String(fixtures.test_org_id);
+      // Also set as env vars for tests that read them: each key as E2E_<KEY>,
+      // such as researcher_email as E2E_RESEARCHER_EMAIL.
+      for (const [key, value] of Object.entries(fixtures)) {
+        if (value != null) process.env[`E2E_${key.toUpperCase()}`] = String(value);
       }
 
       console.log(`[GLOBAL SETUP] Fixtures ready:`);
