@@ -13,11 +13,13 @@ import { test, expect } from '@playwright/test';
 
 const PROD_FEATURES = [
   'announcements',
+  'centerdata_sign_in',
   'debug',
   'leaderboard',
   'member_google_sign_in',
   'otp',
   'panl',
+  'panl_post_launch',
   'password_sign_in',
   'probe',
 ].sort();
