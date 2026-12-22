@@ -70,6 +70,16 @@ if System.get_env("APPSIGNAL_SEND_SESSION_DATA") not in [nil, "false"] do
   raise "APPSIGNAL_SEND_SESSION_DATA must be unset or false: the session can carry participant ids and the session token"
 end
 
+# PAYOUT_THRESHOLD_CENTS: the minimum approved balance, in cents, a participant
+# can pay out (Systems.Fund.Public.payout_threshold_cents/0). Unset: 500 (€5).
+payout_threshold_cents =
+  case Integer.parse(System.get_env("PAYOUT_THRESHOLD_CENTS", "500")) do
+    {cents, ""} when cents >= 1 -> cents
+    _ -> raise "PAYOUT_THRESHOLD_CENTS must be a whole number of cents, at least 1"
+  end
+
+config :mica, :payout_threshold_cents, payout_threshold_cents
+
 # The endpoint of the SaaS that runs (`config :mica, saas:`). Its build-time
 # config is in `<saas>/config/endpoint.exs`; here it gets its port and, on a
 # deployment, its URL and secret. Mica's own tests configure no SaaS, so no endpoint.

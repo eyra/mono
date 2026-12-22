@@ -17,6 +17,8 @@ defmodule Systems.Home.RewardsSummaryViewHandlersTest do
   alias Mica.Factories
   alias Systems.Fund
   alias Systems.Payment.ProviderMock
+  alias Systems.Assignment.CurrencyHelpers
+  alias Systems.Home.PageBuilder
   alias Systems.Home.RewardsSummaryView
 
   setup :verify_on_exit!
@@ -121,6 +123,20 @@ defmodule Systems.Home.RewardsSummaryViewHandlersTest do
       {:noreply, socket} = RewardsSummaryView.handle_event("request_payout", %{}, socket(user))
 
       refute Fabric.get_child(socket.assigns.fabric, :handoff_modal)
+    end
+  end
+
+  describe "labels" do
+    test "name the configured payout threshold (PAYOUT_THRESHOLD_CENTS)" do
+      previous = Mica.Env.fetch!(:payout_threshold_cents)
+      on_exit(fn -> Mica.Env.put(:payout_threshold_cents, previous) end)
+      Mica.Env.put(:payout_threshold_cents, 1)
+
+      amount = CurrencyHelpers.format_cents(1)
+      labels = PageBuilder.rewards_summary_labels(0)
+
+      assert labels.approved_caption =~ amount
+      assert labels.payout_below_threshold =~ amount
     end
   end
 
