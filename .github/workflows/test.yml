@@ -20,8 +20,8 @@ jobs:
 
       - uses: erlef/setup-elixir@v1.24.1
         with:
-          otp-version: "27.3.4"
-          elixir-version: "1.20.5-otp-27"
+          version-file: .tool-versions
+          version-type: strict
 
       - name: Build runtime image
         run: >-
@@ -57,8 +57,8 @@ jobs:
       - id: setup-elixir
         uses: erlef/setup-elixir@v1.24.1
         with:
-          otp-version: "27.3.4"
-          elixir-version: "1.20.5-otp-27"
+          version-file: .tool-versions
+          version-type: strict
 
       # Cache Mix deps + build artifacts. Key is scoped to OTP/Elixir + mix.lock;
       # restore-keys let us reuse a stale-lock build as a warm start.
@@ -208,8 +208,8 @@ jobs:
       - id: setup-elixir
         uses: erlef/setup-elixir@v1.24.1
         with:
-          otp-version: "27.3.4"
-          elixir-version: "1.20.5-otp-27"
+          version-file: .tool-versions
+          version-type: strict
 
       - name: Cache mix deps + build
         uses: actions/cache@v6.1.0
