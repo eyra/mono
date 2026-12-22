@@ -72,13 +72,13 @@ end
 
 # PAYOUT_THRESHOLD_CENTS: the minimum approved balance, in cents, a participant
 # can pay out (Systems.Fund.Public.payout_threshold_cents/0). Unset: 500 (€5).
-payout_threshold_cents =
-  case Integer.parse(System.get_env("PAYOUT_THRESHOLD_CENTS", "500")) do
-    {cents, ""} when cents >= 1 -> cents
-    _ -> raise "PAYOUT_THRESHOLD_CENTS must be a whole number of cents, at least 1"
-  end
+payout_threshold_cents = System.get_env("PAYOUT_THRESHOLD_CENTS", "500")
 
-config :mica, :payout_threshold_cents, payout_threshold_cents
+unless payout_threshold_cents =~ ~r/\A[1-9][0-9]*\z/ do
+  raise "PAYOUT_THRESHOLD_CENTS must be a whole number of cents, at least 1"
+end
+
+config :mica, :payout_threshold_cents, String.to_integer(payout_threshold_cents)
 
 # The endpoint of the SaaS that runs (`config :mica, saas:`). Its build-time
 # config is in `<saas>/config/endpoint.exs`; here it gets its port and, on a

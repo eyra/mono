@@ -132,11 +132,15 @@ defmodule Systems.Home.RewardsSummaryViewHandlersTest do
       on_exit(fn -> Mica.Env.put(:payout_threshold_cents, previous) end)
       Mica.Env.put(:payout_threshold_cents, 1)
 
-      amount = CurrencyHelpers.format_cents(1)
-      labels = PageBuilder.rewards_summary_labels(0)
+      for locale <- Gettext.known_locales(MicaWeb.Gettext) do
+        Gettext.with_locale(MicaWeb.Gettext, locale, fn ->
+          amount = CurrencyHelpers.format_cents(1)
+          labels = PageBuilder.rewards_summary_labels(0)
 
-      assert labels.approved_caption =~ amount
-      assert labels.payout_below_threshold =~ amount
+          assert labels.approved_caption =~ amount, locale
+          assert labels.payout_below_threshold =~ amount, locale
+        end)
+      end
     end
   end
 

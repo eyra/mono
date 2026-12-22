@@ -172,7 +172,12 @@ defmodule Next.Systems.BFF.PageControllerTest do
                %{"props" => %{"title" => "Rewards"}},
                %{"props" => %{"label" => "Awaiting", "tone" => "warning", "amount" => pending}},
                %{
-                 "props" => %{"label" => "Approved", "tone" => "success", "amount" => approved}
+                 "props" => %{
+                   "label" => "Approved",
+                   "tone" => "success",
+                   "amount" => approved,
+                   "caption" => "Pay out or donate is possible from €5.00"
+                 }
                },
                %{"props" => %{"label" => "Rejected", "tone" => "danger", "amount" => rejected}},
                %{
