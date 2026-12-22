@@ -25,17 +25,9 @@
 
   # Read by the release, set on staging only
   "AWS_ENDPOINT_URL_S3" => "staging stores files in Tigris, production in AWS S3",
-  "CENTERDATA_CLIENT_ID" =>
-    "staging signs in with the reference identity provider as Centerdata; production has no Centerdata sign-in yet",
-  "CENTERDATA_CLIENT_SECRET" =>
-    "staging signs in with the reference identity provider as Centerdata; production has no Centerdata sign-in yet",
-  "CENTERDATA_SITE" =>
-    "staging signs in with the reference identity provider as Centerdata; production has no Centerdata sign-in yet",
   "DEPLOY_ENV" => "unset means prod, which is what production needs",
   "ECTO_IPV6" => "Fly's private network is IPv6",
   "MAILGUN_API_KEY" => "staging sends mail with Mailgun, production with Amazon SES",
-  "OPP_BASE_URL" =>
-    "staging uses the OPP sandbox; the production unit template sets no OPP names",
   "SERVICE_LOGIN_KEY" => "the service login (load tests) is off on production",
   "STORAGE_SERVICES" => "staging offers builtin storage only; production the default list",
 
