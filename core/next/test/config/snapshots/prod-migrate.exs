@@ -80,6 +80,7 @@
        ris_stream_chunk_size: 65536
      ]},
     {:payment_provider, Systems.Payment.Provider.OPP},
+    {:payout_threshold_cents, 500},
     {:rate, [quota_overrides: []]},
     {:storage, [services: [:builtin, :yoda]]},
     {:upload_path, "/home/next/uploads"}

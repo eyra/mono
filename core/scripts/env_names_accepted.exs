@@ -22,6 +22,8 @@
     "the production unit sets it when the inventory defines it; staging uses the systems' default quotas",
   "STORAGE_UPLOAD_MAX_SIZE" =>
     "the production unit sets it when the inventory defines it; staging uses the default",
+  "PAYOUT_THRESHOLD_CENTS" =>
+    "set only for a while, such as for a real payout test (production: when the inventory defines it; staging: as a Fly secret); unset means 500",
 
   # Read by the release, set on staging only
   "AWS_ENDPOINT_URL_S3" => "staging stores files in Tigris, production in AWS S3",

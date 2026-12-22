@@ -12,6 +12,7 @@
     {:base_url, "http://localhost:4000"},
     {:gettext_fallback_locale, "en"},
     {:payment_provider, Systems.Payment.Provider.Local},
-    {:payment_webhook_base_url, "PAYMENT_WEBHOOK_BASE_URL"}
+    {:payment_webhook_base_url, "PAYMENT_WEBHOOK_BASE_URL"},
+    {:payout_threshold_cents, 500}
   ]
 ]
