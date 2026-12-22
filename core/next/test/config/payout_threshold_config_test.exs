@@ -27,7 +27,7 @@ defmodule Next.Config.PayoutThresholdConfigTest do
   end
 
   test "refuses a value that is not a whole number of cents of at least 1" do
-    for bad <- ["0", "-5", "5.00", "€5", "five", "", " 1"] do
+    for bad <- ["0", "-5", "+5", "0500", "5.00", "€5", "five", "", " 1"] do
       error =
         assert_raise RuntimeError, fn ->
           release_config(%{"PAYOUT_THRESHOLD_CENTS" => bad})
