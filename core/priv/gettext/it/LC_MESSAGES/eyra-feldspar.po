@@ -53,7 +53,7 @@ msgstr "Il file selezionato è troppo grande (max 20MB)"
 
 #, elixir-autogen, elixir-format
 msgid "tool.description"
-msgstr "Sta per completare alcuni passaggi per donare i suoi dati. Prima della donazione, può visualizzare i dati e poi dare il consenso per condividerli. Il caricamento della pagina potrebbe richiedere qualche istante — grazie per la pazienza."
+msgstr "Stai per completare alcuni passaggi per donare i tuoi dati. Prima della donazione, puoi visualizzare i dati e poi dare il consenso per condividerli. Il caricamento della pagina potrebbe richiedere qualche istante — grazie per la pazienza."
 
 #, elixir-autogen, elixir-format
 msgid "tool.button"

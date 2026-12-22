@@ -79,6 +79,23 @@ defmodule Systems.Feldspar.ToolViewBuilderTest do
     end
   end
 
+  describe "start text" do
+    setup do
+      %{tool: Factories.insert!(:feldspar_tool, %{archive_ref: "https://example.com/app"})}
+    end
+
+    # Italian addresses the participant with "tu", like the recovery box on the same screen
+    test "in Italian addresses the participant informally", %{tool: tool} do
+      vm =
+        Gettext.with_locale(MicaWeb.Gettext, "it", fn ->
+          Feldspar.ToolViewBuilder.view_model(tool, build_assigns("Title", nil))
+        end)
+
+      assert vm.description =~ "Stai per completare alcuni passaggi per donare i tuoi dati."
+      assert vm.description =~ "puoi visualizzare i dati"
+    end
+  end
+
   describe "recovery after an unfinished attempt" do
     setup do
       tool = Factories.insert!(:feldspar_tool, %{archive_ref: "https://example.com/app"})
