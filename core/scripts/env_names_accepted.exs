@@ -28,8 +28,16 @@
   "DEPLOY_ENV" => "unset means prod, which is what production needs",
   "ECTO_IPV6" => "Fly's private network is IPv6",
   "MAILGUN_API_KEY" => "staging sends mail with Mailgun, production with Amazon SES",
+  "OPP_API_KEY" => "staging uses the OPP sandbox; production has no OPP credentials yet",
   "OPP_BASE_URL" =>
     "staging uses the OPP sandbox; the production unit template sets no OPP names",
+  "OPP_MERCHANT_UID" => "staging uses the OPP sandbox; production has no OPP credentials yet",
+  "OPP_NOTIFICATION_SECRET" =>
+    "staging uses the OPP sandbox; production has no OPP credentials yet",
+  "OPP_PARTNER_FEE_PERCENTAGE" =>
+    "staging uses the OPP sandbox; production has no OPP credentials yet",
+  "PAYMENT_WEBHOOK_BASE_URL" =>
+    "OPP sends staging's sandbox notifications there; production has no OPP credentials yet",
   "SERVICE_LOGIN_KEY" => "the service login (load tests) is off on production",
   "STORAGE_SERVICES" => "staging offers builtin storage only; production the default list",
 
