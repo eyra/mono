@@ -1,15 +1,14 @@
-# Erlang/OTP, Elixir and Node match .tool-versions, which the prod release build uses.
+# Erlang/OTP, Elixir and Node match .tool-versions, which the prod release build uses;
+# CI's runtime-tls job fails when they don't.
 FROM hexpm/elixir:1.20.5-erlang-28.5.0.11-debian-bookworm-20261218 AS builder
 
 WORKDIR /workspace
 
-ENV NODE_MAJOR=24
 ENV NODE_VERSION=24.24.0
 ENV MIX_ENV=prod
 ENV SSL_PROXIED=true
 
 RUN apt-get update && apt-get install -y \
-    ca-certificates \
     locales \
     curl \
     git \
@@ -19,7 +18,7 @@ RUN apt-get update && apt-get install -y \
     autoconf \
     libssl-dev \
     libncurses-dev \
-    && curl -fsSL https://deb.nodesource.com/setup_$NODE_MAJOR.x | bash - \
+    && curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION%%.*}.x | bash - \
     && apt-get install -y nodejs=$NODE_VERSION-1nodesource1 \
     && rm -rf /var/lib/apt/lists/*
 

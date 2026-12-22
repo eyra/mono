@@ -84,7 +84,7 @@
       "allowedVersions": "<1.2"
     },
     {
-      "description": "Toolchain updates get their own PR, outside the weekly group: .tool-versions (which CI and E2E read), the hexpm/elixir image in core/Dockerfile and the constraints above in the same change. constraints.erlang names a containerbase/erlang-prebuild release, which lags OTP patches: it stays 28.5.0.10 until erlang-prebuild publishes 28.5.0.11",
+      "description": "Toolchain updates get their own PR, outside the weekly group: .tool-versions (which CI and E2E read), core/Dockerfile's hexpm/elixir image and NODE_VERSION (which Renovate doesn't move with it; CI fails until they match) and the constraints above in the same change. constraints.erlang names a containerbase/erlang-prebuild release, which lags OTP patches: it stays 28.5.0.10 until erlang-prebuild publishes 28.5.0.11",
       "matchManagers": ["asdf", "dockerfile", "github-actions", "renovate-config"],
       "matchDepNames": ["erlang", "elixir", "node", "hexpm/elixir"],
       "groupName": "toolchain",
