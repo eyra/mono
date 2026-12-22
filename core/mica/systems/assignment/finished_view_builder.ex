@@ -125,7 +125,7 @@ defmodule Systems.Assignment.FinishedViewBuilder do
 
   # Post-launch: user is not yet a Panl member. The affiliate synth
   # variant needs to collect + link a real email first, so we route them
-  # through auth identify → verify → redeem (`return_to` steers them
+  # through participant auth identify → verify → redeem (`return_to` steers them
   # into `/pool/:slug/join` after auth). A regular user already has a
   # real email, so we skip auth and go straight to the join gate.
   defp build_join_cta(pool_slug, user) do
@@ -146,7 +146,7 @@ defmodule Systems.Assignment.FinishedViewBuilder do
   defp join_url(pool_slug, user) do
     case Affiliate.Public.get_user(user) do
       {:ok, _affiliate_user} ->
-        "#{Mica.SaaS.module().identify_page(:creator)}?return_to=/pool/#{pool_slug}/join"
+        "#{Mica.SaaS.module().identify_page(:participant)}?return_to=/pool/#{pool_slug}/join"
 
       _ ->
         "/pool/#{pool_slug}/join"
