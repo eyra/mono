@@ -28,7 +28,7 @@ defmodule Next.Systems.Assignment.FinishedViewBuilderTest do
 
       assert vm.email_capture.cta_button.action == %{
                type: :http_get,
-               to: "/user/auth/identify?return_to=/pool/panl/join"
+               to: "/user/auth/identify/participant?return_to=/pool/panl/join"
              }
 
       assert vm.email_capture.cta_button.face.label ==
