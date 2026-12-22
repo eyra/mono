@@ -7,7 +7,8 @@ import { test, expect } from '@playwright/test';
  * On prod/staging this is a hard failure; on pre-prod it is informational.
  *
  * Rules:
- * - prod, staging:       must match PROD_FEATURES exactly
+ * - prod:                must match PROD_FEATURES exactly
+ * - staging:             must match PROD_FEATURES plus e2e exactly
  * - dev:                 must match PRE_PROD_FEATURES exactly
  */
 
