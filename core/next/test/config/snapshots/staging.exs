@@ -118,8 +118,10 @@
          "pruner",
          "lifeline",
          "advert_expiration",
+         "data_donation_cleanup",
          "pay_in_expiration",
          "payment_reconciliation",
+         "auth_code_cleanup",
          "auto_approve",
          "license_reminder",
          "registry_integrity"
