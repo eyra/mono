@@ -70,11 +70,11 @@
      ]},
     {Systems.Payment.Provider.OPP,
      [
-       api_key: nil,
+       api_key: "OPP_API_KEY",
        base_url: "https://api-sandbox.onlinebetaalplatform.nl/v1",
-       merchant_uid: nil,
-       notification_secret: nil,
-       partner_fee_percentage: 0
+       merchant_uid: "OPP_MERCHANT_UID",
+       notification_secret: "OPP_NOTIFICATION_SECRET",
+       partner_fee_percentage: 20
      ]},
     {Systems.Storage.BuiltIn, [special: Systems.Storage.BuiltIn.S3]},
     {Systems.Storage.BuiltIn.S3, [bucket: "eyra-next-staging-donations", prefix: "storage"]},
@@ -114,7 +114,18 @@
     {:name, "Next [staging]"},
     {:oban_plugins,
      [
-       enabled: ["pruner", "lifeline", "license_reminder", "registry_integrity"],
+       enabled: [
+         "pruner",
+         "lifeline",
+         "advert_expiration",
+         "data_donation_cleanup",
+         "pay_in_expiration",
+         "payment_reconciliation",
+         "auth_code_cleanup",
+         "auto_approve",
+         "license_reminder",
+         "registry_integrity"
+       ],
        schedule_overrides: []
      ]},
     {:paper,

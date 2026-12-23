@@ -183,6 +183,12 @@
          {Oban.Plugins.Cron,
           [
             crontab: [
+              {"* * * * *", Systems.Fund.PayInExpirationWorker},
+              {"*/5 * * * *", Systems.Advert.ExpirationWorker},
+              {"0 * * * *", Systems.Account.AuthCodeCleanupWorker},
+              {"0 * * * *", Systems.Feldspar.DataDonationCleanupWorker},
+              {"0 * * * *", Systems.Fund.AutoApproveWorker},
+              {"0 3 * * *", Systems.Payment.ReconciliationWorker},
               {"30 3 * * *", Mica.Registry.IntegrityWorker},
               {"5 23 * * *", Systems.License.ReminderWorker}
             ]
