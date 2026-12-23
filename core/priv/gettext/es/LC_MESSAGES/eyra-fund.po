@@ -133,7 +133,7 @@ msgstr "Aprobadas"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.approved.threshold"
-msgstr "Retiro o donación disponible a partir de € 5"
+msgstr "Retiro o donación disponible a partir de %{amount}"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.pending.caption"
@@ -153,7 +153,7 @@ msgstr "Recompensas"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.below_threshold"
-msgstr "El cobro requiere un saldo mínimo de 5 €."
+msgstr "El cobro requiere un saldo mínimo de %{amount}."
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.button"

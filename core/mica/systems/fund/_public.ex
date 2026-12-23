@@ -958,12 +958,11 @@ defmodule Systems.Fund.Public do
     }
   end
 
-  @payout_threshold_cents 500
-
   @doc """
-  Minimum approved balance (in cents) required to request a payout — €5.
+  Minimum approved balance (in cents) required to request a payout:
+  PAYOUT_THRESHOLD_CENTS, 500 (€5) when unset (config/runtime.exs).
   """
-  def payout_threshold_cents, do: @payout_threshold_cents
+  def payout_threshold_cents, do: Mica.Env.fetch!(:payout_threshold_cents)
 
   @doc """
   Requests a payout for all of the participant's `:approved` rewards: locks
@@ -991,7 +990,7 @@ defmodule Systems.Fund.Public do
     approved = list_approved_rewards(user_id, currency)
     total = Enum.reduce(approved, 0, fn %{amount: amount}, acc -> acc + amount end)
 
-    if total < @payout_threshold_cents do
+    if total < payout_threshold_cents() do
       {:error, {:below_threshold, total}}
     else
       do_request_payout(user_id, merchant_uid, approved, total)
@@ -1042,7 +1041,7 @@ defmodule Systems.Fund.Public do
       list_approved_rewards(user_id, currency)
       |> Enum.reduce(0, fn %{amount: amount}, acc -> acc + amount end)
 
-    if total < @payout_threshold_cents do
+    if total < payout_threshold_cents() do
       {:error, {:below_threshold, total}}
     else
       :ok
@@ -1342,7 +1341,7 @@ defmodule Systems.Fund.Public do
   The lock is what prevents a double charge; the idempotency key only prevents a
   replay of the same donation. Changing either mechanism means checking the other.
 
-  No threshold and no KYC. `@payout_threshold_cents` exists because withdrawals
+  No threshold and no KYC. `payout_threshold_cents/0` exists because withdrawals
   cost money; a donation has no such floor, so donating €0.50 is fine.
 
   Returns `{:ok, donation}`, or:
