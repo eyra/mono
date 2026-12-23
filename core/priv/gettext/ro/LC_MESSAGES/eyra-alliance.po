@@ -129,17 +129,5 @@ msgid "status.full.highlight.text"
 msgstr "Complet ocupat"
 
 #, elixir-autogen, elixir-format
-msgid "alliance.setup.description"
-msgstr "Participanții deschid acest chestionar la %{name} printr-un link semnat de Next și revin aici când termină. Introduceți ID-ul chestionarului primit de la %{name}."
-
-#, elixir-autogen, elixir-format
-msgid "alliance.setup.title"
-msgstr "Chestionar la %{name}"
-
-#, elixir-autogen, elixir-format
 msgid "config.questionnaire_id.label"
 msgstr "ID chestionar"
-
-#, elixir-autogen, elixir-format
-msgid "library.item.description"
-msgstr "Un chestionar în %{name}. Introduceți doar ID-ul chestionarului."

@@ -1,13 +1,13 @@
 defmodule Next.Systems.Study.ContentPageTest do
   @moduledoc """
   The workflow library on an assignment's CMS page (`Systems.Assignment.ContentPage`): only
-  the study templates offer a block per survey host of the researcher's organisations.
+  the study templates offer survey-host blocks, each its own.
   """
   # The Eyra organisation's identifier is unique, and the migrations seed it
   use NextWeb.ConnCase, async: false
   use Mica.FeatureFlags.Test
   import Phoenix.LiveViewTest
-  import Systems.Alliance.Factories, only: [insert_alliance: 2]
+  import Systems.Alliance.Factories, only: [insert_alliance: 3]
 
   alias Mica.Factories
   alias Mica.Repo
@@ -32,13 +32,14 @@ defmodule Next.Systems.Study.ContentPageTest do
 
     :ok = Org.Public.add_member(eyra, researcher)
 
-    # A member of an organisation with a survey host
+    # A member of an organisation with the survey hosts both study templates name
     panel = Factories.insert!(:org_node, %{identifier: ["panel", "#{System.unique_integer()}"]})
-    quest = insert_alliance(panel, "Quest")
+    quest = insert_alliance(panel, "Quest", %{key: "centerdata-quest"})
+    test_host = insert_alliance(panel, "Test", %{key: "eyra-reference"})
     :ok = Org.Public.add_member(panel, researcher)
 
     {:ok, %{project: project}} = Project.Assembly.create("Project", researcher, :empty)
-    %{root: project.root, quest: quest}
+    %{root: project.root, hosts: %{centerdata_study: quest, eyra_study: test_host}}
   end
 
   defp workflow_html(conn, root, researcher, template) do
@@ -53,16 +54,21 @@ defmodule Next.Systems.Study.ContentPageTest do
     html
   end
 
-  test "the study templates offer the survey host's block", %{
+  test "each study template offers the block of its own survey host", %{
     conn: conn,
     user: user,
     root: root,
-    quest: quest
+    hosts: hosts
   } do
-    for template <- [:centerdata_study, :eyra_study] do
+    for {template, host} <- hosts do
       html = workflow_html(conn, root, user, template)
 
-      assert html =~ "library-item-alliance_questionnaire_#{quest.id}", inspect(template)
+      assert html =~ "library-item-alliance_questionnaire_#{host.id}", inspect(template)
+
+      for {_other, other_host} <- hosts, other_host.id != host.id do
+        refute html =~ "library-item-alliance_questionnaire_#{other_host.id}", inspect(template)
+      end
+
       assert html =~ "library-item-questionnaire", inspect(template)
     end
   end
