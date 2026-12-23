@@ -26,6 +26,20 @@ defmodule Systems.Alliance.LibraryTest do
 
   defp alliance_items(items), do: Enum.filter(items, &(&1.tool_attrs != %{}))
 
+  defp insert_test_host(org, name) do
+    host = "https://eyra-reference.fly.dev/php/survey/#{System.unique_integer([:positive])}"
+
+    Mica.Repo.insert!(%Alliance.Model{
+      org: org,
+      name: name,
+      identity_provider: "google",
+      launch_url: "#{host}/launch",
+      audience: host,
+      issuer: host,
+      result_jwks_url: "#{host}/jwks.json"
+    })
+  end
+
   describe "add_library_items/2" do
     test "a member of the Alliance's organisation gets one block per Alliance, after the questionnaire",
          %{org: org, liss: liss} do
@@ -99,8 +113,11 @@ defmodule Systems.Alliance.LibraryTest do
                description: "A test questionnaire for Eyra: try out the full participant flow."
              } = Enum.find(items, &(&1.tool_attrs == %{alliance_id: test_host.id}))
 
-      assert %LibraryItemModel{title: "Questionnaire (integrated)"} =
-               Enum.find(items, &(&1.tool_attrs == %{alliance_id: liss.id}))
+      assert %LibraryItemModel{
+               title: "Questionnaire (integrated)",
+               description:
+                 "A questionnaire at a survey host connected to Next: you only fill in its questionnaire ID."
+             } = Enum.find(items, &(&1.tool_attrs == %{alliance_id: liss.id}))
 
       for item <- items do
         refute item.title =~ "LISS" or item.title =~ "Reference survey host"
@@ -110,8 +127,13 @@ defmodule Systems.Alliance.LibraryTest do
   end
 
   describe "test_host?/1" do
-    test "only an https launch URL on eyra-reference.fly.dev itself", %{org: org} do
+    test "only an https launch URL on eyra-reference.fly.dev itself, in any letter case",
+         %{org: org} do
       assert Alliance.Public.test_host?(insert_test_host(org, "Test"))
+
+      assert Alliance.Public.test_host?(%Alliance.Model{
+               launch_url: "https://EYRA-Reference.fly.dev/php/survey/launch"
+             })
 
       for launch_url <- [
             "http://eyra-reference.fly.dev/php/survey/launch",
@@ -122,20 +144,6 @@ defmodule Systems.Alliance.LibraryTest do
         refute Alliance.Public.test_host?(%Alliance.Model{launch_url: launch_url}), launch_url
       end
     end
-  end
-
-  defp insert_test_host(org, name) do
-    host = "https://eyra-reference.fly.dev/php/survey/#{System.unique_integer([:positive])}"
-
-    Mica.Repo.insert!(%Alliance.Model{
-      org: org,
-      name: name,
-      identity_provider: "google",
-      launch_url: "#{host}/launch",
-      audience: host,
-      issuer: host,
-      result_jwks_url: "#{host}/jwks.json"
-    })
   end
 
   describe "adding the block" do

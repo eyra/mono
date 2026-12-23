@@ -140,10 +140,18 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
       })
 
     html = render(view)
-    # Only the questionnaire ID: no explanation block, and nowhere the survey host's name
+    # Only the questionnaire ID: no explanation panel, and nowhere the survey host's name
     refute html =~ "LISS"
-    refute html =~ "Questionnaire at"
+    refute has_element?(view, "#tool_form_alliance_tool_form .bg-grey1")
     assert has_element?(view, "[data-testid='alliance-questionnaire-id']")
+
+    assert [_id_field] =
+             view
+             |> element("#tool_form_alliance_tool_form")
+             |> render()
+             |> Floki.parse_fragment!()
+             |> Floki.find("input:not([type='hidden'])")
+
     refute has_element?(view, @field_error)
     refute html =~ "disabled"
     refute html =~ "Qualtrics"

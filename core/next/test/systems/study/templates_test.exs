@@ -82,7 +82,7 @@ defmodule Next.Systems.Study.TemplatesTest do
                %LibraryItemModel{id: :manual},
                %LibraryItemModel{id: :questionnaire},
                %LibraryItemModel{
-                 title: "Quest",
+                 title: "Questionnaire (integrated)",
                  tool_attrs: %{alliance_id: ^alliance_id}
                }
              ] = library(:centerdata_study, member)

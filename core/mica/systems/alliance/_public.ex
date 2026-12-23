@@ -190,7 +190,13 @@ defmodule Systems.Alliance.Public do
   launches over https at #{@test_host}, an address only Eyra registers.
   """
   def test_host?(%Alliance.Model{launch_url: launch_url}) when is_binary(launch_url) do
-    match?({:ok, %URI{scheme: "https", host: @test_host}}, URI.new(launch_url))
+    case URI.new(launch_url) do
+      {:ok, %URI{scheme: "https", host: host}} when is_binary(host) ->
+        String.downcase(host) == @test_host
+
+      _ ->
+        false
+    end
   end
 
   def test_host?(_alliance), do: false
