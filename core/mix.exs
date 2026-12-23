@@ -116,7 +116,7 @@ defmodule Mica.MixProject do
       {:floki, "== 0.38.5"},
       {:gen_smtp, "1.3.0"},
       {:gettext, "0.26.2"},
-      {:hackney, "4.12.5"},
+      {:hackney, "== 4.15.0"},
       # Frameworks.Pixel.RichText relies on internals of these two; re-check
       # them on a bump of either (rich_text_test.exs and
       # rich_text_timing_test.exs cover each):
