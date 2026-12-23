@@ -133,7 +133,7 @@ msgstr "Patvirtinta"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.approved.threshold"
-msgstr "Išmokėjimas arba auka galima nuo € 5"
+msgstr "Išmokėjimas arba auka galima nuo %{amount}"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.pending.caption"
@@ -153,7 +153,7 @@ msgstr "Atlygiai"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.below_threshold"
-msgstr "Išmokėti galima nuo 5 € likučio."
+msgstr "Išmokėti galima nuo %{amount} likučio."
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.button"

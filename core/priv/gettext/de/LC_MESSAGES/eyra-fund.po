@@ -133,7 +133,7 @@ msgstr "Genehmigt"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.approved.threshold"
-msgstr "Auszahlung oder Spende ab € 5 möglich"
+msgstr "Auszahlung oder Spende ab %{amount} möglich"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.pending.caption"
@@ -153,7 +153,7 @@ msgstr "Vergütungen"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.below_threshold"
-msgstr "Für eine Auszahlung ist ein Mindestguthaben von 5 € erforderlich."
+msgstr "Für eine Auszahlung ist ein Mindestguthaben von %{amount} erforderlich."
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.button"

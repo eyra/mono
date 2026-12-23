@@ -132,7 +132,7 @@ msgstr "Approved"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.approved.threshold"
-msgstr "Pay out or donate is possible from € 5"
+msgstr "Pay out or donate is possible from %{amount}"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.pending.caption"
@@ -152,7 +152,7 @@ msgstr "Rewards"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.below_threshold"
-msgstr "Payout requires a minimum balance of €5."
+msgstr "Payout requires a minimum balance of %{amount}."
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.button"
