@@ -30,8 +30,6 @@
   "DEPLOY_ENV" => "unset means prod, which is what production needs",
   "ECTO_IPV6" => "Fly's private network is IPv6",
   "MAILGUN_API_KEY" => "staging sends mail with Mailgun, production with Amazon SES",
-  "OPP_BASE_URL" =>
-    "staging uses the OPP sandbox; the production unit template sets no OPP names",
   "SERVICE_LOGIN_KEY" => "the service login (load tests) is off on production",
   "STORAGE_SERVICES" => "staging offers builtin storage only; production the default list",
 

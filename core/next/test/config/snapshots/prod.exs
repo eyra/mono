@@ -71,11 +71,11 @@
      ]},
     {Systems.Payment.Provider.OPP,
      [
-       api_key: nil,
-       base_url: nil,
-       merchant_uid: nil,
-       notification_secret: nil,
-       partner_fee_percentage: 0
+       api_key: "OPP_API_KEY",
+       base_url: "https://api.onlinebetaalplatform.nl/v1",
+       merchant_uid: "OPP_MERCHANT_UID",
+       notification_secret: "OPP_NOTIFICATION_SECRET",
+       partner_fee_percentage: 20
      ]},
     {Systems.Storage.BuiltIn, [special: Systems.Storage.BuiltIn.S3]},
     {Systems.Storage.BuiltIn.S3, [bucket: "AWS_S3_BUCKET", prefix: "STORAGE_S3_PREFIX"]},

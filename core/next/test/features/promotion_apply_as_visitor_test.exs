@@ -2,11 +2,11 @@ defmodule NextWeb.Features.PromotionApplyAsVisitorTest do
   @moduledoc """
   Feature test for FX#10094100454. A visitor clicking Apply on a
   promotion should not crash on `Pool.Public.add_participant!(pool, nil)`
-  — instead they're funnelled through the auth identify page with a
+  — instead they're funnelled through the participant auth identify page with a
   nested `return_to` that carries them all the way back to the
   assignment after they authenticate + accept the pool join consent:
 
-      /user/auth/identify?return_to=/pool/<slug>/join?return_to=/assignment/<id>/apply
+      /user/auth/identify/participant?return_to=/pool/<slug>/join?return_to=/assignment/<id>/apply
 
   Complements the unit test in `Systems.Advert.PromotionLandingPageBuilderTest`
   by exercising the real-browser click + Phoenix routing so the
@@ -49,6 +49,8 @@ defmodule NextWeb.Features.PromotionApplyAsVisitorTest do
     |> assert_has(Query.css("[data-phx-main].phx-connected"))
     |> click(Query.css("[data-testid='promotion-apply-button-hero']"))
     |> assert_has(Query.css("[data-testid='auth-email-input']"))
+
+    assert Wallaby.Browser.current_path(session) == "/user/auth/identify/participant"
 
     return_to =
       session

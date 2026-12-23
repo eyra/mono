@@ -88,7 +88,9 @@ defmodule MicaSaas.Systems.Advert.PromotionLandingPageBuilderTest do
   end
 
   describe "Promotion Landing Page — anonymous visitor" do
-    test "Apply routes through auth identify → pool join → assignment", %{conn: conn} do
+    test "Apply routes through participant auth identify → pool join → assignment", %{
+      conn: conn
+    } do
       creator = Factories.insert!(:creator)
 
       %{promotion_id: promotion_id, submission_id: submission_id, assignment_id: assignment_id} =
@@ -102,7 +104,9 @@ defmodule MicaSaas.Systems.Advert.PromotionLandingPageBuilderTest do
 
       apply_path = "/assignment/#{assignment_id}/apply"
       join_path = "/pool/#{slug}/join?return_to=#{URI.encode_www_form(apply_path)}"
-      identify_path = "/user/auth/identify?return_to=#{URI.encode_www_form(join_path)}"
+
+      identify_path =
+        "/user/auth/identify/participant?return_to=#{URI.encode_www_form(join_path)}"
 
       assert_redirected(view, identify_path)
     end
