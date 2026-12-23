@@ -20,8 +20,19 @@ jobs:
 
       - uses: erlef/setup-elixir@v1.24.1
         with:
-          otp-version: "27.3.4"
-          elixir-version: "1.20.5-otp-27"
+          version-file: .tool-versions
+          version-type: strict
+
+      # Renovate updates .tool-versions but not core/Dockerfile's Erlang, Elixir and Node.
+      - name: core/Dockerfile matches .tool-versions
+        run: |
+          erlang=$(awk '$1 == "erlang" {print $2}' .tool-versions)
+          elixir=$(awk '$1 == "elixir" {print $2}' .tool-versions | sed 's/-otp-.*//')
+          node=$(awk '$1 == "nodejs" {print $2}' .tool-versions)
+          grep -qF "FROM hexpm/elixir:${elixir}-erlang-${erlang}-" core/Dockerfile ||
+            { echo "::error::core/Dockerfile's FROM is not Elixir ${elixir} on Erlang ${erlang}, as in .tool-versions"; exit 1; }
+          grep -qxF "ENV NODE_VERSION=${node}" core/Dockerfile ||
+            { echo "::error::core/Dockerfile's NODE_VERSION is not ${node}, as in .tool-versions"; exit 1; }
 
       - name: Build runtime image
         run: >-
@@ -57,8 +68,8 @@ jobs:
       - id: setup-elixir
         uses: erlef/setup-elixir@v1.24.1
         with:
-          otp-version: "27.3.4"
-          elixir-version: "1.20.5-otp-27"
+          version-file: .tool-versions
+          version-type: strict
 
       # Cache Mix deps + build artifacts. Key is scoped to OTP/Elixir + mix.lock;
       # restore-keys let us reuse a stale-lock build as a warm start.
@@ -208,8 +219,8 @@ jobs:
       - id: setup-elixir
         uses: erlef/setup-elixir@v1.24.1
         with:
-          otp-version: "27.3.4"
-          elixir-version: "1.20.5-otp-27"
+          version-file: .tool-versions
+          version-type: strict
 
       - name: Cache mix deps + build
         uses: actions/cache@v6.1.0
