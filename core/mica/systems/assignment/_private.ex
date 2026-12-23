@@ -101,25 +101,14 @@ defmodule Systems.Assignment.Private do
   def get_template(special), do: Assignment.TemplateExtension.template!(special)
 
   @doc """
-  The workflow library `user` gets in the CMS for `template`: the template's own, plus a
-  block per survey host of `user`'s organisations when the template's Workflow tab opts in
-  with `:survey_hosts` (`Systems.Alliance.Public.add_library_items/2`).
+  The workflow library `user` gets in the CMS for `template`: the template's own, with
+  its survey-host blocks tied to the Alliances of `user`'s organisations
+  (`Systems.Alliance.Public.resolve_library_items/2`).
   """
   def workflow_config(template, user) do
-    workflow_config = Assignment.Template.workflow_config(template)
-
-    if survey_hosts?(template) do
-      Systems.Alliance.Public.add_library_items(workflow_config, user)
-    else
-      workflow_config
-    end
-  end
-
-  defp survey_hosts?(template) do
-    case Assignment.Template.tabs(template)[:workflow] do
-      {_title, %Assignment.Template.Flags.Workflow{survey_hosts: true}} -> true
-      _ -> false
-    end
+    template
+    |> Assignment.Template.workflow_config()
+    |> Systems.Alliance.Public.resolve_library_items(user)
   end
 
   @doc """

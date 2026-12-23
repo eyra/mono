@@ -18,3 +18,19 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "eyra.title"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "centerdata.survey_host.description"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "centerdata.survey_host.title"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "eyra.survey_host.description"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "eyra.survey_host.title"
+msgstr ""

@@ -52,6 +52,7 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
       Repo.insert!(%Alliance.Model{
         org: org,
         name: "LISS",
+        key: "liss",
         identity_provider: "centerdata",
         launch_url: "https://quest.example.org/launch",
         audience: "https://quest.example.org",
@@ -78,13 +79,18 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
       Factories.insert!(:workflow, %{auth_node: Factories.build(:auth_node)})
       |> Repo.preload(:items)
 
-    # Built by hand to exercise the builder's add path: in the CMS only a template that
-    # opts in with `:survey_hosts` offers the block (`Assignment.Private.workflow_config/2`)
+    # Built by hand to exercise the builder's add path: in the CMS a template declares the
+    # block (`Next.Systems.Study.Template`) and `Assignment.Private.workflow_config/2`
+    # resolves it
     workflow_config =
       :questionnaire
       |> Assignment.Private.get_template()
       |> Assignment.Template.workflow_config()
-      |> Alliance.Public.add_library_items(user)
+      |> then(fn %{library: library} = config ->
+        block = Alliance.Public.library_item("liss", "Panel questionnaire", "Its text.")
+        %{config | library: %{library | items: library.items ++ [block]}}
+      end)
+      |> Alliance.Public.resolve_library_items(user)
 
     view =
       open(conn, Workflow.BuilderView, %{
@@ -101,7 +107,14 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
       })
 
     item_id = "alliance_questionnaire_#{liss.id}"
-    assert has_element?(view, "[data-testid='library-item-#{item_id}']", "LISS")
+
+    assert has_element?(
+             view,
+             "[data-testid='library-item-#{item_id}']",
+             "Panel questionnaire"
+           )
+
+    refute has_element?(view, "[data-testid='library-item-#{item_id}']", "LISS")
 
     # The library's add button has an empty phx-target, the closest component in a browser,
     # which LiveViewTest can't click: send its event to the builder
@@ -133,8 +146,18 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
       })
 
     html = render(view)
-    assert html =~ "Questionnaire at LISS"
+    # Only the questionnaire ID: no explanation panel, and nowhere the survey host's name
+    refute html =~ "LISS"
+    refute has_element?(view, "#tool_form_alliance_tool_form .bg-grey1")
     assert has_element?(view, "[data-testid='alliance-questionnaire-id']")
+
+    assert [_id_field] =
+             view
+             |> element("#tool_form_alliance_tool_form")
+             |> render()
+             |> Floki.parse_fragment!()
+             |> Floki.find("input:not([type='hidden'])")
+
     refute has_element?(view, @field_error)
     refute html =~ "disabled"
     refute html =~ "Qualtrics"
