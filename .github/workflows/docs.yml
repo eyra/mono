@@ -21,8 +21,8 @@ jobs:
       - id: setup-elixir
         uses: erlef/setup-elixir@v1.24.1
         with:
-          otp-version: "27.3.4"
-          elixir-version: "1.20.5-otp-27"
+          version-file: .tool-versions
+          version-type: strict
 
       - name: Setup the Elixir project
         run: make deps
