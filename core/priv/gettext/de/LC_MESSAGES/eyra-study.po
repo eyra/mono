@@ -18,3 +18,19 @@ msgstr "Centerdata-Studie"
 #, elixir-autogen, elixir-format
 msgid "eyra.title"
 msgstr "Eyra-Studie"
+
+#, elixir-autogen, elixir-format
+msgid "centerdata.survey_host.description"
+msgstr "A questionnaire in Centerdata's Quest: you only fill in its questionnaire ID."
+
+#, elixir-autogen, elixir-format
+msgid "centerdata.survey_host.title"
+msgstr "Quest"
+
+#, elixir-autogen, elixir-format
+msgid "eyra.survey_host.description"
+msgstr "A test questionnaire for Eyra: try out the full participant flow."
+
+#, elixir-autogen, elixir-format
+msgid "eyra.survey_host.title"
+msgstr "Questionnaire (test)"

@@ -6,12 +6,13 @@ defmodule Next.Systems.Study.Template do
   `Systems.Assignment.PanelImport`), so without a pool, recruitment link,
   paid slots or Contributions tab.
 
-  The workflow library offers the questionnaire block; for a member of an
-  organisation with a survey host, the assignment's CMS adds a block per survey host
-  after it (`Systems.Alliance.Public.add_library_items/2`). It does so only because
-  `tabs/0` opts in with the Workflow flag `:survey_hosts`; without it no template
-  offers them (`Systems.Assignment.Private.workflow_config/2`). Likewise only the
-  Participants flag `:panel_import` offers the panel CSV import
+  The workflow library offers the questionnaire block, and after it the template's
+  own survey-host blocks (`survey_host_blocks`, made with
+  `Systems.Alliance.Public.library_item/3`): each names the Alliance it launches at by
+  its key, and gives its own title and text, never the Alliance's name. The CMS shows
+  such a block only to a member of that Alliance's organisation
+  (`Systems.Assignment.Private.workflow_config/2`). Only the Participants flag
+  `:panel_import` offers the panel CSV import
   (`Systems.Assignment.PanelImport.may_import?/3`).
 
   A template module implements `Systems.Assignment.TemplateExtension` and delegates
@@ -36,7 +37,7 @@ defmodule Next.Systems.Study.Template do
       },
       workflow: {
         dgettext("eyra-assignment", "tabbar.item.workflow"),
-        Assignment.Template.Flags.Workflow.new(opt_in: [:survey_hosts])
+        Assignment.Template.Flags.Workflow.new()
       },
       participants: {
         dgettext("eyra-assignment", "tabbar.item.participants"),
@@ -54,25 +55,26 @@ defmodule Next.Systems.Study.Template do
 
   def currency, do: :EUR
 
-  def workflow_config do
+  def workflow_config(survey_host_blocks) do
     %Workflow.Config{
       singleton?: false,
       group_enabled?: false,
       library: %Builder.LibraryModel{
-        items: [
-          %Builder.LibraryItemModel{
-            id: :manual,
-            type: :manual_tool,
-            title: Assignment.WorkflowItemSpecials.translate(:manual),
-            description: dgettext("eyra-assignment", "workflow_item.manual.description")
-          },
-          %Builder.LibraryItemModel{
-            id: :questionnaire,
-            type: :alliance_tool,
-            title: Assignment.WorkflowItemSpecials.translate(:questionnaire),
-            description: dgettext("eyra-assignment", "workflow_item.questionnaire.description")
-          }
-        ]
+        items:
+          [
+            %Builder.LibraryItemModel{
+              id: :manual,
+              type: :manual_tool,
+              title: Assignment.WorkflowItemSpecials.translate(:manual),
+              description: dgettext("eyra-assignment", "workflow_item.manual.description")
+            },
+            %Builder.LibraryItemModel{
+              id: :questionnaire,
+              type: :alliance_tool,
+              title: Assignment.WorkflowItemSpecials.translate(:questionnaire),
+              description: dgettext("eyra-assignment", "workflow_item.questionnaire.description")
+            }
+          ] ++ survey_host_blocks
       },
       initial_items: []
     }

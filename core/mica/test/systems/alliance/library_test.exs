@@ -1,157 +1,113 @@
 defmodule Systems.Alliance.LibraryTest do
   use Mica.DataCase, async: true
 
-  import Systems.Alliance.Factories, only: [insert_alliance: 2]
+  import Systems.Alliance.Factories, only: [insert_alliance: 3]
 
   alias Frameworks.Builder.LibraryItemModel
+  alias Frameworks.Builder.LibraryModel
   alias Mica.Factories
   alias Systems.Alliance
-  alias Systems.Assignment
   alias Systems.Org
   alias Systems.Workflow
 
   setup do
     org = Factories.insert!(:org_node, %{identifier: ["panel", "#{System.unique_integer()}"]})
-    liss = insert_alliance(org, "LISS")
+    liss = insert_alliance(org, "LISS", %{key: "liss-#{System.unique_integer([:positive])}"})
     {:ok, org: org, liss: liss}
   end
 
-  defp library(user, template \\ :questionnaire) do
-    template
-    |> Assignment.Private.get_template()
-    |> Assignment.Template.workflow_config()
-    |> Alliance.Public.add_library_items(user)
+  # A template's library: the plain questionnaire block, then a survey-host block per key
+  defp library(user, keys) do
+    blocks = Enum.map(keys, &Alliance.Public.library_item(&1, "Block #{&1}", "Text #{&1}"))
+
+    %Workflow.Config{
+      library: %LibraryModel{
+        items: [%LibraryItemModel{id: :questionnaire, type: :alliance_tool, title: "Q"} | blocks]
+      }
+    }
+    |> Alliance.Public.resolve_library_items(user)
     |> then(& &1.library.items)
   end
 
   defp alliance_items(items), do: Enum.filter(items, &(&1.tool_attrs != %{}))
 
-  defp insert_test_host(org, name) do
-    host = "https://eyra-reference.fly.dev/php/survey/#{System.unique_integer([:positive])}"
-
-    Mica.Repo.insert!(%Alliance.Model{
-      org: org,
-      name: name,
-      identity_provider: "google",
-      launch_url: "#{host}/launch",
-      audience: host,
-      issuer: host,
-      result_jwks_url: "#{host}/jwks.json"
-    })
+  defp member(org) do
+    user = Factories.insert!(:member)
+    :ok = Org.Public.add_member(org, user)
+    user
   end
 
-  describe "add_library_items/2" do
-    test "a member of the Alliance's organisation gets one block per Alliance, after the questionnaire",
+  describe "resolve_library_items/2" do
+    test "ties each block to the Alliance with its key, keeping the template's title and text, never the Alliance's name",
          %{org: org, liss: liss} do
-      quest = insert_alliance(org, "Quest")
-      user = Factories.insert!(:member)
-      :ok = Org.Public.add_member(org, user)
+      quest = insert_alliance(org, "Quest", %{key: "quest-#{System.unique_integer([:positive])}"})
 
-      items = library(user)
+      items = library(member(org), [liss.key, quest.key])
 
-      assert [:manual, :questionnaire, liss_id, quest_id] = Enum.map(items, & &1.id)
-      assert liss_id == "alliance_questionnaire_#{liss.id}"
-      assert quest_id == "alliance_questionnaire_#{quest.id}"
+      liss_id = "alliance_questionnaire_#{liss.id}"
+      quest_id = "alliance_questionnaire_#{quest.id}"
+      assert [:questionnaire, ^liss_id, ^quest_id] = Enum.map(items, & &1.id)
+
+      liss_title = "Block #{liss.key}"
+      liss_text = "Text #{liss.key}"
 
       assert [
                %LibraryItemModel{
                  special: :questionnaire,
                  type: :alliance_tool,
-                 title: "Questionnaire (integrated)",
+                 title: ^liss_title,
+                 description: ^liss_text,
                  tool_attrs: %{alliance_id: liss_alliance_id}
                },
-               %LibraryItemModel{title: "Questionnaire (integrated)"}
+               %LibraryItemModel{tool_attrs: %{alliance_id: quest_alliance_id}}
              ] = alliance_items(items)
 
-      assert liss_alliance_id == liss.id
+      assert {liss_alliance_id, quest_alliance_id} == {liss.id, quest.id}
+      refute Enum.any?(items, &(&1.title =~ "LISS" or &1.title =~ "Quest"))
+    end
+
+    test "leaves out a block whose key no Alliance has, and an Alliance no block names",
+         %{org: org, liss: liss} do
+      _unnamed = insert_alliance(org, "Unnamed", %{})
+
+      assert [%LibraryItemModel{tool_attrs: %{alliance_id: liss_id}}] =
+               alliance_items(library(member(org), [liss.key, "no-such-key"]))
+
+      assert liss_id == liss.id
     end
 
     test "an owner of the Alliance's organisation who isn't a member gets no block, as for the import",
-         %{org: org} do
+         %{org: org, liss: liss} do
       user = Factories.insert!(:member)
       :ok = Org.Public.assign_owner(org, user)
 
-      assert [] = alliance_items(library(user))
+      assert [] = alliance_items(library(user, [liss.key]))
     end
 
-    test "someone outside the Alliance's organisation gets no block" do
-      user = Factories.insert!(:member)
-
+    test "someone outside the Alliance's organisation gets no block", %{liss: liss} do
       other_org =
         Factories.insert!(:org_node, %{identifier: ["other", "#{System.unique_integer()}"]})
 
-      :ok = Org.Public.add_member(other_org, user)
-
-      assert [] = alliance_items(library(user))
+      assert [] = alliance_items(library(member(other_org), [liss.key]))
     end
 
-    test "a member of an archived organisation gets no block", %{org: org} do
-      user = Factories.insert!(:member)
-      :ok = Org.Public.add_member(org, user)
+    test "a member of an archived organisation gets no block", %{org: org, liss: liss} do
+      user = member(org)
       {:ok, _} = Org.Public.archive(org)
 
-      assert [] = alliance_items(library(user))
+      assert [] = alliance_items(library(user, [liss.key]))
     end
 
-    test "a template without a questionnaire block gets no Alliance block", %{org: org} do
-      user = Factories.insert!(:member)
-      :ok = Org.Public.add_member(org, user)
-
-      assert [] = alliance_items(library(user, :benchmark_challenge))
-    end
-
-    test "the block never shows the Alliance's name; Eyra's test survey host gets its own fixed block",
-         %{org: org, liss: liss} do
-      test_host = insert_test_host(org, "Reference survey host")
-      user = Factories.insert!(:member)
-      :ok = Org.Public.add_member(org, user)
-
-      items = alliance_items(library(user))
-
-      assert %LibraryItemModel{
-               title: "Questionnaire (test)",
-               description: "A test questionnaire for Eyra: try out the full participant flow."
-             } = Enum.find(items, &(&1.tool_attrs == %{alliance_id: test_host.id}))
-
-      assert %LibraryItemModel{
-               title: "Questionnaire (integrated)",
-               description:
-                 "A questionnaire at a survey host connected to Next: you only fill in its questionnaire ID."
-             } = Enum.find(items, &(&1.tool_attrs == %{alliance_id: liss.id}))
-
-      for item <- items do
-        refute item.title =~ "LISS" or item.title =~ "Reference survey host"
-        refute item.description =~ "LISS" or item.description =~ "Reference survey host"
-      end
-    end
-  end
-
-  describe "test_host?/1" do
-    test "only an https launch URL on eyra-reference.fly.dev itself, in any letter case",
-         %{org: org} do
-      assert Alliance.Public.test_host?(insert_test_host(org, "Test"))
-
-      assert Alliance.Public.test_host?(%Alliance.Model{
-               launch_url: "https://EYRA-Reference.fly.dev/php/survey/launch"
-             })
-
-      for launch_url <- [
-            "http://eyra-reference.fly.dev/php/survey/launch",
-            "https://eyra-reference.fly.dev.example.org/launch",
-            "https://other.fly.dev/launch",
-            "https://example.org/eyra-reference.fly.dev/launch"
-          ] do
-        refute Alliance.Public.test_host?(%Alliance.Model{launch_url: launch_url}), launch_url
-      end
+    test "without a signed-in user, no block", %{liss: liss} do
+      assert [%LibraryItemModel{id: :questionnaire}] = library(nil, [liss.key])
     end
   end
 
   describe "adding the block" do
     test "stores the Alliance, and the task is ready once it has a questionnaire ID",
          %{org: org, liss: liss} do
-      user = Factories.insert!(:member)
-      :ok = Org.Public.add_member(org, user)
-      [block] = alliance_items(library(user))
+      user = member(org)
+      [block] = alliance_items(library(user, [liss.key]))
       workflow = Factories.insert!(:workflow, %{auth_node: Factories.build(:auth_node)})
 
       assert {:ok, %{workflow_item: item, tool: tool}} =

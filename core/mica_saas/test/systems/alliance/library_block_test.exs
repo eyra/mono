@@ -52,6 +52,7 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
       Repo.insert!(%Alliance.Model{
         org: org,
         name: "LISS",
+        key: "liss",
         identity_provider: "centerdata",
         launch_url: "https://quest.example.org/launch",
         audience: "https://quest.example.org",
@@ -78,13 +79,18 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
       Factories.insert!(:workflow, %{auth_node: Factories.build(:auth_node)})
       |> Repo.preload(:items)
 
-    # Built by hand to exercise the builder's add path: in the CMS only a template that
-    # opts in with `:survey_hosts` offers the block (`Assignment.Private.workflow_config/2`)
+    # Built by hand to exercise the builder's add path: in the CMS a template declares the
+    # block (`Next.Systems.Study.Template`) and `Assignment.Private.workflow_config/2`
+    # resolves it
     workflow_config =
       :questionnaire
       |> Assignment.Private.get_template()
       |> Assignment.Template.workflow_config()
-      |> Alliance.Public.add_library_items(user)
+      |> then(fn %{library: library} = config ->
+        block = Alliance.Public.library_item("liss", "Panel questionnaire", "Its text.")
+        %{config | library: %{library | items: library.items ++ [block]}}
+      end)
+      |> Alliance.Public.resolve_library_items(user)
 
     view =
       open(conn, Workflow.BuilderView, %{
@@ -105,7 +111,7 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
     assert has_element?(
              view,
              "[data-testid='library-item-#{item_id}']",
-             "Questionnaire (integrated)"
+             "Panel questionnaire"
            )
 
     refute has_element?(view, "[data-testid='library-item-#{item_id}']", "LISS")

@@ -72,4 +72,23 @@ defmodule Systems.Alliance.ModelTest do
     long = "https://quest.example.org/" <> String.duplicate("a", 250)
     assert :launch_url in errors(%{launch_url: long})
   end
+
+  test "accepts a key of lowercase letters, digits and single dashes, and no key" do
+    assert errors(%{key: "eyra-reference"}) == []
+    assert errors(%{key: "centerdata-quest2"}) == []
+    assert errors(%{key: nil}) == []
+  end
+
+  test "refuses any other key" do
+    for key <- [
+          "Eyra-Reference",
+          "eyra_reference",
+          "eyra--reference",
+          "-eyra",
+          "eyra-",
+          "eyra reference"
+        ] do
+      assert :key in errors(%{key: key}), key
+    end
+  end
 end

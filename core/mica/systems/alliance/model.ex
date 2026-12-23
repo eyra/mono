@@ -4,6 +4,10 @@ defmodule Systems.Alliance.Model do
   participant there with a launch token it signed and gets a result back that the platform
   signed (`core/docs/architecture/panels/contract.md`, a "survey host").
 
+  - `key`: the name a template's Library block knows the Alliance by
+    (`Systems.Alliance.Public.library_item/3`), the same in every environment, such as
+    `eyra-reference`. Without it, no block offers the Alliance. Unlike `name`, which is
+    internal, it ties code to the row, so it is never renamed once a template uses it.
   - `identity_provider`: the sign-in method (`Systems.Account.Auth.Methods`) whose `sub` the
     platform knows its members by; Next launches only participants who signed in with it.
     It must be a configured provider with a satellite (a `sub` of its own); that it is the
@@ -26,6 +30,7 @@ defmodule Systems.Alliance.Model do
 
   schema "alliances" do
     field(:name, :string)
+    field(:key, :string)
     field(:identity_provider, :string)
     field(:launch_url, :string)
     field(:audience, :string)
@@ -37,9 +42,9 @@ defmodule Systems.Alliance.Model do
     timestamps()
   end
 
-  @fields ~w(name identity_provider launch_url audience issuer result_jwks_url result_jwks)a
+  @fields ~w(name key identity_provider launch_url audience issuer result_jwks_url result_jwks)a
   @required_fields ~w(name identity_provider launch_url audience issuer)a
-  @string_fields ~w(name identity_provider launch_url audience issuer result_jwks_url)a
+  @string_fields ~w(name key identity_provider launch_url audience issuer result_jwks_url)a
 
   def changeset(alliance, attrs) do
     alliance
@@ -47,11 +52,15 @@ defmodule Systems.Alliance.Model do
     |> validate_required(@required_fields)
     |> validate_lengths()
     |> validate_identity_provider()
+    |> validate_format(:key, ~r/^[a-z0-9]+(-[a-z0-9]+)*$/,
+      message: "lowercase letters, digits and single dashes"
+    )
     |> validate_url(:launch_url)
     |> validate_url(:result_jwks_url)
     |> validate_result_keys()
     |> unique_constraint(:issuer)
     |> unique_constraint(:audience)
+    |> unique_constraint(:key)
   end
 
   defp validate_lengths(changeset) do
