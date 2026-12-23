@@ -152,7 +152,7 @@ defmodule Systems.Assignment.TemplateFlagsPerModuleTest do
 
     test "flags/0 returns available flags" do
       flags_list = Flags.Workflow.flags()
-      expected = [:library, :survey_hosts]
+      expected = [:library]
       assert flags_list == expected
     end
   end

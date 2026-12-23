@@ -25,7 +25,17 @@ defmodule Next.Systems.Study.EyraTemplate do
 
     def title(_t), do: dgettext("eyra-study", "eyra.title")
     def tabs(_t), do: Study.Template.tabs()
-    def workflow_config(_t), do: Study.Template.workflow_config()
+    # Eyra's test survey host (github.com/eyra/reference): the participant flow end to end
+    def workflow_config(_t) do
+      Study.Template.workflow_config([
+        Systems.Alliance.Public.library_item(
+          "eyra-reference",
+          dgettext("eyra-study", "eyra.survey_host.title"),
+          dgettext("eyra-study", "eyra.survey_host.description")
+        )
+      ])
+    end
+
     def runtime_config(_t), do: Study.Template.runtime_config()
     def currency(_t), do: Study.Template.currency()
     def audience(_t), do: Frameworks.Audience.new(org_member: :eyra)

@@ -9,8 +9,8 @@ import { createProject, addStudy } from './lib/projects';
  * questionnaire at the organisation's survey host, imports panel members
  * from a CSV with `sub,label`, and finds the subs in the progress export.
  *
- * Needs the test survey host ("Test survey host", an Alliance with a panel
- * sign-in) in the Eyra organisation, as on dev; /api/e2e/setup then makes the
+ * Needs Eyra's test survey host (the Alliance with key `eyra-reference` and a
+ * panel sign-in) in the Eyra organisation; /api/e2e/setup then makes the
  * researcher its member (PanelFixtures). Elsewhere it skips.
  * The subs are the same every run, so no new panel accounts pile up.
  */
@@ -26,7 +26,7 @@ test.describe('Panel members by CSV', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', ONCE_PER_RUN);
   test.skip(
     !FIXTURE_ERROR && (!RESEARCHER || !SURVEY_HOST_ID),
-    'no "Test survey host" (Alliance with a panel sign-in) in the Eyra organisation on this environment'
+    'no Alliance with key eyra-reference and a panel sign-in in the Eyra organisation on this environment'
   );
   test.setTimeout(60000);
   test.use({ actionTimeout: 10000 });

@@ -278,10 +278,8 @@ defmodule Systems.Assignment.Template.Flags.Workflow do
 
   Available flags:
   - `:library` - Enable workflow library features
-  - `:survey_hosts` - Offer a library block for each survey host (Alliance) of the user's
-    organisations, after the questionnaire block (`Systems.Alliance.Public.add_library_items/2`)
   """
-  use Systems.Assignment.Template.Flags, [:library, :survey_hosts]
+  use Systems.Assignment.Template.Flags, [:library]
 end
 
 defmodule Systems.Assignment.Template.Flags.Affiliate do

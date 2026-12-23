@@ -119,56 +119,75 @@ defmodule Systems.Alliance.Public do
   def ready?(%Alliance.ToolModel{} = alliance_tool), do: Alliance.ToolModel.ready?(alliance_tool)
 
   @doc """
-  `workflow_config` with a questionnaire block for each Alliance of an organisation `user`
-  is a member of, right after the template's own questionnaire block (contract, Setup). A
-  template without a questionnaire block, or a page without a signed-in user, gets none.
-  Members only, as for the panel import (`Systems.Assignment.PanelImport.may_import?/3`):
-  an owner who isn't a member couldn't enroll anyone on such a task.
+  A template's survey-host block (`resolve_library_items/2`): the questionnaire block of
+  the Alliance with `key`. The template gives its title and text; the Alliance's name is
+  internal and never shown in the Library or the task form (Melle, 23 Dec 2026).
+  """
+  def library_item(key, title, description) when is_binary(key) do
+    %LibraryItemModel{
+      id: "alliance_questionnaire_#{key}",
+      special: :questionnaire,
+      type: :alliance_tool,
+      tool_attrs: %{alliance_key: key},
+      title: title,
+      description: description
+    }
+  end
+
+  @doc """
+  `workflow_config` with each of its survey-host blocks (`library_item/3`) tied to the
+  Alliance with that block's key, among the Alliances of the organisations `user` is a
+  member of. A block whose Alliance isn't there, and every such block on a page without a
+  signed-in user, is left out. Members only, as for the panel import
+  (`Systems.Assignment.PanelImport.may_import?/3`): an owner who isn't a member couldn't
+  enroll anyone on such a task.
 
   The block sets the task's Alliance, which nothing else can change: the task launches
   only at that Alliance's registered launch URL, and its operator fills in only the
   questionnaire ID.
   """
-  def add_library_items(
+  def resolve_library_items(
         %Workflow.Config{library: %LibraryModel{items: items} = library} = workflow_config,
-        %Account.User{} = user
+        user
       ) do
-    case Enum.split_while(items, &(LibraryItemModel.special(&1) != :questionnaire)) do
-      {_items, []} ->
-        workflow_config
+    alliances =
+      if Enum.any?(items, &alliance_key/1), do: alliances_by_key(user), else: %{}
 
-      {before, [questionnaire | rest]} ->
-        alliance_items = user |> list_alliances() |> Enum.map(&library_item/1)
-        items = before ++ [questionnaire | alliance_items] ++ rest
-        %{workflow_config | library: %{library | items: items}}
-    end
+    items =
+      Enum.flat_map(items, fn item ->
+        case alliance_key(item) do
+          nil -> [item]
+          key -> resolve(item, Map.get(alliances, key))
+        end
+      end)
+
+    %{workflow_config | library: %{library | items: items}}
   end
 
-  def add_library_items(%Workflow.Config{} = workflow_config, nil), do: workflow_config
+  defp alliance_key(%LibraryItemModel{tool_attrs: %{alliance_key: key}}), do: key
+  defp alliance_key(_item), do: nil
 
-  defp list_alliances(user) do
+  defp resolve(_item, nil), do: []
+
+  defp resolve(item, %Alliance.Model{id: id}) do
+    [%{item | id: "alliance_questionnaire_#{id}", tool_attrs: %{alliance_id: id}}]
+  end
+
+  defp alliances_by_key(%Account.User{} = user) do
     org_auth_node_ids = auth_module().query_node_ids(role: :member, principal: user)
 
     from(alliance in Alliance.Model,
       join: org in assoc(alliance, :org),
-      where: org.auth_node_id in subquery(org_auth_node_ids) and is_nil(org.archived_at),
-      order_by: [alliance.name, alliance.id]
+      where:
+        org.auth_node_id in subquery(org_auth_node_ids) and is_nil(org.archived_at) and
+          not is_nil(alliance.key),
+      select: {alliance.key, alliance}
     )
     |> Repo.all()
+    |> Map.new()
   end
 
-  # Named after the Alliance as Eyra registered it: the name its operators know the
-  # survey software by
-  defp library_item(%Alliance.Model{id: id, name: name}) do
-    %LibraryItemModel{
-      id: "alliance_questionnaire_#{id}",
-      special: :questionnaire,
-      type: :alliance_tool,
-      tool_attrs: %{alliance_id: id},
-      title: name,
-      description: dgettext("eyra-alliance", "library.item.description", name: name)
-    }
-  end
+  defp alliances_by_key(_user), do: %{}
 
   @launch_typ "questionnaire-launch+jwt"
   @launch_seconds 60

@@ -5,9 +5,9 @@ defmodule Next.Frameworks.E2E.PanelFixtures do
   The import needs a questionnaire at a panel's survey host (an Alliance with a
   panel sign-in, `Account.Auth.Methods.expose_sub_methods/0`) of an organisation
   the researcher is a member of, and the Eyra study template needs the Eyra
-  organisation (identifier `eyra`). Only the test survey host counts, the one
-  named "Test survey host" as on dev, so the spec never imports into a real
-  panel. Where the Eyra organisation has it, the researcher becomes its member
+  organisation (identifier `eyra`). Only Eyra's test survey host counts, the
+  Alliance with key `eyra-reference` that the Eyra study's "Questionnaire (test)"
+  block offers, so the spec never imports into a real panel. Where the Eyra organisation has it, the researcher becomes its member
   and starts without projects; elsewhere `setup/1` returns no fixtures and the
   spec skips.
   """
@@ -25,7 +25,7 @@ defmodule Next.Frameworks.E2E.PanelFixtures do
 
   @researcher_email "e2e-panel-researcher@example.org"
   @eyra ["eyra"]
-  @survey_host_name "Test survey host"
+  @survey_host_key "eyra-reference"
 
   @doc """
   Resets the researcher and returns what the spec needs, or nothing (see the
@@ -38,7 +38,10 @@ defmodule Next.Frameworks.E2E.PanelFixtures do
       reset!(eyra, host, password)
     else
       nil ->
-        Logger.info("[E2E] No #{@survey_host_name} in the Eyra organisation: no panel fixtures")
+        Logger.info(
+          "[E2E] No Alliance with key #{@survey_host_key} and a panel sign-in in the Eyra organisation: no panel fixtures"
+        )
+
         %{}
     end
   rescue
@@ -62,7 +65,7 @@ defmodule Next.Frameworks.E2E.PanelFixtures do
 
     from(a in Alliance.Model,
       where:
-        a.org_id == ^org_id and a.name == @survey_host_name and
+        a.org_id == ^org_id and a.key == @survey_host_key and
           a.identity_provider in ^panel_providers,
       order_by: a.id,
       limit: 1

@@ -3,7 +3,7 @@ defmodule Next.Systems.Study.TemplatesTest do
   # a time
   use Mica.DataCase, async: false
 
-  import Systems.Alliance.Factories, only: [insert_alliance: 2]
+  import Systems.Alliance.Factories, only: [insert_alliance: 2, insert_alliance: 3]
 
   alias Frameworks.Builder.LibraryItemModel
   alias Next.Systems.Study
@@ -70,9 +70,9 @@ defmodule Next.Systems.Study.TemplatesTest do
       assert_refused(:centerdata_study, member)
     end
 
-    test "its library offers the survey host of the user's organisation" do
+    test "its library offers Quest, at the Alliance with key centerdata-quest of the user's organisation" do
       org = Factories.insert!(:org_node, %{identifier: ["panel", "#{System.unique_integer()}"]})
-      quest = insert_alliance(org, "Quest")
+      quest = insert_alliance(org, "Centerdata internal name", %{key: "centerdata-quest"})
       member = signed_in_with_centerdata(creator())
       :ok = Org.Public.add_member(org, member)
 
@@ -83,16 +83,29 @@ defmodule Next.Systems.Study.TemplatesTest do
                %LibraryItemModel{id: :questionnaire},
                %LibraryItemModel{
                  title: "Quest",
+                 description:
+                   "A questionnaire in Centerdata's Quest: you only fill in its questionnaire ID.",
                  tool_attrs: %{alliance_id: ^alliance_id}
                }
              ] = library(:centerdata_study, member)
+    end
+
+    test "its library has no Quest block without an Alliance with that key" do
+      org = Factories.insert!(:org_node, %{identifier: ["panel", "#{System.unique_integer()}"]})
+      _other = insert_alliance(org, "Quest", %{key: "eyra-reference"})
+      member = signed_in_with_centerdata(creator())
+      :ok = Org.Public.add_member(org, member)
+
+      assert [%LibraryItemModel{id: :manual}, %LibraryItemModel{id: :questionnaire}] =
+               library(:centerdata_study, member)
     end
   end
 
   describe "survey-host blocks" do
     setup do
       org = Factories.insert!(:org_node, %{identifier: ["panel", "#{System.unique_integer()}"]})
-      _quest = insert_alliance(org, "Quest")
+      _quest = insert_alliance(org, "Quest", %{key: "centerdata-quest"})
+      _test = insert_alliance(org, "Test", %{key: "eyra-reference"})
       member = creator()
       :ok = Org.Public.add_member(org, member)
       %{member: member}
@@ -151,6 +164,25 @@ defmodule Next.Systems.Study.TemplatesTest do
       {:ok, user} = user |> Ecto.Changeset.change(profiles: ["eyra"]) |> Repo.update()
 
       assert_refused(:eyra_study, user)
+    end
+
+    test "its library offers Questionnaire (test), at the Alliance with key eyra-reference, never its name",
+         %{eyra: eyra} do
+      test_host = insert_alliance(eyra, "Reference survey host", %{key: "eyra-reference"})
+      member = creator()
+      :ok = Org.Public.add_member(eyra, member)
+
+      alliance_id = test_host.id
+
+      assert [
+               %LibraryItemModel{id: :manual},
+               %LibraryItemModel{id: :questionnaire},
+               %LibraryItemModel{
+                 title: "Questionnaire (test)",
+                 description: "A test questionnaire for Eyra: try out the full participant flow.",
+                 tool_attrs: %{alliance_id: ^alliance_id}
+               }
+             ] = library(:eyra_study, member)
     end
   end
 

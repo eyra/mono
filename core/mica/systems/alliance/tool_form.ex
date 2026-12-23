@@ -123,19 +123,10 @@ defmodule Systems.Alliance.ToolForm do
   end
 
   @impl true
-  def render(%{entity: %Alliance.ToolModel{alliance: %Alliance.Model{name: name}}} = assigns) do
-    assigns = assign(assigns, alliance_name: name)
-
+  def render(%{entity: %Alliance.ToolModel{alliance: %Alliance.Model{}}} = assigns) do
     ~H"""
     <div class="-mb-8">
       <.form id={"#{@id}_alliance_tool_form"} :let={form} for={@changeset} phx-change="save" phx-target={@myself}>
-        <Panel.flat bg_color="bg-grey1">
-          <Text.title3 color="text-white"><%= dgettext("eyra-alliance", "alliance.setup.title", name: @alliance_name) %></Text.title3>
-          <.spacing value="XS" />
-          <Text.body_medium color="text-white"><%= dgettext("eyra-alliance", "alliance.setup.description", name: @alliance_name) %></Text.body_medium>
-        </Panel.flat>
-        <.spacing value="L" />
-
         <.text_input
           form={form}
           field={:questionnaire_id}
