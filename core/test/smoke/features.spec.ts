@@ -7,17 +7,20 @@ import { test, expect } from '@playwright/test';
  * On prod/staging this is a hard failure; on pre-prod it is informational.
  *
  * Rules:
- * - prod, staging:       must match PROD_FEATURES exactly
+ * - prod:                must match PROD_FEATURES exactly
+ * - staging:             must match PROD_FEATURES plus e2e exactly
  * - dev:                 must match PRE_PROD_FEATURES exactly
  */
 
 const PROD_FEATURES = [
   'announcements',
+  'centerdata_sign_in',
   'debug',
   'leaderboard',
   'member_google_sign_in',
   'otp',
   'panl',
+  'panl_post_launch',
   'password_sign_in',
   'probe',
 ].sort();
