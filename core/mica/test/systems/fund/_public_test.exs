@@ -1719,6 +1719,26 @@ defmodule Systems.Fund.PublicTest do
       assert reward.payout_id == nil
       assert Mica.Repo.all(Fund.PayoutModel) == []
     end
+
+    test "follows the configured threshold (PAYOUT_THRESHOLD_CENTS)", %{user: user, fund: fund} do
+      previous = Mica.Env.fetch!(:payout_threshold_cents)
+      on_exit(fn -> Mica.Env.put(:payout_threshold_cents, previous) end)
+
+      Factories.insert!(:reward, %{
+        user: user,
+        fund: fund,
+        amount: 2,
+        status: :approved,
+        idempotence_key: "elig-#{System.unique_integer([:positive])}"
+      })
+
+      Mica.Env.put(:payout_threshold_cents, 3)
+      assert {:error, {:below_threshold, 2}} = Fund.Public.payout_eligibility(user, "euro")
+      assert {:error, {:below_threshold, 2}} = Fund.Public.request_payout(user, "euro")
+
+      Mica.Env.put(:payout_threshold_cents, 1)
+      assert :ok = Fund.Public.payout_eligibility(user, "euro")
+    end
   end
 
   describe "prepare_payout/1" do
@@ -2234,7 +2254,7 @@ defmodule Systems.Fund.PublicTest do
       assert %{status: :approved} = Mica.Repo.get!(Fund.RewardModel, other_id)
     end
 
-    # A donation has no floor: @payout_threshold_cents exists because
+    # A donation has no floor: payout_threshold_cents/0 exists because
     # withdrawals cost money, and a donation never withdraws.
     test "donates an amount below the payout threshold", %{donor: donor, euro: euro} do
       %{id: id} = insert_reward(donor, euro, 100, :approved)

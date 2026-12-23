@@ -132,7 +132,7 @@ msgstr "Goedgekeurd"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.approved.threshold"
-msgstr "Uitbetalen of doneren is mogelijk vanaf € 5"
+msgstr "Uitbetalen of doneren is mogelijk vanaf %{amount}"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.pending.caption"
@@ -152,7 +152,7 @@ msgstr "Vergoedingen"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.below_threshold"
-msgstr "Uitbetalen kan vanaf een saldo van €5."
+msgstr "Uitbetalen kan vanaf een saldo van %{amount}."
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.button"

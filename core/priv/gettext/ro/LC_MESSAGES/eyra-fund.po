@@ -133,7 +133,7 @@ msgstr "Aprobate"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.approved.threshold"
-msgstr "Retragere sau donație posibilă începând cu € 5"
+msgstr "Retragere sau donație posibilă începând cu %{amount}"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.pending.caption"
@@ -153,7 +153,7 @@ msgstr "Recompense"
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.below_threshold"
-msgstr "Încasarea necesită un sold minim de 5 €."
+msgstr "Încasarea necesită un sold minim de %{amount}."
 
 #, elixir-autogen, elixir-format
 msgid "rewards_summary.payout.button"
