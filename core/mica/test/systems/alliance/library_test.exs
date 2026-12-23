@@ -43,10 +43,10 @@ defmodule Systems.Alliance.LibraryTest do
                %LibraryItemModel{
                  special: :questionnaire,
                  type: :alliance_tool,
-                 title: "LISS",
+                 title: "Questionnaire (integrated)",
                  tool_attrs: %{alliance_id: liss_alliance_id}
                },
-               %LibraryItemModel{title: "Quest"}
+               %LibraryItemModel{title: "Questionnaire (integrated)"}
              ] = alliance_items(items)
 
       assert liss_alliance_id == liss.id
@@ -85,6 +85,57 @@ defmodule Systems.Alliance.LibraryTest do
 
       assert [] = alliance_items(library(user, :benchmark_challenge))
     end
+
+    test "the block never shows the Alliance's name; Eyra's test survey host gets its own fixed block",
+         %{org: org, liss: liss} do
+      test_host = insert_test_host(org, "Reference survey host")
+      user = Factories.insert!(:member)
+      :ok = Org.Public.add_member(org, user)
+
+      items = alliance_items(library(user))
+
+      assert %LibraryItemModel{
+               title: "Questionnaire (test)",
+               description: "A test questionnaire for Eyra: try out the full participant flow."
+             } = Enum.find(items, &(&1.tool_attrs == %{alliance_id: test_host.id}))
+
+      assert %LibraryItemModel{title: "Questionnaire (integrated)"} =
+               Enum.find(items, &(&1.tool_attrs == %{alliance_id: liss.id}))
+
+      for item <- items do
+        refute item.title =~ "LISS" or item.title =~ "Reference survey host"
+        refute item.description =~ "LISS" or item.description =~ "Reference survey host"
+      end
+    end
+  end
+
+  describe "test_host?/1" do
+    test "only an https launch URL on eyra-reference.fly.dev itself", %{org: org} do
+      assert Alliance.Public.test_host?(insert_test_host(org, "Test"))
+
+      for launch_url <- [
+            "http://eyra-reference.fly.dev/php/survey/launch",
+            "https://eyra-reference.fly.dev.example.org/launch",
+            "https://other.fly.dev/launch",
+            "https://example.org/eyra-reference.fly.dev/launch"
+          ] do
+        refute Alliance.Public.test_host?(%Alliance.Model{launch_url: launch_url}), launch_url
+      end
+    end
+  end
+
+  defp insert_test_host(org, name) do
+    host = "https://eyra-reference.fly.dev/php/survey/#{System.unique_integer([:positive])}"
+
+    Mica.Repo.insert!(%Alliance.Model{
+      org: org,
+      name: name,
+      identity_provider: "google",
+      launch_url: "#{host}/launch",
+      audience: host,
+      issuer: host,
+      result_jwks_url: "#{host}/jwks.json"
+    })
   end
 
   describe "adding the block" do

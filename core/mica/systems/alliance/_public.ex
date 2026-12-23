@@ -157,18 +157,43 @@ defmodule Systems.Alliance.Public do
     |> Repo.all()
   end
 
-  # Named after the Alliance as Eyra registered it: the name its operators know the
-  # survey software by
-  defp library_item(%Alliance.Model{id: id, name: name}) do
+  # The block is the researcher's choice of task type: its title and text come from
+  # here and never from the Alliance's name, which is internal only (Melle, 23 Dec 2026).
+  defp library_item(%Alliance.Model{id: id} = alliance) do
+    {title, description} = library_texts(alliance)
+
     %LibraryItemModel{
       id: "alliance_questionnaire_#{id}",
       special: :questionnaire,
       type: :alliance_tool,
       tool_attrs: %{alliance_id: id},
-      title: name,
-      description: dgettext("eyra-alliance", "library.item.description", name: name)
+      title: title,
+      description: description
     }
   end
+
+  # English only for now: creators see English.
+  defp library_texts(alliance) do
+    if test_host?(alliance) do
+      {dgettext("eyra-alliance", "library.item.test.title"),
+       dgettext("eyra-alliance", "library.item.test.description")}
+    else
+      {dgettext("eyra-alliance", "library.item.integrated.title"),
+       dgettext("eyra-alliance", "library.item.integrated.description")}
+    end
+  end
+
+  @test_host "eyra-reference.fly.dev"
+
+  @doc """
+  Whether the Alliance is Eyra's test survey host (github.com/eyra/reference): it
+  launches over https at #{@test_host}, an address only Eyra registers.
+  """
+  def test_host?(%Alliance.Model{launch_url: launch_url}) when is_binary(launch_url) do
+    match?({:ok, %URI{scheme: "https", host: @test_host}}, URI.new(launch_url))
+  end
+
+  def test_host?(_alliance), do: false
 
   @launch_typ "questionnaire-launch+jwt"
   @launch_seconds 60

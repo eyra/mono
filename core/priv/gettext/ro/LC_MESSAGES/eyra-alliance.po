@@ -129,17 +129,21 @@ msgid "status.full.highlight.text"
 msgstr "Complet ocupat"
 
 #, elixir-autogen, elixir-format
-msgid "alliance.setup.description"
-msgstr "Participanții deschid acest chestionar la %{name} printr-un link semnat de Next și revin aici când termină. Introduceți ID-ul chestionarului primit de la %{name}."
-
-#, elixir-autogen, elixir-format
-msgid "alliance.setup.title"
-msgstr "Chestionar la %{name}"
-
-#, elixir-autogen, elixir-format
 msgid "config.questionnaire_id.label"
 msgstr "ID chestionar"
 
 #, elixir-autogen, elixir-format
-msgid "library.item.description"
-msgstr "Un chestionar în %{name}. Introduceți doar ID-ul chestionarului."
+msgid "library.item.integrated.description"
+msgstr "A questionnaire at a survey host connected to Next: you only fill in its questionnaire ID."
+
+#, elixir-autogen, elixir-format
+msgid "library.item.integrated.title"
+msgstr "Questionnaire (integrated)"
+
+#, elixir-autogen, elixir-format
+msgid "library.item.test.description"
+msgstr "A test questionnaire for Eyra: try out the full participant flow."
+
+#, elixir-autogen, elixir-format
+msgid "library.item.test.title"
+msgstr "Questionnaire (test)"

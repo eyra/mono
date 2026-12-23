@@ -120,17 +120,21 @@ msgid "status.full.highlight.text"
 msgstr "Ausgebucht"
 
 #, elixir-autogen, elixir-format
-msgid "alliance.setup.description"
-msgstr "Teilnehmende öffnen diesen Fragebogen bei %{name} über einen von Next signierten Link und kehren danach hierher zurück. Geben Sie die Fragebogen-ID ein, die %{name} vergeben hat."
-
-#, elixir-autogen, elixir-format
-msgid "alliance.setup.title"
-msgstr "Fragebogen bei %{name}"
-
-#, elixir-autogen, elixir-format
 msgid "config.questionnaire_id.label"
 msgstr "Fragebogen-ID"
 
 #, elixir-autogen, elixir-format
-msgid "library.item.description"
-msgstr "Ein Fragebogen in %{name}. Sie geben nur die Fragebogen-ID ein."
+msgid "library.item.integrated.description"
+msgstr "A questionnaire at a survey host connected to Next: you only fill in its questionnaire ID."
+
+#, elixir-autogen, elixir-format
+msgid "library.item.integrated.title"
+msgstr "Questionnaire (integrated)"
+
+#, elixir-autogen, elixir-format
+msgid "library.item.test.description"
+msgstr "A test questionnaire for Eyra: try out the full participant flow."
+
+#, elixir-autogen, elixir-format
+msgid "library.item.test.title"
+msgstr "Questionnaire (test)"

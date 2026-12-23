@@ -101,7 +101,14 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
       })
 
     item_id = "alliance_questionnaire_#{liss.id}"
-    assert has_element?(view, "[data-testid='library-item-#{item_id}']", "LISS")
+
+    assert has_element?(
+             view,
+             "[data-testid='library-item-#{item_id}']",
+             "Questionnaire (integrated)"
+           )
+
+    refute has_element?(view, "[data-testid='library-item-#{item_id}']", "LISS")
 
     # The library's add button has an empty phx-target, the closest component in a browser,
     # which LiveViewTest can't click: send its event to the builder
@@ -133,7 +140,9 @@ defmodule MicaSaas.Systems.Alliance.LibraryBlockTest do
       })
 
     html = render(view)
-    assert html =~ "Questionnaire at LISS"
+    # Only the questionnaire ID: no explanation block, and nowhere the survey host's name
+    refute html =~ "LISS"
+    refute html =~ "Questionnaire at"
     assert has_element?(view, "[data-testid='alliance-questionnaire-id']")
     refute has_element?(view, @field_error)
     refute html =~ "disabled"

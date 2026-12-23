@@ -119,17 +119,21 @@ msgid "status.full.highlight.text"
 msgstr "Fully booked"
 
 #, elixir-autogen, elixir-format
-msgid "alliance.setup.description"
-msgstr "Participants open this questionnaire at %{name} with a link that Next signs, and come back here when they are done. Fill in the questionnaire ID that %{name} gave it."
-
-#, elixir-autogen, elixir-format
-msgid "alliance.setup.title"
-msgstr "Questionnaire at %{name}"
-
-#, elixir-autogen, elixir-format
 msgid "config.questionnaire_id.label"
 msgstr "Questionnaire ID"
 
 #, elixir-autogen, elixir-format
-msgid "library.item.description"
-msgstr "A questionnaire in %{name}. You only fill in its questionnaire ID."
+msgid "library.item.integrated.description"
+msgstr "A questionnaire at a survey host connected to Next: you only fill in its questionnaire ID."
+
+#, elixir-autogen, elixir-format
+msgid "library.item.integrated.title"
+msgstr "Questionnaire (integrated)"
+
+#, elixir-autogen, elixir-format
+msgid "library.item.test.description"
+msgstr "A test questionnaire for Eyra: try out the full participant flow."
+
+#, elixir-autogen, elixir-format
+msgid "library.item.test.title"
+msgstr "Questionnaire (test)"
