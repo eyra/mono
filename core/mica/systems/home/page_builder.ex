@@ -177,15 +177,19 @@ defmodule Systems.Home.PageBuilder do
   end
 
   def rewards_summary_labels(approved_cents) do
+    threshold = Assignment.CurrencyHelpers.format_cents(Fund.Public.payout_threshold_cents())
+
     %{
       title: dgettext("eyra-fund", "rewards_summary.title"),
       pending_pill: dgettext("eyra-fund", "rewards_summary.pending.pill"),
       pending_caption: dgettext("eyra-fund", "rewards_summary.pending.caption"),
       approved_pill: dgettext("eyra-fund", "rewards_summary.approved.pill"),
-      approved_caption: dgettext("eyra-fund", "rewards_summary.approved.threshold"),
+      approved_caption:
+        dgettext("eyra-fund", "rewards_summary.approved.threshold", amount: threshold),
       rejected_pill: dgettext("eyra-fund", "rewards_summary.rejected.pill"),
       payout_button: dgettext("eyra-fund", "rewards_summary.payout.button"),
-      payout_below_threshold: dgettext("eyra-fund", "rewards_summary.payout.below_threshold"),
+      payout_below_threshold:
+        dgettext("eyra-fund", "rewards_summary.payout.below_threshold", amount: threshold),
       payout_handoff_title: dgettext("eyra-fund", "rewards_summary.payout.handoff.title"),
       payout_handoff_body:
         dgettext("eyra-fund", "rewards_summary.payout.handoff.body",
