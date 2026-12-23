@@ -103,6 +103,17 @@ defmodule Systems.Alliance.LibraryTest do
     end
   end
 
+  describe "key" do
+    test "names one Alliance; Alliances without a key can be many", %{org: org, liss: liss} do
+      assert_raise Ecto.ConstraintError, ~r/alliances_key_index/, fn ->
+        insert_alliance(org, "Other", %{key: liss.key})
+      end
+
+      insert_alliance(org, "First", %{})
+      insert_alliance(org, "Second", %{})
+    end
+  end
+
   describe "adding the block" do
     test "stores the Alliance, and the task is ready once it has a questionnaire ID",
          %{org: org, liss: liss} do

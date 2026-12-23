@@ -121,7 +121,7 @@ defmodule Systems.Alliance.Public do
   @doc """
   A template's survey-host block (`resolve_library_items/2`): the questionnaire block of
   the Alliance with `key`. The template gives its title and text; the Alliance's name is
-  internal and never shown (Melle, 23 Dec 2026).
+  internal and never shown in the Library or the task form (Melle, 23 Dec 2026).
   """
   def library_item(key, title, description) when is_binary(key) do
     %LibraryItemModel{

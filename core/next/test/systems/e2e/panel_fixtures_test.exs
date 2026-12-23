@@ -16,10 +16,11 @@ defmodule Next.Systems.E2E.PanelFixturesTest do
     Org.Public.get_node(["eyra"]) || Mica.Factories.insert!(:org_node, %{identifier: ["eyra"]})
   end
 
-  defp add_survey_host(org, name \\ "Test survey host", identity_provider \\ "centerdata") do
+  defp add_survey_host(org, name, key, identity_provider \\ "centerdata") do
     %Alliance.Model{org: org}
     |> Alliance.Model.changeset(%{
       name: name,
+      key: key,
       identity_provider: identity_provider,
       launch_url: "https://quest.example.org/launch",
       audience: "https://#{name |> String.downcase() |> String.replace(" ", "-")}.example.org",
@@ -32,7 +33,7 @@ defmodule Next.Systems.E2E.PanelFixturesTest do
   test "with the test survey host in the Eyra organisation, the researcher is its member without projects" do
     %{id: eyra_id} = eyra = eyra()
     Repo.delete_all(from(a in Alliance.Model, where: a.org_id == ^eyra_id))
-    add_survey_host(eyra)
+    add_survey_host(eyra, "Any internal name", "eyra-reference")
 
     first = PanelFixtures.setup(@password)
     researcher = Account.Public.get_user_by_email(first.panel_researcher_email)
@@ -43,11 +44,11 @@ defmodule Next.Systems.E2E.PanelFixturesTest do
     assert [] = Project.Public.list_owned_projects(researcher)
   end
 
-  # A real panel's survey host never gets the E2E import.
+  # A real panel's survey host never gets the E2E import, whatever it is named.
   test "without the test survey host in the Eyra organisation, provides nothing and makes no account" do
     %{id: eyra_id} = eyra = eyra()
     Repo.delete_all(from(a in Alliance.Model, where: a.org_id == ^eyra_id))
-    add_survey_host(eyra, "Quest")
+    add_survey_host(eyra, "Test survey host", "centerdata-quest")
 
     assert PanelFixtures.setup(@password) == %{}
     refute Account.Public.get_user_by_email("e2e-panel-researcher@example.org")
