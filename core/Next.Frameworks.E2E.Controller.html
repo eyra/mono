@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -127,8 +127,12 @@ Requires authenticated service account session.</p><p>Returns:
   &quot;participant_email&quot;: &quot;e2e-participant@eyra.co&quot;,
   &quot;participant_password&quot;: &quot;...&quot;,
   &quot;donate_assignment_path&quot;: &quot;/a/xyz123&quot;,
-  &quot;pdf_assignment_path&quot;: &quot;/a/pdf123&quot;
-}</p>
+  &quot;pdf_assignment_path&quot;: &quot;/a/pdf123&quot;,
+  &quot;admin_email&quot;: &quot;e2e-admin@eyra.co&quot;,
+  ...
+}</p><p>The admin, license and institute keys come from
+<a href="Next.Frameworks.E2E.AccessFixtures.html"><code class="inline">Next.Frameworks.E2E.AccessFixtures</code></a>; those accounts sign in with
+<code class="inline">researcher_password</code>.</p>
     </section>
 
 </div>
@@ -216,7 +220,7 @@ Call this once before running E2E tests.</p></div>
       <h1 class="signature" translate="no">activate_user(conn, map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/controller.ex#L75" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/controller.ex#L80" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -239,7 +243,7 @@ Bypasses the email confirmation flow so E2E tests don't need to read from /sent_
       <h1 class="signature" translate="no">auth_module()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/controller.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/controller.ex#L27" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -261,7 +265,7 @@ Bypasses the email confirmation flow so E2E tests don't need to read from /sent_
       <h1 class="signature" translate="no">bootstrap(conn, params)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/controller.ex#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/controller.ex#L59" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -285,7 +289,7 @@ Call this once before running E2E tests.</p>
       <h1 class="signature" translate="no">print_auth_roles(term)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/controller.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/controller.ex#L27" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -307,7 +311,7 @@ Call this once before running E2E tests.</p>
       <h1 class="signature" translate="no">setup(conn, params)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/controller.ex#L98" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/controller.ex#L103" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

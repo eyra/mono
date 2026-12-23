@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -117,6 +117,16 @@ mica
   </div>
 
 
+    <section id="moduledoc">
+<p>The SaaS's sign-in methods, from <code class="inline">config :mica, :account, auth_methods:</code>, one entry per
+method:</p><pre><code class="makeup elixir" translate="no"><span class="ss">centerdata</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-1">%{</span><span class="ss">satellite</span><span class="p">:</span><span class="w"> </span><span class="no">true</span><span class="p">,</span><span class="w"> </span><span class="ss">provider</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-2">%{</span><span class="ss">expose_sub</span><span class="p">:</span><span class="w"> </span><span class="no">true</span><span class="p" data-group-id="group-2">}</span><span class="p" data-group-id="group-1">}</span><span class="p">,</span><span class="w">
+</span><span class="ss">google</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-3">%{</span><span class="ss">satellite</span><span class="p">:</span><span class="w"> </span><span class="no">true</span><span class="p">,</span><span class="w"> </span><span class="ss">provider</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-4">%{</span><span class="ss">mx_provider</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;google&quot;</span><span class="p" data-group-id="group-4">}</span><span class="p" data-group-id="group-3">}</span><span class="p">,</span><span class="w">
+</span><span class="ss">email</span><span class="p">:</span><span class="w"> </span><span class="p" data-group-id="group-5">%{</span><span class="ss">satellite</span><span class="p">:</span><span class="w"> </span><span class="no">true</span><span class="p" data-group-id="group-5">}</span></code></pre><ul><li><code class="inline">satellite: true</code>: the method keeps a row per user (<a href="#satellite/1"><code class="inline">satellite/1</code></a>); absent is false.</li><li><code class="inline">provider</code>: the method is an identity provider, with its settings; absent means it isn't
+one. Settings:<ul><li><code class="inline">mx_provider</code>: the mail provider whose addresses sign in with it
+(<a href="#provider_for_mx_provider/1"><code class="inline">provider_for_mx_provider/1</code></a>);</li><li><code class="inline">expose_sub: true</code>: the sub of this method is exposed to researchers as the
+participant's id, in the participants download and data storage (<a href="#expose_sub_methods/0"><code class="inline">expose_sub_methods/0</code></a>).</li></ul></li></ul>
+    </section>
+
 </div>
 
   <section id="summary" class="details-list">
@@ -133,9 +143,23 @@ mica
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#expose_sub_methods/0" data-no-tooltip="" translate="no">expose_sub_methods()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The sign-in methods with <code class="inline">provider: %{expose_sub: true}</code>: the sub of such a method is
+exposed to researchers as the participant's id (participants download and data storage).
+The <code class="inline">sub</code> in its satellite is the one place Next keeps it.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#methods/0" data-no-tooltip="" translate="no">methods()</a>
 
       </div>
+
+        <div class="summary-synopsis"><p>The SaaS's sign-in methods and their settings; none when it configures none.</p></div>
 
     </div>
 
@@ -212,6 +236,30 @@ mica
     </h2>
 
     <div class="functions-list">
+<section class="detail" id="expose_sub_methods/0">
+
+  <div class="detail-header">
+    <a href="#expose_sub_methods/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">expose_sub_methods()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L49" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The sign-in methods with <code class="inline">provider: %{expose_sub: true}</code>: the sub of such a method is
+exposed to researchers as the participant's id (participants download and data storage).
+The <code class="inline">sub</code> in its satellite is the one place Next keeps it.</p>
+  </section>
+</section>
 <section class="detail" id="methods/0">
 
   <div class="detail-header">
@@ -222,7 +270,7 @@ mica
       <h1 class="signature" translate="no">methods()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L4" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -231,7 +279,7 @@ mica
 
   <section class="docstring">
 
-
+<p>The SaaS's sign-in methods and their settings; none when it configures none.</p>
   </section>
 </section>
 <section class="detail" id="provider?/1">
@@ -244,7 +292,7 @@ mica
       <h1 class="signature" translate="no">provider?(method)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L27" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L40" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -266,7 +314,7 @@ mica
       <h1 class="signature" translate="no">provider_for_mx_provider(slug)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L44" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L69" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -288,7 +336,7 @@ mica
       <h1 class="signature" translate="no">provider_module(method)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L35" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L60" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -311,7 +359,7 @@ mica
       <h1 class="signature" translate="no">providers()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L15" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L32" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -333,7 +381,7 @@ mica
       <h1 class="signature" translate="no">satellite(method)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L29" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L42" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -355,7 +403,7 @@ mica
       <h1 class="signature" translate="no">satellite_providers()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -377,7 +425,7 @@ mica
       <h1 class="signature" translate="no">satellites()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L9" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth/methods.ex#L26" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

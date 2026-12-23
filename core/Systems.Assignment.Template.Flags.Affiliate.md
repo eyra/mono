@@ -1,5 +1,5 @@
 # `Systems.Assignment.Template.Flags.Affiliate`
-[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L287)
+[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L285)
 
 Feature flags for controlling affiliate/partner functionality.
 Currently has no flags defined.

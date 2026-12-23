@@ -63,7 +63,6 @@ Frameworks.Pixel.ErrorHelpers.md
 Frameworks.Pixel.FabricBridge.md
 Frameworks.Pixel.FileSelector.md
 Frameworks.Pixel.Flash.md
-Frameworks.Pixel.Form.CheckboxHelpers.md
 Frameworks.Pixel.FormHelpers.md
 Frameworks.Pixel.Hero.md
 Frameworks.Pixel.Icon.md
@@ -341,7 +340,10 @@ Mix.Tasks.Nova.Snapshot.md
 Mix.Tasks.Seed.md
 Mix.Tasks.Storybook.Gen.md
 Next.Frameworks.Concept.ScreeningAgent.md
+Next.Frameworks.E2E.AccessFixtures.md
 Next.Frameworks.E2E.Controller.md
+Next.Frameworks.E2E.DonateProject.md
+Next.Frameworks.E2E.PanelFixtures.md
 Next.SaaS.md
 Next.StartPageTranslations.md
 Next.StartPages.md
@@ -755,6 +757,7 @@ Systems.Alliance.ToolForm.md
 Systems.Alliance.ToolModel.md
 Systems.Alliance.ToolView.md
 Systems.Alliance.ToolViewBuilder.md
+Systems.Alliance.UnavailableResultError.md
 Systems.Alliance.VariableParser.md
 Systems.Alliance.WorkView.md
 Systems.Assignment.ActivateAccountView.md
@@ -820,7 +823,9 @@ Systems.Assignment.PaidSlotsLogic.md
 Systems.Assignment.PanelImport.md
 Systems.Assignment.PanelImportView.md
 Systems.Assignment.PanelInfo.md
-Systems.Assignment.PanelParticipantModel.md
+Systems.Assignment.ParticipantReport.AppSignal.md
+Systems.Assignment.ParticipantReport.Error.md
+Systems.Assignment.ParticipantReport.md
 Systems.Assignment.ParticipantsView.md
 Systems.Assignment.ParticipationModel.md
 Systems.Assignment.ParticipationView.md

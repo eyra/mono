@@ -3,8 +3,6 @@
 
 # `contains`
 
-# `ended_states`
-
 # `finished_states`
 
 # `labels`

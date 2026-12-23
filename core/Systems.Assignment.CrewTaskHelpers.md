@@ -52,6 +52,12 @@ view gives a Tool a keyed hash of it, not the id.
 
 # `recovery_context`
 
+The recovery context of the participant's task: the scope of its attempts, and how its
+start page reaches support after an unfinished attempt. With the `participant_report`
+flag on, `report` is the context of a participant report (`Assignment.ParticipantReport`)
+and the start page offers Report; otherwise it's nil and the start page offers the
+support email.
+
 # `singleton?`
 
 # `task_status`

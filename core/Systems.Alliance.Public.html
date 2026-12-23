@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -145,20 +145,6 @@ on all screens.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#add_library_items/2" data-no-tooltip="" translate="no">add_library_items(workflow_config, user)</a>
-
-      </div>
-
-        <div class="summary-synopsis"><p><code class="inline">workflow_config</code> with a questionnaire block for each Alliance of an organisation <code class="inline">user</code>
-is a member of, right after the template's own questionnaire block (contract, Setup). A
-template without a questionnaire block, or a page without a signed-in user, gets none.
-Members only, as for the panel import (<a href="Systems.Assignment.PanelImport.html#may_import?/3"><code class="inline">Systems.Assignment.PanelImport.may_import?/3</code></a>):
-an owner who isn't a member couldn't enroll anyone on such a task.</p></div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
         <a href="#auth_module/0" data-no-tooltip="" translate="no">auth_module()</a>
 
       </div>
@@ -215,6 +201,18 @@ the <code class="inline">return_url</code> the Alliance sends the participant ba
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#library_item/3" data-no-tooltip="" translate="no">library_item(key, title, description)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>A template's survey-host block (<a href="#resolve_library_items/2"><code class="inline">resolve_library_items/2</code></a>): the questionnaire block of
+the Alliance with <code class="inline">key</code>. The template gives its title and text; the Alliance's name is
+internal and never shown in the Library or the task form (Melle, 23 Dec 2026).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#list_tools/0" data-no-tooltip="" translate="no">list_tools()</a>
 
       </div>
@@ -264,12 +262,40 @@ is acknowledged as it is; a <code class="inline">jti</code> the Alliance used be
 
     <div class="summary-row">
       <div class="summary-signature">
+        <a href="#resolve_library_items/2" data-no-tooltip="" translate="no">resolve_library_items(workflow_config, user)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p><code class="inline">workflow_config</code> with each of its survey-host blocks (<a href="#library_item/3"><code class="inline">library_item/3</code></a>) tied to the
+Alliance with that block's key, among the Alliances of the organisations <code class="inline">user</code> is a
+member of. A block whose Alliance isn't there, and every such block on a page without a
+signed-in user, is left out. Members only, as for the panel import
+(<a href="Systems.Assignment.PanelImport.html#may_import?/3"><code class="inline">Systems.Assignment.PanelImport.may_import?/3</code></a>): an owner who isn't a member couldn't
+enroll anyone on such a task.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
         <a href="#signed_result_required?/1" data-no-tooltip="" translate="no">signed_result_required?(task)</a>
 
       </div>
 
         <div class="summary-synopsis"><p>Whether <code class="inline">task</code> is a task at an Alliance: one that only a result the Alliance signed may
 complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#sub/2" data-no-tooltip="" translate="no">sub(user_id, model)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The <code class="inline">sub</code> the Alliance's own sign-in gives the user, from its satellite: the only place
+Next keeps it. A launch token names it, and a result must name it again
+(<code class="inline">Alliance.ResultToken</code>). <code class="inline">{:error, :not_signed_in_with_identity_provider}</code> for a user
+without one, such as one whose satellite was deleted with their account.</p></div>
 
     </div>
 
@@ -305,34 +331,6 @@ complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p></di
     </h2>
 
     <div class="functions-list">
-<section class="detail" id="add_library_items/2">
-
-  <div class="detail-header">
-    <a href="#add_library_items/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">add_library_items(workflow_config, user)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L132" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-<p><code class="inline">workflow_config</code> with a questionnaire block for each Alliance of an organisation <code class="inline">user</code>
-is a member of, right after the template's own questionnaire block (contract, Setup). A
-template without a questionnaire block, or a page without a signed-in user, gets none.
-Members only, as for the panel import (<a href="Systems.Assignment.PanelImport.html#may_import?/3"><code class="inline">Systems.Assignment.PanelImport.may_import?/3</code></a>):
-an owner who isn't a member couldn't enroll anyone on such a task.</p><p>The block sets the task's Alliance, which nothing else can change: the task launches
-only at that Alliance's registered launch URL, and its operator fills in only the
-questionnaire ID.</p>
-  </section>
-</section>
 <section class="detail" id="auth_module/0">
 
   <div class="detail-header">
@@ -455,7 +453,7 @@ questionnaire ID.</p>
       <h1 class="signature" translate="no">launch(tool, task, user, context)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L185" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L204" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -469,6 +467,30 @@ with a launch token Next signed (contract §3.2). <code class="inline">context</
 the <code class="inline">return_url</code> the Alliance sends the participant back to.</p><p>Refuses a task whose questionnaire ID the operator hasn't filled in
 (<code class="inline">{:error, :not_configured}</code>), a task that already ended, and a user who didn't sign in
 with the Alliance's own sign-in, since the token's <code class="inline">sub</code> is the one that sign-in issued.</p>
+  </section>
+</section>
+<section class="detail" id="library_item/3">
+
+  <div class="detail-header">
+    <a href="#library_item/3" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">library_item(key, title, description)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L126" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>A template's survey-host block (<a href="#resolve_library_items/2"><code class="inline">resolve_library_items/2</code></a>): the questionnaire block of
+the Alliance with <code class="inline">key</code>. The template gives its title and text; the Alliance's name is
+internal and never shown in the Library or the task form (Melle, 23 Dec 2026).</p>
   </section>
 </section>
 <section class="detail" id="list_tools/0">
@@ -571,7 +593,7 @@ with the Alliance's own sign-in, since the token's <code class="inline">sub</cod
       <h1 class="signature" translate="no">record_result(token, issuer)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L340" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L368" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -583,7 +605,38 @@ with the Alliance's own sign-in, since the token's <code class="inline">sub</cod
 <p>Records a result token an Alliance sent, by return or by webhook, and applies it to the
 task (contract §4.5): <code class="inline">completed</code> and <code class="inline">unavailable</code> are final and the first one ends the
 task; <code class="inline">incomplete</code> leaves it open. A result Next already has for that launch and status
-is acknowledged as it is; a <code class="inline">jti</code> the Alliance used before is refused.</p>
+is acknowledged as it is; a <code class="inline">jti</code> the Alliance used before is refused.</p><p>An <code class="inline">unavailable</code> result that ends the task is reported to AppSignal as an error
+(<code class="inline">Alliance.UnavailableResultError</code>), with Next's own ids only: the Alliance's, the
+assignment's and the crew task's.</p>
+  </section>
+</section>
+<section class="detail" id="resolve_library_items/2">
+
+  <div class="detail-header">
+    <a href="#resolve_library_items/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">resolve_library_items(workflow_config, user)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L149" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p><code class="inline">workflow_config</code> with each of its survey-host blocks (<a href="#library_item/3"><code class="inline">library_item/3</code></a>) tied to the
+Alliance with that block's key, among the Alliances of the organisations <code class="inline">user</code> is a
+member of. A block whose Alliance isn't there, and every such block on a page without a
+signed-in user, is left out. Members only, as for the panel import
+(<a href="Systems.Assignment.PanelImport.html#may_import?/3"><code class="inline">Systems.Assignment.PanelImport.may_import?/3</code></a>): an owner who isn't a member couldn't
+enroll anyone on such a task.</p><p>The block sets the task's Alliance, which nothing else can change: the task launches
+only at that Alliance's registered launch URL, and its operator fills in only the
+questionnaire ID.</p>
   </section>
 </section>
 <section class="detail" id="signed_result_required?/1">
@@ -596,7 +649,7 @@ is acknowledged as it is; a <code class="inline">jti</code> the Alliance used be
       <h1 class="signature" translate="no">signed_result_required?(task)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L314" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L338" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -607,6 +660,31 @@ is acknowledged as it is; a <code class="inline">jti</code> the Alliance used be
 
 <p>Whether <code class="inline">task</code> is a task at an Alliance: one that only a result the Alliance signed may
 complete (<code class="inline">Crew.Public.complete_task/1</code> asks).</p>
+  </section>
+</section>
+<section class="detail" id="sub/2">
+
+  <div class="detail-header">
+    <a href="#sub/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">sub(user_id, model)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/_public.ex#L231" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The <code class="inline">sub</code> the Alliance's own sign-in gives the user, from its satellite: the only place
+Next keeps it. A launch token names it, and a result must name it again
+(<code class="inline">Alliance.ResultToken</code>). <code class="inline">{:error, :not_signed_in_with_identity_provider}</code> for a user
+without one, such as one whose satellite was deleted with their account.</p>
   </section>
 </section>
 <section class="detail" id="update_tool/1">

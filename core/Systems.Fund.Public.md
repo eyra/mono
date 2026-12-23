@@ -171,7 +171,8 @@ stranded payout the reward-status columns don't show:
 
 # `payout_threshold_cents`
 
-Minimum approved balance (in cents) required to request a payout — €5.
+Minimum approved balance (in cents) required to request a payout:
+PAYOUT_THRESHOLD_CENTS, 500 (€5) when unset (config/runtime.exs).
 
 # `pending_rewards`
 
@@ -231,7 +232,7 @@ provider charge settles it as the operator's own. Rewards go
 The lock is what prevents a double charge; the idempotency key only prevents a
 replay of the same donation. Changing either mechanism means checking the other.
 
-No threshold and no KYC. `@payout_threshold_cents` exists because withdrawals
+No threshold and no KYC. `payout_threshold_cents/0` exists because withdrawals
 cost money; a donation has no such floor, so donating €0.50 is fine.
 
 Returns `{:ok, donation}`, or:

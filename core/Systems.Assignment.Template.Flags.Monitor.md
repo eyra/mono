@@ -1,5 +1,5 @@
 # `Systems.Assignment.Template.Flags.Monitor`
-[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L295)
+[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L293)
 
 Feature flags for controlling monitoring and tracking functionality.
 

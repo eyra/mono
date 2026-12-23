@@ -16,8 +16,14 @@ Returns:
   "participant_email": "e2e-participant@eyra.co",
   "participant_password": "...",
   "donate_assignment_path": "/a/xyz123",
-  "pdf_assignment_path": "/a/pdf123"
+  "pdf_assignment_path": "/a/pdf123",
+  "admin_email": "e2e-admin@eyra.co",
+  ...
 }
+
+The admin, license and institute keys come from
+`Next.Frameworks.E2E.AccessFixtures`; those accounts sign in with
+`researcher_password`.
 
 # `activate_user`
 

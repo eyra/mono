@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -647,13 +647,6 @@ the menu faces renders Prism's button (<a href="Frameworks.Pixel.html#button/1">
   </div>
 
     <div class="summary-synopsis"><p>Provides support for flash messages.</p></div>
-
-</div>
-<div class="summary-row">
-  <div class="summary-signature">
-    <a href="Frameworks.Pixel.Form.CheckboxHelpers.html" translate="no">Frameworks.<wbr />Pixel.<wbr />Form.<wbr />CheckboxHelpers</a>
-
-  </div>
 
 </div>
 <div class="summary-row">
@@ -2903,11 +2896,42 @@ Prod never turns the feature on (see <a href="Mica.RuntimeConfig.html#features/2
 </div>
 <div class="summary-row">
   <div class="summary-signature">
+    <a href="Next.Frameworks.E2E.AccessFixtures.html" translate="no">Next.<wbr />Frameworks.<wbr />E2E.<wbr />AccessFixtures</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The accounts and organisations of the E2E specs about who may do what:
+licenses, research institutes and a pool's researcher list.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
     <a href="Next.Frameworks.E2E.Controller.html" translate="no">Next.<wbr />Frameworks.<wbr />E2E.<wbr />Controller</a>
 
   </div>
 
     <div class="summary-synopsis"><p>API endpoint for E2E test fixture setup.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Frameworks.E2E.DonateProject.html" translate="no">Next.<wbr />Frameworks.<wbr />E2E.<wbr />DonateProject</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The project of the E2E donate assignment: a project of the E2E researcher, as
+they would make it, with the assignment in its root next to its storage
+endpoint (the Data card). Donations go to that endpoint, and the donate spec
+opens the Data card to find the participant.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Next.Frameworks.E2E.PanelFixtures.html" translate="no">Next.<wbr />Frameworks.<wbr />E2E.<wbr />PanelFixtures</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The researcher of the E2E spec for a panel's CSV import (UC-SENSE-12).</p></div>
 
 </div>
 <div class="summary-row">
@@ -4935,6 +4959,9 @@ lives in <a href="Systems.Account.Auth.html"><code class="inline">Systems.Accoun
 
   </div>
 
+    <div class="summary-synopsis"><p>The SaaS's sign-in methods, from <code class="inline">config :mica, :account, auth_methods:</code>, one entry per
+method</p></div>
+
 </div>
 <div class="summary-row">
   <div class="summary-signature">
@@ -6132,7 +6159,7 @@ click and redirects the browser to the Alliance's launch URL with it (contract Â
 
   </div>
 
-    <div class="summary-synopsis"><p>One launch of a participant's task at an Alliance: the launch token's <code class="inline">jti</code>, the <code class="inline">sub</code> and
+    <div class="summary-synopsis"><p>One launch of a participant's task at an Alliance: the launch token's <code class="inline">jti</code>, the
 questionnaire it named, and when it expires. A result names its launch, so Next can check
 that the result comes from the Alliance it launched and is about the same participant.</p></div>
 
@@ -6269,6 +6296,17 @@ unique per Alliance.</p></div>
     <a href="Systems.Alliance.ToolViewBuilder.html" translate="no">Systems.<wbr />Alliance.<wbr />ToolViewBuilder</a>
 
   </div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Alliance.UnavailableResultError.html" translate="no">Systems.<wbr />Alliance.<wbr />UnavailableResultError</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The error Next reports to AppSignal when a survey host ends a task with <code class="inline">unavailable</code>
+(<a href="Systems.Alliance.Public.html#record_result/2"><code class="inline">Systems.Alliance.Public.record_result/2</code></a>), so an alert goes out. Next accepts the
+result and the task counts as finished, but no host is expected to send one.</p></div>
 
 </div>
 <div class="summary-row">
@@ -6786,19 +6824,36 @@ participant id from the link.</p></div>
 </div>
 <div class="summary-row">
   <div class="summary-signature">
-    <a href="Systems.Assignment.PanelParticipantModel.html" translate="no">Systems.<wbr />Assignment.<wbr />PanelParticipantModel</a>
+    <a href="Systems.Assignment.ParticipantReport.html" translate="no">Systems.<wbr />Assignment.<wbr />ParticipantReport</a>
 
   </div>
 
-    <div class="summary-synopsis"><p>The operator's label for a participant a panel's import enrolled on an assignment
-(<code class="inline">core/docs/architecture/panels/csv-import.md</code>): a free-form handle, per assignment. The
-participation itself is the participant's crew member. <code class="inline">deactivated_at</code> is set when an
-import deactivated them, and cleared when they are made active again, by an import or
-another way (joining through the assignment's link, accepting the consent).
-<code class="inline">enrolled_sub</code> is the <code class="inline">sub</code> of a participant whose participation an import created, set
-once and never changed: the assignment's data knows them by it
-(<code class="inline">Assignment.PanelImport.member_sub/2</code>). It stays <code class="inline">nil</code> for a participant who joined
-another way, also when a later import lists them, so their id never changes midway.</p></div>
+    <div class="summary-synopsis"><p>A participant's report of a technical problem with one of their tasks, such as an app
+that stopped before they finished. Support gets it in AppSignal: every report is one
+occurrence of the error &quot;Participant report&quot; in the namespace <code class="inline">participant_report</code>, so
+all reports add up in one incident.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Assignment.ParticipantReport.AppSignal.html" translate="no">Systems.<wbr />Assignment.<wbr />ParticipantReport.<wbr />AppSignal</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>Sends a participant report to AppSignal as an occurrence of one error incident: the
+error <a href="Systems.Assignment.ParticipantReport.Error.html"><code class="inline">Systems.Assignment.ParticipantReport.Error</code></a> (&quot;Participant report&quot;) with the
+action &quot;Participant report&quot;, in the namespace <code class="inline">participant_report</code>. A fixed error and
+action make every report an occurrence of the same incident; the namespace lets a
+notifier alert support on each one.</p></div>
+
+</div>
+<div class="summary-row">
+  <div class="summary-signature">
+    <a href="Systems.Assignment.ParticipantReport.Error.html" translate="no">Systems.<wbr />Assignment.<wbr />ParticipantReport.<wbr />Error</a>
+
+  </div>
+
+    <div class="summary-synopsis"><p>The error a participant report is sent as (<code class="inline">Assignment.ParticipantReport.AppSignal</code>).</p></div>
 
 </div>
 <div class="summary-row">
@@ -8776,11 +8831,12 @@ without it, an empty <code class="inline">granted_by</code> means the giver dele
     <div class="summary-synopsis"><p>The To-dos that show the notifications about a user's license
 (<code class="inline">License.Notify</code>): <code class="inline">Given</code> when support gives it or gives it again,
 <code class="inline">SwitchedOff</code> when support switches it off, <code class="inline">Reminder</code> from 14 days before
-its end date, and <code class="inline">Ended</code> once its end date has passed. Their params are the
-notification's metadata (<code class="inline">&quot;license&quot;</code>, <code class="inline">&quot;valid_until&quot;</code>). A user has at most
-one of them per license: each new one marks the earlier ones seen
-(<code class="inline">License.Public.tell_current/3</code>). Clicking the button opens the notification, which
-marks it seen and clears the To-do (<code class="inline">Notify.Public.open_action/2</code>).</p></div>
+its end date, and <code class="inline">Ended</code> once its end date has passed. Their params are
+the notification's metadata (<code class="inline">&quot;license&quot;</code>, <code class="inline">&quot;valid_until&quot;</code>,
+<code class="inline">&quot;switched_off_on&quot;</code>). A user has at most one of them per license: each new
+one marks the earlier ones seen (<code class="inline">License.Public.tell_current/3</code>). Clicking
+the button opens the notification, which marks it seen and clears the
+To-do (<code class="inline">Notify.Public.open_action/2</code>).</p></div>
 
 </div>
 <div class="summary-row">
@@ -8790,8 +8846,9 @@ marks it seen and clears the To-do (<code class="inline">Notify.Public.open_acti
   </div>
 
     <div class="summary-synopsis"><p>The To-do once a license's end date has passed: which license ended and
-when, what is refused now, that running studies keep running, and that
-they can ask support through the helpdesk page. It replaces the reminder.</p></div>
+when, what is refused now, that running studies keep running, and to
+contact the helpdesk to arrange a new license
+(<code class="inline">NextActions.ended_description/2</code>). It replaces the reminder.</p></div>
 
 </div>
 <div class="summary-row">
@@ -8820,9 +8877,12 @@ when support gives the license again.</p></div>
 
   </div>
 
-    <div class="summary-synopsis"><p>The To-do that tells a user support switched off one of their licenses:
-what is refused now, that running studies keep running, and that they can
-ask support through the helpdesk page.</p></div>
+    <div class="summary-synopsis"><p>The To-do that tells a user support switched off one of their licenses.
+Its text doesn't say why: as the ended To-do, that the license ended on
+the day support switched it off (<code class="inline">&quot;switched_off_on&quot;</code>; a To-do told before
+it carried the day says so without a date), what is refused now, that
+running studies keep running, and to contact the helpdesk to arrange a new
+license (<code class="inline">NextActions.ended_description/2</code>).</p></div>
 
 </div>
 <div class="summary-row">

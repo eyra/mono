@@ -11,6 +11,10 @@
 
 # `exists?`
 
+# `latest_inserted_at`
+
+When the newest event matching the template was logged (UTC), or nil.
+
 # `log`
 
 # `multi_log`

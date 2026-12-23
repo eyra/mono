@@ -11,6 +11,9 @@ Builds view model for Feldspar tool view.
   start screen description from the host. With `autostart: true` in the live context
   the host has shown its own start screen, and the app starts without this one,
   unless a previous attempt didn't finish: then this start screen shows its notice.
+  The notice is the warning box with Report when the recovery context has a `report`,
+  and the box with the support email otherwise; after Report (`reported?: true`) the
+  warning box confirms the report.
 
 ---
 

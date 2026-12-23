@@ -123,6 +123,26 @@ would always refuse is refused here too (`{:error, :invalid_sub}`, `valid_member
 
 Whether `email` is the placeholder an import gave a member who hasn't signed in yet.
 
+# `member_sub`
+
+```elixir
+@spec member_sub(integer()) :: String.t() | nil
+```
+
+The `sub` exposed to researchers as the user's participant id, from the satellite of a
+sign-in method that exposes its `sub` (`Methods.expose_sub_methods/0`): the only place
+Next keeps it. `nil` for a user without one, such as one whose satellite was removed.
+
+# `member_subs`
+
+```elixir
+@spec member_subs() :: Ecto.Query.t()
+```
+
+Every user's exposed `sub` (`member_sub/1`), one row `%{user_id, sub}` per user to join on:
+for a user with satellites of two such sign-ins, the one of the first in
+`Methods.expose_sub_methods/0`. Empty when the SaaS has no such sign-in.
+
 # `remove_auth_methods`
 
 # `transfer`

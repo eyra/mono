@@ -8,11 +8,11 @@
     <meta name="project" content="mica v0.1.0">
 
 
-    <title>Systems.Assignment.PanelParticipantModel — mica v0.1.0</title>
+    <title>Next.Frameworks.E2E.AccessFixtures — mica v0.1.0</title>
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -97,19 +97,19 @@ mica
 <div id="top-content">
   <div class="heading-with-actions top-heading">
     <h1>
-      <span translate="no">Systems.<wbr />Assignment.<wbr />PanelParticipantModel</span> 
+      <span translate="no">Next.<wbr />Frameworks.<wbr />E2E.<wbr />AccessFixtures</span> 
       <small class="app-vsn" translate="no">(mica v0.1.0)</small>
 
     </h1>
 
-<a href="Systems.Assignment.PanelParticipantModel.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
+<a href="Next.Frameworks.E2E.AccessFixtures.md" title="Copy Markdown (hold Ctrl/Cmd and click it to open as Markdown)" class="copy-markdown icon-action" rel="help">
   <i class="ri-markdown-line" aria-hidden="true"></i>
   <span class="sr-only">Copy Markdown</span>
 </a>
 
 
 
-      <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_participant_model.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
+      <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/access_fixtures.ex#L1" title="View Source" class="icon-action" rel="help nofollow">
         <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         <span class="sr-only">View Source</span>
       </a>
@@ -118,15 +118,13 @@ mica
 
 
     <section id="moduledoc">
-<p>The operator's label for a participant a panel's import enrolled on an assignment
-(<code class="inline">core/docs/architecture/panels/csv-import.md</code>): a free-form handle, per assignment. The
-participation itself is the participant's crew member. <code class="inline">deactivated_at</code> is set when an
-import deactivated them, and cleared when they are made active again, by an import or
-another way (joining through the assignment's link, accepting the consent).
-<code class="inline">enrolled_sub</code> is the <code class="inline">sub</code> of a participant whose participation an import created, set
-once and never changed: the assignment's data knows them by it
-(<code class="inline">Assignment.PanelImport.member_sub/2</code>). It stays <code class="inline">nil</code> for a participant who joined
-another way, also when a later import lists them, so their id never changes midway.</p>
+<p>The accounts and organisations of the E2E specs about who may do what:
+licenses, research institutes and a pool's researcher list.</p><p><a href="#setup/1"><code class="inline">setup/1</code></a> puts each of them back in the state a spec starts from, so a spec
+that gave a license or added a member on an earlier run starts fresh. It
+also takes away the projects the researchers made on earlier runs. Only
+these E2E accounts and organisations change; the Panl pool only gains or
+loses these E2E accounts on its researcher list.</p><p>The admin is an admin through the environment's admin list (<code class="inline">APP_ADMINS</code>,
+<code class="inline">*@eyra.co</code> on dev); the other accounts are on example.org, so they are not.</p>
     </section>
 
 </div>
@@ -145,9 +143,13 @@ another way, also when a later import lists them, so their id never changes midw
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#changeset/2" data-no-tooltip="" translate="no">changeset(participant, attrs)</a>
+        <a href="#setup/1" data-no-tooltip="" translate="no">setup(password)</a>
 
       </div>
+
+        <div class="summary-synopsis"><p>Resets the fixtures and returns what the specs need of them. Where the admin
+isn't on the admin list, or a reset fails, it returns no fixtures: the specs
+that need them skip, and the other E2E specs still get theirs.</p></div>
 
     </div>
 
@@ -165,17 +167,17 @@ another way, also when a later import lists them, so their id never changes midw
     </h2>
 
     <div class="functions-list">
-<section class="detail" id="changeset/2">
+<section class="detail" id="setup/1">
 
   <div class="detail-header">
-    <a href="#changeset/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#setup/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">changeset(participant, attrs)</h1>
+      <h1 class="signature" translate="no">setup(password)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_participant_model.ex#L30" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/e2e/access_fixtures.ex#L36" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -184,7 +186,9 @@ another way, also when a later import lists them, so their id never changes midw
 
   <section class="docstring">
 
-
+<p>Resets the fixtures and returns what the specs need of them. Where the admin
+isn't on the admin list, or a reset fails, it returns no fixtures: the specs
+that need them skip, and the other E2E specs still get theirs.</p>
   </section>
 </section>
 

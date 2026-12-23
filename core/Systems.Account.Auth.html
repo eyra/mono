@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -218,6 +218,30 @@ family.</p></div>
       </div>
 
         <div class="summary-synopsis"><p>Whether <code class="inline">email</code> is the placeholder an import gave a member who hasn't signed in yet.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#member_sub/1" data-no-tooltip="" translate="no">member_sub(user_id)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The <code class="inline">sub</code> exposed to researchers as the user's participant id, from the satellite of a
+sign-in method that exposes its <code class="inline">sub</code> (<code class="inline">Methods.expose_sub_methods/0</code>): the only place
+Next keeps it. <code class="inline">nil</code> for a user without one, such as one whose satellite was removed.</p></div>
+
+    </div>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#member_subs/0" data-no-tooltip="" translate="no">member_subs()</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>Every user's exposed <code class="inline">sub</code> (<a href="#member_sub/1"><code class="inline">member_sub/1</code></a>), one row <code class="inline">%{user_id, sub}</code> per user to join on:
+for a user with satellites of two such sign-ins, the one of the first in
+<code class="inline">Methods.expose_sub_methods/0</code>. Empty when the SaaS has no such sign-in.</p></div>
 
     </div>
 
@@ -434,7 +458,7 @@ address, since its confirmation lands in the shared inbox.</li></ul><p>The provi
       <h1 class="signature" translate="no">authenticate_or_transfer(provider, userinfo, register_overrides \\ %{})</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L306" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L346" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -505,6 +529,66 @@ would always refuse is refused here too (<code class="inline">{:error, :invalid_
 <p>Whether <code class="inline">email</code> is the placeholder an import gave a member who hasn't signed in yet.</p>
   </section>
 </section>
+<section class="detail" id="member_sub/1">
+
+  <div class="detail-header">
+    <a href="#member_sub/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">member_sub(user_id)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L265" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> member_sub(<a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">integer</a>()) :: <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>() | nil</pre>
+
+      </div>
+
+<p>The <code class="inline">sub</code> exposed to researchers as the user's participant id, from the satellite of a
+sign-in method that exposes its <code class="inline">sub</code> (<code class="inline">Methods.expose_sub_methods/0</code>): the only place
+Next keeps it. <code class="inline">nil</code> for a user without one, such as one whose satellite was removed.</p>
+  </section>
+</section>
+<section class="detail" id="member_subs/0">
+
+  <div class="detail-header">
+    <a href="#member_subs/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">member_subs()</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L276" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+      <div class="specs">
+
+          <pre translate="no"><span class="attribute">@spec</span> member_subs() :: <a href="https://ecto.hexdocs.pm/3.15.0/Ecto.Query.html#t:t/0">Ecto.Query.t</a>()</pre>
+
+      </div>
+
+<p>Every user's exposed <code class="inline">sub</code> (<a href="#member_sub/1"><code class="inline">member_sub/1</code></a>), one row <code class="inline">%{user_id, sub}</code> per user to join on:
+for a user with satellites of two such sign-ins, the one of the first in
+<code class="inline">Methods.expose_sub_methods/0</code>. Empty when the SaaS has no such sign-in.</p>
+  </section>
+</section>
 <section class="detail" id="remove_auth_methods/1">
 
   <div class="detail-header">
@@ -515,7 +599,7 @@ would always refuse is refused here too (<code class="inline">{:error, :invalid_
       <h1 class="signature" translate="no">remove_auth_methods(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L349" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L389" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -537,7 +621,7 @@ would always refuse is refused here too (<code class="inline">{:error, :invalid_
       <h1 class="signature" translate="no">transfer(provider, satellite_key, user, userinfo)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L322" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/account/auth.ex#L362" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

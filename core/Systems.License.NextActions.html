@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -121,11 +121,12 @@ mica
 <p>The To-dos that show the notifications about a user's license
 (<code class="inline">License.Notify</code>): <code class="inline">Given</code> when support gives it or gives it again,
 <code class="inline">SwitchedOff</code> when support switches it off, <code class="inline">Reminder</code> from 14 days before
-its end date, and <code class="inline">Ended</code> once its end date has passed. Their params are the
-notification's metadata (<code class="inline">&quot;license&quot;</code>, <code class="inline">&quot;valid_until&quot;</code>). A user has at most
-one of them per license: each new one marks the earlier ones seen
-(<code class="inline">License.Public.tell_current/3</code>). Clicking the button opens the notification, which
-marks it seen and clears the To-do (<code class="inline">Notify.Public.open_action/2</code>).</p>
+its end date, and <code class="inline">Ended</code> once its end date has passed. Their params are
+the notification's metadata (<code class="inline">&quot;license&quot;</code>, <code class="inline">&quot;valid_until&quot;</code>,
+<code class="inline">&quot;switched_off_on&quot;</code>). A user has at most one of them per license: each new
+one marks the earlier ones seen (<code class="inline">License.Public.tell_current/3</code>). Clicking
+the button opens the notification, which marks it seen and clears the
+To-do (<code class="inline">Notify.Public.open_action/2</code>).</p>
     </section>
 
 </div>
@@ -141,6 +142,19 @@ marks it seen and clears the To-do (<code class="inline">Notify.Public.open_acti
   <h3>
     <a href="#functions">Functions</a>
   </h3>
+
+    <div class="summary-row">
+      <div class="summary-signature">
+        <a href="#ended_description/2" data-no-tooltip="" translate="no">ended_description(arg1, iso_date)</a>
+
+      </div>
+
+        <div class="summary-synopsis"><p>The text of the switched-off and ended To-dos, which don't say why the
+license is off: that it ended on <code class="inline">iso_date</code> (<code class="inline">nil</code>: unknown, so without a
+date), what is refused now, that running studies keep running, and to
+contact the helpdesk to arrange a new license.</p></div>
+
+    </div>
 
     <div class="summary-row">
       <div class="summary-signature">
@@ -176,6 +190,31 @@ marks it seen and clears the To-do (<code class="inline">Notify.Public.open_acti
     </h2>
 
     <div class="functions-list">
+<section class="detail" id="ended_description/2">
+
+  <div class="detail-header">
+    <a href="#ended_description/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+      <i class="ri-link-m" aria-hidden="true"></i>
+    </a>
+    <div class="heading-with-actions">
+      <h1 class="signature" translate="no">ended_description(arg1, iso_date)</h1>
+
+
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/next_actions.ex#L30" class="icon-action" rel="help nofollow" aria-label="View Source">
+          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+        </a>
+
+    </div>
+  </div>
+
+  <section class="docstring">
+
+<p>The text of the switched-off and ended To-dos, which don't say why the
+license is off: that it ended on <code class="inline">iso_date</code> (<code class="inline">nil</code>: unknown, so without a
+date), what is refused now, that running studies keep running, and to
+contact the helpdesk to arrange a new license.</p>
+  </section>
+</section>
 <section class="detail" id="format_date/1">
 
   <div class="detail-header">
@@ -186,7 +225,7 @@ marks it seen and clears the To-do (<code class="inline">Notify.Public.open_acti
       <h1 class="signature" translate="no">format_date(iso_date)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/next_actions.ex#L21" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/next_actions.ex#L22" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -208,7 +247,7 @@ marks it seen and clears the To-do (<code class="inline">Notify.Public.open_acti
       <h1 class="signature" translate="no">license(map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/next_actions.ex#L17" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/license/next_actions.ex#L18" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

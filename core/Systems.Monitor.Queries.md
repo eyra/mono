@@ -9,6 +9,8 @@
 
 # `event_query`
 
+# `latest_inserted_at`
+
 # `sum`
 
 # `unique`

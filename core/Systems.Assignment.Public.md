@@ -44,9 +44,10 @@ transaction; a failure anywhere rolls the whole thing back.
 Idempotent on `completed_at`: a second call is a no-op.
 
 Refused with `{:error, :signed_result_required}` while a counted task of the member at
-an Alliance isn't completed: only the Alliance's signed result completes such a task,
-so "I'm done" doesn't complete, or reward, a participation whose questionnaire the
-Alliance never reported as completed (never launched, still open, or `unavailable`).
+an Alliance has no final result: only the Alliance's signed result (`completed` or
+`unavailable`) finishes such a task, so "I'm done" doesn't complete, or reward, a
+participation whose questionnaire the Alliance never reported on (never launched or
+still open).
 
 Downstream housekeeping (owner next-action, view refreshes) lives in
 `Assignment.Switch` and runs after the transaction commits.
@@ -229,9 +230,10 @@ assignments; inheritance is via the project node.
 # `participant_identifier`
 
 The id a crew member is known by in the assignment's data, as in the participant
-export: their identifier at the assignment's affiliate; without an affiliate, their
-`sub` at the panel when its import enrolled them (`Assignment.PanelImport.member_sub/2`);
-else their crew member id. Returns `:error` when the user is not a member of the crew.
+export (`Assignment.Queries.participant_query/1`): their `sub` at a panel
+(`Account.Auth.member_sub/1`, kept only in the satellite of the panel's sign-in); else
+their identifier at the assignment's affiliate; else their crew member id. Returns
+`:error` when the user is not a member of the crew.
 
 # `participant_task`
 
@@ -284,15 +286,6 @@ participation was previously accepted. Business rule: once accepted
 the reward has been approved and paid out; reversing that requires
 admin intervention at the Fund layer, not a routine reject.
 
-# `release_member_after_unavailable`
-
-After an Alliance ended `task` without completion (`unavailable`: screened out, quota
-full): when the task counts for finishing, the member can't finish any more, so their
-spot opens for someone else and the reward reserved for them goes back to the fund. The
-member is expired, which frees the spot; their tasks stay as they are, so the
-unavailable task can't be started again, also not after the member is reset when they
-join again (a reset revives expired tasks only). An optional task changes nothing.
-
 # `required_tasks_finished?`
 
 Whether the member finished the required tasks of the assignment: the tasks of the
@@ -324,6 +317,11 @@ otherwise the participant can never finish again.
 # `run_apply_member`
 
 # `search_subject`
+
+# `send_participant_report`
+
+Sends a participant's report of a technical problem with their crew task to support
+(`Assignment.ParticipantReport`). `report` is the context in the task's recovery context.
 
 # `start_task`
 

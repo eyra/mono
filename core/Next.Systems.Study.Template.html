@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -122,12 +122,13 @@ mica
 Questionnaire template (<a href="Systems.Assignment.TemplateQuestionnaire.html"><code class="inline">Systems.Assignment.TemplateQuestionnaire</code></a>), whose
 participants a panel provisions on the assignment itself (panel CSV import,
 <a href="Systems.Assignment.PanelImport.html"><code class="inline">Systems.Assignment.PanelImport</code></a>), so without a pool, recruitment link,
-paid slots or Contributions tab.</p><p>The workflow library offers the questionnaire block; for a member of an
-organisation with a survey host, the assignment's CMS adds a block per survey host
-after it (<a href="Systems.Alliance.Public.html#add_library_items/2"><code class="inline">Systems.Alliance.Public.add_library_items/2</code></a>). It does so only because
-<a href="#tabs/0"><code class="inline">tabs/0</code></a> opts in with the Workflow flag <code class="inline">:survey_hosts</code>; without it no template
-offers them (<a href="Systems.Assignment.Private.html#workflow_config/2"><code class="inline">Systems.Assignment.Private.workflow_config/2</code></a>). Likewise only the
-Participants flag <code class="inline">:panel_import</code> offers the panel CSV import
+paid slots or Contributions tab.</p><p>The workflow library offers the questionnaire block, and after it the template's
+own survey-host blocks (<code class="inline">survey_host_blocks</code>, made with
+<a href="Systems.Alliance.Public.html#library_item/3"><code class="inline">Systems.Alliance.Public.library_item/3</code></a>): each names the Alliance it launches at by
+its key, and gives its own title and text, never the Alliance's name. The CMS shows
+such a block only to a member of that Alliance's organisation
+(<a href="Systems.Assignment.Private.html#workflow_config/2"><code class="inline">Systems.Assignment.Private.workflow_config/2</code></a>). Only the Participants flag
+<code class="inline">:panel_import</code> offers the panel CSV import
 (<a href="Systems.Assignment.PanelImport.html#may_import?/3"><code class="inline">Systems.Assignment.PanelImport.may_import?/3</code></a>).</p><p>A template module implements <a href="Systems.Assignment.TemplateExtension.html"><code class="inline">Systems.Assignment.TemplateExtension</code></a> and delegates
 <a href="Systems.Assignment.Template.html"><code class="inline">Systems.Assignment.Template</code></a> to these functions, giving only its title and
 Audience.</p>
@@ -173,7 +174,7 @@ Audience.</p>
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#workflow_config/0" data-no-tooltip="" translate="no">workflow_config()</a>
+        <a href="#workflow_config/1" data-no-tooltip="" translate="no">workflow_config(survey_host_blocks)</a>
 
       </div>
 
@@ -203,7 +204,7 @@ Audience.</p>
       <h1 class="signature" translate="no">currency()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/study/template.ex#L55" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/study/template.ex#L56" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -225,7 +226,7 @@ Audience.</p>
       <h1 class="signature" translate="no">runtime_config()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/study/template.ex#L53" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/study/template.ex#L54" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -247,7 +248,7 @@ Audience.</p>
       <h1 class="signature" translate="no">tabs()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/study/template.ex#L27" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/study/template.ex#L28" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -259,17 +260,17 @@ Audience.</p>
 
   </section>
 </section>
-<section class="detail" id="workflow_config/0">
+<section class="detail" id="workflow_config/1">
 
   <div class="detail-header">
-    <a href="#workflow_config/0" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
+    <a href="#workflow_config/1" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
       <i class="ri-link-m" aria-hidden="true"></i>
     </a>
     <div class="heading-with-actions">
-      <h1 class="signature" translate="no">workflow_config()</h1>
+      <h1 class="signature" translate="no">workflow_config(survey_host_blocks)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/next/systems/study/template.ex#L57" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/next/systems/study/template.ex#L58" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

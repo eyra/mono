@@ -1,12 +1,13 @@
 # `Systems.Alliance.LaunchModel`
 [🔗](https://github.com/eyra/mono/blob/main/mica/systems/alliance/launch_model.ex#L1)
 
-One launch of a participant's task at an Alliance: the launch token's `jti`, the `sub` and
+One launch of a participant's task at an Alliance: the launch token's `jti`, the
 questionnaire it named, and when it expires. A result names its launch, so Next can check
 that the result comes from the Alliance it launched and is about the same participant.
 
-A launch belongs to the participant's user: deleting the account deletes their launches
-and results, and with them the Alliance's `sub` for that person.
+The token's `sub` isn't kept here: it lives only in the satellite of the Alliance's
+sign-in (`Alliance.Public.sub/2`), so deleting that satellite removes it everywhere while
+the launch and its results stay.
 
 # `t`
 
@@ -21,7 +22,6 @@ and results, and with them the Alliance's `sub` for that person.
   jti: term(),
   questionnaire_id: term(),
   results: term(),
-  sub: term(),
   task: term(),
   task_id: term(),
   user: term(),

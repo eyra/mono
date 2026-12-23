@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -219,26 +219,13 @@ import (Participants flag <code class="inline">:panel_import</code>), and <code 
 
     <div class="summary-row">
       <div class="summary-signature">
-        <a href="#member_sub/2" data-no-tooltip="" translate="no">member_sub(model, user_id)</a>
-
-      </div>
-
-        <div class="summary-synopsis"><p>The <code class="inline">sub</code> the assignment's data knows <code class="inline">user_id</code> by: the one an import enrolled them with,
-the id the panel's own sign-in gives them (<code class="inline">PanelParticipantModel</code>, <code class="inline">enrolled_sub</code>).
-<code class="inline">nil</code> for a participant who joined another way. The participant export reads the same
-column (<code class="inline">Assignment.Queries.participant_query/1</code>).</p></div>
-
-    </div>
-
-    <div class="summary-row">
-      <div class="summary-signature">
         <a href="#panel/1" data-no-tooltip="" translate="no">panel(model)</a>
 
       </div>
 
         <div class="summary-synopsis"><p>The panel whose members the assignment enrolls: the sign-in of the Alliance its
-questionnaire tasks go to, when that sign-in finds members by <code class="inline">sub</code> (a provider with
-<code class="inline">get_user_by_sub/1</code>). <code class="inline">{:error, :no_panel}</code> when no task goes to such an Alliance,
+questionnaire tasks go to, when that sign-in's <code class="inline">sub</code> is a participant's external id
+(<code class="inline">Account.Auth.Methods.expose_sub_methods/0</code>). <code class="inline">{:error, :no_panel}</code> when no task goes to such an Alliance,
 <code class="inline">{:error, :several_panels}</code> when tasks go to more than one panel.</p></div>
 
     </div>
@@ -250,10 +237,11 @@ questionnaire tasks go to, when that sign-in finds members by <code class="inlin
       </div>
 
         <div class="summary-synopsis"><p>Parses and validates a whole CSV file (RFC 4180, UTF-8 with an optional BOM, a header row,
-columns in any order, LF or CRLF). Rejected, with every error found: a missing <code class="inline">sub</code>
-column, an unknown or repeated column, a row that can't be read, an empty <code class="inline">sub</code>, a <code class="inline">sub</code>
-the panel's sign-in would always refuse (<code class="inline">Account.Auth.valid_member_sub?/1</code>), and a <code class="inline">sub</code>
-listed twice, also in other letter case: their addresses would be the same at sign-in.
+columns in any order, LF or CRLF). Columns other than <code class="inline">sub</code> and <code class="inline">label</code> are ignored.
+Rejected, with every error found: a missing <code class="inline">sub</code> column, a repeated <code class="inline">sub</code> or <code class="inline">label</code>
+column, a row that can't be read, an empty <code class="inline">sub</code>, a <code class="inline">sub</code> the panel's sign-in would always
+refuse (<code class="inline">Account.Auth.valid_member_sub?/1</code>), and a <code class="inline">sub</code> listed twice, also in other letter
+case: their addresses would be the same at sign-in.
 Blank lines are skipped. A file of more than 50,000 members is rejected: an import applies
 in a single transaction.</p></div>
 
@@ -406,7 +394,7 @@ Rows are numbered as in the file, the header being row 1.</p>
       <h1 class="signature" translate="no">check(map, rows)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L217" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L185" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -437,7 +425,7 @@ accounts or none.</p>
       <h1 class="signature" translate="no">commit(assignment, panel, rows)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L291" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L259" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -468,7 +456,7 @@ there is no import history.</p>
       <h1 class="signature" translate="no">may_import?(user, assignment, arg3)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L106" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L91" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -487,37 +475,6 @@ there is no import history.</p>
 <p>Whether <code class="inline">user</code> may import the panel's members on the assignment: its template offers the
 import (Participants flag <code class="inline">:panel_import</code>), and <code class="inline">user</code> is an operator of the assignment
 (who may edit it) who is a member of the panel's organisation.</p>
-  </section>
-</section>
-<section class="detail" id="member_sub/2">
-
-  <div class="detail-header">
-    <a href="#member_sub/2" class="detail-link" data-no-tooltip="" aria-label="Link to this function">
-      <i class="ri-link-m" aria-hidden="true"></i>
-    </a>
-    <div class="heading-with-actions">
-      <h1 class="signature" translate="no">member_sub(model, user_id)</h1>
-
-
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L128" class="icon-action" rel="help nofollow" aria-label="View Source">
-          <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-        </a>
-
-    </div>
-  </div>
-
-  <section class="docstring">
-
-      <div class="specs">
-
-          <pre translate="no"><span class="attribute">@spec</span> member_sub(<a href="https://ecto.hexdocs.pm/3.15.0/Ecto.Schema.html#t:t/0">Ecto.Schema.t</a>(), <a href="https://elixir.hexdocs.pm/typespecs.html#basic-types">integer</a>()) :: <a href="https://elixir.hexdocs.pm/String.html#t:t/0">String.t</a>() | nil</pre>
-
-      </div>
-
-<p>The <code class="inline">sub</code> the assignment's data knows <code class="inline">user_id</code> by: the one an import enrolled them with,
-the id the panel's own sign-in gives them (<code class="inline">PanelParticipantModel</code>, <code class="inline">enrolled_sub</code>).
-<code class="inline">nil</code> for a participant who joined another way. The participant export reads the same
-column (<code class="inline">Assignment.Queries.participant_query/1</code>).</p>
   </section>
 </section>
 <section class="detail" id="panel/1">
@@ -546,8 +503,8 @@ column (<code class="inline">Assignment.Queries.participant_query/1</code>).</p>
       </div>
 
 <p>The panel whose members the assignment enrolls: the sign-in of the Alliance its
-questionnaire tasks go to, when that sign-in finds members by <code class="inline">sub</code> (a provider with
-<code class="inline">get_user_by_sub/1</code>). <code class="inline">{:error, :no_panel}</code> when no task goes to such an Alliance,
+questionnaire tasks go to, when that sign-in's <code class="inline">sub</code> is a participant's external id
+(<code class="inline">Account.Auth.Methods.expose_sub_methods/0</code>). <code class="inline">{:error, :no_panel}</code> when no task goes to such an Alliance,
 <code class="inline">{:error, :several_panels}</code> when tasks go to more than one panel.</p>
   </section>
 </section>
@@ -561,7 +518,7 @@ questionnaire tasks go to, when that sign-in finds members by <code class="inlin
       <h1 class="signature" translate="no">parse(content)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L148" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L119" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -577,10 +534,11 @@ questionnaire tasks go to, when that sign-in finds members by <code class="inlin
       </div>
 
 <p>Parses and validates a whole CSV file (RFC 4180, UTF-8 with an optional BOM, a header row,
-columns in any order, LF or CRLF). Rejected, with every error found: a missing <code class="inline">sub</code>
-column, an unknown or repeated column, a row that can't be read, an empty <code class="inline">sub</code>, a <code class="inline">sub</code>
-the panel's sign-in would always refuse (<code class="inline">Account.Auth.valid_member_sub?/1</code>), and a <code class="inline">sub</code>
-listed twice, also in other letter case: their addresses would be the same at sign-in.
+columns in any order, LF or CRLF). Columns other than <code class="inline">sub</code> and <code class="inline">label</code> are ignored.
+Rejected, with every error found: a missing <code class="inline">sub</code> column, a repeated <code class="inline">sub</code> or <code class="inline">label</code>
+column, a row that can't be read, an empty <code class="inline">sub</code>, a <code class="inline">sub</code> the panel's sign-in would always
+refuse (<code class="inline">Account.Auth.valid_member_sub?/1</code>), and a <code class="inline">sub</code> listed twice, also in other letter
+case: their addresses would be the same at sign-in.
 Blank lines are skipped. A file of more than 50,000 members is rejected: an import applies
 in a single transaction.</p>
   </section>
@@ -595,7 +553,7 @@ in a single transaction.</p>
       <h1 class="signature" translate="no">preview(assignment, panel, rows)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L277" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L245" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -625,7 +583,7 @@ they already started.</p>
       <h1 class="signature" translate="no">report(plan)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L335" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/panel_import.ex#L303" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

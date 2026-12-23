@@ -104,7 +104,6 @@ the menu faces renders Prism's button (`Frameworks.Pixel.button/1`) as a
 - [Frameworks.Pixel.FileSelector](Frameworks.Pixel.FileSelector.md)
 - [Frameworks.Pixel.Flash](Frameworks.Pixel.Flash.md): Provides support for flash messages.
 
-- [Frameworks.Pixel.Form.CheckboxHelpers](Frameworks.Pixel.Form.CheckboxHelpers.md)
 - [Frameworks.Pixel.FormHelpers](Frameworks.Pixel.FormHelpers.md): Conveniences for accessing the form.
 
 - [Frameworks.Pixel.Hero](Frameworks.Pixel.Hero.md): The hero is to be used as a large decorative header with page title.
@@ -487,7 +486,14 @@ Prod never turns the feature on (see `Mica.RuntimeConfig.features/2`).
 - [MicaWeb.WakeupController](MicaWeb.WakeupController.md): Endpoint to wake up a suspended Fly Postgres database.
 - [MicaWeb.Web](MicaWeb.Web.md): The blocks of a web module: controllers, views, components, channels and so on.
 - [Next.Frameworks.Concept.ScreeningAgent](Next.Frameworks.Concept.ScreeningAgent.md)
+- [Next.Frameworks.E2E.AccessFixtures](Next.Frameworks.E2E.AccessFixtures.md): The accounts and organisations of the E2E specs about who may do what:
+licenses, research institutes and a pool's researcher list.
 - [Next.Frameworks.E2E.Controller](Next.Frameworks.E2E.Controller.md): API endpoint for E2E test fixture setup.
+- [Next.Frameworks.E2E.DonateProject](Next.Frameworks.E2E.DonateProject.md): The project of the E2E donate assignment: a project of the E2E researcher, as
+they would make it, with the assignment in its root next to its storage
+endpoint (the Data card). Donations go to that endpoint, and the donate spec
+opens the Data card to find the participant.
+- [Next.Frameworks.E2E.PanelFixtures](Next.Frameworks.E2E.PanelFixtures.md): The researcher of the E2E spec for a panel's CSV import (UC-SENSE-12).
 - [Next.SaaS](Next.SaaS.md): Next, Eyra's SaaS on Mica.
 - [Next.StartPageTranslations](Next.StartPageTranslations.md)
 - [Next.StartPages](Next.StartPages.md)
@@ -897,7 +903,8 @@ lives in `Systems.Account.Auth`.
 - [Systems.Account.Auth.IdentityProviderTransferController](Systems.Account.Auth.IdentityProviderTransferController.md)
 - [Systems.Account.Auth.IdentityProviderTransferPage](Systems.Account.Auth.IdentityProviderTransferPage.md)
 - [Systems.Account.Auth.KeySetController](Systems.Account.Auth.KeySetController.md): Serves the host's public signing keys at `/.well-known/jwks.json`.
-- [Systems.Account.Auth.Methods](Systems.Account.Auth.Methods.md)
+- [Systems.Account.Auth.Methods](Systems.Account.Auth.Methods.md): The SaaS's sign-in methods, from `config :mica, :account, auth_methods:`, one entry per
+method
 - [Systems.Account.Auth.Mock](Systems.Account.Auth.Mock.md)
 - [Systems.Account.Auth.Mock.CallbackController](Systems.Account.Auth.Mock.CallbackController.md)
 - [Systems.Account.Auth.Mock.InitiatorPlug](Systems.Account.Auth.Mock.InitiatorPlug.md)
@@ -1105,7 +1112,7 @@ same one, and every waiting caller gets its keys the moment it ends.
 
 - [Systems.Alliance.LaunchController](Systems.Alliance.LaunchController.md): Starts a participant's task at its Alliance: signs a launch token at the moment of the
 click and redirects the browser to the Alliance's launch URL with it (contract §3).
-- [Systems.Alliance.LaunchModel](Systems.Alliance.LaunchModel.md): One launch of a participant's task at an Alliance: the launch token's `jti`, the `sub` and
+- [Systems.Alliance.LaunchModel](Systems.Alliance.LaunchModel.md): One launch of a participant's task at an Alliance: the launch token's `jti`, the
 questionnaire it named, and when it expires. A result names its launch, so Next can check
 that the result comes from the Alliance it launched and is about the same participant.
 - [Systems.Alliance.Model](Systems.Alliance.Model.md): An organisation's external platform that is also its members' sign-in: Next sends a
@@ -1233,15 +1240,15 @@ import will do, confirms, and sees what it did.
 - [Systems.Assignment.PanelInfo](Systems.Assignment.PanelInfo.md): What the link a participant entered an assignment through tells about them there: the
 panel (`:affiliate` or `:next`), the end-of-workflow URL (`redirect_url`) and the
 participant id from the link.
-- [Systems.Assignment.PanelParticipantModel](Systems.Assignment.PanelParticipantModel.md): The operator's label for a participant a panel's import enrolled on an assignment
-(`core/docs/architecture/panels/csv-import.md`): a free-form handle, per assignment. The
-participation itself is the participant's crew member. `deactivated_at` is set when an
-import deactivated them, and cleared when they are made active again, by an import or
-another way (joining through the assignment's link, accepting the consent).
-`enrolled_sub` is the `sub` of a participant whose participation an import created, set
-once and never changed: the assignment's data knows them by it
-(`Assignment.PanelImport.member_sub/2`). It stays `nil` for a participant who joined
-another way, also when a later import lists them, so their id never changes midway.
+- [Systems.Assignment.ParticipantReport](Systems.Assignment.ParticipantReport.md): A participant's report of a technical problem with one of their tasks, such as an app
+that stopped before they finished. Support gets it in AppSignal: every report is one
+occurrence of the error "Participant report" in the namespace `participant_report`, so
+all reports add up in one incident.
+- [Systems.Assignment.ParticipantReport.AppSignal](Systems.Assignment.ParticipantReport.AppSignal.md): Sends a participant report to AppSignal as an occurrence of one error incident: the
+error `Systems.Assignment.ParticipantReport.Error` ("Participant report") with the
+action "Participant report", in the namespace `participant_report`. A fixed error and
+action make every report an occurrence of the same incident; the namespace lets a
+notifier alert support on each one.
 
 - [Systems.Assignment.ParticipantsView](Systems.Assignment.ParticipantsView.md)
 - [Systems.Assignment.ParticipationModel](Systems.Assignment.ParticipationModel.md)
@@ -1364,7 +1371,6 @@ the `x-bff-spec` header, which is only recorded for now.
 - [Systems.Content.TextBundleModel](Systems.Content.TextBundleModel.md)
 - [Systems.Content.TextItemModel](Systems.Content.TextItemModel.md)
 - [Systems.Crew.MemberModel](Systems.Crew.MemberModel.md): The schema for a participant.
-
 - [Systems.Crew.Model](Systems.Crew.Model.md): The schema for a group of participants with (assigned) tasks
 
 - [Systems.Crew.Public](Systems.Crew.Public.md)
@@ -1571,24 +1577,29 @@ without it, an empty `granted_by` means the giver deleted their account.
 - [Systems.License.NextActions](Systems.License.NextActions.md): The To-dos that show the notifications about a user's license
 (`License.Notify`): `Given` when support gives it or gives it again,
 `SwitchedOff` when support switches it off, `Reminder` from 14 days before
-its end date, and `Ended` once its end date has passed. Their params are the
-notification's metadata (`"license"`, `"valid_until"`). A user has at most
-one of them per license: each new one marks the earlier ones seen
-(`License.Public.tell_current/3`). Clicking the button opens the notification, which
-marks it seen and clears the To-do (`Notify.Public.open_action/2`).
+its end date, and `Ended` once its end date has passed. Their params are
+the notification's metadata (`"license"`, `"valid_until"`,
+`"switched_off_on"`). A user has at most one of them per license: each new
+one marks the earlier ones seen (`License.Public.tell_current/3`). Clicking
+the button opens the notification, which marks it seen and clears the
+To-do (`Notify.Public.open_action/2`).
 
 - [Systems.License.NextActions.Ended](Systems.License.NextActions.Ended.md): The To-do once a license's end date has passed: which license ended and
-when, what is refused now, that running studies keep running, and that
-they can ask support through the helpdesk page. It replaces the reminder.
+when, what is refused now, that running studies keep running, and to
+contact the helpdesk to arrange a new license
+(`NextActions.ended_description/2`). It replaces the reminder.
 
 - [Systems.License.NextActions.Given](Systems.License.NextActions.Given.md): The To-do that tells a user support gave them a license, and until when.
 - [Systems.License.NextActions.Reminder](Systems.License.NextActions.Reminder.md): The To-do from 14 days before a license's end date: which license ends and
 when, opening the helpdesk page to ask support to extend it. It goes away
 when support gives the license again.
 
-- [Systems.License.NextActions.SwitchedOff](Systems.License.NextActions.SwitchedOff.md): The To-do that tells a user support switched off one of their licenses:
-what is refused now, that running studies keep running, and that they can
-ask support through the helpdesk page.
+- [Systems.License.NextActions.SwitchedOff](Systems.License.NextActions.SwitchedOff.md): The To-do that tells a user support switched off one of their licenses.
+Its text doesn't say why: as the ended To-do, that the license ended on
+the day support switched it off (`"switched_off_on"`; a To-do told before
+it carried the day says so without a date), what is refused now, that
+running studies keep running, and to contact the helpdesk to arrange a new
+license (`NextActions.ended_description/2`).
 
 - [Systems.License.Notify](Systems.License.Notify.md): The notifications about a user's license (`License.Public.tell_current/3`), each
 shown as a next action on the Actions channel (`:na`).
@@ -2056,6 +2067,11 @@ See Figma https://www.figma.com/design/RXKuvMFGz3Eln5MNPJ1q6a/Design-system?node
   - [Systems.Account.Auth.Centerdata.CenterdataError](Systems.Account.Auth.Centerdata.CenterdataError.md)
   - [Systems.Account.Auth.Surfconext.SurfconextError](Systems.Account.Auth.Surfconext.SurfconextError.md)
   - [Systems.Alliance.NoSigningKeyError](Systems.Alliance.NoSigningKeyError.md)
+  - [Systems.Alliance.UnavailableResultError](Systems.Alliance.UnavailableResultError.md): The error Next reports to AppSignal when a survey host ends a task with `unavailable`
+(`Systems.Alliance.Public.record_result/2`), so an alert goes out. Next accepts the
+result and the task counts as finished, but no host is expected to send one.
+
+  - [Systems.Assignment.ParticipantReport.Error](Systems.Assignment.ParticipantReport.Error.md): The error a participant report is sent as (`Assignment.ParticipantReport.AppSignal`).
   - [Systems.Content.LocalFS.Error](Systems.Content.LocalFS.Error.md)
   - [Systems.Content.S3.Error](Systems.Content.S3.Error.md)
   - [Systems.Rate.Public.RateLimitError](Systems.Rate.Public.RateLimitError.md)

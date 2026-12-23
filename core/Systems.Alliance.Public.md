@@ -27,18 +27,6 @@ a second time. The status is clearly shown when the attempt to do so.
 IDEA: A list of alliances can be access by the notification icon which is shown
 on all screens.
 
-# `add_library_items`
-
-`workflow_config` with a questionnaire block for each Alliance of an organisation `user`
-is a member of, right after the template's own questionnaire block (contract, Setup). A
-template without a questionnaire block, or a page without a signed-in user, gets none.
-Members only, as for the panel import (`Systems.Assignment.PanelImport.may_import?/3`):
-an owner who isn't a member couldn't enroll anyone on such a task.
-
-The block sets the task's Alliance, which nothing else can change: the task launches
-only at that Alliance's registered launch URL, and its operator fills in only the
-questionnaire ID.
-
 # `auth_module`
 
 # `change_tool`
@@ -65,6 +53,12 @@ Refuses a task whose questionnaire ID the operator hasn't filled in
 (`{:error, :not_configured}`), a task that already ended, and a user who didn't sign in
 with the Alliance's own sign-in, since the token's `sub` is the one that sign-in issued.
 
+# `library_item`
+
+A template's survey-host block (`resolve_library_items/2`): the questionnaire block of
+the Alliance with `key`. The template gives its title and text; the Alliance's name is
+internal and never shown in the Library or the task form (Melle, 23 Dec 2026).
+
 # `list_tools`
 
 Returns the list of alliance_tools.
@@ -84,10 +78,34 @@ task (contract §4.5): `completed` and `unavailable` are final and the first one
 task; `incomplete` leaves it open. A result Next already has for that launch and status
 is acknowledged as it is; a `jti` the Alliance used before is refused.
 
+An `unavailable` result that ends the task is reported to AppSignal as an error
+(`Alliance.UnavailableResultError`), with Next's own ids only: the Alliance's, the
+assignment's and the crew task's.
+
+# `resolve_library_items`
+
+`workflow_config` with each of its survey-host blocks (`library_item/3`) tied to the
+Alliance with that block's key, among the Alliances of the organisations `user` is a
+member of. A block whose Alliance isn't there, and every such block on a page without a
+signed-in user, is left out. Members only, as for the panel import
+(`Systems.Assignment.PanelImport.may_import?/3`): an owner who isn't a member couldn't
+enroll anyone on such a task.
+
+The block sets the task's Alliance, which nothing else can change: the task launches
+only at that Alliance's registered launch URL, and its operator fills in only the
+questionnaire ID.
+
 # `signed_result_required?`
 
 Whether `task` is a task at an Alliance: one that only a result the Alliance signed may
 complete (`Crew.Public.complete_task/1` asks).
+
+# `sub`
+
+The `sub` the Alliance's own sign-in gives the user, from its satellite: the only place
+Next keeps it. A launch token names it, and a result must name it again
+(`Alliance.ResultToken`). `{:error, :not_signed_in_with_identity_provider}` for a user
+without one, such as one whose satellite was deleted with their account.
 
 # `update_tool`
 

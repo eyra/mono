@@ -77,9 +77,9 @@ vertical `:list` or the `:horizontal_list`.
 
 # `workflow_config`
 
-The workflow library `user` gets in the CMS for `template`: the template's own, plus a
-block per survey host of `user`'s organisations when the template's Workflow tab opts in
-with `:survey_hosts` (`Systems.Alliance.Public.add_library_items/2`).
+The workflow library `user` gets in the CMS for `template`: the template's own, with
+its survey-host blocks tied to the Alliances of `user`'s organisations
+(`Systems.Alliance.Public.resolve_library_items/2`).
 
 # `workflow_item_id`
 

@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -118,10 +118,11 @@ mica
 
 
     <section id="moduledoc">
-<p>One launch of a participant's task at an Alliance: the launch token's <code class="inline">jti</code>, the <code class="inline">sub</code> and
+<p>One launch of a participant's task at an Alliance: the launch token's <code class="inline">jti</code>, the
 questionnaire it named, and when it expires. A result names its launch, so Next can check
-that the result comes from the Alliance it launched and is about the same participant.</p><p>A launch belongs to the participant's user: deleting the account deletes their launches
-and results, and with them the Alliance's <code class="inline">sub</code> for that person.</p>
+that the result comes from the Alliance it launched and is about the same participant.</p><p>The token's <code class="inline">sub</code> isn't kept here: it lives only in the satellite of the Alliance's
+sign-in (<code class="inline">Alliance.Public.sub/2</code>), so deleting that satellite removes it everywhere while
+the launch and its results stay.</p>
     </section>
 
 </div>
@@ -184,7 +185,7 @@ and results, and with them the Alliance's <code class="inline">sub</code> for th
       <h1 class="signature" translate="no">t()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/launch_model.ex#L17" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/launch_model.ex#L18" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -205,7 +206,6 @@ and results, and with them the Alliance's <code class="inline">sub</code> for th
   jti: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
   questionnaire_id: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
   results: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
-  sub: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
   task: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
   task_id: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),
   user: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">term</a>(),

@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -118,8 +118,7 @@ mica
 
 
     <section id="moduledoc">
-<p>Feature flags for controlling workflow functionality.</p><p>Available flags:</p><ul><li><code class="inline">:library</code> - Enable workflow library features</li><li><code class="inline">:survey_hosts</code> - Offer a library block for each survey host (Alliance) of the user's
-organisations, after the questionnaire block (<a href="Systems.Alliance.Public.html#add_library_items/2"><code class="inline">Systems.Alliance.Public.add_library_items/2</code></a>)</li></ul>
+<p>Feature flags for controlling workflow functionality.</p><p>Available flags:</p><ul><li><code class="inline">:library</code> - Enable workflow library features</li></ul>
     </section>
 
 </div>
@@ -231,7 +230,7 @@ Allows pattern: {value, new_flags} = pop(flags, :flag_name, default_value)</p></
       <h1 class="signature" translate="no">t()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L284" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L282" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -242,10 +241,7 @@ Allows pattern: {value, new_flags} = pop(flags, :flag_name, default_value)</p></
 
       <div class="specs">
 
-          <pre translate="no"><span class="attribute">@type</span> t() :: %Systems.Assignment.Template.Flags.Workflow{
-  library: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>(),
-  survey_hosts: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>()
-}</pre>
+          <pre translate="no"><span class="attribute">@type</span> t() :: %Systems.Assignment.Template.Flags.Workflow{library: <a href="https://elixir.hexdocs.pm/typespecs.html#built-in-types">boolean</a>()}</pre>
 
       </div>
 
@@ -276,7 +272,7 @@ Each flag can be true (enabled) or false (disabled).</p>
       <h1 class="signature" translate="no">fetch(flags_struct, flag_key)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L284" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L282" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -299,7 +295,7 @@ Returns {:ok, value} if key exists, :error otherwise.</p>
       <h1 class="signature" translate="no">flags()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L284" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L282" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -328,7 +324,7 @@ Useful for introspection and validation.</p>
       <h1 class="signature" translate="no">get_and_update(flags_struct, flag_key, update_function)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L284" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L282" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -353,7 +349,7 @@ Allows pattern: get_and_update(flags, :flag_name, fn current -&gt; {current, new
       <h1 class="signature" translate="no">new(options_list \\ [])</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L284" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L282" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -387,7 +383,7 @@ Allows pattern: get_and_update(flags, :flag_name, fn current -&gt; {current, new
       <h1 class="signature" translate="no">pop(flags_struct, flag_key, default_value_if_missing \\ nil)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L284" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L282" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -119,7 +119,9 @@ mica
 
     <section id="moduledoc">
 <p>Checks a result token an Alliance sent back (contract §4.1), in the contract's order:</p><ol><li>the header: <code class="inline">ES256</code> or <code class="inline">RS256</code>, <code class="inline">typ questionnaire-result+jwt</code>, a <code class="inline">kid</code>; keys are
-never taken from the token (<code class="inline">jku</code>, <code class="inline">x5u</code>, <code class="inline">jwk</code> and <code class="inline">x5c</code> are ignored);</li><li>the signature, against the result keys of the Alliance whose issuer is <code class="inline">iss</code>;</li><li><code class="inline">aud</code> is Next's issuer and <code class="inline">exp</code> hasn't passed (30 seconds of clock skew);</li><li><code class="inline">launch</code> is a launch Next issued to this Alliance, for this <code class="inline">sub</code> and questionnaire;</li><li><code class="inline">status</code> is one the contract knows.</li></ol><p>Whether the result is new (<code class="inline">jti</code>, launch and status) is up to <code class="inline">Alliance.Public</code>.</p>
+never taken from the token (<code class="inline">jku</code>, <code class="inline">x5u</code>, <code class="inline">jwk</code> and <code class="inline">x5c</code> are ignored);</li><li>the signature, against the result keys of the Alliance whose issuer is <code class="inline">iss</code>;</li><li><code class="inline">aud</code> is Next's issuer and <code class="inline">exp</code> hasn't passed (30 seconds of clock skew);</li><li><code class="inline">launch</code> is a launch Next issued to this Alliance for this questionnaire, and <code class="inline">sub</code> is
+the one the Alliance's sign-in gives the launch's user (<code class="inline">Alliance.Public.sub/2</code>): Next
+doesn't keep it with the launch;</li><li><code class="inline">status</code> is one the contract knows.</li></ol><p>Whether the result is new (<code class="inline">jti</code>, launch and status) is up to <code class="inline">Alliance.Public</code>.</p>
     </section>
 
 </div>
@@ -190,7 +192,7 @@ never taken from the token (<code class="inline">jku</code>, <code class="inline
       <h1 class="signature" translate="no">result()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/result_token.ex#L28" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/result_token.ex#L30" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -238,7 +240,7 @@ never taken from the token (<code class="inline">jku</code>, <code class="inline
       <h1 class="signature" translate="no">skew_seconds()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/result_token.ex#L26" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/result_token.ex#L28" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -260,7 +262,7 @@ never taken from the token (<code class="inline">jku</code>, <code class="inline
       <h1 class="signature" translate="no">verify(token, issuer)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/result_token.ex#L38" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/alliance/result_token.ex#L40" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

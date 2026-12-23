@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -564,7 +564,8 @@ stranded payout the reward-status columns don't show</p></div>
 
       </div>
 
-        <div class="summary-synopsis"><p>Minimum approved balance (in cents) required to request a payout — €5.</p></div>
+        <div class="summary-synopsis"><p>Minimum approved balance (in cents) required to request a payout:
+PAYOUT_THRESHOLD_CENTS, 500 (€5) when unset (config/runtime.exs).</p></div>
 
     </div>
 
@@ -813,7 +814,7 @@ earning anything.</p></div>
       <h1 class="signature" translate="no">apply_withdrawal_status(provider_uid, map)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1533" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1532" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -910,7 +911,7 @@ balance; <code class="inline">:virtual</code> currencies have no such constraint
       <h1 class="signature" translate="no">complete_transaction(provider_uid)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1848" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1847" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1026,7 +1027,7 @@ the researcher's payment did succeed at OPP and we credit it. Only
       <h1 class="signature" translate="no">create_pay_in(assignment, user, attrs, grounds)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1656" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1655" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1098,7 +1099,7 @@ checks nothing itself; the caller runs the check.</p>
       <h1 class="signature" translate="no">expire_stale_pay_ins(max_age_minutes \\ 15)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1922" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1921" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1120,7 +1121,7 @@ checks nothing itself; the caller runs the check.</p>
       <h1 class="signature" translate="no">fail_transaction(provider_uid)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1896" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1895" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1354,7 +1355,7 @@ checks nothing itself; the caller runs the check.</p>
       <h1 class="signature" translate="no">get_transaction_by_provider_uid!(provider_uid)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1641" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1640" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1708,7 +1709,7 @@ contribution and everything downstream (pending payout, paid).</p>
       <h1 class="signature" translate="no">list_transactions_by_fund(model)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1633" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1632" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1887,7 +1888,7 @@ is <code class="inline">:reserved</code>, so it's idempotent (no-op if already p
       <h1 class="signature" translate="no">payout_eligibility(user, currency)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1040" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1039" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1931,7 +1932,7 @@ is <code class="inline">:reserved</code>, so it's idempotent (no-op if already p
       <h1 class="signature" translate="no">payout_status(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1023" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1022" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1961,7 +1962,7 @@ stranded payout the reward-status columns don't show:</p><ul><li><code class="in
       <h1 class="signature" translate="no">payout_threshold_cents()</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L966" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L965" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -1970,7 +1971,8 @@ stranded payout the reward-status columns don't show:</p><ul><li><code class="in
 
   <section class="docstring">
 
-<p>Minimum approved balance (in cents) required to request a payout — €5.</p>
+<p>Minimum approved balance (in cents) required to request a payout:
+PAYOUT_THRESHOLD_CENTS, 500 (€5) when unset (config/runtime.exs).</p>
   </section>
 </section>
 <section class="detail" id="pending_rewards/1">
@@ -2049,7 +2051,7 @@ stranded payout the reward-status columns don't show:</p><ul><li><code class="in
       <h1 class="signature" translate="no">prepare_payout(user, currency)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1056" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1055" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2094,7 +2096,7 @@ account exist, then reports payout readiness via <code class="inline">payout_rea
       <h1 class="signature" translate="no">reconcile_orphaned_payouts(opts, state)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1610" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1609" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2117,7 +2119,7 @@ See <a href="Systems.Fund.PayoutOrphanReconciliation.html"><code class="inline">
       <h1 class="signature" translate="no">reconcile_orphaned_transactions(opts, state)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1947" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1946" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2140,7 +2142,7 @@ See <a href="Systems.Fund.TransactionOrphanReconciliation.html"><code class="inl
       <h1 class="signature" translate="no">reconcile_pending_payouts(opts, state)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1604" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1603" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2163,7 +2165,7 @@ See <a href="Systems.Fund.PayoutReconciliation.html"><code class="inline">System
       <h1 class="signature" translate="no">reconcile_transactions(opts, state)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1941" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1940" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2214,7 +2216,7 @@ Fund only records the outcome.</p>
       <h1 class="signature" translate="no">request_donation(user, currency)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1356" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1355" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2228,7 +2230,7 @@ waiving the right to have them paid out (UC-OPP-07).</p><p>The money already sit
 nothing to transfer to the participant and nothing to withdraw: a single
 provider charge settles it as the operator's own. Rewards go
 <code class="inline">:approved -&gt; :donating -&gt; :donated</code>, locked the same way a payout locks them.</p><p>The lock is what prevents a double charge; the idempotency key only prevents a
-replay of the same donation. Changing either mechanism means checking the other.</p><p>No threshold and no KYC. <code class="inline">@payout_threshold_cents</code> exists because withdrawals
+replay of the same donation. Changing either mechanism means checking the other.</p><p>No threshold and no KYC. <a href="#payout_threshold_cents/0"><code class="inline">payout_threshold_cents/0</code></a> exists because withdrawals
 cost money; a donation has no such floor, so donating €0.50 is fine.</p><p>Returns <code class="inline">{:ok, donation}</code>, or:</p><ul><li><code class="inline">{:error, :nothing_to_donate}</code> — no approved rewards in this currency</li><li><code class="inline">{:error, :no_platform_merchant}</code> — <code class="inline">OPP_MERCHANT_UID</code> unset</li><li><code class="inline">{:error, :lock_failed}</code> — a concurrent payout or donation took the rewards</li><li><code class="inline">{:error, {:opp_failed, error}}</code> — definitively rejected, lock released</li><li><code class="inline">{:error, {:opp_uncertain, error}}</code> — outcome unknown; the rewards stay
 <code class="inline">:donating</code> for manual resolution (see <code class="inline">Fund.DonationModel</code>)</li></ul>
   </section>
@@ -2243,7 +2245,7 @@ cost money; a donation has no such floor, so donating €0.50 is fine.</p><p>Ret
       <h1 class="signature" translate="no">request_payout(user, currency)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L973" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L972" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2267,7 +2269,7 @@ them, then transfers and withdraws via the payment provider. Returns <code class
       <h1 class="signature" translate="no">resume_payout(payout)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1598" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1597" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2312,7 +2314,7 @@ See <a href="Systems.Fund.PayoutWithdrawal.html#resume/1"><code class="inline">S
       <h1 class="signature" translate="no">rewarded_amount(idempotence_key)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1613" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1612" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2378,7 +2380,7 @@ See <a href="Systems.Fund.PayoutWithdrawal.html#resume/1"><code class="inline">S
       <h1 class="signature" translate="no">start_bank_verification(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1133" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1132" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2413,7 +2415,7 @@ not re-push (the phone was pushed to OPP when first collected).</p>
       <h1 class="signature" translate="no">start_bank_verification(user, phone)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1139" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1138" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
@@ -2464,7 +2466,7 @@ not re-push (the phone was pushed to OPP when first collected).</p>
       <h1 class="signature" translate="no">verification_status(user)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1094" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/fund/_public.ex#L1093" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 

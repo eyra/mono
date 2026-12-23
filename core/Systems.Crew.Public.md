@@ -94,8 +94,9 @@ Expires all tasks of the crew whose identifier contains every element of
 
 # `make_task_unavailable`
 
-Ends a pending task without completing it: the participant can't start it again, and it
-doesn't count as finished. A task that isn't pending stays as it is.
+Ends a pending task without completing it (the survey host couldn't let the participant
+take it): the participant can't start it again, and it counts as finished. A task that
+isn't pending stays as it is.
 
 # `mark_expired`
 

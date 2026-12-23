@@ -5,6 +5,10 @@ An organisation's external platform that is also its members' sign-in: Next send
 participant there with a launch token it signed and gets a result back that the platform
 signed (`core/docs/architecture/panels/contract.md`, a "survey host").
 
+- `key`: the name a template's Library block knows the Alliance by
+  (`Systems.Alliance.Public.library_item/3`), the same in every environment, such as
+  `eyra-reference`. Without it, no block offers the Alliance. Unlike `name`, which is
+  internal, it ties code to the row, so it is never renamed once a template uses it.
 - `identity_provider`: the sign-in method (`Systems.Account.Auth.Methods`) whose `sub` the
   platform knows its members by; Next launches only participants who signed in with it.
   It must be a configured provider with a satellite (a `sub` of its own); that it is the
@@ -27,6 +31,7 @@ A plain Alliance tool (a questionnaire link, such as Qualtrics) has no Alliance.
   identity_provider: term(),
   inserted_at: term(),
   issuer: term(),
+  key: term(),
   launch_url: term(),
   name: term(),
   org: term(),

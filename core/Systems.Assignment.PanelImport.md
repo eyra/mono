@@ -74,17 +74,6 @@ Whether `user` may import the panel's members on the assignment: its template of
 import (Participants flag `:panel_import`), and `user` is an operator of the assignment
 (who may edit it) who is a member of the panel's organisation.
 
-# `member_sub`
-
-```elixir
-@spec member_sub(Ecto.Schema.t(), integer()) :: String.t() | nil
-```
-
-The `sub` the assignment's data knows `user_id` by: the one an import enrolled them with,
-the id the panel's own sign-in gives them (`PanelParticipantModel`, `enrolled_sub`).
-`nil` for a participant who joined another way. The participant export reads the same
-column (`Assignment.Queries.participant_query/1`).
-
 # `panel`
 
 ```elixir
@@ -92,8 +81,8 @@ column (`Assignment.Queries.participant_query/1`).
 ```
 
 The panel whose members the assignment enrolls: the sign-in of the Alliance its
-questionnaire tasks go to, when that sign-in finds members by `sub` (a provider with
-`get_user_by_sub/1`). `{:error, :no_panel}` when no task goes to such an Alliance,
+questionnaire tasks go to, when that sign-in's `sub` is a participant's external id
+(`Account.Auth.Methods.expose_sub_methods/0`). `{:error, :no_panel}` when no task goes to such an Alliance,
 `{:error, :several_panels}` when tasks go to more than one panel.
 
 # `parse`
@@ -103,10 +92,11 @@ questionnaire tasks go to, when that sign-in finds members by `sub` (a provider 
 ```
 
 Parses and validates a whole CSV file (RFC 4180, UTF-8 with an optional BOM, a header row,
-columns in any order, LF or CRLF). Rejected, with every error found: a missing `sub`
-column, an unknown or repeated column, a row that can't be read, an empty `sub`, a `sub`
-the panel's sign-in would always refuse (`Account.Auth.valid_member_sub?/1`), and a `sub`
-listed twice, also in other letter case: their addresses would be the same at sign-in.
+columns in any order, LF or CRLF). Columns other than `sub` and `label` are ignored.
+Rejected, with every error found: a missing `sub` column, a repeated `sub` or `label`
+column, a row that can't be read, an empty `sub`, a `sub` the panel's sign-in would always
+refuse (`Account.Auth.valid_member_sub?/1`), and a `sub` listed twice, also in other letter
+case: their addresses would be the same at sign-in.
 Blank lines are skipped. A file of more than 50,000 members is rejected: an import applies
 in a single transaction.
 

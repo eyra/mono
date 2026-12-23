@@ -1,5 +1,5 @@
 # `Systems.Assignment.Template.Flags.Contributions`
-[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L305)
+[🔗](https://github.com/eyra/mono/blob/main/mica/systems/assignment/template.ex#L303)
 
 Feature flags for the Contributions tab (researcher-side review of
 participant contributions ready for approval / decline / payout).

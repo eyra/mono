@@ -12,7 +12,7 @@
 
     <link rel="stylesheet" href="dist/html-elixir-RXHHCTJW.css" />
 
-    <script defer src="dist/sidebar_items-A67293DA.js"></script>
+    <script defer src="dist/sidebar_items-0962FFE5.js"></script>
     <script defer src="docs_config.js"></script>
     <script defer src="dist/html-LBCGAQQV.js"></script>
 
@@ -118,7 +118,11 @@ mica
 
 
     <section id="moduledoc">
-<p>The schema for a participant.</p>
+<p>The schema for a participant.</p><p>A panel's CSV import (<a href="Systems.Assignment.PanelImport.html"><code class="inline">Systems.Assignment.PanelImport</code></a>) keeps two fields here:
+<code class="inline">label</code>, the operator's free-form handle for the participant, and <code class="inline">deactivated_at</code>, set
+when an import deactivated (expired) them and cleared when they are made active again, by
+an import or another way (<a href="#reset/2"><code class="inline">reset/2</code></a>). Only a participant an import deactivated is made
+active again by a later import. <code class="inline">expired</code> keeps its own meaning.</p>
     </section>
 
 </div>
@@ -167,7 +171,7 @@ mica
       <h1 class="signature" translate="no">reset(member, expire_at)</h1>
 
 
-        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/member_model.ex#L29" class="icon-action" rel="help nofollow" aria-label="View Source">
+        <a href="https://github.com/eyra/mono/blob/main/mica/systems/crew/member_model.ex#L37" class="icon-action" rel="help nofollow" aria-label="View Source">
           <i class="ri-code-s-slash-line" aria-hidden="true"></i>
         </a>
 
