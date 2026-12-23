@@ -418,7 +418,7 @@ defmodule MicaSaas.Systems.Assignment.FinishedViewTest do
 
       # Anchor the destination on the actual HTML so a refactor of the CTA
       # href surfaces here.
-      assert html =~ "/user/auth/identify?return_to=/pool/panl/join"
+      assert html =~ "/user/auth/identify/participant?return_to=/pool/panl/join"
     end
 
     test "renders a Home CTA for an affiliate who is already a Panl member",

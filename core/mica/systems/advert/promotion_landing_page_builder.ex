@@ -72,7 +72,8 @@ defmodule Systems.Advert.PromotionLandingPageBuilder do
   end
 
   # Three cases:
-  #   * anonymous visitor  → auth identify → pool join → assignment
+  #   * anonymous visitor  → participant auth identify → pool join → assignment
+  #     (a new account signs up as a participant, not as a creator)
   #     (nested return_to's carry the destination through the whole flow)
   #   * existing member    → straight to the assignment
   #   * signed-in non-member → pool join gate → assignment
@@ -97,7 +98,7 @@ defmodule Systems.Advert.PromotionLandingPageBuilder do
         join_path = ReturnTo.append(~m"/pool/#{slug}/join", apply_path)
 
         LiveView.push_navigate(socket,
-          to: ReturnTo.append(Mica.SaaS.module().identify_page(:creator), join_path)
+          to: ReturnTo.append(Mica.SaaS.module().identify_page(:participant), join_path)
         )
 
       Pool.Public.participant?(pool, current_user) ->

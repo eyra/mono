@@ -41,7 +41,7 @@ defmodule NextWeb.Features.PanlFinishedCTATest do
     |> click(Query.css("[data-testid='panl-cta-button']"))
     |> assert_has(Query.css("[data-testid='auth-email-input']"))
 
-    assert Wallaby.Browser.current_path(session) == "/user/auth/identify"
+    assert Wallaby.Browser.current_path(session) == "/user/auth/identify/participant"
 
     return_to =
       session
