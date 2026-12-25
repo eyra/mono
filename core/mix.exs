@@ -176,7 +176,7 @@ defmodule Mica.MixProject do
       {:ex_cldr_dates_times, "== 2.25.8"},
       {:ex_cldr_plugs, "== 1.4.0"},
       # Optional, but recommended for SSL validation with :httpc adapter
-      {:certifi, "2.19.0"},
+      {:certifi, "2.20.0"},
       # Optional, but recommended for SSL validation with :httpc adapter
       {:ssl_verify_fun, "== 1.1.9"},
       # Dev and test deps
