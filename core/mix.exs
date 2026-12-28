@@ -164,7 +164,7 @@ defmodule Mica.MixProject do
       {:slugify, "1.3.1"},
       {:sqids, "== 0.2.2"},
       {:statistics, "0.6.3"},
-      {:tailwind, "0.5.2", runtime: Mix.env() == :dev},
+      {:tailwind, "== 0.5.3", runtime: Mix.env() == :dev},
       {:telemetry_metrics, "== 1.2.0"},
       {:telemetry_poller, "1.3.0"},
       {:timex, "== 4.0.0"},
