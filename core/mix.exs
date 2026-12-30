@@ -116,7 +116,7 @@ defmodule Mica.MixProject do
       {:floki, "== 0.38.5"},
       {:gen_smtp, "1.3.0"},
       {:gettext, "0.26.2"},
-      {:hackney, "4.12.5"},
+      {:hackney, "== 4.15.0"},
       # Frameworks.Pixel.RichText relies on internals of these two; re-check
       # them on a bump of either (rich_text_test.exs and
       # rich_text_timing_test.exs cover each):
@@ -176,7 +176,7 @@ defmodule Mica.MixProject do
       {:ex_cldr_dates_times, "== 2.25.8"},
       {:ex_cldr_plugs, "== 1.4.0"},
       # Optional, but recommended for SSL validation with :httpc adapter
-      {:certifi, "2.19.0"},
+      {:certifi, "2.20.0"},
       # Optional, but recommended for SSL validation with :httpc adapter
       {:ssl_verify_fun, "== 1.1.9"},
       # Dev and test deps
