@@ -3,7 +3,7 @@ defmodule Systems.Assignment.ProjectItem do
   use Mica.ProjectItem
 
   @impl true
-  def type, do: "assignment"
+  def type, do: :assignment
 
   @impl true
   def schema, do: Systems.Assignment.Model

@@ -3,7 +3,7 @@ defmodule Systems.Feldspar.Tool do
   use Mica.Tool
 
   @impl true
-  def type, do: "feldspar"
+  def type, do: :feldspar
 
   @impl true
   def schema, do: Systems.Feldspar.ToolModel

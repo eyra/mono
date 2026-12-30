@@ -3,7 +3,7 @@ defmodule Next.Systems.Graphite.Tool do
   use Mica.Tool
 
   @impl true
-  def type, do: "graphite"
+  def type, do: :graphite
 
   @impl true
   def schema, do: Next.Systems.Graphite.ToolModel

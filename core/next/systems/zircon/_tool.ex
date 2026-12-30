@@ -3,7 +3,7 @@ defmodule Next.Systems.Zircon.Tool do
   use Mica.Tool
 
   @impl true
-  def type, do: "zircon_screening"
+  def type, do: :zircon_screening
 
   @impl true
   def schema, do: Next.Systems.Zircon.Screening.ToolModel

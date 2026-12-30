@@ -3,7 +3,7 @@ defmodule Systems.Alliance.Tool do
   use Mica.Tool
 
   @impl true
-  def type, do: "alliance"
+  def type, do: :alliance
 
   @impl true
   def schema, do: Systems.Alliance.ToolModel

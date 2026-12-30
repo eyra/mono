@@ -3,7 +3,7 @@ defmodule Systems.Lab.Tool do
   use Mica.Tool
 
   @impl true
-  def type, do: "lab"
+  def type, do: :lab
 
   @impl true
   def schema, do: Systems.Lab.ToolModel
